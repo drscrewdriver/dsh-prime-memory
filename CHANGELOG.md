@@ -1,3 +1,14 @@
+## 0.29.8 (2026-11-29)
+
+**修复 #54：`openai-codex` 蒸馏路由报 `Unsupported parameter: temperature`。**
+
+- **根因**：Codex 官方端点（provider id `openai-codex`）严格校验请求体，不接受 `temperature` 字段；`callRoute` 组装 stream 参数与 `callDirect` 组装 fetch body 时都无条件透传 `temperature`，导致全局蒸馏路由设为 openai-codex 时 L1 抽取必 400、消息留待重试。
+- **C1 判定纯函数**：`src/llm.ts` 新增导出 `routeOmitsTemperature(provider)`，仅 `provider === 'openai-codex'` 返回 true（精确相等，不误伤 api 类型 `openai-codex-responses`；host `resolveModelInfo` 不暴露 `supportsTemperature`，故按 provider id 判定）。
+- **C2 按路由省略**：`callRoute` 用展开式 `...(routeOmitsTemperature(provider) ? {} : { temperature })` 组装 stream 参数——codex 路由的请求对象里**根本没有 `temperature` 键**（非 undefined），其他路由照旧 `opts.temperature ?? cfg.llm.temperature`。
+- **C3 直连同规则**：`callDirect` 的 body 按 `cfg.llm.provider` 同法省略，覆盖 `llm.mode='direct'` 自管 HTTP 路径（provider 留空则行为不变，保守取舍）。
+- **C4 测试**：`tests/llm-gateway.test.ts` 新增纯函数两例（codex true / 含同名干扰项的其他 provider false）+ 组装层三例（注入假 `ctx.llm.stream` 捕获 options，断言 codex 路由无 `temperature` 键、非 codex 键存在且值正确、显式传值在 codex 上仍省略）。
+- 门禁：typecheck 干净 / lint 0 error / llm-gateway 测试全绿 / build 产物 `dist/llm.js` 含 `routeOmitsTemperature` 与 `openai-codex` 标记。真实 Codex 联测依赖报告者复验。
+
 ## 0.29.7 (2026-11-29)
 
 **修复 #53：空锁文件（0 字节）死锁 `state.json` 写入。**
