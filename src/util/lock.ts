@@ -12,6 +12,7 @@
  * - 陈旧回收需要**两个条件同时成立**:mtime 超阈值 **且** 持有者 pid 已不存活。
  *   只看 mtime 会把"跑得久但活着"的持有者误杀;只看 pid 会被 pid 复用骗。
  */
+import { randomUUID } from 'node:crypto';
 import { hostname } from 'node:os';
 import { promises as fs } from 'node:fs';
 import type { MemoryLogger } from '../types.js';
@@ -191,7 +192,7 @@ async function pump(target: string, opts: FileLockOptions): Promise<void> {
   if ((queues.get(target)?.length ?? 0) > 0) void pump(target, opts);
 }
 
-/** 独占创建锁文件(成功 = 拿到锁)。失败原因:EEXIST(别人持有)或 IO 错误。 */
+/** 独占创建锁文件(成功 = 拿到锁)。失败原因：EEXIST（别人持有）或 IO 错误。 */
 async function createLockFile(lockPath: string, purpose?: string): Promise<void> {
   const info: LockInfo = {
     pid: process.pid,
@@ -199,11 +200,12 @@ async function createLockFile(lockPath: string, purpose?: string): Promise<void>
     startedAt: new Date().toISOString(),
     purpose: purpose ?? 'rmw',
   };
-  const fh = await fs.open(lockPath, 'wx');
+  const tmp = `${lockPath}.${process.pid}.${randomUUID().slice(0, 8)}.tmp`;
   try {
-    await fh.writeFile(JSON.stringify(info, null, 2), 'utf-8');
+    await fs.writeFile(tmp, JSON.stringify(info, null, 2), 'utf-8'); // 先写全，避免 .lock 出现 0 字节窗口
+    await fs.link(tmp, lockPath); // 原子占用；已存在则抛 EEXIST，交 acquireLockFile 原逻辑处理
   } finally {
-    await fh.close();
+    await fs.unlink(tmp).catch(() => {}); // 无论 link 成功与否，清理临时文件
   }
 }
 
@@ -235,17 +237,19 @@ async function acquireLockFile(
       const code = (err as NodeJS.ErrnoException | undefined)?.code;
       if (code !== 'EEXIST') throw err; // 目录不可写等:直接抛出,不假装拿到锁
 
-      // 陈旧回收:mtime 超阈 **且** 持有者已不在
+      // 陈旧回收：有 holder 时双条件（mtime 超阈 AND pid 已死）；无 holder（0 字节/损坏）时仅 mtime 超阈即回收
       const { info: holder, mtimeMs } = await readLockInfo(lockPath);
-      if (holder && mtimeMs > 0 && Date.now() - mtimeMs > staleMs && !pidAlive(holder.pid)) {
+      const staleByMtime = mtimeMs > 0 && Date.now() - mtimeMs > staleMs;
+      const reclaimable = holder ? staleByMtime && !pidAlive(holder.pid) : staleByMtime;
+      if (reclaimable) {
         await fs.unlink(lockPath).catch(() => {});
         staleReclaimed = true;
         opts.logger?.warn?.(
-          `[memory] 回收陈旧文件锁: ${lockPath} (持有者 pid=${holder.pid} 已退出,锁龄 ${
+          `[memory] 回收陈旧文件锁: ${lockPath} (${holder ? `持有者 pid=${holder.pid} 已退出` : '锁内容损坏/空锁'}, 锁龄 ${
             Date.now() - mtimeMs
-          }ms, purpose=${holder.purpose ?? '?'})`,
+          }ms, purpose=${holder?.purpose ?? '?'})`,
         );
-        continue; // 立刻重试,不消耗等待预算
+        continue; // 立刻重试，不消耗等待预算
       }
 
       const now = Date.now();

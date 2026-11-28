@@ -1,3 +1,13 @@
+## 0.29.7 (2026-11-29)
+
+**修复 #53：空锁文件（0 字节）死锁 `state.json` 写入。**
+
+- **根因**：`createLockFile` 采两步 `open('wx') + writeFile`，进程若在这两步间被杀则留下 0 字节锁；`readLockInfo` 读失败返回 `info=undefined`，回收判定 `holder &&` 短路导致空锁永远进入不了回收分支。
+- **C1 兼容回收**：`acquireLockFile` 将 `if (holder && ...)` 拆为 `staleByMtime` + `reclaimable`：有 holder 仍走双条件；无 holder（0 字节/损坏）时 mtime 一超阈即回收，保留 `mtimeMs > 0` 守卫防止误删。
+- **C2 原子创建**：`createLockFile` 改为 `writeFile(tmp) → fs.link(tmp, lockPath)` 并 `finally unlink(tmp)`：`.lock` 一旦出现内容即完整，不再产生 0 字节窗口。
+- **C3 新测试**：`file-layer-lock.test.ts` 新增两例——空锁超阈应被回收 / 空锁很新应抛 `FileLockTimeoutError`。
+- 门禁：typecheck 干净 / lint 0 error / lock 测试 10 例全绿 / build 产物含新逻辑标记。
+
 ## 0.29.6 (2026-11-28)
 
 **人格泄露三道防线：定期抽查（只报告）+ 蒸馏侧过滤（去特征不整条丢）+ 存量去人格化命令。**
