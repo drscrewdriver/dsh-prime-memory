@@ -48998,28 +48998,40 @@ var __create = Object.create;
 		  }
 		  return STAR_COPY.en;
 		}
-		var STAR_VERSION = "0.29.7";
+		var STAR_VERSION = "0.29.9-rc.1";
 		var STAR_FOOT_COPY = {
-		  zh: { ask: "觉得好用？", star: "去 GitHub 点个 Star", issue: "反馈建议 / 提 issue" },
-		  en: { ask: "Finding it useful?", star: "Star on GitHub", issue: "Feedback / open an issue" },
-		  ja: { ask: "お役に立っていますか？", star: "GitHub でスター", issue: "ご意見・不具合報告" },
-		  ko: { ask: "유용한가요?", star: "GitHub 에서 스타", issue: "피드백 / 이슈 열기" },
-		  fr: { ask: "Utile ?", star: "Une étoile sur GitHub", issue: "Retour / ouvrir un ticket" },
-		  de: { ask: "Hilfreich?", star: "Stern auf GitHub", issue: "Feedback / Issue öffnen" },
-		  it: { ask: "Ti è utile?", star: "Stella su GitHub", issue: "Feedback / apri una issue" },
-		  ru: { ask: "Полезно?", star: "Звезда на GitHub", issue: "Отзыв / открыть issue" },
-		  es: { ask: "¿Te resulta útil?", star: "Danos una estrella", issue: "Sugerencias / abrir issue" },
-		  pt: { ask: "Achou útil?", star: "Dê uma estrela no GitHub", issue: "Feedback / abrir uma issue" }
+		  zh: { ask: "觉得好用？", star: "去 GitHub 点个 Star", issue: "反馈建议 / 提 issue", support: "我已支持" },
+		  en: { ask: "Finding it useful?", star: "Star on GitHub", issue: "Feedback / open an issue", support: "Supported, thanks" },
+		  ja: { ask: "お役に立っていますか？", star: "GitHub でスター", issue: "ご意見・不具合報告", support: "サポートしました" },
+		  ko: { ask: "유용한가요?", star: "GitHub 에서 스타", issue: "피드백 / 이슈 열기", support: "지원했습니다" },
+		  fr: { ask: "Utile ?", star: "Une étoile sur GitHub", issue: "Retour / ouvrir un ticket", support: "Déjà soutenu" },
+		  de: { ask: "Hilfreich?", star: "Stern auf GitHub", issue: "Feedback / Issue öffnen", support: "Unterstützt, danke" },
+		  it: { ask: "Ti è utile?", star: "Stella su GitHub", issue: "Feedback / apri una issue", support: "Ho già supportato" },
+		  ru: { ask: "Полезно?", star: "Звезда на GitHub", issue: "Отзыв / открыть issue", support: "Уже поддержал" },
+		  es: { ask: "¿Te resulta útil?", star: "Danos una estrella", issue: "Sugerencias / abrir issue", support: "Ya lo apoyé" },
+		  pt: { ask: "Achou útil?", star: "Dê uma estrela no GitHub", issue: "Feedback / abrir uma issue", support: "Já apoiei" }
 		};
 		var STAR_FOOT_STYLE_ID = "dsh-star-foot-style";
 		var STAR_FOOT_STYLE = [
-		  ".dsh-star-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;",
+		  ".dsh-star-foot{display:flex;flex-direction:column;align-items:flex-start;gap:2px;",
 		  "font-size:12px;line-height:1.6;color:inherit;opacity:.72;margin-top:10px}",
 		  ".dsh-star-foot:hover{opacity:1}",
+		  ".dsh-star-foot-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}",
 		  ".dsh-star-foot .dsh-star-ver{opacity:.6;font-variant-numeric:tabular-nums}",
 		  ".dsh-star-foot .dsh-star-dot{opacity:.4}",
+		  ".dsh-star-foot .dsh-star-ask{opacity:.8;font-weight:400}",
+		  // v3 冻结样式：无描边胶囊——⭐ / 💬 是普通链接（下划线），「我已支持」是文字按钮。
 		  ".dsh-star-foot a{color:inherit;text-decoration:none}",
-		  ".dsh-star-foot a:hover{text-decoration:underline}"
+		  ".dsh-star-foot a:hover{text-decoration:underline}",
+		  ".dsh-star-foot .dsh-star-support{appearance:none;border:0;background:none;padding:0;",
+		  "margin:0;font:inherit;line-height:inherit;color:inherit;cursor:pointer;opacity:.72;",
+		  "text-decoration:underline;text-underline-offset:2px}",
+		  ".dsh-star-foot .dsh-star-support:hover{opacity:1}",
+		  ".dsh-star-foot-collapsed{display:flex;align-items:center;gap:8px;flex-wrap:wrap;",
+		  "font-size:12px;line-height:1.6;color:inherit;opacity:.72;margin-top:10px}",
+		  ".dsh-star-foot-collapsed .dsh-star-row{display:inline-flex;align-items:center;gap:7px;",
+		  "color:inherit;text-decoration:none}",
+		  ".dsh-star-foot-collapsed a{color:inherit;text-decoration:none}"
 		].join("");
 		function starLang() {
 		  const tag = typeof document !== "undefined" && document.documentElement.lang || "";
@@ -49027,21 +49039,26 @@ var __create = Object.create;
 		  for (const cand of STAR_LANGS) if (low.startsWith(cand)) return cand;
 		  return "en";
 		}
-		var STAR_DISMISS_KEY = "dsh.star." + STAR_NS + ".v2.dismissed";
+		var STAR_SUPPORT_KEY = "dsh.star." + STAR_NS + ".v3.supported";
+		var STAR_DISMISS_KEY_V2 = "dsh.star." + STAR_NS + ".v2.dismissed";
 		var STAR_DISMISS_KEY_V1 = "dsh.star." + STAR_NS + ".dismissed";
-		function starDismissed() {
+		function starSupported() {
 		  try {
-		    if (localStorage.getItem(STAR_DISMISS_KEY_V1) !== null) {
-		      localStorage.removeItem(STAR_DISMISS_KEY_V1);
-		    }
-		    return localStorage.getItem(STAR_DISMISS_KEY) === "1";
+		    return localStorage.getItem(STAR_SUPPORT_KEY) === "1";
 		  } catch {
 		    return false;
 		  }
 		}
-		function starDismiss() {
+		function cleanLegacyStarKeys() {
 		  try {
-		    localStorage.setItem(STAR_DISMISS_KEY, "1");
+		    if (localStorage.getItem(STAR_DISMISS_KEY_V2) !== null) localStorage.removeItem(STAR_DISMISS_KEY_V2);
+		    if (localStorage.getItem(STAR_DISMISS_KEY_V1) !== null) localStorage.removeItem(STAR_DISMISS_KEY_V1);
+		  } catch {
+		  }
+		}
+		function starSupport() {
+		  try {
+		    localStorage.setItem(STAR_SUPPORT_KEY, "1");
 		  } catch {
 		  }
 		}
@@ -49070,34 +49087,47 @@ var __create = Object.create;
 		  dot.textContent = "·";
 		  return dot;
 		}
+		function collapsedFoot(neutral, d, issuesUrl) {
+		  const box = d.createElement("div");
+		  box.className = "dsh-star-foot-collapsed";
+		  neutral.className = "dsh-star-row";
+		  box.appendChild(neutral);
+		  box.appendChild(footItem(d, "a", "💬 " + (STAR_FOOT_COPY[starLang()] ?? STAR_FOOT_COPY.en).issue, issuesUrl));
+		  return box;
+		}
 		function extendedStarRow(neutral, d) {
 		  if (STAR_VARIANT !== "S") return null;
-		  if (starDismissed()) return null;
-		  injectFootStyle(d);
+		  cleanLegacyStarKeys();
 		  const copy = STAR_FOOT_COPY[starLang()] ?? STAR_FOOT_COPY.en;
 		  const issuesUrl = REPO_URL.replace(/\/+$/, "") + "/issues/new";
+		  if (starSupported()) return collapsedFoot(neutral, d, issuesUrl);
+		  injectFootStyle(d);
 		  const row2 = d.createElement("div");
 		  row2.className = "dsh-star-foot";
+		  const line1 = d.createElement("div");
+		  line1.className = "dsh-star-foot-line";
 		  const ver = d.createElement("span");
 		  ver.className = "dsh-star-ver";
 		  ver.textContent = "v" + STAR_VERSION;
-		  row2.appendChild(ver);
-		  row2.appendChild(footDot(d));
-		  row2.appendChild(footItem(d, "span", copy.ask));
-		  const star = footItem(d, "a", "⭐ " + copy.star, REPO_URL);
-		  const issue = footItem(d, "a", "💬 " + copy.issue, issuesUrl);
-		  row2.appendChild(star);
-		  row2.appendChild(footDot(d));
-		  row2.appendChild(issue);
-		  const collapse = () => {
-		    starDismiss();
-		    if (row2.parentNode) {
-		      neutral.className = "dsh-star-row";
-		      row2.parentNode.replaceChild(neutral, row2);
-		    }
-		  };
-		  star.addEventListener("click", collapse);
-		  issue.addEventListener("click", collapse);
+		  line1.appendChild(ver);
+		  line1.appendChild(footDot(d));
+		  line1.appendChild(footItem(d, "span", copy.ask));
+		  line1.appendChild(footItem(d, "a", "⭐ " + copy.star, REPO_URL));
+		  line1.appendChild(footDot(d));
+		  const support = d.createElement("button");
+		  support.type = "button";
+		  support.className = "dsh-star-support";
+		  support.textContent = copy.support;
+		  support.addEventListener("click", function() {
+		    starSupport();
+		    if (row2.parentNode) row2.parentNode.replaceChild(collapsedFoot(neutral, d, issuesUrl), row2);
+		  });
+		  line1.appendChild(support);
+		  const line2 = d.createElement("div");
+		  line2.className = "dsh-star-foot-line";
+		  line2.appendChild(footItem(d, "a", "💬 " + copy.issue, issuesUrl));
+		  row2.appendChild(line1);
+		  row2.appendChild(line2);
 		  return row2;
 		}
 		function mountStarRow(doc) {
