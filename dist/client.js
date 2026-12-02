@@ -48998,7 +48998,7 @@ var __create = Object.create;
 		  }
 		  return STAR_COPY.en;
 		}
-		var STAR_VERSION = "0.29.9";
+		var STAR_VERSION = "0.29.10-rc.1";
 		var STAR_FOOT_COPY = {
 		  zh: { ask: "觉得好用？", star: "去 GitHub 点个 Star", issue: "反馈建议 / 提 issue", support: "我已支持" },
 		  en: { ask: "Finding it useful?", star: "Star on GitHub", issue: "Feedback / open an issue", support: "Supported, thanks" },
@@ -49013,20 +49013,21 @@ var __create = Object.create;
 		};
 		var STAR_FOOT_STYLE_ID = "dsh-star-foot-style";
 		var STAR_FOOT_STYLE = [
-		  ".dsh-star-foot{display:flex;flex-direction:column;align-items:flex-start;gap:2px;",
-		  "font-size:12px;line-height:1.6;color:inherit;opacity:.72;margin-top:10px}",
+		  ".dsh-star-foot{display:flex;flex-direction:column;align-items:flex-start;gap:6px;",
+		  "font-size:12px;line-height:1.6;color:inherit;opacity:.85;margin-top:10px}",
 		  ".dsh-star-foot:hover{opacity:1}",
 		  ".dsh-star-foot-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}",
 		  ".dsh-star-foot .dsh-star-ver{opacity:.6;font-variant-numeric:tabular-nums}",
 		  ".dsh-star-foot .dsh-star-dot{opacity:.4}",
 		  ".dsh-star-foot .dsh-star-ask{opacity:.8;font-weight:400}",
-		  // v3 冻结样式：无描边胶囊——⭐ / 💬 是普通链接（下划线），「我已支持」是文字按钮。
-		  ".dsh-star-foot a{color:inherit;text-decoration:none}",
-		  ".dsh-star-foot a:hover{text-decoration:underline}",
-		  ".dsh-star-foot .dsh-star-support{appearance:none;border:0;background:none;padding:0;",
-		  "margin:0;font:inherit;line-height:inherit;color:inherit;cursor:pointer;opacity:.72;",
-		  "text-decoration:underline;text-underline-offset:2px}",
-		  ".dsh-star-foot .dsh-star-support:hover{opacity:1}",
+		  // 描边胶囊：star / 我已支持 / issue 三个动作外观一致。原先「我已支持」是零边框下划线文字、
+		  // issue 是裸链接，整块读起来像一坨链接而不是可点的动作。**不填色不用色面函数**（部分仓有
+		  // CSS purity 门禁），hover 仅升 opacity，颜色全走 currentColor，深浅主题自洽。
+		  ".dsh-star-btn{display:inline-flex;align-items:center;gap:4px;flex:none;appearance:none;",
+		  "font:inherit;font-size:11px;line-height:1.5;padding:2px 10px;border-radius:999px;",
+		  "border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;",
+		  "text-decoration:none;opacity:.75}",
+		  ".dsh-star-btn:hover{opacity:1;text-decoration:none}",
 		  ".dsh-star-foot-collapsed{display:flex;align-items:center;gap:8px;flex-wrap:wrap;",
 		  "font-size:12px;line-height:1.6;color:inherit;opacity:.72;margin-top:10px}",
 		  ".dsh-star-foot-collapsed .dsh-star-row{display:inline-flex;align-items:center;gap:7px;",
@@ -49039,7 +49040,8 @@ var __create = Object.create;
 		  for (const cand of STAR_LANGS) if (low.startsWith(cand)) return cand;
 		  return "en";
 		}
-		var STAR_SUPPORT_KEY = "dsh.star." + STAR_NS + ".v3.supported";
+		var STAR_SUPPORT_KEY = "dsh.star." + STAR_NS + ".v4.supported";
+		var STAR_SUPPORTED_KEY_V3 = "dsh.star." + STAR_NS + ".v3.supported";
 		var STAR_DISMISS_KEY_V2 = "dsh.star." + STAR_NS + ".v2.dismissed";
 		var STAR_DISMISS_KEY_V1 = "dsh.star." + STAR_NS + ".dismissed";
 		function starSupported() {
@@ -49051,6 +49053,7 @@ var __create = Object.create;
 		}
 		function cleanLegacyStarKeys() {
 		  try {
+		    if (localStorage.getItem(STAR_SUPPORTED_KEY_V3) !== null) localStorage.removeItem(STAR_SUPPORTED_KEY_V3);
 		    if (localStorage.getItem(STAR_DISMISS_KEY_V2) !== null) localStorage.removeItem(STAR_DISMISS_KEY_V2);
 		    if (localStorage.getItem(STAR_DISMISS_KEY_V1) !== null) localStorage.removeItem(STAR_DISMISS_KEY_V1);
 		  } catch {
@@ -49081,6 +49084,19 @@ var __create = Object.create;
 		  el.textContent = text;
 		  return el;
 		}
+		function footBtn(d, tag, text, href) {
+		  const el = d.createElement(tag);
+		  el.className = "dsh-star-btn";
+		  if (tag === "a" && href) {
+		    const a = el;
+		    a.href = href;
+		    a.target = "_blank";
+		    a.rel = "noopener noreferrer";
+		  }
+		  if (tag === "button") el.type = "button";
+		  el.textContent = text;
+		  return el;
+		}
 		function footDot(d) {
 		  const dot = d.createElement("span");
 		  dot.className = "dsh-star-dot";
@@ -49092,7 +49108,7 @@ var __create = Object.create;
 		  box.className = "dsh-star-foot-collapsed";
 		  neutral.className = "dsh-star-row";
 		  box.appendChild(neutral);
-		  box.appendChild(footItem(d, "a", "💬 " + (STAR_FOOT_COPY[starLang()] ?? STAR_FOOT_COPY.en).issue, issuesUrl));
+		  box.appendChild(footBtn(d, "a", "💬 " + (STAR_FOOT_COPY[starLang()] ?? STAR_FOOT_COPY.en).issue, issuesUrl));
 		  return box;
 		}
 		function extendedStarRow(neutral, d) {
@@ -49112,11 +49128,11 @@ var __create = Object.create;
 		  line1.appendChild(ver);
 		  line1.appendChild(footDot(d));
 		  line1.appendChild(footItem(d, "span", copy.ask));
-		  line1.appendChild(footItem(d, "a", "⭐ " + copy.star, REPO_URL));
+		  line1.appendChild(footBtn(d, "a", "⭐ " + copy.star, REPO_URL));
 		  line1.appendChild(footDot(d));
 		  const support = d.createElement("button");
 		  support.type = "button";
-		  support.className = "dsh-star-support";
+		  support.className = "dsh-star-btn dsh-star-support";
 		  support.textContent = copy.support;
 		  support.addEventListener("click", function() {
 		    starSupport();
@@ -49125,7 +49141,7 @@ var __create = Object.create;
 		  line1.appendChild(support);
 		  const line2 = d.createElement("div");
 		  line2.className = "dsh-star-foot-line";
-		  line2.appendChild(footItem(d, "a", "💬 " + copy.issue, issuesUrl));
+		  line2.appendChild(footBtn(d, "a", "💬 " + copy.issue, issuesUrl));
 		  row2.appendChild(line1);
 		  row2.appendChild(line2);
 		  return row2;
