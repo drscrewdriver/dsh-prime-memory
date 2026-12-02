@@ -30,6 +30,20 @@ export const name = 'dsh-bench-runner';
 export const inject = ['agentDefaultModel', 'agents', 'sessions', 'llm'];
 export const Config = z.object({});
 
+/**
+ * 跨宿主读取会话事件（0.2.2 起 Session 弃用同步 `events` 快照）。
+ *
+ * ≤0.2.1：`session.events` 是现成数组，直接 filter；
+ * ≥0.2.2：只有 `snapshotEvents(fromSeq, toSeqExclusive)`（eventAt/ownEvents 已标记弃用）。
+ * 统一成「从 fromSeq 起的事件数组」，老新宿主共用同一套判分逻辑。
+ */
+function sessionEvents(session, fromSeq = 0) {
+  if (Array.isArray(session?.events)) return session.events.filter((e) => e.seq >= fromSeq);
+  if (typeof session?.snapshotEvents === 'function') return session.snapshotEvents(Math.max(0, Number(fromSeq) || 0));
+  if (typeof session?.ownEvents === 'function') return session.ownEvents().filter((e) => e.seq >= fromSeq);
+  return [];
+}
+
 const POLL_MS = 5000;
 
 export function apply(ctx) {
@@ -193,7 +207,7 @@ async function run(ctx) {
     if (control) result.distillUsage = control.getDistillUsage();
   }
   result.finishedAt = new Date().toISOString();
-  writeJson(path.join(outDir, 'result.json'), result);
+  writeJson(outDir, 'result.json', result);
   progressFinish();
   return 0;
 }
@@ -318,14 +332,14 @@ async function driveScriptedSession(ctx, selection, label, messages, options = {
     for (let i = 0; i < messages.length; i++) {
       agent.followup(userMessage(messages[i]));
       await agent.whenIdle();
-      progressLive(label, i + 1, messages.length, foldMetrics(agent.session.events.filter((e) => e.seq >= firstSeq)));
+      progressLive(label, i + 1, messages.length, foldMetrics(sessionEvents(agent.session, firstSeq)));
       // 交互窗口（剧本最后一条消息后）：agent 求助（问凭据/约定/信息）→ 补发固定重述，
       // 真实用户行为——"问就再讲一遍"。轮次与 token 如实计入，这正是记忆缺失的代价。
       if (options.reteach && i === messages.length - 1) {
         let exchanges = 0;
         while (exchanges < (options.maxExchanges ?? 2)) {
-          const lastText = lastAssistantText(agent.session.events);
-          const asked = looksLikeAsk(lastText) || hasAskTool(agent.session.events, firstSeq);
+          const lastText = lastAssistantText(sessionEvents(agent.session));
+          const asked = looksLikeAsk(lastText) || hasAskTool(sessionEvents(agent.session), firstSeq);
           if (!asked || taskSeemsDone(lastText)) break;
           exchanges++;
           asks++;
@@ -333,12 +347,12 @@ async function driveScriptedSession(ctx, selection, label, messages, options = {
           progressEvent(`[${label}] 检测到求助，补发固定重述（第 ${asks} 次）`);
           agent.followup(userMessage(options.reteach));
           await agent.whenIdle();
-          progressLive(label, i + 1, messages.length, foldMetrics(agent.session.events.filter((e) => e.seq >= firstSeq)));
+          progressLive(label, i + 1, messages.length, foldMetrics(sessionEvents(agent.session, firstSeq)));
         }
       }
     }
     await ctx.get('sessions').flush(agent.session);
-    const driven = agent.session.events.filter((e) => e.seq >= firstSeq);
+    const driven = sessionEvents(agent.session, firstSeq);
     return {
       sessionId: agent.session.id,
       metrics: foldMetrics(driven),
@@ -352,7 +366,7 @@ async function driveScriptedSession(ctx, selection, label, messages, options = {
       },
       // 可选：跨场景污染检测（工作流探针也测——召回注入里出现其他场景 marker 即计）
       ...(options.markers && options.scenarioId
-        ? { contamination: detectContamination(agent.session.events, { id: options.scenarioId }, options.markers) }
+        ? { contamination: detectContamination(sessionEvents(agent.session), { id: options.scenarioId }, options.markers) }
         : {}),
     };
   } finally {
@@ -428,7 +442,7 @@ async function runProbeSession(ctx, sc, opts) {
       const before = agent.session.seq;
       agent.followup(userMessage(p.q));
       await agent.whenIdle();
-      const events = agent.session.events.filter((e) => e.seq > before);
+      const events = sessionEvents(agent.session, before + 1);
       const answer = lastAssistantText(events);
       progressPatch({ phase: 'judge' });
       const judged = await judgeProbe(ctx, opts.judge, p, answer);
@@ -457,9 +471,9 @@ async function runProbeSession(ctx, sc, opts) {
       console.log(`  [${sc.id}·${p.type}] score=${judged.score} ${judged.reason ?? ''}`);
       progressPatch({ phase: 'probe', probeDone: probes.length });
     }
-    const contamination = detectContamination(agent.session.events, sc, opts.markers);
+    const contamination = detectContamination(sessionEvents(agent.session), sc, opts.markers);
     await ctx.get('sessions').flush(agent.session);
-    const drivenAll = agent.session.events.filter((e) => e.seq >= firstSeq);
+    const drivenAll = sessionEvents(agent.session, firstSeq);
     return {
       probes,
       metrics: foldMetrics(drivenAll),
@@ -606,7 +620,7 @@ async function runModeProbeSession(ctx, opts, label, questions, mode) {
       const before = agent.session.seq;
       agent.followup(userMessage(p.q));
       await agent.whenIdle();
-      const events = agent.session.events.filter((e) => e.seq > before);
+      const events = sessionEvents(agent.session, before + 1);
       const answer = lastAssistantText(events);
       progressPatch({ phase: 'judge' });
       const judged = await judgeProbe(ctx, opts.judge, p, answer);
@@ -637,7 +651,7 @@ async function runModeProbeSession(ctx, opts, label, questions, mode) {
       progressPatch({ phase: 'probe', probeDone: probes.length });
     }
     await ctx.get('sessions').flush(agent.session);
-    const drivenAll = agent.session.events.filter((e) => e.seq >= firstSeq);
+    const drivenAll = sessionEvents(agent.session, firstSeq);
     return {
       probes,
       metrics: foldMetrics(drivenAll),
