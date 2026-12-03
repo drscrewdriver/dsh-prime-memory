@@ -8,7 +8,7 @@ import { applySkin, getSkin, setSkin, type Skin } from './skin.js';
 import { S } from './styles.js';
 import { GuidePanel, GuideRestartButton, guideSteps, isGuideSkipped } from './guide.js';
 import { PRIME_MEMORY_GUIDE_STEPS } from './guide-steps.js';
-import { LlmCostNotice } from './LlmNotice.js';
+import { LlmCostNotice, resetLlmNotice } from './LlmNotice.js';
 import type { DirectChannelView } from '../../src/contract.js';
 import { DrscHealthBanner } from './components/DrscHealthBanner.js';
 import { ensureThemeStyle } from './theme.js';
@@ -64,6 +64,10 @@ export function MemoryPanel(props: { rpc: RpcFn }) {
   const [skin, setSkinState] = useState<Skin>(() => getSkin());
   // 首次使用引导：懒初始化读一次「跳过」标记，之后由本组件状态决定显隐。
   const [guideOpen, setGuideOpen] = useState(() => !isGuideSkipped('prime-memory'));
+  // 首屏费用卡的重挂计数器：「重新查看引导」要把它和引导一起重新打开。
+  // 卡片自己读 localStorage 上的「我已知晓」标记，改了 flag 不会触发重读，
+  // 所以只能换 key 重挂（比重写内部订阅简单，也不会漏掉未来的内部状态）。
+  const [noticeNonce, setNoticeNonce] = useState(0);
   // 蒸馏通道现状（只读展示给首区块费用提示用；写入仍在概览→蒸馏通道）
   const [llmChannel, setLlmChannel] = useState<DirectChannelView | null>(null);
 
@@ -117,14 +121,18 @@ export function MemoryPanel(props: { rpc: RpcFn }) {
     <div className="dsh-mem-root" style={S.section}>
       <h2 style={S.heading}>{tr("记忆 (Memory)")}</h2>
       <p style={S.intro}>{tr("L0~L3 分层蒸馏记忆：浏览被记住的内容，控制记忆模式开关。")}</p>
-      {/* LLM 费用提示与本地端点建议：设置面第一个区块（引导/美化排其次）。 */}
-      <LlmCostNotice channel={llmChannel} />
+      {/* LLM 费用提示与本地端点建议：设置面第一个区块（引导/美化排其次）。
+          分页卡片：费用 → 端点 → 可联动插件（末页中性色，不冒充告警）。 */}
+      <LlmCostNotice key={noticeNonce} channel={llmChannel} />
       {/* 设置面上方恒定重启入口：跳过引导后不必清浏览器存储就能重新显示贴士，
           所以它必须在一进来就看到的地方——贴士本身也渲染在同一位置。*/}
       <div style={{ marginBottom: 12 }}>
         <GuideRestartButton
           ns="prime-memory"
           onOpen={() => {
+            // 「重新查看引导」= 重看首屏：引导与费用卡一起回来（含「我已知晓」标记）。
+            resetLlmNotice();
+            setNoticeNonce((n) => n + 1);
             setGuideOpen(true);
           }}
         />

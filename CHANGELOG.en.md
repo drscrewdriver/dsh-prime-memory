@@ -1,3 +1,16 @@
+## 0.29.12 (2026-12-03)
+
+**Settings first screen: the "memory distillation uses LLM" card becomes three paged cards — page 3 is neutral, and it lists the plugins that actually connect to this one. It only disappears on "Got it".**
+
+- **Why**: the old card was one permanent red block mixing three different kinds of information (cost facts, local-endpoint advice, host-channel warning). The red edge painted a recommendation as a fault, so nothing read as the one real warning.
+- **Three pages (`client/src/LlmNotice.tsx`)**: (1) cost facts, (2) local endpoint advice, (3) connectable plugins. Footer prev/next plus page dots; the page number is shown truthfully (`step n / 3`).
+- **Four-value verdict tiers mapped to color**: the red edge is now reserved for the cost and endpoint pages (they really do affect wallet/privacy); the third page is a nice-to-have recommendation and uses a neutral token (`--dsh-mem-text-3`). No evidence, no alarm — and a recommendation should never impersonate one.
+- **Single dismissal condition**: only "Got it" hides it, persisted at `dsh.llm-notice.prime-memory.hidden.v1`. No auto-collapse, no timed fade. "Re-open the guide" in `panel.tsx` calls `resetLlmNotice()` and remounts the card via `key`, so the first screen and the guide come back together.
+- **Connectable plugins (display + copy only, never installs)**: lists the three packages that have a real interface today — `dsh-reference-session-collector` (an actual npm dependency; missing it makes distillation/recall silently empty), `dsh-brief-sidebar` (consumes this package's `projection/{recall,slots}`), `dsh-spirit` (read-only consumer of its persona vocabulary). Each row shows the package name, a copy button, and points at the DRSC banner instructions.
+- **Why it does not install them**: the desktop profile is owned exclusively by the Electron app, and a plugin rewriting that `package.json` (concurrent writes / BOM) has caused incidents before. So the UI stays at copy, and the install action stays with the user.
+- **i18n**: 11 new keys merged into en/ru/pt plus `keys.json` (original codepoint order preserved); `tests/i18n.test.ts` green at 1456 keys with no missing entries.
+- **Gates**: `npm run typecheck` clean; `npm run lint` 0 errors; `npx vitest run` green; `npm run build` output `dist/client.js` hashes identically to the copy installed into the profile (V6a).
+
 # Changelog (English)
 
 - [中文更新日志](./CHANGELOG.md)

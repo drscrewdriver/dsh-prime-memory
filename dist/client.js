@@ -36151,6 +36151,7 @@ var __create = Object.create;
 		  "本条目：": "This entry:",
 		  "本月": "This month",
 		  "本周": "This week",
+		  "必需：本插件的 npm 依赖，跨会话检索的数据源；缺失时蒸馏与召回会静默为空（上方 DRSC 横幅有逐步手工安装指引）。": "Required: this plugin's npm dependency and the data source for cross-session retrieval; without it distillation and recall are silently empty (the DRSC banner above has step-by-step manual install instructions).",
 		  "边": "Edge",
 		  "编辑": "Edit",
 		  "编辑 ~/.dsh/profiles/desktop/package.json": "Edit ~/.dsh/profiles/desktop/package.json",
@@ -36321,6 +36322,7 @@ var __create = Object.create;
 		  "登记外部 AI 工具的记忆来源（仅存路径指针，正文不复制入库）。扫描为只读预览；实际导入由「memport 导入」经 memory_import 完成。整面需在设置开启": 'Register memory sources from external AI tools (path pointers only; content is not copied into the store). Scanning is a read-only preview; the actual import is done by "memport import" via memory_import. This whole panel must be enabled in settings',
 		  "等待 npm 输出…": "Waiting for npm output…",
 		  "低": "Low",
+		  "第 {p1} / {p2} 页": "Page {p1} of {p2}",
 		  "第 {p1}/{p2} 条": "Item {p1}/{p2}",
 		  "第 1 行主路由；失败（报错/掐断/网络异常/空输出）按序降级；每行档位独立": "Line 1 is the primary route; on failure (error/cut off/network issue/empty output) fall back in order; each line's mode is independent",
 		  "点": "Point",
@@ -36333,6 +36335,7 @@ var __create = Object.create;
 		  "度 {p1}(因果 {p2})——点击展开它的邻域": "Degree {p1} (causal {p2}) — click to expand its neighborhood",
 		  "端点 URL": "Endpoint URL",
 		  "端点无响应": "Endpoint not responding",
+		  "端点选择：显式直连，别跟随": "Endpoint: pin a direct one, do not follow",
 		  "端口": "port",
 		  "对存量未打标记忆批量补打 wing 标签 · 未打标 {p1} 条": "Batch-tag existing untagged memories with wing tags · {p1} untagged",
 		  "对方": "counterpart",
@@ -36570,7 +36573,10 @@ var __create = Object.create;
 		  "看过但暂不裁决——该对仍在队列里，重置超时并累计复看次数": "Seen but not yet resolved—the pair stays in the queue; the timeout is reset and a review is counted",
 		  "看图": "View image",
 		  "可从上方种子榜另选起点，或回全图单击任一星点。": "Pick another starting point from the seed list above, or go back to the full graph and click any star point.",
+		  "可联动插件（可选，装不装都不影响基本记忆）": "Companion plugins (optional — basic memory works either way)",
 		  "可留空；或填 secret://ref（推荐，存于 DPAPI 凭据库）": "may be empty; or a secret://ref (recommended, stored in the DPAPI credential store)",
+		  "可选：本插件只读消费它的人格词表（人物维度）；装了它，画像/词表才完整。": "Optional: this plugin read-only consumes its persona vocabulary (people dimensions); install it for complete persona and vocabulary coverage.",
+		  "可选：消费本插件的投影（召回列表、记忆槽位），把记忆显示在侧栏。": "Optional: consumes this plugin's projections (session recall and memory slots) and shows memory in the sidebar.",
 		  "客观事件": "Objective event",
 		  "客户": "client",
 		  "空角": "Empty corner",
@@ -36785,6 +36791,7 @@ var __create = Object.create;
 		  "上次重建：失败：": "Last rebuild: failed:",
 		  "上次重建：完成（": "Last rebuild: done (",
 		  "上次重建：已取消（完成": "Last rebuild: cancelled (completed ",
+		  "上一页": "Previous",
 		  "上移": "Move up",
 		  "上移（与主路由互换/顶替为主路由）": "Move up (swap with or take over as the primary route)",
 		  "尚未命名（名称蒸馏未产出）；投射回落 mem-": "Unnamed yet (name distillation produced nothing); projection falls back to mem-",
@@ -36983,7 +36990,9 @@ var __create = Object.create;
 		  "系统日志": "system log",
 		  "下(major/minor,预览后确认)": "down (major/minor, confirm after preview)",
 		  "下次启动": "Next launch",
+		  "下面三家与本插件有真实的代码级接口（不是生态邻接）。只想先跑通基本记忆就跳过本页；要联动再按需手工装。": "These three have real code-level interfaces with this plugin (not just ecosystem adjacency). If you only want basic memory working, skip this page; install them by hand when you actually want the linkage.",
 		  "下一步": "next step",
+		  "下一页": "Next",
 		  "下移": "move down",
 		  "下载": "Download ",
 		  "下载失败：": "download failed:",
@@ -37221,6 +37230,7 @@ var __create = Object.create;
 		  "执行失败": "Execution failed",
 		  "直连端点": "Direct endpoint",
 		  "直连端点 {p1}": "direct endpoint {p1}",
+		  "直连后把全局链与 L1/L2/L3 层链钉到小模型：蒸馏每轮都在跑，链路钉错模型比开关本身更费钱。": "Once direct, pin the global chain and the L1/L2/L3 layer chains to small models: distillation runs every round, and a chain pinned to the wrong model costs more than the switch itself.",
 		  "职业": "occupation",
 		  "职责": "responsibility",
 		  "只补缺失向量；已有向量不动。零向量内容会被跳过（重试无意义）": "Only fills missing vectors; existing vectors are left alone. Content with a zero vector is skipped (retry is pointless)",
@@ -37294,6 +37304,7 @@ var __create = Object.create;
 		  "状态:": "Status:",
 		  "准备中（归档旧数据 · 清空检索库）": "Preparing (archiving old data · clearing the retrieval store)",
 		  "桌面版（DSH Desktop）不能用 `dsh plugin --profile desktop add`（宿主独占管理，会被拒绝），只能手工：": "The desktop build (DSH Desktop) cannot use `dsh plugin --profile desktop add` (the host manages it exclusively and will reject it), so do it manually:",
+		  "桌面版请手工编辑 ~/.dsh/profiles/desktop/package.json（dependencies 与 dsh.profile.bundles 各加一行），再在该目录 pnpm install 并重启 DSH。本插件不代改 profile：那是高危动作，只给文案与复制。": "On desktop, edit ~/.dsh/profiles/desktop/package.json by hand (add one line to dependencies and one to dsh.profile.bundles), then run pnpm install in that directory and restart DSH. This plugin will not modify the profile for you: that is a high-risk action, so it only provides the text and a copy button.",
 		  "字符": " characters",
 		  "自定义 ·": "Custom ·",
 		  "自定义本层链": "Customize this layer's chain",
@@ -37593,6 +37604,7 @@ var __create = Object.create;
 		  "本条目：": "Esta entrada:",
 		  "本月": "Este mês",
 		  "本周": "Esta semana",
+		  "必需：本插件的 npm 依赖，跨会话检索的数据源；缺失时蒸馏与召回会静默为空（上方 DRSC 横幅有逐步手工安装指引）。": "Obrigatório: dependência npm deste plugin e a fonte de dados para busca entre sessões; sem ele a destilação e a recordação ficam silenciosamente vazias (o banner DRSC acima tem o passo a passo de instalação manual).",
 		  "边": "Aresta",
 		  "编辑": "Editar",
 		  "编辑 ~/.dsh/profiles/desktop/package.json": "Edite ~/.dsh/profiles/desktop/package.json",
@@ -37763,6 +37775,7 @@ var __create = Object.create;
 		  "登记外部 AI 工具的记忆来源（仅存路径指针，正文不复制入库）。扫描为只读预览；实际导入由「memport 导入」经 memory_import 完成。整面需在设置开启": 'Registra fontes de memória de ferramentas de IA externas (apenas ponteiros de caminho; o conteúdo não é copiado para o repositório). A varredura é prévia somente leitura; a importação real é feita por "Importação memport" via memory_import. Todo o painel precisa ser habilitado nas configurações',
 		  "等待 npm 输出…": "Aguardando saída do npm…",
 		  "低": "Baixo",
+		  "第 {p1} / {p2} 页": "Página {p1} de {p2}",
 		  "第 {p1}/{p2} 条": "Item {p1}/{p2}",
 		  "第 1 行主路由；失败（报错/掐断/网络异常/空输出）按序降级；每行档位独立": "A linha 1 é a rota principal; em falha (erro/corte/rede/saída vazia) degrada em ordem; o nível de cada linha é independente",
 		  "点": "Ponto",
@@ -37775,6 +37788,7 @@ var __create = Object.create;
 		  "度 {p1}(因果 {p2})——点击展开它的邻域": "Grau {p1} (causal {p2}) — clique para expandir sua vizinhança",
 		  "端点 URL": "URL do endpoint",
 		  "端点无响应": "Endpoint sem resposta",
+		  "端点选择：显式直连，别跟随": "Endpoint: fixe um direto, não siga o host",
 		  "端口": "porta",
 		  "对存量未打标记忆批量补打 wing 标签 · 未打标 {p1} 条": "Marcação em lote de wing nas memórias existentes sem marca · {p1} sem marca",
 		  "对方": "contraparte",
@@ -38012,7 +38026,10 @@ var __create = Object.create;
 		  "看过但暂不裁决——该对仍在队列里，重置超时并累计复看次数": "Visto mas sem veredito — o par permanece na fila; o tempo limite é reiniciado e a revisão é contada",
 		  "看图": "Ver imagem",
 		  "可从上方种子榜另选起点，或回全图单击任一星点。": "Escolha outro ponto de partida na lista de sementes acima, ou volte ao grafo completo e clique em qualquer estrela.",
+		  "可联动插件（可选，装不装都不影响基本记忆）": "Plugins complementares (opcional — a memória básica funciona de qualquer forma)",
 		  "可留空；或填 secret://ref（推荐，存于 DPAPI 凭据库）": "pode deixar vazio; ou preencher secret://ref (recomendado, guardado no cofre de credenciais DPAPI)",
+		  "可选：本插件只读消费它的人格词表（人物维度）；装了它，画像/词表才完整。": "Opcional: este plugin apenas lê o vocabulário de persona dele (dimensões de pessoas); instale para ter perfil e vocabulário completos.",
+		  "可选：消费本插件的投影（召回列表、记忆槽位），把记忆显示在侧栏。": "Opcional: consome as projeções deste plugin (recall da sessão e slots de memória) e mostra a memória na barra lateral.",
 		  "客观事件": "Evento objetivo",
 		  "客户": "cliente",
 		  "空角": "Canto vazio",
@@ -38227,6 +38244,7 @@ var __create = Object.create;
 		  "上次重建：失败：": "Última reconstrução: falhou:",
 		  "上次重建：完成（": "Última reconstrução: concluída (",
 		  "上次重建：已取消（完成": "Última reconstrução: cancelada (concluído ",
+		  "上一页": "Anterior",
 		  "上移": "Subir",
 		  "上移（与主路由互换/顶替为主路由）": "Subir (troca de posição com a rota principal ou assume como principal)",
 		  "尚未命名（名称蒸馏未产出）；投射回落 mem-": "Ainda sem nome (a destilação de nome não produziu); a projeção usa mem-",
@@ -38425,7 +38443,9 @@ var __create = Object.create;
 		  "系统日志": "log do sistema",
 		  "下(major/minor,预览后确认)": "abaixo (major/minor, confirme após a prévia)",
 		  "下次启动": "Próxima inicialização",
+		  "下面三家与本插件有真实的代码级接口（不是生态邻接）。只想先跑通基本记忆就跳过本页；要联动再按需手工装。": "Estes três têm interfaces reais em nível de código com este plugin (não é apenas vizinhança de ecossistema). Se você só quer a memória básica funcionando, pule esta página; instale-os manualmente quando quiser a integração.",
 		  "下一步": "próximo passo",
+		  "下一页": "Próxima",
 		  "下移": "mover para baixo",
 		  "下载": "Baixar ",
 		  "下载失败：": "falha no download:",
@@ -38663,6 +38683,7 @@ var __create = Object.create;
 		  "执行失败": "Falha na execução",
 		  "直连端点": "Endpoint direto",
 		  "直连端点 {p1}": "endpoint direto {p1}",
+		  "直连后把全局链与 L1/L2/L3 层链钉到小模型：蒸馏每轮都在跑，链路钉错模型比开关本身更费钱。": "Com o direto ativo, fixe a cadeia global e as cadeias dos níveis L1/L2/L3 em modelos pequenos: a destilação roda a cada rodada, e uma cadeia apontada para o modelo errado custa mais caro que o próprio interruptor.",
 		  "职业": "profissão",
 		  "职责": "responsabilidades",
 		  "只补缺失向量；已有向量不动。零向量内容会被跳过（重试无意义）": "Complementa só vetores faltantes; os existentes ficam intactos. Conteúdo com vetor zero é pulado (retentar é inútil)",
@@ -38736,6 +38757,7 @@ var __create = Object.create;
 		  "状态:": "Estado:",
 		  "准备中（归档旧数据 · 清空检索库）": "Preparando (arquivando dados antigos · limpando o repositório de recuperação)",
 		  "桌面版（DSH Desktop）不能用 `dsh plugin --profile desktop add`（宿主独占管理，会被拒绝），只能手工：": "A versão desktop (DSH Desktop) não pode usar `dsh plugin --profile desktop add` (o host gerencia com exclusividade e recusaria); faça manualmente:",
+		  "桌面版请手工编辑 ~/.dsh/profiles/desktop/package.json（dependencies 与 dsh.profile.bundles 各加一行），再在该目录 pnpm install 并重启 DSH。本插件不代改 profile：那是高危动作，只给文案与复制。": "No desktop, edite ~/.dsh/profiles/desktop/package.json manualmente (uma linha em dependencies e uma em dsh.profile.bundles), depois rode pnpm install nesse diretório e reinicie o DSH. Este plugin não altera o profile por você: é uma ação de alto risco, então ele só fornece o texto e a cópia.",
 		  "字符": " caracteres",
 		  "自定义 ·": "Customizado · ",
 		  "自定义本层链": "Customizar a cadeia desta camada",
@@ -39035,6 +39057,7 @@ var __create = Object.create;
 		  "本条目：": "Эта запись:",
 		  "本月": "Этот месяц",
 		  "本周": "Эта неделя",
+		  "必需：本插件的 npm 依赖，跨会话检索的数据源；缺失时蒸馏与召回会静默为空（上方 DRSC 横幅有逐步手工安装指引）。": "Обязательно: npm-зависимость этого плагина и источник данных для поиска между сессиями; без него дистилляция и вспоминание молча пусты (в баннере DRSC выше есть пошаговая инструкция установки).",
 		  "边": "Ребро",
 		  "编辑": "Изменить",
 		  "编辑 ~/.dsh/profiles/desktop/package.json": "Откройте ~/.dsh/profiles/desktop/package.json",
@@ -39205,6 +39228,7 @@ var __create = Object.create;
 		  "登记外部 AI 工具的记忆来源（仅存路径指针，正文不复制入库）。扫描为只读预览；实际导入由「memport 导入」经 memory_import 完成。整面需在设置开启": "Регистрация источников памяти внешних AI-инструментов (хранится только указатель пути, текст в хранилище не копируется). Сканирование — предпросмотр только для чтения; фактический импорт выполняет «memport импорт» через memory_import. Вся панель должна быть включена в настройках",
 		  "等待 npm 输出…": "Ожидание вывода npm…",
 		  "低": "Низкий",
+		  "第 {p1} / {p2} 页": "Страница {p1} из {p2}",
 		  "第 {p1}/{p2} 条": "Запись {p1}/{p2}",
 		  "第 1 行主路由；失败（报错/掐断/网络异常/空输出）按序降级；每行档位独立": "Строка 1 — основной маршрут; при сбое (ошибка/обрыв/сетевая ошибка/пустой вывод) деградация по порядку; режим каждой строки независим",
 		  "点": "Точка",
@@ -39217,6 +39241,7 @@ var __create = Object.create;
 		  "度 {p1}(因果 {p2})——点击展开它的邻域": "Степень {p1} (причинность {p2}) — клик раскрывает его окрестность",
 		  "端点 URL": "URL эндпоинта",
 		  "端点无响应": "Эндпоинт не отвечает",
+		  "端点选择：显式直连，别跟随": "Эндпоинт: укажите прямой, не «follow»",
 		  "端口": "порт",
 		  "对存量未打标记忆批量补打 wing 标签 · 未打标 {p1} 条": "Массово проставить теги wing записям без тегов · без тегов {p1}",
 		  "对方": "контрагент",
@@ -39454,7 +39479,10 @@ var __create = Object.create;
 		  "看过但暂不裁决——该对仍在队列里，重置超时并累计复看次数": "Просмотрено, но решение отложено — пара остаётся в очереди, таймаут сбрасывается, число просмотров увеличивается",
 		  "看图": "Посмотреть изображение",
 		  "可从上方种子榜另选起点，或回全图单击任一星点。": "Можно выбрать другую точку старта в списке семян выше или вернуться к полному графу и щёлкнуть любую звезду.",
+		  "可联动插件（可选，装不装都不影响基本记忆）": "Плагины-компаньоны (необязательно — базовая память работает и без них)",
 		  "可留空；或填 secret://ref（推荐，存于 DPAPI 凭据库）": "можно оставить пустым; или secret://ref (рекомендуется, хранится в хранилище учётных данных DPAPI)",
+		  "可选：本插件只读消费它的人格词表（人物维度）；装了它，画像/词表才完整。": "Необязательно: этот плагин только читает его словарь персоны (измерения людей); установите для полноты профиля и словаря.",
+		  "可选：消费本插件的投影（召回列表、记忆槽位），把记忆显示在侧栏。": "Необязательно: использует проекции этого плагина («воспоминания сессии» и «слоты памяти») и показывает память в боковой панели.",
 		  "客观事件": "Объективное событие",
 		  "客户": "клиент",
 		  "空角": "Пустой угол",
@@ -39669,6 +39697,7 @@ var __create = Object.create;
 		  "上次重建：失败：": "Последнее перестроение: ошибка:",
 		  "上次重建：完成（": "Последнее перестроение: завершено (",
 		  "上次重建：已取消（完成": "Последнее перестроение: отменено (завершено ",
+		  "上一页": "Назад",
 		  "上移": "Вверх",
 		  "上移（与主路由互换/顶替为主路由）": "Вверх (обмен с основным маршрутом или замена основного маршрута)",
 		  "尚未命名（名称蒸馏未产出）；投射回落 mem-": "Ещё без имени (дистилляция имени не дала результата); проекция откатывается к mem-",
@@ -39867,7 +39896,9 @@ var __create = Object.create;
 		  "系统日志": "системный журнал",
 		  "下(major/minor,预览后确认)": "ниже (major/minor, подтвердить после предпросмотра)",
 		  "下次启动": "Следующий запуск",
+		  "下面三家与本插件有真实的代码级接口（不是生态邻接）。只想先跑通基本记忆就跳过本页；要联动再按需手工装。": "У этих трёх есть настоящие программные интерфейсы с этим плагином (не просто соседство в экосистеме). Если нужна только базовая память, пропустите эту страницу; ставьте их вручную, когда понадобится связка.",
 		  "下一步": "следующий шаг",
+		  "下一页": "Далее",
 		  "下移": "вниз",
 		  "下载": "Скачать ",
 		  "下载失败：": "не удалось скачать:",
@@ -40105,6 +40136,7 @@ var __create = Object.create;
 		  "执行失败": "Ошибка выполнения",
 		  "直连端点": "Прямой эндпоинт",
 		  "直连端点 {p1}": "прямой эндпоинт {p1}",
+		  "直连后把全局链与 L1/L2/L3 层链钉到小模型：蒸馏每轮都在跑，链路钉错模型比开关本身更费钱。": "После прямого подключения закрепите глобальную цепочку и цепочки уровней L1/L2/L3 за небольшими моделями: дистилляция идёт каждый раунд, и неверно закреплённая модель обходится дороже самого переключателя.",
 		  "职业": "профессия",
 		  "职责": "обязанности",
 		  "只补缺失向量；已有向量不动。零向量内容会被跳过（重试无意义）": "Заполняет только отсутствующие векторы; существующие не трогает. Контент с нулевым вектором пропускается (повтор бессмыслен)",
@@ -40178,6 +40210,7 @@ var __create = Object.create;
 		  "状态:": "Состояние:",
 		  "准备中（归档旧数据 · 清空检索库）": "Подготовка (архивация старых данных · очистка хранилища поиска)",
 		  "桌面版（DSH Desktop）不能用 `dsh plugin --profile desktop add`（宿主独占管理，会被拒绝），只能手工：": "Настольная версия (DSH Desktop) не может использовать `dsh plugin --profile desktop add` (хост управляет этим единолично и отклонит запрос), поэтому только вручную:",
+		  "桌面版请手工编辑 ~/.dsh/profiles/desktop/package.json（dependencies 与 dsh.profile.bundles 各加一行），再在该目录 pnpm install 并重启 DSH。本插件不代改 profile：那是高危动作，只给文案与复制。": "В десктопной версии отредактируйте ~/.dsh/profiles/desktop/package.json вручную (по одной строке в dependencies и dsh.profile.bundles), затем выполните pnpm install в этой папке и перезапустите DSH. Плагин не меняет профиль за вас: это опасное действие, поэтому он даёт только текст и копирование.",
 		  "字符": " символов",
 		  "自定义 ·": "Своё ·",
 		  "自定义本层链": "Настроить цепочку этого уровня",
@@ -40884,6 +40917,7 @@ var __create = Object.create;
 		// client/src/LlmNotice.tsx
 		var import_react3 = require("react");
 		var import_jsx_runtime2 = require("react/jsx-runtime");
+		var LLM_NOTICE_FLAG = "dsh.llm-notice.prime-memory.hidden.v1";
 		var STY = {
 		  box: {
 		    margin: "10px 0 12px",
@@ -40893,9 +40927,50 @@ var __create = Object.create;
 		    borderRadius: 8,
 		    background: "var(--dsh-mem-bg-inset)"
 		  },
-		  title: { margin: "0 0 6px", fontSize: 13.5, fontWeight: 650, color: "var(--dsh-mem-text-1)" },
+		  /** 推荐页：中性色（不用红/橙），与「告警」在视觉上分层。 */
+		  boxNeutral: { borderLeftColor: "var(--dsh-mem-text-3)" },
+		  head: { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", margin: "0 0 6px" },
+		  title: { margin: 0, fontSize: 13.5, fontWeight: 650, color: "var(--dsh-mem-text-1)" },
+		  pager: { marginLeft: "auto", fontSize: 11, color: "var(--dsh-mem-text-3)" },
 		  note: { margin: "4px 0", fontSize: 11, color: "var(--dsh-mem-text-3)", lineHeight: 1.55 },
-		  warn: { margin: "6px 0 0", fontSize: 11, color: "var(--dsh-mem-danger)", lineHeight: 1.55 }
+		  warn: { margin: "6px 0 0", fontSize: 11, color: "var(--dsh-mem-danger)", lineHeight: 1.55 },
+		  row: {
+		    display: "flex",
+		    alignItems: "flex-start",
+		    gap: 8,
+		    margin: "6px 0",
+		    padding: "6px 8px",
+		    borderRadius: 6,
+		    background: "var(--dsh-mem-bg-card)",
+		    border: "1px solid var(--dsh-mem-border)"
+		  },
+		  pkg: {
+		    fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+		    fontSize: 11.5,
+		    color: "var(--dsh-mem-text-1)",
+		    whiteSpace: "nowrap"
+		  },
+		  foot: { display: "flex", alignItems: "center", gap: 8, margin: "10px 0 0" },
+		  dots: { display: "flex", gap: 5, marginRight: "auto" },
+		  dot: { width: 6, height: 6, borderRadius: "50%", background: "var(--dsh-mem-border-strong)" },
+		  dotOn: { background: "var(--dsh-mem-text-1)" },
+		  btn: {
+		    appearance: "none",
+		    font: "inherit",
+		    fontSize: 11,
+		    padding: "3px 10px",
+		    borderRadius: 999,
+		    border: "1px solid rgba(127,127,127,.45)",
+		    background: "transparent",
+		    cursor: "pointer",
+		    color: "inherit"
+		  },
+		  btnPrimary: {
+		    background: "var(--dsh-mem-text-1)",
+		    color: "var(--dsh-mem-bg-card)",
+		    borderColor: "transparent",
+		    fontWeight: 600
+		  }
 		};
 		function routeLabel(channel) {
 		  if (channel === null) return { text: tr("读取中…"), host: false };
@@ -40908,49 +40983,127 @@ var __create = Object.create;
 		  const prefix = channel.runtime === "host" ? "" : `${tr("跟随部署 ·")} `;
 		  return { text: `${prefix}${tr("宿主模型（与对话共用 provider/model，消耗对话配额）")}`, host: true };
 		}
+		function companions() {
+		  return [
+		    {
+		      pkg: "dsh-reference-session-collector",
+		      role: tr("必需：本插件的 npm 依赖，跨会话检索的数据源；缺失时蒸馏与召回会静默为空（上方 DRSC 横幅有逐步手工安装指引）。")
+		    },
+		    {
+		      pkg: "dsh-brief-sidebar",
+		      role: tr("可选：消费本插件的投影（召回列表、记忆槽位），把记忆显示在侧栏。")
+		    },
+		    {
+		      pkg: "dsh-spirit",
+		      role: tr("可选：本插件只读消费它的人格词表（人物维度）；装了它，画像/词表才完整。")
+		    }
+		  ];
+		}
+		function readHidden() {
+		  try {
+		    return typeof localStorage !== "undefined" && localStorage.getItem(LLM_NOTICE_FLAG) === "1";
+		  } catch {
+		    return false;
+		  }
+		}
+		function resetLlmNotice() {
+		  try {
+		    localStorage?.removeItem(LLM_NOTICE_FLAG);
+		  } catch {
+		  }
+		}
 		function LlmCostNotice(props) {
 		  const route = routeLabel(props.channel);
-		  const HIDDEN_FLAG = "dsh.llm-notice.prime-memory.hidden.v1";
-		  const readHidden = () => {
-		    try {
-		      return typeof localStorage !== "undefined" && localStorage.getItem(HIDDEN_FLAG) === "1";
-		    } catch {
-		      return false;
-		    }
-		  };
 		  const [hidden, setHidden] = (0, import_react3.useState)(() => readHidden());
+		  const [page, setPage] = (0, import_react3.useState)(0);
+		  const [copied, setCopied] = (0, import_react3.useState)("");
 		  if (hidden) return null;
-		  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { style: STY.box, "aria-label": tr("记忆蒸馏使用 LLM 能力"), children: [
-		    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { style: { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h3", { style: STY.title, children: tr("记忆蒸馏使用 LLM 能力") }),
-		      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { style: { marginLeft: "auto" }, children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-		        "button",
-		        {
-		          type: "button",
-		          style: { appearance: "none", font: "inherit", fontSize: 11, padding: "2px 8px", borderRadius: 999, border: "1px solid rgba(127,127,127,.45)", background: "transparent", cursor: "pointer", color: "inherit" },
-		          onClick: () => {
-		            let ok;
-		            try {
-		              ok = typeof window !== "undefined" && window.confirm(tr("确定隐藏「LLM 使用提示」？之后面板不再展示；清空 localStorage 键 dsh.llm-notice.prime-memory.hidden.v1 可恢复。"));
-		            } catch {
-		              ok = false;
+		  const pages = [
+		    {
+		      title: tr("记忆蒸馏使用 LLM 能力"),
+		      danger: true,
+		      render: () => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { style: STY.note, children: tr("蒸馏（L1 抽取 / 场景摘要 / 画像）与全记忆重建全部异步执行，不阻塞对话；关闭「蒸馏」开关时不会调用任何 LLM。已指定本地/局域网 OpenAI 兼容端点（Ollama、LM Studio、自建 llama.cpp、vLLM、SGLang、Strata、Ninfer 等）后绝不跟随宿主；只有「跟随部署配置 / 复用宿主」才与对话共用 provider/model——宿主若是高价 API，蒸馏费用会随之上升，请谨慎。默认不建议跟随：请显式指定本地蒸馏端点。") }),
+		        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { style: STY.note, children: tr("蒸馏通道：{p1}", { p1: route.text }) }),
+		        route.host ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { style: STY.warn, role: "note", children: tr("⚠ 当前走宿主/部署通道：蒸馏与对话共用 provider/model，高价 API 下每轮抽取都会增加费用；请改为「直连端点」本地服务。") }) : null
+		      ] })
+		    },
+		    {
+		      title: tr("端点选择：显式直连，别跟随"),
+		      danger: true,
+		      render: () => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { style: STY.note, children: tr("「跟随」只是缺省回退，不是推荐配置；默认建议不跟随——在「概览 → 蒸馏通道」显式选择「直连端点」。") }),
+		        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { style: STY.note, children: tr("直连后把全局链与 L1/L2/L3 层链钉到小模型：蒸馏每轮都在跑，链路钉错模型比开关本身更费钱。") })
+		      ] })
+		    },
+		    {
+		      title: tr("可联动插件（可选，装不装都不影响基本记忆）"),
+		      danger: false,
+		      render: () => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { style: STY.note, children: tr("下面三家与本插件有真实的代码级接口（不是生态邻接）。只想先跑通基本记忆就跳过本页；要联动再按需手工装。") }),
+		        companions().map((c) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { style: STY.row, children: [
+		          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { style: { flex: 1, minWidth: 0 }, children: [
+		            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { style: STY.pkg, children: c.pkg }),
+		            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { style: STY.note, children: c.role })
+		          ] }),
+		          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+		            "button",
+		            {
+		              type: "button",
+		              style: STY.btn,
+		              onClick: () => {
+		                try {
+		                  void navigator.clipboard?.writeText(c.pkg);
+		                  setCopied(c.pkg);
+		                } catch {
+		                  setCopied("");
+		                }
+		              },
+		              children: copied === c.pkg ? tr("已复制") : tr("复制")
 		            }
-		            if (!ok) return;
-		            try {
-		              localStorage.setItem(HIDDEN_FLAG, "1");
-		            } catch {
+		          )
+		        ] }, c.pkg)),
+		        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { style: STY.note, children: tr("桌面版请手工编辑 ~/.dsh/profiles/desktop/package.json（dependencies 与 dsh.profile.bundles 各加一行），再在该目录 pnpm install 并重启 DSH。本插件不代改 profile：那是高危动作，只给文案与复制。") })
+		      ] })
+		    }
+		  ];
+		  const total = pages.length;
+		  const index = Math.min(page, total - 1);
+		  const current = pages[index];
+		  const last = index >= total - 1;
+		  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+		    "section",
+		    {
+		      style: current.danger ? STY.box : { ...STY.box, ...STY.boxNeutral },
+		      "aria-label": current.title,
+		      children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { style: STY.head, children: [
+		          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h3", { style: STY.title, children: current.title }),
+		          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { style: STY.pager, children: tr("第 {p1} / {p2} 页", { p1: index + 1, p2: total }) })
+		        ] }),
+		        current.render(),
+		        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { style: STY.foot, children: [
+		          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { style: STY.dots, "aria-hidden": "true", children: pages.map((p, i) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { style: i === index ? { ...STY.dot, ...STY.dotOn } : STY.dot }, p.title)) }),
+		          index > 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { type: "button", style: STY.btn, onClick: () => setPage(index - 1), children: tr("上一页") }) : null,
+		          last ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+		            "button",
+		            {
+		              type: "button",
+		              style: { ...STY.btn, ...STY.btnPrimary },
+		              onClick: () => {
+		                try {
+		                  localStorage?.setItem(LLM_NOTICE_FLAG, "1");
+		                } catch {
+		                }
+		                setHidden(true);
+		              },
+		              children: tr("我已知晓")
 		            }
-		            setHidden(true);
-		          },
-		          children: tr("我已知晓")
-		        }
-		      ) })
-		    ] }),
-		    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { style: STY.note, children: tr("蒸馏（L1 抽取 / 场景摘要 / 画像）与全记忆重建全部异步执行，不阻塞对话；关闭「蒸馏」开关时不会调用任何 LLM。已指定本地/局域网 OpenAI 兼容端点（Ollama、LM Studio、自建 llama.cpp、vLLM、SGLang、Strata、Ninfer 等）后绝不跟随宿主；只有「跟随部署配置 / 复用宿主」才与对话共用 provider/model——宿主若是高价 API，蒸馏费用会随之上升，请谨慎。默认不建议跟随：请显式指定本地蒸馏端点。") }),
-		    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { style: STY.note, children: tr("蒸馏通道：{p1}", { p1: route.text }) }),
-		    route.host ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { style: STY.warn, role: "note", children: tr("⚠ 当前走宿主/部署通道：蒸馏与对话共用 provider/model，高价 API 下每轮抽取都会增加费用；请改为「直连端点」本地服务。") }) : null,
-		    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { style: STY.note, children: tr("「跟随」只是缺省回退，不是推荐配置；默认建议不跟随——在「概览 → 蒸馏通道」显式选择「直连端点」。") })
-		  ] });
+		          ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { type: "button", style: { ...STY.btn, ...STY.btnPrimary }, onClick: () => setPage(index + 1), children: tr("下一页") })
+		        ] })
+		      ]
+		    }
+		  );
 		}
 		
 		// client/src/components/DrscHealthBanner.tsx
@@ -48998,7 +49151,7 @@ var __create = Object.create;
 		  }
 		  return STAR_COPY.en;
 		}
-		var STAR_VERSION = "0.29.11";
+		var STAR_VERSION = "0.29.12";
 		var STAR_FOOT_COPY = {
 		  zh: { ask: "觉得好用？", star: "去 GitHub 点个 Star", issue: "反馈建议 / 提 issue", support: "我已支持" },
 		  en: { ask: "Finding it useful?", star: "Star on GitHub", issue: "Feedback / open an issue", support: "Supported, thanks" },
@@ -49212,6 +49365,7 @@ var __create = Object.create;
 		  const [tab, setTab] = (0, import_react31.useState)("overview");
 		  const [skin, setSkinState] = (0, import_react31.useState)(() => getSkin());
 		  const [guideOpen, setGuideOpen] = (0, import_react31.useState)(() => !isGuideSkipped("prime-memory"));
+		  const [noticeNonce, setNoticeNonce] = (0, import_react31.useState)(0);
 		  const [llmChannel, setLlmChannel] = (0, import_react31.useState)(null);
 		  (0, import_react31.useEffect)(() => {
 		    let alive = true;
@@ -49254,12 +49408,14 @@ var __create = Object.create;
 		  return /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("div", { className: "dsh-mem-root", style: S.section, children: [
 		    /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("h2", { style: S.heading, children: tr("记忆 (Memory)") }),
 		    /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("p", { style: S.intro, children: tr("L0~L3 分层蒸馏记忆：浏览被记住的内容，控制记忆模式开关。") }),
-		    /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(LlmCostNotice, { channel: llmChannel }),
+		    /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(LlmCostNotice, { channel: llmChannel }, noticeNonce),
 		    /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("div", { style: { marginBottom: 12 }, children: /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(
 		      GuideRestartButton,
 		      {
 		        ns: "prime-memory",
 		        onOpen: () => {
+		          resetLlmNotice();
+		          setNoticeNonce((n) => n + 1);
 		          setGuideOpen(true);
 		        }
 		      }

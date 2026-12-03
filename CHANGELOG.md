@@ -1,3 +1,16 @@
+## 0.29.12 (2026-12-03)
+
+**设置页首屏「记忆蒸馏使用 LLM 能力」卡片改版：三页可翻 + 末页中性 + 可联动插件清单，消失条件收敛为「仅点我已知晓」。**
+
+- **改版动因（用户裁定）**：旧版是一张常驻红色长卡，同时塞了费用事实、本地端点建议、宿主通道告警三段不同性质的信息——红边把「推荐」也染成了「故障」，用户既读不完也分不清哪条是真告警。
+- **三页结构（`client/src/LlmNotice.tsx`）**：①费用事实 ②本地端点建议 ③可联动插件。页脚前后翻页 + 页码点，页码如实显示（`第 n / 3 步`）。
+- **判定语义四值档位落到配色**：红边只留给费用与端点两页（真会影响钱包/隐私），末页「可联动插件」是锦上添花的推荐，改用中性色（`--dsh-mem-text-3`）——无据不当异常，推荐更不该冒充告警。
+- **消失条件唯一**：只有点「我已知晓」才消失（`dsh.llm-notice.prime-memory.hidden.v1` 持久化），不做自动收起、不做定时淡出。`panel.tsx` 的「重新查看引导」调 `resetLlmNotice()` 并换 `key` 重挂，把首屏与引导一起放回来。
+- **关联插件勾连（只展示不执行）**：列出代码里**真有接口**的三家并写明角色——`dsh-reference-session-collector`（本仓 npm 依赖，缺失时蒸馏/召回静默为空）、`dsh-brief-sidebar`（消费本仓 `projection/{recall,slots}`）、`dsh-spirit`（本仓只读消费其人格词表）。每行给包名 + 一键复制 + 指向 DRSC 横幅指引。
+- **为什么不代装**：桌面版 profile 由 Electron 应用独占管理，插件代改 profile `package.json`（并发重写/BOM）有历史事故，故只给文案与复制按钮，安装动作交回用户。
+- **i18n**：新增 11 键，`scripts/i18n-extract.mjs` → `i18n-merge.mjs` 落 en/ru/pt 三语 + `keys.json`（保持原码点排序），`tests/i18n.test.ts` 通过（1456 键，无缺失）。
+- **门禁**：`npm run typecheck` 干净；`npm run lint` 0 error；`npx vitest run` 全绿；`npm run build` 产出 `dist/client.js` 与装入 profile 的副本同哈希（V6a）。
+
 ## 0.29.11 (2026-12-03)
 
 **修复 #58：`metadata.tags` 写入路径死锁 ——「wing 补标完成后，Room 条目永久不再产生」。**
