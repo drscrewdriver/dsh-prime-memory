@@ -1,3 +1,24 @@
+## 0.29.11 (2026-12-03)
+
+**修复 #58：`metadata.tags` 写入路径死锁 ——「wing 补标完成后，Room 条目永久不再产生」。**
+
+- **根因 A（`src/pipeline/relabel.ts`，tags 段被 wing 队列绑死）**：`needWingIds` 只收 `metadata.hall` 为空的记录，而 LLM 段总闸是 `if (wingEnabled.length === 0 || needWingIds.length === 0) return stats;`，tags 又只跑在本轮**刚补上 wing** 的记录池（`taggedPool`）上。于是「库内所有记录都已有 hall」这一**正常终态**成为 tags 的死亡条件：wing 回填把空补满后，tags 再也长不出来（报告者实测 345 条库中 `metadata.tags` 非空 = 0）。
+- **修法 A（队列解耦 + 门控降到 band 级）**：
+  - 机械巡检段新增**平行**队列 `needTagIds`（判据 `hall` 非空字符串且 `tags` 为空/缺失），不再依附 wing 队列；
+  - 总闸改为 `if (wingEnabled.length === 0) return stats;` + `if (needWingIds.length === 0 && needTagIds.length === 0) return stats;`——`hall.enabled` 仍是唯一「能不能花 LLM」开关，但**队列空不再一票否决整段**；
+  - wing 段改为 `needWingIds.length > 0` 时才补水/执行；`taggedPool: MemoryRecord[]` 降级为 `wingTaggedIds: string[]`（写回成功处 push id），保住「新补 wing 的记录顺带打 tags」的既有语义；
+  - tags 段独立取数：`tagIds = [...new Set([...wingTaggedIds, ...needTagIds])].slice(0, TAG_CAP=40)`，`getByIds` 顺序不可依赖故用 `Map` 按 `tagIds` 重排；进度 `total` 由错用的 `batch.length` 改为 `tagBatch.length`。
+- **根因 B（`src/pipeline/ruminate.ts`，孤儿预标记只挂 finalize）**：`annotateOrphanCandidates` 原先只内联在 `finalize()`（有 pending 切片的全量路径）；而日常 `pendingQueue` 长期为空，`start()` 第 197 行走 `doLightRefresh()`，永不进入 `finalize` → annotate 永不执行 → `roomCandidates` 恒空 → `memory_room_review action=next` 恒空（报告者「日志中从未出现 `孤儿候选预标记:`」）。
+- **修法 B**：把那段提成私有方法 `annotateOrphans(stage)`（带 stage 的 info 日志 + 吞错 warn），`finalize()` 与 `doLightRefresh()` 两条收尾路径**各调一次**（后者在 relabel 段之后、`projectMd` 之前）。**不加节流**：`selectPendingOrphans` 无孤儿时返回空数组、`written=0` 时零 LLM；有孤儿时每轮 ≤40 条本就是有界排空，额外定时器只会引入新的「什么时候该跑」判定（正是本 issue 的反面教训）。
+- **旧断言改写（摘缺陷，非回归）**：`tests/relabel.test.ts` 首例原写 `stats.tagged === 1`（注释「tags 只打在成功补上 wing 的记录池上」），那是把缺陷锁成了契约；修后 `r1`（已有合法 wing、无 tags）也进 tags 池，改为 2 并补断言 `r1.metadata.tags` 落库。
+- **新增测试（均验证过改前红/改后绿）**：
+  - `tests/relabel.test.ts`「全部记录已有 wing 但无 tags → tags 仍产出」：三条记录 wing 合法且无 tags，`wingLabeler` 桩断言**未被调用**、`stats.tagged === 3`、每条 `metadata.tags` 非空；
+  - `tests/relabel.test.ts`「已有 tags 的记录不重复进 tags 池」：`tagger` 桩只允许被调 1 次，既有 `tags: ['old']` 不被覆盖；
+  - `tests/ruminate.test.ts`「轻量刷新也做孤儿预标记」：`vi.mock('../src/room-review.js')` 打桩 `annotateOrphanCandidates`，走 `start()` 无 pending 分支，断言调用恰好 1 次、`limit=40`、日志含 `孤儿候选预标记(轻量刷新)`，且 `done === total`（不新增 step）；
+  - `tests/ruminate.test.ts`「轻量刷新的孤儿预标记失败只 warn，反刍仍跑到 done」：annotate 注入 reject，断言 `phase==='done'` 且 warn 含 `孤儿候选预标记失败(轻量刷新,忽略)`（与 finalize 同一纪律）。
+- **门禁**：`npm run typecheck` 干净；`npm run lint` 0 error（4 条既有 `no-explicit-any` warning，均在本版未触碰的文件）；`npx vitest run` **249 文件通过 / 1 skipped，2600 tests 通过 / 2 skipped**（本 head 改前基线实测 2596 例，+4 为本版新增）；`git diff` 仅上述 4 个源/测试文件 + 本 CHANGELOG + 3 处版本号，无 `dist/` 产物。
+- **真机复验**：见 `checklist.md` 的 Manual 段（发版后在 desktop profile 上按序执行；关键断言是「再跑一次走轻量刷新时日志出现 `孤儿候选预标记(轻量刷新):`」与 tags 计数由 0 变正）。
+
 ## 0.29.8 (2026-11-29)
 
 **修复 #54：`openai-codex` 蒸馏路由报 `Unsupported parameter: temperature`。**

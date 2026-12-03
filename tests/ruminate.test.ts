@@ -13,9 +13,20 @@ import { join } from 'node:path';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { emptyPending, pendingPathFor, savePending } from '../src/store/pending.js';
 import { RuminateController } from '../src/pipeline/ruminate.js';
+import { annotateOrphanCandidates } from '../src/room-review.js';
 import type { MemoryConfig } from '../src/config.js';
 import type { LiveSettingsHandle } from '../src/settings.js';
 import type { MemoryLogger } from '../src/types.js';
+
+// 孤儿候选预标记(issue #58 根因 B):轻量刷新路径必须也调用它。
+// 打桩而非实跑——真实实现会做 LLM 归类,单测必须 hermetic。
+vi.mock('../src/room-review.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/room-review.js')>();
+  return {
+    ...actual,
+    annotateOrphanCandidates: vi.fn(async () => ({ selected: 0, candidates: 0, written: 0 })),
+  };
+});
 
 let dir: string;
 async function tmp(): Promise<string> {
@@ -176,6 +187,70 @@ describe('ruminate: 控制器读取 pending.json(形状契约护栏)', () => {
     expect(st.total).toBe(2);
     expect(st.done).toBeLessThanOrEqual(st.total);
     expect(st.detail).toBeNull();
+  });
+
+  it('轻量刷新也做孤儿预标记(issue #58 根因 B)', async () => {
+    const file = pendingPathFor(join(await tmp(), 'annot'));
+    await savePending(file, emptyPending(), { auto: 1, chat: 1, work: 1 });
+
+    const mocked = vi.mocked(annotateOrphanCandidates);
+    mocked.mockClear();
+
+    const logs: string[] = [];
+    const logger = {
+      info: (m: string) => logs.push(m),
+      warn: (m: string) => logs.push(m),
+      error: () => {},
+    } as unknown as MemoryLogger;
+    const runner = { enqueue: () => {}, states: {} };
+    const stores = {
+      l1: { list: () => ({ items: [], total: 0 }), invalidateRooms: () => {} },
+      scenes: {}, persona: {}, state: {},
+    };
+    const ctl = new RuminateController(
+      {} as never, cfg(), runner as never, stores as never, logger, liveHandle(), file,
+    );
+
+    const st = await ctl.start();
+
+    expect(st.phase).toBe('done');
+    // 无 pending 切片 → 走轻量刷新,该路径也必须挂上 annotate(原先只挂 finalize)
+    expect(mocked).toHaveBeenCalledTimes(1);
+    const call = mocked.mock.calls[0];
+    expect((call[2] as { l1: unknown }).l1).toBe(stores.l1);
+    expect(call[3]).toBe(40); // 每轮有界 40,与 tags 段同量级
+    expect(logs.some((l) => l.includes('孤儿候选预标记(轻量刷新)'))).toBe(true);
+    // 不新增 step:done === total(历史上踩过 done > total 的荒谬计数)
+    expect(st.done).toBe(st.total);
+  });
+
+  it('轻量刷新的孤儿预标记失败只 warn,反刍仍跑到 done', async () => {
+    const file = pendingPathFor(join(await tmp(), 'annot-fail'));
+    await savePending(file, emptyPending(), { auto: 1, chat: 1, work: 1 });
+
+    const mocked = vi.mocked(annotateOrphanCandidates);
+    mocked.mockClear();
+    mocked.mockRejectedValueOnce(new Error('boom'));
+
+    const warns: string[] = [];
+    const logger = {
+      info: () => {},
+      warn: (m: string) => warns.push(m),
+      error: () => {},
+    } as unknown as MemoryLogger;
+    const stores = {
+      l1: { list: () => ({ items: [], total: 0 }), invalidateRooms: () => {} },
+      scenes: {}, persona: {}, state: {},
+    };
+    const ctl = new RuminateController(
+      {} as never, cfg(), { enqueue: () => {}, states: {} } as never, stores as never, logger, liveHandle(), file,
+    );
+
+    const st = await ctl.start();
+
+    // 反刍不因标注失败而失败(与 finalize 路径同一条纪律)
+    expect(st.phase).toBe('done');
+    expect(warns.some((w) => w.includes('孤儿候选预标记失败(轻量刷新,忽略)'))).toBe(true);
   });
 
   it('pending.json 缺失时走轻量刷新(ENOENT 属正常路径)', async () => {

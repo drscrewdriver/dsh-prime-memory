@@ -28,6 +28,8 @@ import { yieldLoop } from '../util/yield.js';
 const MECH_CAP = 800;
 /** LLM 重标定批上限(本次最多处理多少条待重标记录)。 */
 const LLM_CAP = 60;
+/** 涌现标签(tags)单轮上限(与孤儿子段同量级)。 */
+const TAG_CAP = 40;
 
 export interface RelabelStats {
   /** 巡检记录总数。 */
@@ -101,6 +103,10 @@ export async function relabelPass(
   const total = await backend.size();
   const needWingIds: string[] = [];
   const needWingSeen = new Set<string>();
+  // 独立于 wing 队列的 tags 队列(issue #58 根因 A):「已有 hall 但无 tags」是正常终态,
+  // 一旦 wing 回填把空补满,若 tags 仍挂在 wing 队列上就永久停摆。两者必须平行采集。
+  const needTagIds: string[] = [];
+  const needTagSeen = new Set<string>();
   let scanned = 0;
   let offset = 0;
   let mechWrites = 0;
@@ -157,6 +163,17 @@ export async function relabelPass(
           needWingIds.push(r.id);
         }
       }
+
+      // tags 队列:wing 已合法但尚未产出涌现标签的记录。
+      // 与 wing 队列**平行**采集——不能挂在「本轮刚补上 wing」上,否则库内 wing 补齐后终生空转。
+      const tagsNow = meta.tags;
+      const hasTags = Array.isArray(tagsNow) && tagsNow.length > 0;
+      if (typeof after === 'string' && after !== '' && !hasTags) {
+        if (!needTagSeen.has(r.id)) {
+          needTagSeen.add(r.id);
+          needTagIds.push(r.id);
+        }
+      }
     }
     scanned += page.length;
     offset += PAGE;
@@ -165,77 +182,92 @@ export async function relabelPass(
   }
   stats.checked = scanned;
 
-  // ── LLM 重标定(有界;wing.enabled 关闭则跳过) ──
+  // ── LLM 重标定(有界;hall.enabled 关闭则跳过两段) ──
   const wingEnabled = normWingEnabled(cfg.hall?.enabled);
-  if (wingEnabled.length === 0 || needWingIds.length === 0) return stats;
+  // 总闸只看 band 级开关:两条 LLM 段共用同一个「能不能花 LLM」判定。
+  // 队列空**不再是**总闸条件——wing 队列空但 tag 队列非空时必须继续跑(issue #58 根因 A)。
+  if (wingEnabled.length === 0) return stats;
+  if (needWingIds.length === 0 && needTagIds.length === 0) return stats;
 
   // 按需补水:标注器需要 content 才能构造提示词,而巡检只取了轻量投影。
   // 只给有界批(LLM_CAP 条)按 id 精确取(主键索引),不做全量回填。
-  const batch = await backend.getByIds(needWingIds.slice(0, LLM_CAP));
-  if (batch.length === 0) return stats;
-  logger.info(
-    `[memory] 反刍重标定:未打标/待重标 ${needWingIds.length} 条,本次 LLM 处理 ${batch.length} 条(候选 ${[...wingEnabled, WING_FALLBACK].join(' / ')})`,
-  );
+  const wingBatch = needWingIds.length > 0 ? await backend.getByIds(needWingIds.slice(0, LLM_CAP)) : [];
 
-  const wingLabeler =
-    overrides.wingLabeler ??
-    ((rec: MemoryRecord) =>
-      labelWingOne(ctx, cfg, logger, rec, [...wingEnabled, WING_FALLBACK].join(' / ')));
-
-  // ── LLM wing 重标定:逐条推进,条间让位 + 墙钟预算 + 条序进度回显 ──
   const startedAt = Date.now();
   const overBudget = (): boolean => Date.now() - startedAt > timeBudgetMs;
   let doneCount = 0;
-  const taggedPool: MemoryRecord[] = [];
-  for (let i = 0; i < batch.length; i++) {
-    if (overBudget()) {
-      stats.deferred += batch.length - doneCount;
-      opts.progress?.(`重标定:时间预算(${Math.round(timeBudgetMs / 1000)}s)用尽,剩余 ${batch.length - doneCount} 条留待下次反刍`, doneCount, batch.length);
-      logger.info(`[memory] 反刍重标定:时间预算用尽,deferred ${stats.deferred} 条`);
-      return stats;
-    }
-    opts.progress?.(`重标定:LLM 补 wing 第 ${i + 1}/${batch.length} 条(已完成 ${doneCount}/${batch.length} 条)`, doneCount, batch.length, '补 Wing');
-    let wing: string | null;
-    try {
-      wing = await wingLabeler(batch[i]);
-    } catch (err) {
-      // labelWingOne 自身已兜底(不向调用方抛);能走到这里只可能是注入桩抛错。
-      // 即便如此也必须留痕——静默吞掉批次是本次「整批丢弃却无日志」的直接教训。
-      stats.llmSkipped++;
+  // 记录「本轮补上 wing 的 id」:这些记录顺带打 tags(既有语义,新记录首轮即有标签)。
+  // 只存 id 而非整条记录——tags 段要按 needTagIds ∪ wingTaggedIds 统一取数+重排。
+  const wingTaggedIds: string[] = [];
+
+  if (wingBatch.length > 0) {
+    logger.info(
+      `[memory] 反刍重标定:未打标/待重标 ${needWingIds.length} 条,本次 LLM 处理 ${wingBatch.length} 条(候选 ${[...wingEnabled, WING_FALLBACK].join(' / ')})`,
+    );
+    const wingLabeler =
+      overrides.wingLabeler ??
+      ((rec: MemoryRecord) =>
+        labelWingOne(ctx, cfg, logger, rec, [...wingEnabled, WING_FALLBACK].join(' / ')));
+
+    // ── LLM wing 重标定:逐条推进,条间让位 + 墙钟预算 + 条序进度回显 ──
+    for (let i = 0; i < wingBatch.length; i++) {
+      if (overBudget()) {
+        stats.deferred += wingBatch.length - doneCount;
+        opts.progress?.(`重标定:时间预算(${Math.round(timeBudgetMs / 1000)}s)用尽,剩余 ${wingBatch.length - doneCount} 条留待下次反刍`, doneCount, wingBatch.length);
+        logger.info(`[memory] 反刍重标定:时间预算用尽,deferred ${stats.deferred} 条`);
+        return stats;
+      }
+      opts.progress?.(`重标定:LLM 补 wing 第 ${i + 1}/${wingBatch.length} 条(已完成 ${doneCount}/${wingBatch.length} 条)`, doneCount, wingBatch.length, '补 Wing');
+      let wing: string | null;
+      try {
+        wing = await wingLabeler(wingBatch[i]);
+      } catch (err) {
+        // labelWingOne 自身已兜底(不向调用方抛);能走到这里只可能是注入桩抛错。
+        // 即便如此也必须留痕——静默吞掉批次是本次「整批丢弃却无日志」的直接教训。
+        stats.llmSkipped++;
+        doneCount++;
+        logger.warn(
+          `[memory] 重标定第 ${i + 1}/${wingBatch.length} 条标注器抛错,跳过: ${err instanceof Error ? err.message : String(err)}`,
+        );
+        continue;
+      }
+      if (wing === null) {
+        // 标注器已 warn(字段缺失/非法值/单条失败),这里只记账。
+        stats.llmSkipped++;
+        doneCount++;
+        continue;
+      }
+      // 写前重读:机械阶段可能已写过 cogHall,标注器持有旧副本——以库内最新为基线合并
+      const [fresh] = await backend.getByIds([wingBatch[i].id]);
+      const current = fresh ?? wingBatch[i];
+      const meta = { ...(current.metadata ?? {}) } as Record<string, unknown>;
+      meta.hall = wing;
+      try {
+        await backend.patchMetadata(current.id, meta);
+        stats.wingLabeled++;
+        wingTaggedIds.push(current.id);
+      } catch {
+        stats.llmSkipped++;
+      }
       doneCount++;
-      logger.warn(
-        `[memory] 重标定第 ${i + 1}/${batch.length} 条标注器抛错,跳过: ${err instanceof Error ? err.message : String(err)}`,
-      );
-      continue;
+      await yieldLoop();
     }
-    if (wing === null) {
-      // 标注器已 warn(字段缺失/非法值/单条失败),这里只记账。
-      stats.llmSkipped++;
-      doneCount++;
-      continue;
-    }
-    // 写前重读:机械阶段可能已写过 cogHall,标注器持有旧副本——以库内最新为基线合并
-    const [fresh] = await backend.getByIds([batch[i].id]);
-    const current = fresh ?? batch[i];
-    const meta = { ...(current.metadata ?? {}) } as Record<string, unknown>;
-    meta.hall = wing;
-    try {
-      await backend.patchMetadata(current.id, meta);
-      stats.wingLabeled++;
-      taggedPool.push(current);
-    } catch {
-      stats.llmSkipped++;
-    }
-    doneCount++;
-    await yieldLoop();
   }
 
-  // ── 涌现标签(tags,Room 前身):同批有界 40 条,同样逐条 + 预算 + 进度 ──
-  const tagBatch = taggedPool.slice(0, 40);
+  // ── 涌现标签(tags,Room 前身):独立取数 + 有界 40 条,同样逐条 + 预算 + 进度 ──
+  // 池 = 本轮补上 wing 的 ∪ 有 hall 无 tags 的(long tail 排空的主力)。
+  // getByIds 不保证顺序(SQLite IN 主键批查),故按 tagIds 重排后送给标注器,进度才可读、可复现。
+  const tagIds = [...new Set([...wingTaggedIds, ...needTagIds])].slice(0, TAG_CAP);
+  const tagById = new Map(
+    (tagIds.length > 0 ? await backend.getByIds(tagIds) : []).map((rec) => [rec.id, rec] as const),
+  );
+  const tagBatch = tagIds
+    .map((id) => tagById.get(id))
+    .filter((rec): rec is MemoryRecord => rec !== undefined);
   const tagger = overrides.tagger ?? ((rec: MemoryRecord) => tagOne(ctx, cfg, logger, rec));
   for (let i = 0; i < tagBatch.length; i++) {
     if (overBudget()) break;
-    opts.progress?.(`重标定:提炼涌现标签 第 ${i + 1}/${tagBatch.length} 条`, doneCount, batch.length, '提炼标签');
+    opts.progress?.(`重标定:提炼涌现标签 第 ${i + 1}/${tagBatch.length} 条`, i, tagBatch.length, '提炼标签');
     let rawTags: string[] | null;
     try {
       rawTags = await tagger(tagBatch[i]);
