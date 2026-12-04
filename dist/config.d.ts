@@ -11,7 +11,7 @@ export interface VolatileRef<T> {
     get(): T;
 }
 import type { LayerRouteKey, MemoryLiveSettings, StaticFallbackEntry } from './contract.js';
-import type { ExtractMode, ScopeMode } from './types.js';
+import type { ExtractMode, ScopeMode, WorkspaceIdentityMode } from './types.js';
 import type { WorkspaceRoute } from './workspace-route.js';
 /**
  * 蒸馏思考档位全词汇表(唯一事实源):'' = 自动(模型默认档 → high),
@@ -28,6 +28,11 @@ export interface MemoryConfig {
      *  与 `family` **正交**——前者问"这是什么内容",后者问"它该在多大范围内可见"(ADR-0008 条 1)。
      *  默认 `global` 保证既有部署零漂移:检索侧"是否带工作区标识"即开关,不带即不过滤。 */
     scope: ScopeMode;
+    /** issue #52 工作区身份轴:`cwd`(默认,workspace_id=目录路径,与 0.29.13 逐字一致)或
+     *  `git-common`(同一 git 仓库的主 checkout 与全部 worktree 共享 work 记忆归属;
+     *  chat 记忆照旧跨项目)。解析失败一律回落 cwd,造不出第三种键。
+     *  切换前先看 `memory_migrate_workspace_identity` 的 dry-run 映射表(读侧另有双键兼容)。 */
+    workspaceIdentity: WorkspaceIdentityMode;
     capture: {
         enabled: boolean;
         /** 助手消息是否剥离代码块(减少嵌入噪声)。 */

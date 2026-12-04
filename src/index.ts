@@ -77,6 +77,8 @@ import { registerRecallProjection } from './projection/recall.js';
 import { DrscClient } from './clients/drsc.js';
 import { readWebServerOrigin } from './clients/web-server-origin.js';
 import type { MemoryLogger } from './types.js';
+import { normWorkspaceIdentity } from './types.js';
+import { legacyWorkspaceKeysFor } from './workspace.js';
 import { errDetail, withFileLog } from './util/filelog.js';
 import { buildRouteChain, resolveModelRoute, invalidateEffortCache } from './llm.js';
 import { effectiveCfg } from './pipeline/runner.js';
@@ -454,6 +456,12 @@ export async function apply(ctx: Context, config: MemoryConfig): Promise<void> {
     // 后台记忆后端:初始化完成后填充(worker 隔离,失败则进程内)
     backend: undefined as MemoryBackend | undefined,
   };
+  // issue #52 读侧双键:仅身份轴为 git-common 时装配 legacy 别名解析器——
+  // cwd 档不接线 = 结构性单键路径(零漂移由构造保证,不靠运行时判断)。
+  // 解析器抛错时 store 侧自行退化为单键(scopeAliases 内 try/catch)。
+  if (normWorkspaceIdentity(config.workspaceIdentity) === 'git-common') {
+    stores.l1.setScopeAliasResolver((want) => legacyWorkspaceKeysFor(db.listDistinctWorkspaceIds(), want));
+  }
   // 惰性缝接线:provider 在检索时才解引用(l1 已就绪);声明序上的"先声明后赋值"
   // 只影响装配期,而装配期不会有检索在飞(启动未完就没有 agent 回合)。
   laneEmbedQuery = (q) => stores.l1.embedText(q);

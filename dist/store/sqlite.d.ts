@@ -304,6 +304,30 @@ export declare class MemoryDb {
         workspaceId: string;
     }>): number;
     /**
+     * 既有 `workspace_id` 去重全集(排空)。issue #52 读侧双键与迁移映射的数据源：
+     * distinct 键数量级是「项目数」(几十)，每键一次 LRU 缓存的纯文件解析，成本可忽。
+     */
+    listDistinctWorkspaceIds(): string[];
+    /** 按归属分组计数(迁移 dry-run 的「旧键→条数」映射表面)。失败返空对象。 */
+    countL1ByWorkspace(): Record<string, number>;
+    /** 按**旧键精确等值**取记录 id(分页;迁移写入用)。注意与 listL1 的可见范围过滤不同——这里要的是旧键名下的全部行。 */
+    listL1IdsByWorkspace(workspaceId: string, limit: number, offset?: number): string[];
+    /** 读 `PRAGMA user_version`(spec §存量迁移:迁移前快照登记项)。失败返 0。 */
+    getUserVersion(): number;
+    /**
+     * 工作区身份键迁移落库(issue #52 task_8)：改 `workspace_id` 并把旧值留到
+     * `metadata_json.migrated_from`。单事务批写——checklist「中途失败可回滚」
+     * 选**事务**路线(与 `setL1WorkspaceIds` 同款:一批一个 `withTransaction`,
+     * 抛错整轮回退)。**刻意不碰 `updated_time`**(快照哈希/衰减/排序三约束，
+     * 见 `setL1WorkspaceIds` 注释)；`l1_fts` 同列跟改(检索读的是 FTS 行那列)。
+     * 幂等：行已是目标键且带 migrated_from 时不重复写。
+     */
+    migrateL1WorkspaceIds(items: ReadonlyArray<{
+        id: string;
+        workspaceId: string;
+        migratedFrom: string;
+    }>): number;
+    /**
      * 改一条记录的文件身份名（N1）。三态返回，**不碰 `updated_time`**：它在快照哈希
      * 字段表里、又是衰减与排序的输入——改名不是“内容变了”，不该顺带把这条记成刚更新过
      * （与 `setL1WorkspaceIds` 同一个理由）。`name=''` 是合法值（= 没名字，部分索引不约束空串）。
@@ -528,6 +552,8 @@ export declare class MemoryDb {
         /** 孤儿记忆筛选(true = 只列没有 Room 的记录;与 tag 互斥,tag 优先)。 */
         untagged?: boolean;
         workspaceId?: string;
+        /** issue #52 读侧双键:与 workspaceId 同仓的 legacy cwd 键集(缺省 = 单键原路)。 */
+        workspaceAliases?: readonly string[];
         /**
          * 退场(软删)筛查:三态。
          * - 省略(undefined):不过滤,活跃+已退场都列(快照导出/重建需要全量;面板「全部」同此);
@@ -595,14 +621,25 @@ export declare class MemoryDb {
         counts: Record<string, number>;
         unlabeled: number;
     };
-    /** FTS5 BM25 检索(family / workspaceId 缺省不过滤)。失败返回空数组(调用方降级)。 */
-    searchL1Fts(query: string, limit: number, family?: string, workspaceId?: string): L1SearchHit[];
+    /** 双键(IN 列表)版 FTS 语句缓存(key=`族标志:占位数`)；仅在 aliases 非空时使用。 */
+    private stmtL1FtsMultiCache;
+    /**
+     * issue #52 读侧双键的 SQL 分支:`workspace_id IN (新键, legacy…)`。
+     * SELECT 列集与 `stmtL1FtsSearch*` 逐字同构(两路行形状必须一致,否则出口映射飘)。
+     * 单键路径不走这里——零漂移由调用点的 `extra.length === 0` 分支构造性保证。
+     */
+    private runL1FtsScopeMulti;
+    /** FTS5 BM25 检索(family / workspaceId 缺省不过滤)。失败返回空数组(调用方降级)。
+     * `aliases`(issue #52 读侧双键):与 workspaceId 同仓的 legacy cwd 键集;缺省/空 =
+     * 走原单键语句，既有路径逐字零漂移。 */
+    searchL1Fts(query: string, limit: number, family?: string, workspaceId?: string, aliases?: readonly string[]): L1SearchHit[];
     /**
      * vec0 余弦 KNN 检索(score = 1 - cosine distance)。失败返回空数组。
      * family / workspaceId 过滤走**过度召回 + 回查过滤**(vec0 无法 WHERE)。
      * 放大倍数对两条轴**相乘**:两轴各自丢弃行,单独放大任一条都不够。
+     * `aliases`:issue #52 读侧双键,回查判据交给 `isScopeVisible` 第四参。
      */
-    searchL1Vector(embedding: Float32Array, topK: number, family?: string, workspaceId?: string): L1SearchHit[];
+    searchL1Vector(embedding: Float32Array, topK: number, family?: string, workspaceId?: string, aliases?: readonly string[]): L1SearchHit[];
     /** 批量 upsert L0 消息(元数据 + FTS;embeddings 与 records 等长,可省略)。 */
     upsertL0Batch(records: L0MessageRecord[], embeddings?: Array<Float32Array | undefined>): boolean;
     /** 记录一次蒸馏调用成本(委托 cost-ledger;语义见 CostLedger.insertCostCall)。 */

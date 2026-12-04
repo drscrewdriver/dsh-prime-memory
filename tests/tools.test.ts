@@ -165,14 +165,18 @@ describe('memory tools', () => {
     // §C 的 memory_conflicts 则是反过来的一次:`memory_resolve_conflict` 的描述里
     // 早就写着"待裁决对可用 memory_conflicts 查看",而那个工具**一直不存在** ——
     // 模型照着描述调用只会拿到"工具不存在"。本次补上读出口,故在此登记。
+    //
+    // issue #52 登记 `memory_migrate_workspace_identity`(mutate 组):身份轴切换后的
+    // 存量键迁移入口——缺省干跑零写,apply 吃 memoryMutate 高权限门,与 memory_write
+    // 同组同规;sealAllOptional 部署面(toolMutate=false)不含它,常驻≤8 口径不变。
     expect(h.registered.map((t) => t.name).sort()).toEqual([
-      'conversation_search', 'memory_conflicts', 'memory_conflicts_rejected', 'memory_expand_graph_node', 'memory_read_scene', 'memory_receipts', 'memory_resolve_conflict', 'memory_room_admin', 'memory_room_review', 'memory_ruminate', 'memory_search', 'memory_search_graph', 'memory_write',
+      'conversation_search', 'memory_conflicts', 'memory_conflicts_rejected', 'memory_expand_graph_node', 'memory_migrate_workspace_identity', 'memory_read_scene', 'memory_receipts', 'memory_resolve_conflict', 'memory_room_admin', 'memory_room_review', 'memory_ruminate', 'memory_search', 'memory_search_graph', 'memory_write',
     ]);
     // 默认面**不含**:旧写四件 + 反刍 cancel/status(legacy 组)、
     // memory_reproject + memory_migrate_relation(graphAdmin 组)。
     expect(h.registered.map((t) => t.name)).not.toContain('memory_add');
     expect(h.registered.map((t) => t.name)).not.toContain('memory_reproject');
-    expect(h.registered.filter((t) => t.name.startsWith('memory_'))).toHaveLength(12);
+    expect(h.registered.filter((t) => t.name.startsWith('memory_'))).toHaveLength(13);
     // 部署口径(checklist「常驻 ≤ 8」):五组按线上 cordis.patch.yml 封印时,
     // 常驻 memory_* = 核心读 3(search/read_scene/receipts)+ graph 读 2 + 槽位 3 = 8。
     const hd = harness({ sealAllOptional: true });

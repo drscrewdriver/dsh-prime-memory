@@ -339,6 +339,16 @@ export interface MemoryStats {
         l2MinNewMemories: number;
         l3Interval: number;
     };
+    /** issue #52 工作区身份解析观测面(回落计数进面板;旧版客户端未读不影响)。 */
+    workspaceIdentity?: {
+        mode: 'cwd' | 'git-common';
+        lookups: number;
+        git: number;
+        cwd: number;
+        none: number;
+        throws: number;
+        cacheHits: number;
+    };
 }
 /** 成本看板时间粒度(趋势图 + 统计口径共用)。 */
 export type Granularity = 'day' | 'week' | 'month';

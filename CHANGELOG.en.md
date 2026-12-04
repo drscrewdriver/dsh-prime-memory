@@ -1,3 +1,14 @@
+## 0.30.0 (2026-12-04)
+
+**Workspace identity layering (#52): the main checkout of a git repository and all of its worktrees now share work memory; different repositories stay invisible to each other; default behaviour is byte-identical to 0.29.13.**
+
+- **New config axis** `workspaceIdentity: 'cwd' | 'git-common'` (default `'cwd'` = zero drift). Schema uses `Schema.string()` with consumer-side `normWorkspaceIdentity` (schemastery unions throw on invalid values; ADR-0008 rule 4, same precedent as `scope`).
+- **Resolver kernel** (`src/repo-identity.ts`): pure synchronous file reads — `.git` directory → itself; `.git` file → `gitdir:` pointer → `commondir` (layout fallback when absent). Submodules do **not** merge into the parent repo; every failure falls back to the cwd key. No subprocess, never throws, ≤256-entry LRU per cwd; fallback counters surface in the stats panel instead of scattered logs.
+- **Layered identity (L1/L2/L3)**: current directory (`workingDirectory.get(session)` first, `header.cwd` fallback — and a session with no `header.cwd` is treated as "no directory = no isolation", never bucketed into the host's `defaultDirectory` launch dir); repository identity = git main root as the work-memory grouping key; branch/worktree as a soft label only.
+- **Legacy data, not silently split**: read-side dual keys (search / dedup candidates / browse all match "new key + same-repo legacy cwd keys"), so pre-migration records stay recallable; plus a new `memory_migrate_workspace_identity` tool (mutate group) — dry-run by default (old→new→count mapping + `PRAGMA user_version` snapshot), `apply="true"` gated behind `memoryMutate`, per-row `metadata_json.migrated_from` trail, transactional rollback, `updated_time` deliberately untouched.
+- **Host compatibility**: unchanged `engines.dsh` range; the `workingDirectory` service (only since 0.2.1-alpha.2) is always read via `ctx.get()` with a `typeof === 'function'` probe — never injected, so 0.1.x hosts load the plugin as before.
+- **Gates**: typecheck (3 configs) clean; lint 0 new errors; full `vitest run` green; `npm pack` artifacts source-consistent (V6a).
+
 ## 0.29.12 (2026-12-03)
 
 **Settings first screen: the "memory distillation uses LLM" card becomes three paged cards — page 3 is neutral, and it lists the plugins that actually connect to this one. It only disappears on "Got it".**

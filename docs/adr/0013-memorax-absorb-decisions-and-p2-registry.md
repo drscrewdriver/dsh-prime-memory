@@ -34,7 +34,7 @@
 
 | 项 | 内容 | 触发条件 |
 |----|------|---------|
-| §G | workspace 身份源升级：可选 `git-remote` 指纹身份（memorax `repository/scope.ts` 的 remote→repositoryKey + 显式 fallbackReason + 受限升级状态机）；cwd 保留为默认与回退 | 实际发生同仓库多路径/worktree 导致 work 族分裂 |
+| §G | workspace 身份源升级：~~可选 `git-remote` 指纹身份~~ → **`git-common-dir` 轴已落地**（v0.30.0 / issue #52：`src/repo-identity.ts` 纯文件读主仓根，主 checkout 与全部 worktree 同键；配置 `workspaceIdentity='git-common'` 显式启用，默认 `cwd` 零漂移；读侧双键 + `memory_migrate_workspace_identity` 迁移）。**`git-remote` 指纹保留为 P2**：触发条件改为「同仓多机/多克隆需跨机器归并身份，或 common-dir 拼写漂移实测发生」——原触发条件（实际发生同仓库多路径/worktree 导致 work 族分裂）已被 #52 满足并由 git-common-dir 方案承接，remote 方案仅在需要网络级同一性时才重提 | ~~实际发生同仓库多路径/worktree 导致 work 族分裂~~（已满足，见左） |
 | §H | `origin: user-stated` 信任维度：显式记忆禁止蒸馏静默 update/merge，必须走冻结/裁决 | 出现真实误合并用户显式指令的案例 |
 | §I | Repo Memory 第三记忆面（git commit facets → work 族证据；`.repo_memory` bundle；adaptive 更新策略） | work 族记忆被证实缺仓库侧证据支撑 |
 | §J | 检索门控本地实验（每轮注入 vs 强阈值/cadence 混合） | §F 落地后 bench 能量化 token 节省 vs 召回损失 |

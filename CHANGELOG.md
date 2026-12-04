@@ -1,3 +1,19 @@
+## 0.30.0 (2026-12-04)
+
+**工作区身份分层（#52）：同一 git 仓库的主 checkout 与全部 worktree 共享 work 记忆，不同仓库仍互不可见；默认行为零漂移。**
+
+- **背景（issue #52）**：`workspace_id` 一直按 cwd 取键。git worktree 把同一仓库劈成多个目录路径时，work 族记忆随目录分裂——主仓写的记忆在 worktree 会话里召不回（反向同）。宿主自己的 `client-ui-forge` 就是拿 `--git-common-dir` 判仓的，插件侧补齐同一口径。
+- **三层身份（`src/workspace.ts` 头注 + `src/repo-identity.ts`）**：L1 当前目录（`workingDirectory.get(session)` 优先、回落 `header.cwd`，两者都空=不隔离）；L2 仓库身份（git 主仓根，**work 记忆的分组键**）；L3 分支/worktree 只作软标签不做围栏。chat 记忆照旧跨项目全局共享。
+- **解析内核（`src/repo-identity.ts`）**：纯文件读拿 common dir——`.git` 目录→自身；`.git` 文件→读 `gitdir:`（相对该文件所在目录解析）→读 `commondir`（缺省按布局回推，`.git/worktrees/*` 同解）；子模块（gitdir 落在 `.git/modules/`）**不**并父仓；非法指针/已删目录回落 cwd。全程同步、不抛、零子进程（ADR-0009 不破例：不起 git 进程）；按 cwd 做 ≤256 项 LRU，同目录不重复读盘；回落计数进 stats 面板不发散日志。
+- **配置（`src/config.ts`）**：新增 `workspaceIdentity: 'cwd' | 'git-common'`，默认 `cwd`。用 `Schema.string()`+消费侧 `normWorkspaceIdentity` 而非 union（schemastery 对 union 非法值抛错，违反 ADR-0008 条 4，同 `scope` 段先例）。**默认档即使传了 ctx 也不碰 `workingDirectory` 服务、不读 fs**——既有部署升级后 `workspace_id` 取值与 0.29.13 逐字一致（结构性零漂移，不靠运行时判断）。
+- **隐藏回退陷阱的防法（findings §4）**：宿主 `workingDirectory.get()` 在无投影记录时回退 `defaultDirectory`（=DSH 启动目录），照单全收会把所有无 cwd 会话静默归并进启动目录一个桶。`currentCwdOf` 以 `header.cwd` 存在为门：拿不到就当「无目录=不隔离」，绝不落宿主默认桶。
+- **repoKey 同源升级**：`resolveRepoScope` 的入参改为身份轴产出的键（tools/recall/runner 三处接线同一 `wsOpts`），worktree 与主仓同 `repoKey`，同名不同仓（`~/a/api` vs `~/b/api`）因 root 不同而分离；冲突消歧仍由既有 `repoKeyOwner` 负责。
+- **存量迁移不可静默（两条腿）**：① 读侧双键——`git-common` 模式下检索/去重候选/浏览三面同时匹配「新键 + 同仓 legacy cwd 键集」（`isScopeVisible` 加可选第四参；FTS 走动态 IN 语句，单键路径不走它）；不迁移也不丢召回。② 新工具 `memory_migrate_workspace_identity`（mutate 组，与 memory_write 同规）——缺省干跑返「旧键→新键→条数」映射表与迁移前 `PRAGMA user_version` 快照，`apply="true"` 吃 memoryMutate 高权限门才写库；旧值逐条留 `metadata_json.migrated_from`；回滚走事务（单批全退）；`updated_time` 刻意不动（快照哈希/衰减/排序三约束，同 `setL1WorkspaceIds`）；apply 后自动刷别名缓存。
+- **兼容性**：`engines.dsh` 区间不变（`>=0.1.0-rc.2 <0.3.0-0`）；0.1.x 无 `workingDirectory` 服务——一律 `ctx.get()` 宽容路径 + `typeof === 'function'` 探测，严禁进 `inject`（ADR-0008 条 4）；服务缺失/抛错/畸形形态均静默回落 `header.cwd`。
+- **不做（YAGNI）**：git-remote 指纹保留 P2（ADR-0013 §G 已据实改登记：原触发条件被 #52 满足，common-dir 已承接）；不按分支分库；不改 Room/wing 维度与 UI。
+- **测试**：新增 `tests/repo-identity.test.ts`（14 例：身份解析 9 项 + LRU/计数）、`tests/workspace-identity-compat.test.ts`（13 例：零漂移对照 + 服务三形态 + 0.1.7 无服务形态）、`tests/workspace-identity-e2e.test.ts`（5 例：主仓↔worktree 双向召回、同名不同仓隔离、chat 全局、双键召回）、`tests/workspace-identity-migrate.test.ts`（5 例：dry-run 零写、migrated_from 留痕、FTS 跟改、事务回滚、幂等重跑）；`tests/tools.test.ts` 穷举清单登记新工具。
+- **门禁**：`npm run typecheck` 三配置干净；`npm run lint` 零新增错误；`npx vitest run` 全绿；`npm run build` + `npm pack` 产物与源码同源（V6a）。
+
 ## 0.29.12 (2026-12-03)
 
 **设置页首屏「记忆蒸馏使用 LLM 能力」卡片改版：三页可翻 + 末页中性 + 可联动插件清单，消失条件收敛为「仅点我已知晓」。**

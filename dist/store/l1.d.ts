@@ -97,6 +97,20 @@ export declare class L1Store {
     private readonly graphLaneProvider?;
     /** 第 5 路(外部记忆);缺省 = 不接,该路结构性不存在(T0.6 零漂移判据)。 */
     private readonly extLaneProvider?;
+    /**
+     * issue #52 读侧双键的别名解析器:want(仓库根键) → 同仓 legacy cwd 键集。
+     * 未接线(缺省) = 别名结构性不存在,检索/候选/浏览全部走单键原路(零漂移)。
+     * 接线方(index.ts)仅在 `workspaceIdentity='git-common'` 时装配。
+     */
+    private scopeAliasResolver?;
+    /** 别名按 want 缓存;迁移落库后由 `clearScopeAliasCache` 强刷。 */
+    private scopeAliasCache;
+    /** 装配读侧双键解析器(issue #52;传 undefined 卸载 = 回到单键原路)。 */
+    setScopeAliasResolver(resolver?: (want: string) => readonly string[]): void;
+    /** 强刷别名缓存(迁移 apply 后调用:旧键集已改写完,陈旧别名必须失效)。 */
+    clearScopeAliasCache(): void;
+    /** 当前工作区键对应的 legacy 别名集(未接线/无 want → undefined = 单键原路)。 */
+    private scopeAliases;
     /** 孤儿记忆计数(没有任何 Room 的记录;rooms-get 面板「无绑定」chip 用)。 */
     untaggedL1Count(): number;
     /** 外部同步账本(ext_* 三表;面板只读面与后续 pusher/puller 的共用入口。
@@ -210,6 +224,20 @@ export declare class L1Store {
     setWorkspaceIds(items: ReadonlyArray<{
         id: string;
         workspaceId: string;
+    }>): number;
+    /** 既有归属键去重全集(读侧双键与迁移映射的数据源)。 */
+    listDistinctWorkspaceIds(): string[];
+    /** 按归属分组计数(迁移 dry-run 映射表面)。 */
+    countL1ByWorkspace(): Record<string, number>;
+    /** 按旧键等值分页取 id(迁移写入用,非可见范围过滤)。 */
+    listL1IdsByWorkspace(workspaceId: string, limit: number, offset?: number): string[];
+    /** 迁移前 `PRAGMA user_version` 快照登记。 */
+    getUserVersion(): number;
+    /** 身份键迁移落库(单事务,旧值留 metadata_json.migrated_from;不碰 updated_time)。 */
+    migrateL1WorkspaceIds(items: ReadonlyArray<{
+        id: string;
+        workspaceId: string;
+        migratedFrom: string;
     }>): number;
     /**
      * 改一条记忆的文件身份名（N1）。形状校验在调用方（`normalizeName`），唯一性由
@@ -545,6 +573,8 @@ export declare class L1Store {
         /** 孤儿记忆筛选(true = 只列没有 Room 的记录;与 tag 互斥,tag 优先)。 */
         untagged?: boolean;
         workspaceId?: string;
+        /** issue #52 读侧双键；缺省时由本方法用别名解析器自动补齐(未接线 = 单键原路)。 */
+        workspaceAliases?: readonly string[];
         /** 退场筛查:三态(`undefined` 全部 / `false` 仅活跃 / `true` 仅已退场)。 */
         retired?: boolean;
         /** 排除外源导入条目（污染隔离）；透传到 SQL 谓词，不是取回后筛。 */

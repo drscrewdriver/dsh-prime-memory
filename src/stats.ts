@@ -52,7 +52,8 @@ import type { SceneStore } from './store/scenes.js';
 import type { SessionModeStore } from './store/session-modes.js';
 import type { EmbeddingManager } from './store/embedding-source.js';
 import type { StateStore } from './store/state.js';
-import { WING_CATALOG, WING_FALLBACK, type MemoryFamily, type MemoryLogger, type MemoryMode, type MemoryRecord } from './types.js';
+import { WING_CATALOG, WING_FALLBACK, normWorkspaceIdentity, type MemoryFamily, type MemoryLogger, type MemoryMode, type MemoryRecord } from './types.js';
+import { repoIdentityStats } from './repo-identity.js';
 import { isRoomSlug } from './metadata-validators.js';
 import { InProcMemoryBackend, type MemoryBackend } from './store/memory-backend.js';
 import { isWingCorner } from './store/session-modes.js';
@@ -668,6 +669,11 @@ async function buildStats(
     pendingExtract: status?.pending() ?? 0,
     message: degraded ? 'degraded:存储不可用,记忆功能已停用' : 'running',
     thresholds: { l2MinNewMemories: cfg.l2.minNewMemories, l3Interval: cfg.l3.interval },
+    // issue #52 回落可观测面(spec 约束条 4:计数进面板,不发散日志)。
+    workspaceIdentity: {
+      mode: normWorkspaceIdentity(cfg.workspaceIdentity),
+      ...repoIdentityStats(),
+    },
   };
 }
 

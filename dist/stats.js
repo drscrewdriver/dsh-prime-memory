@@ -30,7 +30,8 @@ import { resolveConflictPair, listConflictPairs } from './conflict-service.js';
 import { sourceAnchorLabels } from './pipeline/anchors.js';
 import { readSupersedeMarker, withSupersedeMarker, isRetired } from './store/supersede.js';
 import { isSnapshotName } from './store/l1-snapshot.js';
-import { WING_CATALOG, WING_FALLBACK } from './types.js';
+import { WING_CATALOG, WING_FALLBACK, normWorkspaceIdentity } from './types.js';
+import { repoIdentityStats } from './repo-identity.js';
 import { isRoomSlug } from './metadata-validators.js';
 import { InProcMemoryBackend } from './store/memory-backend.js';
 import { isWingCorner } from './store/session-modes.js';
@@ -454,6 +455,11 @@ async function buildStats(cfg, stores, status) {
         pendingExtract: status?.pending() ?? 0,
         message: degraded ? 'degraded:存储不可用,记忆功能已停用' : 'running',
         thresholds: { l2MinNewMemories: cfg.l2.minNewMemories, l3Interval: cfg.l3.interval },
+        // issue #52 回落可观测面(spec 约束条 4:计数进面板,不发散日志)。
+        workspaceIdentity: {
+            mode: normWorkspaceIdentity(cfg.workspaceIdentity),
+            ...repoIdentityStats(),
+        },
     };
 }
 /** RPC 字符串入参上限校验:防 loopback 面畸形超长载荷

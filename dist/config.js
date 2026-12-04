@@ -196,6 +196,9 @@ export const memorySchema = Schema.object({
     // (历史上 `nullable` 崩溃整棵插件树的教训在案),故此处用 string + 消费侧 `normScope` 归一。
     // ⚠️ 既有 `family` 仍是 union,存在同款风险(传 'bogus' 会抛)——已登记 findings §17,不在本波修。
     scope: Schema.string().default('global'),
+    // issue #52 工作区身份轴:同上条 string+消费侧归一的纪律(union 对非法值抛错,
+    // 违反 ADR-0008 条 4;先例注释见上)。默认 'cwd' = 既有部署零漂移,切 'git-common' 必须显式。
+    workspaceIdentity: Schema.string().default('cwd'),
     capture: Schema.object({
         enabled: Schema.boolean().default(true),
         stripCodeBlocks: Schema.boolean().default(true),

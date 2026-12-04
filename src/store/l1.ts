@@ -121,6 +121,41 @@ export class L1Store {
   private readonly graphLaneProvider?: GraphLaneProvider;
   /** 第 5 路(外部记忆);缺省 = 不接,该路结构性不存在(T0.6 零漂移判据)。 */
   private readonly extLaneProvider?: ExtLaneProvider;
+  /**
+   * issue #52 读侧双键的别名解析器:want(仓库根键) → 同仓 legacy cwd 键集。
+   * 未接线(缺省) = 别名结构性不存在,检索/候选/浏览全部走单键原路(零漂移)。
+   * 接线方(index.ts)仅在 `workspaceIdentity='git-common'` 时装配。
+   */
+  private scopeAliasResolver?: (want: string) => readonly string[];
+  /** 别名按 want 缓存;迁移落库后由 `clearScopeAliasCache` 强刷。 */
+  private scopeAliasCache = new Map<string, readonly string[]>();
+
+  /** 装配读侧双键解析器(issue #52;传 undefined 卸载 = 回到单键原路)。 */
+  setScopeAliasResolver(resolver?: (want: string) => readonly string[]): void {
+    this.scopeAliasResolver = resolver;
+    this.scopeAliasCache.clear();
+  }
+
+  /** 强刷别名缓存(迁移 apply 后调用:旧键集已改写完,陈旧别名必须失效)。 */
+  clearScopeAliasCache(): void {
+    this.scopeAliasCache.clear();
+  }
+
+  /** 当前工作区键对应的 legacy 别名集(未接线/无 want → undefined = 单键原路)。 */
+  private scopeAliases(want: string | undefined): readonly string[] | undefined {
+    if (want === undefined || want === '' || this.scopeAliasResolver === undefined) return undefined;
+    const hit = this.scopeAliasCache.get(want);
+    if (hit !== undefined) return hit.length > 0 ? hit : undefined;
+    let list: readonly string[];
+    try {
+      const raw = this.scopeAliasResolver(want);
+      list = Array.isArray(raw) ? raw.filter((a) => typeof a === 'string' && a !== '' && a !== want).slice(0, 32) : [];
+    } catch {
+      list = []; // 解析器抛 = 退化为单键过滤,绝不让双键拖垮召回
+    }
+    this.scopeAliasCache.set(want, list);
+    return list.length > 0 ? list : undefined;
+  }
   /** 孤儿记忆计数(没有任何 Room 的记录;rooms-get 面板「无绑定」chip 用)。 */
   untaggedL1Count(): number {
     return this.db.untaggedL1Count();
@@ -337,6 +372,36 @@ export class L1Store {
    */
   setWorkspaceIds(items: ReadonlyArray<{ id: string; workspaceId: string }>): number {
     return this.db.setL1WorkspaceIds(items);
+  }
+
+  // ── issue #52 身份键迁移门面(实现在 store/sqlite.ts,约束注释也在那里) ──
+
+  /** 既有归属键去重全集(读侧双键与迁移映射的数据源)。 */
+  listDistinctWorkspaceIds(): string[] {
+    return this.db.listDistinctWorkspaceIds();
+  }
+
+  /** 按归属分组计数(迁移 dry-run 映射表面)。 */
+  countL1ByWorkspace(): Record<string, number> {
+    return this.db.countL1ByWorkspace();
+  }
+
+  /** 按旧键等值分页取 id(迁移写入用,非可见范围过滤)。 */
+  listL1IdsByWorkspace(workspaceId: string, limit: number, offset?: number): string[] {
+    return this.db.listL1IdsByWorkspace(workspaceId, limit, offset);
+  }
+
+  /** 迁移前 `PRAGMA user_version` 快照登记。 */
+  getUserVersion(): number {
+    return this.db.getUserVersion();
+  }
+
+  /** 身份键迁移落库(单事务,旧值留 metadata_json.migrated_from;不碰 updated_time)。 */
+  migrateL1WorkspaceIds(items: ReadonlyArray<{ id: string; workspaceId: string; migratedFrom: string }>): number {
+    const n = this.db.migrateL1WorkspaceIds(items);
+    // 写完即刷别名缓存:旧键已改新键,陈旧别名继续命中会让双键兼容面错位。
+    if (n > 0) this.scopeAliasCache.clear();
+    return n;
   }
 
   /**
@@ -972,37 +1037,39 @@ export class L1Store {
 
     const candidateK = limit * CANDIDATE_MULTIPLIER;
     const threshold = opts?.scoreThreshold ?? 0;
+    // issue #52 读侧双键:未接线/单键时恒 undefined,下方各路与改动前逐字同参。
+    const wsAliases = this.scopeAliases(opts?.workspaceId);
 
     if (strategy === 'none') return [];
     if (strategy === 'keyword') {
-      const fts = this.db.searchL1Fts(query, candidateK, opts?.family, opts?.workspaceId);
+      const fts = this.db.searchL1Fts(query, candidateK, opts?.family, opts?.workspaceId, wsAliases);
       return this.postProcess(this.applyDecay(applyFtsThreshold(fts, threshold, limit)), opts?.type, limit);
     }
     if (strategy === 'embedding') {
       const vec = await this.helper.query(query, opts?.embeddingTimeoutMs);
       if (!vec) {
         // embedding 调用失败:降级 FTS,不阻断
-        const fts = this.db.searchL1Fts(query, candidateK, opts?.family, opts?.workspaceId);
+        const fts = this.db.searchL1Fts(query, candidateK, opts?.family, opts?.workspaceId, wsAliases);
         return this.postProcess(this.applyDecay(applyFtsThreshold(fts, threshold, limit)), opts?.type, limit);
       }
-      const vecHits = this.db.searchL1Vector(vec, candidateK, opts?.family, opts?.workspaceId);
+      const vecHits = this.db.searchL1Vector(vec, candidateK, opts?.family, opts?.workspaceId, wsAliases);
       return this.postProcess(this.applyDecay(filterScore(vecHits, threshold)), opts?.type, limit);
     }
 
     // hybrid(官方语义):多路并行 → 完整列表 RRF 融合(融合前不过滤阈值)
     // → 融合分按**实际路数**归一化:全路 rank1 命中 = 1.0,双路单列表命中 ≤ 0.5
     const [ftsList, vecRaw] = await Promise.all([
-      Promise.resolve(this.db.searchL1Fts(query, candidateK, opts?.family, opts?.workspaceId)),
+      Promise.resolve(this.db.searchL1Fts(query, candidateK, opts?.family, opts?.workspaceId, wsAliases)),
       this.helper.query(query, opts?.embeddingTimeoutMs),
     ]);
-    const vecList = vecRaw ? this.db.searchL1Vector(vecRaw, candidateK, opts?.family, opts?.workspaceId) : [];
+    const vecList = vecRaw ? this.db.searchL1Vector(vecRaw, candidateK, opts?.family, opts?.workspaceId, wsAliases) : [];
     // 第 3 路(图谱)仅在接线时**结构性存在**:未接线不占路数名额,故既有调用方
     // 仍走 2 路、得分与改动前逐位一致(见 findings.md §12.1 的路数语义)
     const lanes: Array<[RecallLane, L1Hit[]]> = [['fts', ftsList], ['vec', vecList]];
     if (this.graphLaneProvider)
       // 复用本函数已算出的查询向量 vecRaw：图谱路的向量种子与 hybrid 主路同一次嵌入结果，
       // 语义不变（同一 helper.query 的同一向量），省掉一次重复嵌入调用（实测 ~100-150ms/轮）。
-      lanes.push(['graph', await this.graphLane(query, candidateK, opts?.family, opts?.workspaceId, vecRaw)]);
+      lanes.push(['graph', await this.graphLane(query, candidateK, opts?.family, opts?.workspaceId, vecRaw, wsAliases)]);
     // 第 4 路(时效)在衰减开启时**结构性存在**;关掉衰减 = 该路不存在
     if (this.decayHalfLifeDays > 0) lanes.push(['recency', this.recencyLane([...ftsList, ...vecList])]);
     // 第 5 路(外部记忆,T0.6):接线即**恒占名额**(含全挂时的空列表)——分母不随
@@ -1085,6 +1152,7 @@ export class L1Store {
     family?: MemoryFamily,
     workspaceId?: string,
     vecHint?: Float32Array,
+    aliases?: readonly string[],
   ): Promise<L1Hit[]> {
     const provider = this.graphLaneProvider;
     if (!provider) return [];
@@ -1106,7 +1174,7 @@ export class L1Store {
       if (family !== undefined && r.family !== family) continue;
       // §E:与族隔离**同一层**再过滤一次。图谱节点自身没有 scope——归属由**来源记录**
       // 决定(节点是 L1 的派生投影,它不该有独立于来源的可见范围)。
-      if (workspaceId !== undefined && !isScopeVisible(r.scope, r.workspaceId, workspaceId)) continue;
+      if (workspaceId !== undefined && !isScopeVisible(r.scope, r.workspaceId, workspaceId, aliases)) continue;
       out.push({
         id: r.id,
         content: r.content,
@@ -1174,6 +1242,8 @@ export class L1Store {
     /** 孤儿记忆筛选(true = 只列没有 Room 的记录;与 tag 互斥,tag 优先)。 */
     untagged?: boolean;
     workspaceId?: string;
+    /** issue #52 读侧双键；缺省时由本方法用别名解析器自动补齐(未接线 = 单键原路)。 */
+    workspaceAliases?: readonly string[];
     /** 退场筛查:三态(`undefined` 全部 / `false` 仅活跃 / `true` 仅已退场)。 */
     retired?: boolean;
     /** 排除外源导入条目（污染隔离）；透传到 SQL 谓词，不是取回后筛。 */
@@ -1181,6 +1251,11 @@ export class L1Store {
     limit: number;
     offset: number;
   }): { items: MemoryRecord[]; total: number } {
+    // issue #52 双键:浏览面与检索面同一别名集(面板看到的与模型召回的要一致)。
+    if (opts.workspaceId !== undefined && opts.workspaceAliases === undefined) {
+      const aliases = this.scopeAliases(opts.workspaceId);
+      if (aliases !== undefined) return this.db.listL1({ ...opts, workspaceAliases: aliases });
+    }
     return this.db.listL1(opts);
   }
 
@@ -1257,19 +1332,21 @@ export class L1Store {
     // 治理哨兵(治理 W0 T0.2):标记去重候选路径;治理权重误入即抛(dev/test)。
     return markDedupPath(async () => {
     if (this.db.countL1() === 0) return [];
+    // issue #52 读侧双键同样适用于候选池:迁移前写的 legacy 键记录得能继续参与去重判决。
+    const wsAliases = this.scopeAliases(workspaceId);
     const caps = this.db.getCapabilities();
     if (caps.vectorSearch && this.helper.vectorReady()) {
       try {
         const vec = opts?.queryVector ?? (await this.helper.query(query));
         if (vec) {
-          const hits = this.db.searchL1Vector(vec, limit, family, workspaceId);
+          const hits = this.db.searchL1Vector(vec, limit, family, workspaceId, wsAliases);
           if (hits.length > 0) return this.db.getL1ByIds(hits.map((h) => h.id));
         }
       } catch (err) {
         this.logger?.warn(`[memory] 向量候选召回失败,降级 FTS: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
-    const fts = this.db.searchL1Fts(query, limit * 2, family, workspaceId);
+    const fts = this.db.searchL1Fts(query, limit * 2, family, workspaceId, wsAliases);
     return this.db.getL1ByIds(fts.map((h) => h.id));
     });
   }

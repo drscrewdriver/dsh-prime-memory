@@ -158,6 +158,8 @@ export function registerRecall(ctx, cfg, stores, logger, live, modes, dataDir,
 usage) {
     /** 召回去重存储(同会话已注入的记忆不再重复注入;写穿持久化,重启不丢)。 */
     const dedupe = new RecallDedupeStore(dataDir, logger);
+    // issue #52 工作区身份分层:与 tools 侧同源注入,默认 'cwd' 档零漂移(理由见 tools/index.ts 同注释)。
+    const wsOpts = { ctx, identity: cfg.workspaceIdentity };
     /** 记忆占用流水(账本迁移写穿;重启后历史会话账目由此复生)。 */
     const occupancyStore = new OccupancyStore(dataDir, logger);
     /** 每 agent 召回统计(工具指南门控读 lastHits;悬浮卡信息区读全量计数)。 */
@@ -364,7 +366,7 @@ usage) {
                     family: mode === 'auto' ? undefined : mode,
                     // §E 可见范围:自动召回是"最没人在看"的一条路径——它静默地往模型上下文里
                     // 注入记忆。若这里漏了隔离,跨工作区泄漏会发生在每一次对话里而不留痕迹。
-                    workspaceId: scopeFilterOf(cfg.scope, { agent: payload.agent }),
+                    workspaceId: scopeFilterOf(cfg.scope, { agent: payload.agent }, wsOpts),
                     // 嵌入内层钳制:给 FTS 降级留出总预算内的时间(远程限 HTTP fetch;本地经 worker 代理 race 放弃)
                     embeddingTimeoutMs: RECALL_EMBED_CAP_MS,
                 }), cfg.recall.timeoutMs);
@@ -409,7 +411,7 @@ usage) {
                 // 挂在域软门禁**之后**(组合语义:既有调用点不动);默认关,关闭时不进本分支,
                 // 召回路径逐字现状(I-10);读不到归属的记录乘 1(fail-open)。
                 if (cfg.recall.scopeFence?.enabled === true && scoped.length > 1) {
-                    const currentRepoKey = resolveRepoScope(workspaceIdOf({ agent: payload.agent })).repoKey;
+                    const currentRepoKey = resolveRepoScope(workspaceIdOf({ agent: payload.agent }, wsOpts)).repoKey;
                     const recordsById = new Map(stores.l1.getByIds(scoped.map((h) => h.id)).map((r) => [r.id, r]));
                     scoped = applyGovernanceWeights(scoped, recordsById, {
                         enabled: true,

@@ -12,7 +12,10 @@
  * 用户说"记得 X" → memory_add;说"忘了/删除该记忆" → memory_delete。
  */
 import { createHash } from 'node:crypto';
+import * as path from 'node:path';
 import { defineTool } from '@deepseek-ai/dsh-tools';
+import { resolveDataDir } from '../config.js';
+import { migrateWorkspaceIdentity } from '../pipeline/workspace-identity-migrate.js';
 import { DOWNGRADE_TARGET, familyOf, isKnownType, typeEnumSep } from '../memory-types.js';
 import { graphFeatureOn } from '../graph/gate.js';
 import { drscRoleOf } from '../clients/drsc.js';
@@ -60,6 +63,10 @@ roomRegistry,
 graphWrite) {
     if (!cfg.tools)
         return { reg: () => { } };
+    // issue #52 工作区身份分层:所有 workspaceIdOf/scopeFilterOf 调用点统一注入。
+    // 默认 'cwd' 档在 workspace.ts 内不碰服务不读 fs,既有输出逐字零漂移;
+    // 'git-common' 档才走仓库根归并+服务优先(实现与理由见 workspace.ts 头注)。
+    const wsOpts = { ctx, identity: cfg.workspaceIdentity };
     // ── 工具分组封印(v0.21.0):sealable 组的注册经 reg() 登记,按 live 开关动态
     // 注册/反注册。封印 = 从模型工具列表消失(反注册),不是执行期拒绝;开关经
     // 设置页 volatile 热更(loader/volatile-update)即时生效,无需重启。
@@ -252,13 +259,13 @@ graphWrite) {
                 family: family ?? undefined,
                 // §E 可见范围:`cfg.scope` 非 workspace 时恒为 undefined(= 不过滤)，
                 // 零漂移由 `scopeFilterOf` 一处收口保证，不靠各调用点各自判断。
-                workspaceId: scopeFilterOf(cfg.scope, exec),
+                workspaceId: scopeFilterOf(cfg.scope, exec, wsOpts),
             });
             // ── 治理权重(ADR-0015 T1.10b):工具出口与召回出口同一函数、同一 cfg 门;
             // 软减权重排(score 不改写),默认关时逐字现状。
             let items = hits;
             if (cfg.recall.scopeFence?.enabled === true && hits.length > 1) {
-                const currentRepoKey = resolveRepoScope(workspaceIdOf({ agent: exec.agent })).repoKey;
+                const currentRepoKey = resolveRepoScope(workspaceIdOf({ agent: exec.agent }, wsOpts)).repoKey;
                 const recordsById = new Map(stores.l1.getByIds(hits.map((h) => h.id)).map((r) => [r.id, r]));
                 items = applyGovernanceWeights(hits, recordsById, {
                     enabled: true,
@@ -509,6 +516,68 @@ graphWrite) {
             return { notice: `非法 action:${action}(允许 list/register/merge/rename/retire)。` };
         },
     })));
+    // ── memory_migrate_workspace_identity(issue #52 task_8:存量身份键迁移,默认 dry-run) ──
+    // 旧值留 metadata_json.migrated_from;回滚走事务(单批全退);读侧双键已保召回,
+    // 本命令只把兼容期收敛掉——不跑也不会静默分裂(spec §存量迁移)。
+    reg('mutate', () => ctx.tools.register(defineTool({
+        name: 'memory_migrate_workspace_identity',
+        description: '把历史按目录写入的 workspace_id 键迁移到 git 仓库根键(配合配置 workspaceIdentity="git-common" 使用)。' +
+            '缺省只干跑:返「旧键 → 新键 → 条数」映射表、迁移前 user_version 快照与保持原样的键清单;' +
+            'apply="true" 才写库(高权限;单事务批写,旧值留存于 metadata_json.migrated_from,中途失败整批回退)。',
+        parameters: {
+            apply: { type: 'string', description: '缺省 "false"(干跑,零写入);"true" 才实际写库(需高权限模式开启)' },
+        },
+        output: {
+            schema: {
+                type: 'object',
+                properties: {
+                    notice: { type: 'string', description: '迁移报告(映射摘要/备份提示)' },
+                    mappings: {
+                        type: 'array',
+                        items: {
+                            type: 'object',
+                            properties: {
+                                from: { type: 'string', description: '旧键(legacy cwd)' },
+                                to: { type: 'string', description: '新键(git 仓库根)' },
+                                count: { type: 'number', description: '旧键名下条数' },
+                            },
+                            additionalProperties: false,
+                        },
+                    },
+                    migrated: { type: 'number', description: '实写条数(干跑恒 0)' },
+                },
+                additionalProperties: false,
+            },
+            render: (_args, value) => [{ type: 'text', text: value.notice ?? JSON.stringify(value) }],
+        },
+        execute: async (args) => {
+            const apply = String(args.apply ?? 'false').toLowerCase() === 'true';
+            if (apply && !live.get().memoryMutate)
+                return { notice: MUTATE_OFF_NOTICE, mappings: [], migrated: 0 };
+            try {
+                const report = await migrateWorkspaceIdentity({
+                    l1: stores.l1,
+                    apply,
+                    dbPath: path.join(resolveDataDir(cfg), 'memory.db'),
+                    logger,
+                });
+                const lines = report.mappings.slice(0, 20).map((m) => `- ${m.from} → ${m.to}(${m.count} 条)`);
+                const notice = `${report.dryRun ? '[干跑]' : '[已落库]'}映射 ${report.mappings.length} 组(覆盖 ${report.toMigrate} 条)` +
+                    `，保持原样 ${report.unmapped.length} 键${report.dryRun ? '' : `，实写 ${report.migrated} 条`}。` +
+                    `迁移前 user_version=${report.userVersion}，库文件 ${report.dbPath}——建议先备份再 apply。` +
+                    (report.mappings.length > 0 ? `\n${lines.join('\n')}${report.mappings.length > 20 ? `\n…共 ${report.mappings.length} 组` : ''}` : '') +
+                    (report.dryRun && report.mappings.length > 0 ? '\n确认无误后以 apply="true" 重跑。' : '');
+                return {
+                    notice,
+                    mappings: report.mappings.slice(0, 50),
+                    migrated: report.migrated,
+                };
+            }
+            catch (err) {
+                return { notice: `迁移失败: ${err instanceof Error ? err.message : String(err)}`, mappings: [], migrated: 0 };
+            }
+        },
+    })));
     // ── conversation_search: L0 原始对话 ──
     ctx.tools.register(defineTool({
         name: 'conversation_search',
@@ -743,7 +812,7 @@ graphWrite) {
             if (!content)
                 return { notice: 'content 为空,未写入' };
             const scene = typeof args.scene === 'string' && args.scene.trim() ? args.scene.trim().slice(0, 120) : '__manual__';
-            const record = buildRecord(args, scene, Date.now(), workspaceIdOf(exec));
+            const record = buildRecord(args, scene, Date.now(), workspaceIdOf(exec, wsOpts));
             applyManualRedaction(record, cfg, logger);
             await stores.l1.appendNew([record]);
             // 新增的投射落盘由 `appendNew` 里的 store 钩子承接（写删对称，这里不双写）。
@@ -808,7 +877,7 @@ graphWrite) {
                     }
                     seenExt.add(extKey);
                 }
-                const record = buildRecord(item, scene, now, workspaceIdOf(exec), sourceId);
+                const record = buildRecord(item, scene, now, workspaceIdOf(exec, wsOpts), sourceId);
                 applyManualRedaction(record, cfg, logger);
                 records.push(record);
             });
@@ -842,7 +911,7 @@ graphWrite) {
                     return { deleted: 0, ids: [], notice: 'query 与 ids 均为空,未删除' };
                 const hits = await stores.l1.search(query, limit, {
                     family: family && family !== null ? family : undefined,
-                    workspaceId: scopeFilterOf(cfg.scope, exec),
+                    workspaceId: scopeFilterOf(cfg.scope, exec, wsOpts),
                 });
                 ids = hits.map((h) => h.id);
             }
@@ -1942,7 +2011,7 @@ graphWrite) {
             return listConflictPairs({ l1: stores.l1, conflictFreezeEnabled: live.get().conflictFreeze === true, decayHalfLifeDays: cfg.recall?.decayHalfLifeDays, feedback: stores.feedback }, 
             // T0.9:项目 A 冻结的对不在项目 B 展示(scope=global 时 scopeFilterOf 恒返
             // undefined = 不过滤,既有部署零漂移;判据单源在 workspace.ts)。
-            { limit: typeof args.limit === 'number' ? args.limit : undefined, workspaceId: scopeFilterOf(cfg.scope, exec) });
+            { limit: typeof args.limit === 'number' ? args.limit : undefined, workspaceId: scopeFilterOf(cfg.scope, exec, wsOpts) });
         },
     })));
     // ── memory_conflicts_rejected: §C 丢弃留痕的读出口 ──
@@ -2053,7 +2122,7 @@ graphWrite) {
                 return { ...empty, notice: '需要 pair_id:待裁决对没有"全部裁决"这种用法。' };
             return resolveConflictPair(
             // T0.9:裁决侧与展示侧同一判据——展示过滤了而裁决不过滤等于门禁白装。
-            { l1: stores.l1, conflictFreezeEnabled: live.get().conflictFreeze === true, workspaceId: scopeFilterOf(cfg.scope, exec) }, pairId, outcome);
+            { l1: stores.l1, conflictFreezeEnabled: live.get().conflictFreeze === true, workspaceId: scopeFilterOf(cfg.scope, exec, wsOpts) }, pairId, outcome);
         },
     })));
     applyToolSeals();

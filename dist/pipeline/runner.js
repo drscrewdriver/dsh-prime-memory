@@ -930,7 +930,8 @@ export class MemoryRunner {
             // §E 写入侧工作区:后台蒸馏手上只有 sessionId(没有 exec),经
             // `ctx.get('agents')` 宽容解析——与 §A 的多级父链解析同一招。
             // 拿不到 → undefined → 归属回落 global(pipeline 侧 `resolveRecordScope` 兜底)。
-            sessionWorkspaceIdOf(this.ctx, sessionId), anchorMap, 
+            // issue #52:身份轴经 opts 同源注入(默认 'cwd' 逐字原路,git-common 才归并仓库根)。
+            sessionWorkspaceIdOf(this.ctx, sessionId, { ctx: this.ctx, identity: cfg.workspaceIdentity }), anchorMap, 
             // 派生数据跟着搬（P0-d）：不搬等于每次合并把这条记忆的使用史与人工标注清零。
             // 两个 sidecar 都是后装上的（`stores.usage` 在装配段才填），故在调用时点现取。
             (oldId, newId) => {

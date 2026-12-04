@@ -347,6 +347,16 @@ export interface MemoryStats {
   message: string;
   /** 实际生效的阈值(概览进度分母用,避免 UI 硬编码与部署配置脱节)。 */
   thresholds: { l2MinNewMemories: number; l3Interval: number };
+  /** issue #52 工作区身份解析观测面(回落计数进面板;旧版客户端未读不影响)。 */
+  workspaceIdentity?: {
+    mode: 'cwd' | 'git-common';
+    lookups: number;
+    git: number;
+    cwd: number;
+    none: number;
+    throws: number;
+    cacheHits: number;
+  };
 }
 
 // ── 成本看板(token-cost 端点) ──
