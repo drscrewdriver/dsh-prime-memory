@@ -35,9 +35,10 @@ describe('defaultViewFor（方案3：大图默认 ego）', () => {
     expect(defaultViewFor(0)).toBe('full');
     expect(defaultViewFor(399)).toBe('full');
   });
-  it('阈值含等号方向：400→ego、1500（服务端全图上限）→ego', () => {
+  it('阈值含等号方向：400→ego、500（服务端打样上限）→ego', () => {
     expect(defaultViewFor(400)).toBe('ego');
-    expect(defaultViewFor(1500)).toBe('ego');
+    expect(defaultViewFor(500)).toBe('ego');
+    expect(defaultViewFor(1500)).toBe('ego'); // 旧上限尺寸（防回归：即便服务端多给也得落 ego）
   });
 });
 
@@ -50,8 +51,9 @@ describe('edgeLabelMode（方案4：三档减法）', () => {
     expect(edgeLabelMode(221)).toBe('causal');
     expect(edgeLabelMode(1000)).toBe('causal');
   });
-  it('超限全不标：1001→none、3000（服务端边数上限）→none', () => {
+  it('超限全不标：1001→none、1200（服务端边上限）→none', () => {
     expect(edgeLabelMode(1001)).toBe('none');
+    expect(edgeLabelMode(1200)).toBe('none');
     expect(edgeLabelMode(3000)).toBe('none');
   });
 });

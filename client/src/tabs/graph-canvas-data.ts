@@ -72,9 +72,30 @@ export function allowForceDrag(nodeCount: number): boolean {
 }
 
 /**
+ * 2D 力导全图请求上限（服务端 `graph-preview` 的 `fullNodeCap`）：服务端默认 1500 是
+ * **静态渲染口径**（3D 记忆海用它刚好），而力导首帧是 animation:false 下的同步阻塞计算，
+ * 1500 节点即秒级冻结——按「可动画规模」取（与 EGO_SUBGRAPH_CAP 同量级留余量）。
+ * 与服务端 GRAPH_PREVIEW_2D_NODES 同值；3D 侧不传此参，继续拿默认 1500。
+ */
+export const FULL_FORCE_NODE_CAP = 500;
+/** 2D 力导全图边上限（与服务端 GRAPH_PREVIEW_2D_EDGES 同值）。 */
+export const FULL_FORCE_EDGE_CAP = 1200;
+
+/** 节点标签 LOD 阈值：全图态只给度数 ≥ 此值的星点写名（hub 优先可见）。 */
+export const FULL_LABEL_MIN_DEGREE = 6;
+
+/**
+ * 方案6（打样叠加）：节点标签 LOD——ego 态全标（≤400 可承受），全图态只标高度数 hub。
+ * 低度星点隐名后仍靠 hover 气泡读全名（tips 不走本判据），读感不丢但每帧 fillText 数量降一个量级。
+ */
+export function shouldLabelNode(degree: number, isEgo: boolean): boolean {
+  return isEgo || degree >= FULL_LABEL_MIN_DEGREE;
+}
+
+/**
  * 2D 图的 ego 子集（纯函数）：从 root 沿无向边 BFS ≤hops 跳，只留可达节点与两端都入选的边。
  *
- * 为什么在客户端算而不是再发一次请求：full 块已在手（≤1500 节点），千级邻域扫描
+ * 为什么在客户端算而不是再发一次请求：full 块已在手（2D 侧请求上限 500 节点），百级邻域扫描
  * 零成本；且与当前画布元素集天然同源——服务端 ego 端点吃全图，可能包含被截断
  * 预算排除的节点，两套判据对不齐会出现“子图里有根却没有邻居”。
  * 确定性：同输入同输出（BFS 发现序 + 邻接表按边入参序），无 Math.random。

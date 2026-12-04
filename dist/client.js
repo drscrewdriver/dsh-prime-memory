@@ -36004,7 +36004,7 @@ var __create = Object.create;
 		  "· 新起名 {p1} 条": "· {p1} newly named",
 		  "· 新文件 {p1} 个未入库（导入须走写入内核）": "· {p1} new files not ingested (import must go through the write kernel)",
 		  "· 疑似冲突": "· possible conflict ",
-		  "· 已达绘制上限,只画前 {p1} 个节点": "· draw limit reached, only the first {p1} nodes drawn",
+		  "· 已达绘制上限,核心实体打样仅画 {p1} 个(点搜索或单击星点看邻域细节)": "· draw limit reached; sampled to the {p1} most significant core entities (search or click a star point to see neighborhood detail)",
 		  "· 已达子图上限,另有 {p1} 个连通节点未画": "· subgraph limit reached, {p1} more connected nodes not drawn",
 		  "· 已固定": "· pinned",
 		  "· 已停用": "· disabled",
@@ -37467,7 +37467,7 @@ var __create = Object.create;
 		  "· 新起名 {p1} 条": "· {p1} recém-nomeadas",
 		  "· 新文件 {p1} 个未入库（导入须走写入内核）": "· {p1} arquivos novos não ingeridos (a importação passa pelo kernel de escrita)",
 		  "· 疑似冲突": "· possível conflito ",
-		  "· 已达绘制上限,只画前 {p1} 个节点": "· limite de desenho atingido; apenas os primeiros {p1} nós são desenhados",
+		  "· 已达绘制上限,核心实体打样仅画 {p1} 个(点搜索或单击星点看邻域细节)": "· limite de desenho atingido; amostra das {p1} entidades centrais mais relevantes (busque ou clique numa estrela para ver a vizinhança)",
 		  "· 已达子图上限,另有 {p1} 个连通节点未画": "· limite de subgrafo atingido; {p1} nós conectados não desenhados",
 		  "· 已固定": "· fixado",
 		  "· 已停用": "· desativado",
@@ -38930,7 +38930,7 @@ var __create = Object.create;
 		  "· 新起名 {p1} 条": "· новых имён: {p1}",
 		  "· 新文件 {p1} 个未入库（导入须走写入内核）": "· {p1} новых файлов не в хранилище (импорт только через ядро записи)",
 		  "· 疑似冲突": "· возможный конфликт ",
-		  "· 已达绘制上限,只画前 {p1} 个节点": "· достигнут предел отрисовки, нарисованы только первые {p1} узлов",
+		  "· 已达绘制上限,核心实体打样仅画 {p1} 个(点搜索或单击星点看邻域细节)": "· достигнут предел отрисовки; выборка из {p1} ключевых сущностей по значимости (поиск или клик по звёздной точке покажет окрестность)",
 		  "· 已达子图上限,另有 {p1} 个连通节点未画": "· достигнут предел подграфа, ещё {p1} связных узлов не нарисовано",
 		  "· 已固定": "· закреплено",
 		  "· 已停用": "· отключено",
@@ -48379,6 +48379,12 @@ var __create = Object.create;
 		function allowForceDrag(nodeCount) {
 		  return nodeCount <= FORCE_DRAG_NODE_MAX;
 		}
+		var FULL_FORCE_NODE_CAP = 500;
+		var FULL_FORCE_EDGE_CAP = 1200;
+		var FULL_LABEL_MIN_DEGREE = 6;
+		function shouldLabelNode(degree, isEgo) {
+		  return isEgo || degree >= FULL_LABEL_MIN_DEGREE;
+		}
 		function egoSubgraph2(full, rootId, hops = EGO_SUBGRAPH_HOPS, cap = EGO_SUBGRAPH_CAP) {
 		  const byId = new Map(full.nodes.map((n) => [n.id, n]));
 		  const root = byId.get(rootId);
@@ -48571,6 +48577,7 @@ var __create = Object.create;
 		    const labelMode = edgeLabelMode(full.edges.length);
 		    const arrows = showArrows(full.nodes.length);
 		    const forceDrag = allowForceDrag(full.nodes.length);
+		    const isEgo = fit === "view";
 		    const isSeed = (d) => emphasisRef.current !== void 0 && d.id === emphasisRef.current;
 		    const data = toGraphData(full, width, height);
 		    const graph = new import_g6.Graph({
@@ -48588,7 +48595,10 @@ var __create = Object.create;
 		          fillOpacity: 0.9,
 		          stroke: (d) => isSeed(d) ? strongColor : "transparent",
 		          lineWidth: (d) => isSeed(d) ? 2.5 : 0,
-		          labelText: (d) => clipByWidth(String(d.data?.name ?? "")),
+		          labelText: (d) => (
+		            // 节点标签 LOD：全图态只给高度数 hub 写名（低度星点隐名，hover 气泡仍读得出全名）。
+		            shouldLabelNode(Number(d.data?.degree ?? 0), isEgo) ? clipByWidth(String(d.data?.name ?? "")) : ""
+		          ),
 		          labelFill: textColor,
 		          labelFontSize: 10,
 		          labelFontWeight: (d) => isSeed(d) ? "bold" : "normal",
@@ -48775,7 +48785,7 @@ var __create = Object.create;
 		  const loadBoard = (0, import_react29.useCallback)(() => {
 		    setLoading(true);
 		    setError(null);
-		    call2({ mode: "full" }).then((v) => {
+		    call2({ mode: "full", fullNodeCap: FULL_FORCE_NODE_CAP, fullEdgeCap: FULL_FORCE_EDGE_CAP }).then((v) => {
 		      setBoard(v);
 		      if (!userViewTouched.current && (v.full?.nodes.length ?? 0) > 0 && defaultViewFor(v.full?.nodes.length ?? 0) === "ego") {
 		        setView("ego");
@@ -48959,7 +48969,7 @@ var __create = Object.create;
 		        " ",
 		        tr("· 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域"),
 		        " ",
-		        fullBlock.truncated ? tr("· 已达绘制上限,只画前 {p1} 个节点", { p1: fullBlock.nodes.length }) : "",
+		        fullBlock.truncated ? tr("· 已达绘制上限,核心实体打样仅画 {p1} 个(点搜索或单击星点看邻域细节)", { p1: fullBlock.nodes.length }) : "",
 		        " ",
 		        allowForceDrag(fullBlock.nodes.length) ? "" : tr("· 大图已简化绘制(无箭头/边标签)")
 		      ] })

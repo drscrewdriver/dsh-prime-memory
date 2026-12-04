@@ -10,6 +10,8 @@
  *
  * 未超限时**全选**,且输出顺序与入参一致(即 `loadGraph` 行序)——与既有
  * `buildFullView` 的截断语义逐位对齐,老消费方不受影响。
+ * 注（2026-12-05）：对齐的是**形状与序**；`buildFullView` 触顶时改走纯重要性 Top-K（无新鲜层），
+ * 本函数故意保留三层配额——记忆库视图的“我刚记的东西一定看得见”不适用星图打样的取舍。
  */
 import { GRAPH_PREVIEW_CAUSAL_WEIGHT, GRAPH_PREVIEW_FULL_EDGES, GRAPH_PREVIEW_FULL_NODES } from './types.js';
 import { GRAPH_CAUSAL_RELATIONS, isGraphNodeVisible } from './constraints.js';

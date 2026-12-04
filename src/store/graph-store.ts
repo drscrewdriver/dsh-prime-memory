@@ -949,14 +949,23 @@ export class GraphStore {
    * 不是 undefined 占位——消费方 `'full' in res` 与 JSON 形状双判据都干净)。
    * `agingOf`/`sourceOf` 仅在 mode==='full' 时生效(星图亮度与出处通道):本层不认识 L1,
    * 由端点层查来源记录后注入判据(nodeId → aging | null / 场景名 | null)。
+   * `fullCaps` 同为 full 块专用:请求侧上限(2D 力导 500/1200)递到 buildFullView,
+   * 缺省一律沿用 GRAPH_PREVIEW_FULL_*——端点层已钳过范围,本层不重复裁决。
    */
-  buildPreview(seedId?: string, mode?: 'full', agingOf?: (id: string) => number | null, sourceOf?: (id: string) => string | null, hallOf?: (id: string) => string | null): GraphPreviewResult & { full?: ReturnType<typeof buildFullView> } {
+  buildPreview(
+    seedId?: string,
+    mode?: 'full',
+    agingOf?: (id: string) => number | null,
+    sourceOf?: (id: string) => string | null,
+    hallOf?: (id: string) => string | null,
+    fullCaps?: { nodeCap?: number; edgeCap?: number },
+  ): GraphPreviewResult & { full?: ReturnType<typeof buildFullView> } {
     const zero = { seeds: [], stats: { nodes: 0, edges: 0, causalEdges: 0, pendingJobs: 0, jobsTotal: 0 } };
     if (!this.db) return mode === 'full' ? { ...zero, full: { nodes: [], edges: [], truncated: false } } : zero;
     const { nodes, edges } = this.loadGraph();
     const { pendingJobs, jobsTotal, deadJobs } = this.jobCounts();
     const r = buildGraphPreview(nodes, edges, { seedId, pendingJobs, jobsTotal, deadJobs, missing: this.countMissing() });
-    if (mode === 'full') return { ...r, full: buildFullView(nodes, edges, { agingOf, sourceOf, hallOf }) };
+    if (mode === 'full') return { ...r, full: buildFullView(nodes, edges, { agingOf, sourceOf, hallOf, ...fullCaps }) };
     return r;
   }
 

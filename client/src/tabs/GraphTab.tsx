@@ -27,7 +27,7 @@ import { fmtTime, tagClass, typeLabel } from '../format.js';
 import { EGO_HOPS_MAX, canGrow, clipName, egoSubgraph, groupNeighbors, type RawNeighbor } from './graph-ego-subgraph.js';
 import { GRAPH_FEATURE_LABEL, GRAPH_TOOL_LABEL, graphEnableHint } from '../copy.js';
 import { GraphCanvas } from './GraphCanvas.js';
-import { allowForceDrag, defaultViewFor, type GraphFull } from './graph-canvas-data.js';
+import { allowForceDrag, defaultViewFor, FULL_FORCE_EDGE_CAP, FULL_FORCE_NODE_CAP, type GraphFull } from './graph-canvas-data.js';
 
 /** 绘制态:全图 / 邻域子图（同一画布组件，只差数据与取景）。 */
 type GraphView = 'full' | 'ego';
@@ -81,7 +81,8 @@ export function GraphTab(props: { rpc: RpcFn }) {
   const loadBoard = useCallback(() => {
     setLoading(true);
     setError(null);
-    call({ mode: 'full' })
+    // 打样上限：2D 力导只请求自己承受得住的规模（服务端默认 1500 是静态渲染口径，3D 记忆海继续用它）。
+    call({ mode: 'full', fullNodeCap: FULL_FORCE_NODE_CAP, fullEdgeCap: FULL_FORCE_EDGE_CAP })
       .then((v) => {
         setBoard(v);
         // 方案3：首载大图默认落 ego（seed=服务端种子榜榜首，egoSeed=null 即取榜首）
@@ -278,7 +279,7 @@ export function GraphTab(props: { rpc: RpcFn }) {
           <div style={{ ...S.muted, marginTop: 4 }}>
             {tr("拖动空白平移 · 滚轮缩放")} {' '}
             {allowForceDrag(fullBlock.nodes.length) ? tr("· 拖节点可钉住") : tr("· 大图拖拽仅临时移位(钉位请用邻域视图)")} {' '}
-            {tr("· 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域")} {fullBlock.truncated ? tr("· 已达绘制上限,只画前 {p1} 个节点", { p1: fullBlock.nodes.length }) : ''}{' '}
+            {tr("· 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域")} {fullBlock.truncated ? tr("· 已达绘制上限,核心实体打样仅画 {p1} 个(点搜索或单击星点看邻域细节)", { p1: fullBlock.nodes.length }) : ''}{' '}
             {allowForceDrag(fullBlock.nodes.length) ? '' : tr("· 大图已简化绘制(无箭头/边标签)")}
           </div>
         </div>

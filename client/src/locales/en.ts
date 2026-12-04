@@ -68,7 +68,7 @@ export const en: Record<string, string> = {
   "· 新起名 {p1} 条": "· {p1} newly named",
   "· 新文件 {p1} 个未入库（导入须走写入内核）": "· {p1} new files not ingested (import must go through the write kernel)",
   "· 疑似冲突": "· possible conflict ",
-  "· 已达绘制上限,只画前 {p1} 个节点": "· draw limit reached, only the first {p1} nodes drawn",
+  "· 已达绘制上限,核心实体打样仅画 {p1} 个(点搜索或单击星点看邻域细节)": "· draw limit reached; sampled to the {p1} most significant core entities (search or click a star point to see neighborhood detail)",
   "· 已达子图上限,另有 {p1} 个连通节点未画": "· subgraph limit reached, {p1} more connected nodes not drawn",
   "· 已固定": "· pinned",
   "· 已停用": "· disabled",

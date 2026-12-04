@@ -13,7 +13,7 @@
 import { describe, expect, it } from 'vitest';
 import { DatabaseSync } from 'node:sqlite';
 import { buildFullView, buildGraphPreview, degreeMaps } from '../src/graph/preview.js';
-import { GRAPH_PREVIEW_CAUSAL_WEIGHT } from '../src/graph/types.js';
+import { GRAPH_PREVIEW_CAUSAL_WEIGHT, GRAPH_PREVIEW_FULL_EDGES, GRAPH_PREVIEW_FULL_NODES, GRAPH_PREVIEW_2D_EDGES, GRAPH_PREVIEW_2D_NODES } from '../src/graph/types.js';
 import type { GraphEdge, GraphNode } from '../src/graph/types.js';
 import { GraphStore } from '../src/store/graph-store.js';
 
@@ -219,6 +219,83 @@ describe('buildFullView —— 全图星图轻量块', () => {
       hallOf: () => 'finance',
     });
     expect(Object.keys(all.nodes[0]).sort()).toEqual(['aging', 'hall', 'id', 'name', 'source', 'type']);
+  });
+});
+
+describe('buildFullView —— 触顶代表性打样（Top-K，非行序砍尾）', () => {
+  it('小 cap 打样：高度数枢纽与次高者入选，孤立点/低度叶被剔；悬挂边不画', () => {
+    // score: hub=3, mid=2, leaf*/m*=1, newcomer=0（孤立）
+    const nodes = [
+      node('leaf1'), node('leaf2'), node('leaf3'), node('hub'),
+      node('m1'), node('m2'), node('mid'), node('newcomer'),
+    ];
+    const edges = [
+      edge('hub', 'leaf1'), edge('hub', 'leaf2'), edge('hub', 'leaf3'),
+      edge('mid', 'm1'), edge('mid', 'm2'),
+    ];
+    const v = buildFullView(nodes, edges, { nodeCap: 3, edgeCap: 50 });
+    const ids = v.nodes.map((n) => n.id);
+    expect(ids).toContain('hub');
+    expect(ids).toContain('mid');
+    expect(ids).not.toContain('newcomer'); // score 0 垫底，永不占打样名额
+    expect(ids).toEqual(['leaf1', 'hub', 'mid']); // 入样集={hub,mid,leaf1}，输出按入参行序
+    expect(v.truncated).toBe(true);
+    // 端点之一被剔的悬挂边不画（mid-m1/mid-m2 随 m1/m2 退场）
+    expect(v.edges).toEqual([{ from: 'hub', to: 'leaf1', relation: '依赖', causal: false }]);
+  });
+
+  it('打样上限与静态上限分档：2D 取 500/1200，3D/记忆库沿用 1500/3000', () => {
+    // 两套口径必须分离：力导首帧为同步计算（500），静态投影无此约束（1500）。
+    expect(GRAPH_PREVIEW_2D_NODES).toBe(500);
+    expect(GRAPH_PREVIEW_2D_EDGES).toBe(1200);
+    expect(GRAPH_PREVIEW_FULL_NODES).toBe(1500);
+    expect(GRAPH_PREVIEW_FULL_EDGES).toBe(3000);
+  });
+
+  it('2D caps：601 节点（1 枢纽 + 600 叶）传 500/1200 → 恰好 500 且含枢纽、序不变', () => {
+    const leaves = Array.from({ length: 600 }, (_, i) => node(`L${String(i).padStart(3, '0')}`));
+    const hub = node('hub');
+    const edges = leaves.map((l) => edge('hub', l.id));
+    // 入参故意逆序（叶从 L599 到 L000，枢纽置末），同时验证“只改选谁不改顺序”
+    const nodes = [...[...leaves].reverse(), hub];
+    const v = buildFullView(nodes, edges, { nodeCap: GRAPH_PREVIEW_2D_NODES, edgeCap: GRAPH_PREVIEW_2D_EDGES });
+    expect(v.nodes.length).toBe(GRAPH_PREVIEW_2D_NODES);
+    expect(v.truncated).toBe(true);
+    const ids = v.nodes.map((n) => n.id);
+    expect(ids).toContain('hub'); // 纯行序砍尾会把末位枢纽直接砍掉
+    expect(ids).toContain('L000'); // 同分组由 id 升序稳定裁决
+    expect(ids).not.toContain('L599');
+    // 输出序 === 原入参行序中被选中者的相对顺序（seed-layout 星点坐标依赖入参序）
+    expect(ids).toEqual(nodes.filter((n) => ids.includes(n.id)).map((n) => n.id));
+    // 边集只引用存活节点，且受 edgeCap 约束
+    expect(v.edges.every((e) => ids.includes(e.from) && ids.includes(e.to))).toBe(true);
+    expect(v.edges.length).toBeLessThanOrEqual(GRAPH_PREVIEW_2D_EDGES);
+  });
+
+  it('缺省 caps 仍为静态上限：1600 节点不传 caps → 不超 1500且触顶（3D 消费方不受 2D 影响）', () => {
+    const many = Array.from({ length: 1600 }, (_, i) => node(`M${String(i).padStart(4, '0')}`));
+    const v = buildFullView(many, []);
+    expect(v.nodes.length).toBe(GRAPH_PREVIEW_FULL_NODES);
+    expect(v.truncated).toBe(true);
+  });
+
+  it('确定性：同输入两次调用逐位一致（无 Math.random/Date.now 外源）', () => {
+    const nodes = [node('b'), node('a'), node('c'), node('d'), node('e')];
+    const edges = [edge('a', 'b'), edge('a', 'c', '导致'), edge('d', 'e'), edge('d', 'a')];
+    const v1 = buildFullView(nodes, edges, { nodeCap: 3, edgeCap: 4 });
+    const v2 = buildFullView(nodes, edges, { nodeCap: 3, edgeCap: 4 });
+    expect(v1).toEqual(v2);
+  });
+
+  it('打样判据与种子榜同源：同度数下因果多者先入样', () => {
+    // cause 与 plain 度均为 2（score 分别 2+2×2=6 / 2），cap=1 时只能留一个
+    const nodes = [node('plain'), node('p1'), node('p2'), node('cause'), node('c1'), node('c2')];
+    const edges = [
+      edge('plain', 'p1', '使用'), edge('plain', 'p2', '相关'),
+      edge('cause', 'c1', '导致'), edge('cause', 'c2', '取代'),
+    ];
+    const v = buildFullView(nodes, edges, { nodeCap: 1, edgeCap: 10 });
+    expect(v.nodes.map((n) => n.id)).toEqual(['cause']);
   });
 });
 

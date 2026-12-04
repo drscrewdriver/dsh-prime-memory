@@ -38,6 +38,7 @@ import { scanSources } from './memport/scan.js';
 import type { RecallUsageStore } from './store/recall-usage.js';
 import { projectDistillChain, validateDistillChain, type DistillChainEntry, type LiveSettingsHandle } from './settings.js';
 import type { GraphStore } from './store/graph-store.js';
+import { GRAPH_PREVIEW_FULL_EDGES, GRAPH_PREVIEW_FULL_NODES } from './graph/types.js';
 import type { L0Store } from './store/l0.js';
 import type { L1Store } from './store/l1.js';
 import { RECEIPTS_QUERY_LIMIT_MAX, dimensionOf, toReceiptView } from './store/receipts.js';
@@ -2987,9 +2988,13 @@ export async function handleEndpoint(endpoint: string, payload: unknown, deps: E
     case 'dsh-memory/graph-preview': {
       // 面板图谱预览:缺省种子推荐榜,seedId 给定展开该邻域(悬挂/不可见→空 seeds 不抛)。
       // mode==='full' 附全图轻量块(大图星图);非 'full' 一律按缺省——无 full 键零漂移。
-      const p = (payload ?? {}) as { seedId?: unknown; mode?: unknown };
+      const p = (payload ?? {}) as { seedId?: unknown; mode?: unknown; fullNodeCap?: unknown; fullEdgeCap?: unknown };
       const seedId = typeof p.seedId === 'string' && p.seedId.length > 0 ? p.seedId.slice(0, 200) : undefined;
       const mode = p.mode === 'full' ? ('full' as const) : undefined;
+      // 请求侧 caps（契约 fullNodeCap/fullEdgeCap）：2D 力导全图自带「可动画规模」上限，
+      // 静态渲染消费方（3D 记忆海）不传→沿用服务端默认。钳到 [1, 默认上限]：客户端不得反向抬高。
+      const clampCap = (v: unknown, max: number): number | undefined =>
+        typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(1, Math.floor(v))) : undefined;
       const graph = stores.graph;
       if (!graph) {
         const zero = { seeds: [], stats: { nodes: 0, edges: 0, causalEdges: 0, pendingJobs: 0, jobsTotal: 0 } };
@@ -3015,7 +3020,10 @@ export async function handleEndpoint(endpoint: string, payload: unknown, deps: E
           };
         }
       }
-      return graph.buildPreview(seedId, mode, agingOf, sourceOf, hallOf);
+      return graph.buildPreview(seedId, mode, agingOf, sourceOf, hallOf, {
+        nodeCap: clampCap(p.fullNodeCap, GRAPH_PREVIEW_FULL_NODES),
+        edgeCap: clampCap(p.fullEdgeCap, GRAPH_PREVIEW_FULL_EDGES),
+      });
     }
 
     case 'dsh-memory/record-links': {

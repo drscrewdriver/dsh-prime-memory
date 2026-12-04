@@ -574,6 +574,48 @@ describe('rpc: graph endpoints', () => {
     expect(Array.isArray(clamped.items)).toBe(true);
     h.db.close();
   });
+
+  it('graph-preview(mode:full) 请求侧 caps 生效并钳到 [1, 静态上限]（2D 打样与 3D 默认分流）', async () => {
+    const h = await harness();
+    const now = Date.now();
+    h.db.upsertL1({
+      id: 'rec-g', content: '张三参与 GraphX 项目', type: 'episodic', priority: 60, scene_name: '默认',
+      timestamps: [now], createdAt: now, updatedAt: now, family: 'chat',
+    });
+    h.db.graphStore.queueGraphProjection(['rec-g'], 10000);
+    const claim = h.db.graphStore.claimNext()!;
+    h.db.graphStore.complete(claim.job.id, {
+      reason: '',
+      nodes: [
+        { ref: 'a', name: '枢纽甲', type: 'project', sourceRecordIds: ['rec-g'] },
+        { ref: 'b', name: '乙', type: 'person', sourceRecordIds: ['rec-g'] },
+        { ref: 'c', name: '丙', type: 'tool', sourceRecordIds: ['rec-g'] },
+      ],
+      edges: [
+        { fromRef: 'a', toRef: 'b', relation: '导致', sourceRecordIds: ['rec-g'] },
+        { fromRef: 'a', toRef: 'c', relation: '依赖', sourceRecordIds: ['rec-g'] },
+      ],
+    });
+    type Full = { full: { nodes: Array<{ id: string }>; edges: unknown[]; truncated: boolean } };
+    const grab = async (payload: Record<string, unknown>) => (await h.call('dsh-memory/graph-preview', { mode: 'full', ...payload })) as Full;
+    // 缺省：沿用静态上限（3D 记忆海不传 caps → 全给，不被 2D 打样波及）
+    const bare = await grab({});
+    expect(bare.full.nodes).toHaveLength(3);
+    expect(bare.full.truncated).toBe(false);
+    // 显式 caps：2D 请求几个就下发几个（打样不越上限）
+    const two = await grab({ fullNodeCap: 2, fullEdgeCap: 1 });
+    expect(two.full.nodes).toHaveLength(2);
+    expect(two.full.edges).toHaveLength(1);
+    expect(two.full.truncated).toBe(true);
+    // 上限不越默认值：巨型请求等于没请求
+    const huge = await grab({ fullNodeCap: 1e9, fullEdgeCap: 1e9 });
+    expect(huge.full.nodes).toHaveLength(3);
+    expect(huge.full.truncated).toBe(false);
+    // 非法与负值钳到 1；非数字一律忽略走缺省
+    expect((await grab({ fullNodeCap: 0, fullEdgeCap: -3 })).full.nodes).toHaveLength(1);
+    expect((await grab({ fullNodeCap: 'abc', fullEdgeCap: NaN })).full.nodes).toHaveLength(3);
+    h.db.close();
+  });
 });
 
 /** 捕获端点抛错文案:模块级共用(rebuild/ruminate 块与 graph 块都需要)。 */

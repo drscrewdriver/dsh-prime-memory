@@ -68,7 +68,7 @@ export const pt: Record<string, string> = {
   "· 新起名 {p1} 条": "· {p1} recém-nomeadas",
   "· 新文件 {p1} 个未入库（导入须走写入内核）": "· {p1} arquivos novos não ingeridos (a importação passa pelo kernel de escrita)",
   "· 疑似冲突": "· possível conflito ",
-  "· 已达绘制上限,只画前 {p1} 个节点": "· limite de desenho atingido; apenas os primeiros {p1} nós são desenhados",
+  "· 已达绘制上限,核心实体打样仅画 {p1} 个(点搜索或单击星点看邻域细节)": "· limite de desenho atingido; amostra das {p1} entidades centrais mais relevantes (busque ou clique numa estrela para ver a vizinhança)",
   "· 已达子图上限,另有 {p1} 个连通节点未画": "· limite de subgrafo atingido; {p1} nós conectados não desenhados",
   "· 已固定": "· fixado",
   "· 已停用": "· desativado",

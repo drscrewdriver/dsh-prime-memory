@@ -24,6 +24,7 @@ import {
   nodeKeyOf,
   radiusForDegree,
   seededRandom,
+  shouldLabelNode,
   showArrows,
   starField,
   toGraphData,
@@ -130,6 +131,8 @@ export function GraphCanvas(props: {
     const labelMode = edgeLabelMode(full.edges.length);
     const arrows = showArrows(full.nodes.length);
     const forceDrag = allowForceDrag(full.nodes.length);
+    /** 邻域态判定：复用取景参数（ego 传 fit:'view'、全图 'center'），不新增 prop。 */
+    const isEgo = fit === 'view';
     /** 起点强调与否看它（邻域子图里靠强调圈区分中心）。 */
     const isSeed = (d: { id?: string }): boolean => emphasisRef.current !== undefined && d.id === emphasisRef.current;
 
@@ -150,7 +153,11 @@ export function GraphCanvas(props: {
           fillOpacity: 0.9,
           stroke: (d: NodeData) => (isSeed(d) ? strongColor : 'transparent'),
           lineWidth: (d: NodeData) => (isSeed(d) ? 2.5 : 0),
-          labelText: (d: NodeData) => clipByWidth(String(d.data?.name ?? '')),
+          labelText: (d: NodeData) =>
+            // 节点标签 LOD：全图态只给高度数 hub 写名（低度星点隐名，hover 气泡仍读得出全名）。
+            shouldLabelNode(Number(d.data?.degree ?? 0), isEgo)
+              ? clipByWidth(String(d.data?.name ?? ''))
+              : '',
           labelFill: textColor,
           labelFontSize: 10,
           labelFontWeight: (d: NodeData) => (isSeed(d) ? 'bold' : 'normal'),

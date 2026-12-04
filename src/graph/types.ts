@@ -232,9 +232,22 @@ export const GRAPH_PREVIEW_NEIGHBORS = 10;
  *  因果链比共现邻接更值得画,预览侧单源读 GRAPH_CAUSAL_RELATIONS。 */
 export const GRAPH_PREVIEW_CAUSAL_WEIGHT = 2;
 
-/** 全图星图（mode:'full'）节点上限：超限截断并置 truncated（截断标记而非硬拒——
- *  星图是展示面，宁可少画几颗也不报错；G6 舒适区 <2000 留余量）。 */
+/** 全图星图（mode:'full'）默认节点上限：触顶即按重要性打样取 Top-K 并置 truncated（截断标记而非硬拒——
+ *  星图是展示面，宁可少画几颗也不报错）。
+ *  此默认值服务**静态渲染**消费方（3D 记忆海/记忆库视图：Canvas2D 手写投影，无逐轮力求解，
+ *  基准页 1500 点/3000 边全开实测 fps 60）；2D 力导全图不得用本默认值——见 GRAPH_PREVIEW_2D_NODES。 */
 export const GRAPH_PREVIEW_FULL_NODES = 1500;
 
-/** 全图星图 active 边上限（同一 truncated 语义；悬挂边已在截断前剔除）。 */
+/** 全图星图默认 active 边上限（同一 truncated 语义；悬挂边已在截断前剔除）。 */
 export const GRAPH_PREVIEW_FULL_EDGES = 3000;
+
+/**
+ * 2D 力导全图节点上限（`graph-preview` 请求侧 `fullNodeCap` 的目标值，客户端单源同名常量）：
+ * 口径勘误（2026-12-05）——力导首帧是 `animation:false` 下的**同步阻塞计算**（300 轮 × Barnes-Hut），
+ * 1500 节点即秒级冻结；上限须按「可动画规模」取，与客户端 EGO_SUBGRAPH_CAP(400) 同量级留余量 → 500。
+ * 端点层钳制到 [1, GRAPH_PREVIEW_FULL_NODES]，客户端不得反向抬高静态上限。
+ */
+export const GRAPH_PREVIEW_2D_NODES = 500;
+
+/** 2D 力导全图边上限（与节点同比例下调 3000→1200，保持平均每点 ~2.4 边的可视密度）。 */
+export const GRAPH_PREVIEW_2D_EDGES = 1200;

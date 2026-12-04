@@ -124,7 +124,10 @@ export interface FullViewCaps {
 }
 /**
  * 全图星图数据块（纯函数，不查库）：可见节点轻量投影 × active 边，
- * 双上限截断。**顺序纪律**：节点按入参序截断（调用方 loadGraph 的行序），
- * 悬挂边（端点之一被截掉/不可见）在截断前剔除——星图上不画悬空线。
+ * 双上限截断。**触顶即代表性打样**：沿用与种子榜同源的 `rankByImportance` 取 Top-K
+ * （行序砍尾会把陈旧叶节点留在图上，与权威判据不一致）。
+ * **顺序纪律**：采样只决定“选谁”不改“怎么排”——选出后按原 visibleNodes 行序还原再下发
+ * （客户端 seed-layout 星点坐标依赖入参序，用打分序会使同节点集出不同图）。
+ * 悬挂边（端点之一被剔/不可见）在截断前剔除——星图上不画悬空线。
  */
 export declare function buildFullView(nodes: readonly GraphNode[], edges: readonly GraphEdge[], caps?: FullViewCaps): GraphFullView;

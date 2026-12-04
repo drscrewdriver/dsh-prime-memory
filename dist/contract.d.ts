@@ -1391,6 +1391,15 @@ export interface GraphPreviewRequest {
     /** 'full' = 响应附全图轻量块(mode:'full' 与大图星图共用同端点,一次 loadGraph 全供)。
      *  非 'full' 一律按缺省——无 mode 响应形状与旧版逐字一致(可选键缺席=零漂移)。 */
     mode?: 'full';
+    /**
+     * 仅对 mode:'full' 生效:本次全图块的节点上限(触顶按重要性打样取 Top-K)。
+     * 2D 力导全图传 GRAPH_PREVIEW_2D_NODES(500)——力导首帧为同步阻塞计算,
+     * 静态渲染上限(1500)直接喂给它会秒级冻结;缺省=沿用 GRAPH_PREVIEW_FULL_NODES。
+     * 端点钳制到 [1, GRAPH_PREVIEW_FULL_NODES](客户端不得反向抬高);老服务端忽略此键退回旧行为。
+     */
+    fullNodeCap?: number;
+    /** 仅对 mode:'full' 生效:本次全图块的边上限,钳制与缺省同 fullNodeCap(对应 GRAPH_PREVIEW_2D_EDGES)。 */
+    fullEdgeCap?: number;
 }
 export interface GraphPreviewResponse {
     seeds: Array<{

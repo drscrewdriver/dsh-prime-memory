@@ -11,6 +11,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  FULL_LABEL_MIN_DEGREE,
   LABEL_WIDTH_BUDGET,
   STAR_COUNT,
   clipByWidth,
@@ -19,6 +20,7 @@ import {
   nodeKeyOf,
   radiusForDegree,
   seededRandom,
+  shouldLabelNode,
   starField,
   toGraphData,
   type GraphFull,
@@ -170,5 +172,27 @@ describe('平行边错开（同对节点多条关系不得叠成一条）', () =
       ['导致', true],
       ['使用', false],
     ]);
+  });
+});
+
+describe('shouldLabelNode —— 全图节点标签 LOD', () => {
+  it('阈值锚定 6（与打样规模 500 配套的经验值，改动需同步文案与装机实测）', () => {
+    expect(FULL_LABEL_MIN_DEGREE).toBe(6);
+  });
+
+  it('ego 态恒标：度数再低（含 0）也写名', () => {
+    for (const d of [0, 1, 5, 6, 999]) expect(shouldLabelNode(d, true)).toBe(true);
+  });
+
+  it('全图态按度数分界：5→隐名、6→写名（闭区间含等号）', () => {
+    expect(shouldLabelNode(FULL_LABEL_MIN_DEGREE - 1, false)).toBe(false);
+    expect(shouldLabelNode(5, false)).toBe(false);
+    expect(shouldLabelNode(6, false)).toBe(true);
+    expect(shouldLabelNode(FULL_LABEL_MIN_DEGREE, false)).toBe(true);
+  });
+
+  it('纯函数：同输入恒等输出，不依赖外部状态', () => {
+    expect(shouldLabelNode(7, false)).toBe(shouldLabelNode(7, false));
+    expect(shouldLabelNode(7, true)).toBe(shouldLabelNode(7, true));
   });
 });
