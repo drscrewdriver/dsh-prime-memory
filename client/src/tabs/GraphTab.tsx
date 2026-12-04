@@ -16,7 +16,7 @@
  * - 邻域不再打 seedId 请求：子图与关系词都从 full 块本地算，少一次往返。
  */
 import { tr } from '../i18n.js';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GraphPreviewResponse, GraphNodeGetResponse, RecordsMetaResponse, RecordMeta } from '../../../src/contract.js';
 import type { GraphNode } from '../../../src/graph/types.js';
 import type { RpcFn } from '../rpc.js';
@@ -27,7 +27,7 @@ import { fmtTime, tagClass, typeLabel } from '../format.js';
 import { EGO_HOPS_MAX, canGrow, clipName, egoSubgraph, groupNeighbors, type RawNeighbor } from './graph-ego-subgraph.js';
 import { GRAPH_FEATURE_LABEL, GRAPH_TOOL_LABEL, graphEnableHint } from '../copy.js';
 import { GraphCanvas } from './GraphCanvas.js';
-import type { GraphFull } from './graph-canvas-data.js';
+import { allowForceDrag, defaultViewFor, type GraphFull } from './graph-canvas-data.js';
 
 /** 绘制态:全图 / 邻域子图（同一画布组件，只差数据与取景）。 */
 type GraphView = 'full' | 'ego';
@@ -55,6 +55,8 @@ export function GraphTab(props: { rpc: RpcFn }) {
   /** 种子榜 + 全图块响应（mount/刷新时重取；stats 与 full 的唯一来源）。 */
   const [board, setBoard] = useState<GraphPreviewResponse | null>(null);
   const [view, setView] = useState<GraphView>('full');
+  /** 用户手动切过 全图/邻域 分段控件后，默认视图判定不再覆盖（首载一次性，防"刷新生被弹回 ego"反模式）。 */
+  const userViewTouched = useRef(false);
   /** 邻域起点（null=用榜首；换起点不改 hops，换 hops 不改起点）。 */
   const [egoSeed, setEgoSeed] = useState<string | null>(null);
   /** 跳数（1..EGO_HOPS_MAX）。 */
@@ -82,6 +84,10 @@ export function GraphTab(props: { rpc: RpcFn }) {
     call({ mode: 'full' })
       .then((v) => {
         setBoard(v);
+        // 方案3：首载大图默认落 ego（seed=服务端种子榜榜首，egoSeed=null 即取榜首）
+        if (!userViewTouched.current && (v.full?.nodes.length ?? 0) > 0 && defaultViewFor(v.full?.nodes.length ?? 0) === 'ego') {
+          setView('ego');
+        }
         // 起点存活校验：投影推进后原起点可能已被归档/取代而不在可见集里
         const still = v.full?.nodes.some((n) => n.id === egoSeed);
         if (egoSeed && !still) setEgoSeed(null);
@@ -201,9 +207,9 @@ export function GraphTab(props: { rpc: RpcFn }) {
         <div style={S.grow} />
         {/* 双态切换 */}
         <div style={S.seg}>
-          <button style={view === 'full' ? { ...S.segBtn, ...S.segBtnOn } : S.segBtn} title={tr("全图星图：所有可见实体与关系一张图")} onClick={() => setView('full')}>
+          <button style={view === 'full' ? { ...S.segBtn, ...S.segBtnOn } : S.segBtn} title={tr("全图星图：所有可见实体与关系一张图")} onClick={() => { userViewTouched.current = true; setView('full'); }}>
             {tr("全图")} </button>
-          <button style={view === 'ego' ? { ...S.segBtn, ...S.segBtnOn } : S.segBtn} title={tr("邻域子图：以起点按跳数裁剪的浮动小图")} onClick={() => setView('ego')}>
+          <button style={view === 'ego' ? { ...S.segBtn, ...S.segBtnOn } : S.segBtn} title={tr("邻域子图：以起点按跳数裁剪的浮动小图")} onClick={() => { userViewTouched.current = true; setView('ego'); }}>
             {tr("邻域")} </button>
         </div>
         {/* 跳数档位（仅邻域态；起点与跳数共同决定这一片的隔离边界） */}
@@ -223,6 +229,7 @@ export function GraphTab(props: { rpc: RpcFn }) {
         {view === 'ego' ? (
           <NButton
             onClick={() => {
+              userViewTouched.current = true;
               setView('full');
               setEgoSeed(null);
             }}
@@ -248,8 +255,8 @@ export function GraphTab(props: { rpc: RpcFn }) {
         </p>
       ) : null}
 
-      {/* 种子 chip 行(榜单态;点任一 chip = 以它为起点展开邻域) */}
-      {board && board.seeds.length > 1 && view === 'full' ? (
+      {/* 种子 chip 行(榜单态;点任一 chip = 以它为起点展开邻域)。双态可见：默认 ego 后 chip 是唯一的实体选择入口 */}
+      {board && board.seeds.length > 1 && (view === 'full' || view === 'ego') ? (
         <div style={{ ...S.flexRow, marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>
           {board.seeds.map((s) => (
             <button
@@ -269,7 +276,10 @@ export function GraphTab(props: { rpc: RpcFn }) {
         <div style={{ marginBottom: 10 }}>
           <GraphCanvas full={fullBlock} onPick={openEgo} height={FULL_H} />
           <div style={{ ...S.muted, marginTop: 4 }}>
-            {tr("拖动空白平移 · 滚轮缩放 · 拖节点可钉住 · 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域")} {fullBlock.truncated ? tr("· 已达绘制上限,只画前 {p1} 个节点", { p1: fullBlock.nodes.length }) : ''}
+            {tr("拖动空白平移 · 滚轮缩放")} {' '}
+            {allowForceDrag(fullBlock.nodes.length) ? tr("· 拖节点可钉住") : tr("· 大图拖拽仅临时移位(钉位请用邻域视图)")} {' '}
+            {tr("· 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域")} {fullBlock.truncated ? tr("· 已达绘制上限,只画前 {p1} 个节点", { p1: fullBlock.nodes.length }) : ''}{' '}
+            {allowForceDrag(fullBlock.nodes.length) ? '' : tr("· 大图已简化绘制(无箭头/边标签)")}
           </div>
         </div>
       ) : null}
@@ -298,6 +308,7 @@ export function GraphTab(props: { rpc: RpcFn }) {
               height={EGO_H}
             />
             <div style={{ ...S.muted, marginTop: 4, marginBottom: 8 }}>
+              {/* 阈值锚点："拖拽钉位与全图一致"在 FORCE_DRAG_NODE_MAX=400 且 EGO_SUBGRAPH_CAP=400 时恒成立（子图不超限）；调整任一阈值需同步此句 */}
               {tr("悬停星点 = 在浮层里看完整名称与类型 · 单击星点 = 改起点继续展开 · 拖拽钉位与全图一致")} </div>
             {/* 关系清单：把语义交给列表，画布只负责拓扑（重叠问题整类消失） */}
             {rows.length > 0 ? (

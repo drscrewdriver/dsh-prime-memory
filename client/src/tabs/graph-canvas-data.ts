@@ -38,6 +38,39 @@ export const EGO_SUBGRAPH_HOPS = 3;
 /** 2D ego 子图节点软上限：与服务端 graph-ego-subgraph 同量级（hub 三跳可爆千级，触顶即截并标记）。 */
 export const EGO_SUBGRAPH_CAP = 400;
 
+// ── 星空化性能判定（纯函数层单源，渲染/面板层只消费不重算）──────────────
+
+/** 默认 ego 判定的节点阈值：≥400 时全图动画成本进入不可接受区（与 EGO_SUBGRAPH_CAP 同值不同源，语义是"一屏可动画规模"）。 */
+export const DEFAULT_EGO_NODE_THRESHOLD = 400;
+/** 渲染减法阈值：边数超过 → 不画边标签（取代旧 GraphCanvas 本地 LABEL_ALL_EDGES_MAX=220 的一档判定，判据升级为三档）。 */
+export const EDGE_LABEL_MAX = 220;
+/** 边标签中间档上限：(EDGE_LABEL_MAX, GRAPH_STYLED_EDGE_MAX] 只标因果边，再超全不标。 */
+export const GRAPH_STYLED_EDGE_MAX = 1000;
+/** 箭头阈值：节点数超过 → 不画箭头（方向语义由 ego 详情清单兜底）。 */
+export const ARROW_NODE_MAX = 400;
+/** 拖拽策略阈值：节点数超过 → 不启用 force 拖拽（drag-element-force 每次拖拽都会重加热整图模拟）。 */
+export const FORCE_DRAG_NODE_MAX = 400;
+
+/** 方案3：进 Tab 默认视图判定——大图默认落 ego 邻域态，全图降级为显式切换（纯函数，GraphTab 消费）。 */
+export function defaultViewFor(nodeCount: number): 'full' | 'ego' {
+  return nodeCount >= DEFAULT_EGO_NODE_THRESHOLD ? 'ego' : 'full';
+}
+
+/** 方案4：边标签模式——'all'（≤220 边全标）/ 'causal'（中间档仅因果边，维持现行为）/ 'none'（>1000 边全不标）。 */
+export function edgeLabelMode(edgeCount: number): 'all' | 'causal' | 'none' {
+  return edgeCount <= EDGE_LABEL_MAX ? 'all' : edgeCount <= GRAPH_STYLED_EDGE_MAX ? 'causal' : 'none';
+}
+
+/** 方案4：是否画箭头（节点数 ≤ ARROW_NODE_MAX 才画）。 */
+export function showArrows(nodeCount: number): boolean {
+  return nodeCount <= ARROW_NODE_MAX;
+}
+
+/** 方案5：是否启用 force 拖拽（钉位）——节点数 ≤ FORCE_DRAG_NODE_MAX 才启用。 */
+export function allowForceDrag(nodeCount: number): boolean {
+  return nodeCount <= FORCE_DRAG_NODE_MAX;
+}
+
 /**
  * 2D 图的 ego 子集（纯函数）：从 root 沿无向边 BFS ≤hops 跳，只留可达节点与两端都入选的边。
  *

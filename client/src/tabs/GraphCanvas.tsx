@@ -17,11 +17,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Graph } from '@antv/g6';
 import type { EdgeData, NodeData } from '@antv/g6';
 import {
+  allowForceDrag,
   clipByWidth,
+  edgeLabelMode,
   hash32,
   nodeKeyOf,
   radiusForDegree,
   seededRandom,
+  showArrows,
   starField,
   toGraphData,
   type GraphFull,
@@ -43,8 +46,6 @@ const FALLBACK_TOKEN = '--dsh-mem-chart-8';
 const FALLBACK_COLOR = '#8a8f98';
 /** 画布高度:面板宽度不固定,高度钉死避免 Tab 切换时布局跳动。 */
 const CANVAS_H = 460;
-/** 关系词全量下发的边数上限(再密就只标因果,否则字墙盖过图)。 */
-const LABEL_ALL_EDGES_MAX = 220;
 
 /** CSS 变量 → 实色(插件自注入的 theme 样式在容器上生效,读计算值即可)。 */
 function resolveColor(host: HTMLElement, token: string): string {
@@ -125,8 +126,10 @@ export function GraphCanvas(props: {
     const dimColor = resolveColor(host, '--dsh-mem-text-3');
     const bgColor = resolveColor(host, '--dsh-mem-bg-card');
     const strongColor = resolveColor(host, '--dsh-mem-text-1');
-    /** 小图每条边都写关系词;大图只写因果边(两者都是"线看不出语义"的修法,按密度分级)。 */
-    const labelAll = full.edges.length <= LABEL_ALL_EDGES_MAX;
+    /** 渲染减法三判据（单源在 graph-canvas-data 纯函数层，.tsx 不残留裸阈值）。 */
+    const labelMode = edgeLabelMode(full.edges.length);
+    const arrows = showArrows(full.nodes.length);
+    const forceDrag = allowForceDrag(full.nodes.length);
     /** 起点强调与否看它（邻域子图里靠强调圈区分中心）。 */
     const isSeed = (d: { id?: string }): boolean => emphasisRef.current !== undefined && d.id === emphasisRef.current;
 
@@ -165,7 +168,12 @@ export function GraphCanvas(props: {
           stroke: (d: EdgeData) => (d.data?.causal ? causalColor : edgeColor),
           lineWidth: (d: EdgeData) => (d.data?.causal ? 1.8 : 1),
           strokeOpacity: 0.5,
-          labelText: (d: EdgeData) => (labelAll || d.data?.causal ? String(d.data?.relation ?? '') : ''),
+          labelText: (d: EdgeData) =>
+            labelMode === 'none'
+              ? ''
+              : labelMode === 'all' || d.data?.causal
+                ? String(d.data?.relation ?? '')
+                : '',
           labelFill: (d: EdgeData) => (d.data?.causal ? causalColor : dimColor),
           labelFontSize: 9,
           // 字底垫一块半透背景:否则字压在弹簧线上、星点上一律读不出
@@ -173,13 +181,18 @@ export function GraphCanvas(props: {
           labelBackgroundFill: bgColor,
           labelBackgroundOpacity: 0.78,
           labelBackgroundRadius: 3,
-          // 全部边都有方向(from→to),所以全部带箭头;因果边用强调色+稍大箭头区分
+          // 方向语义靠箭头；大图（>ARROW_NODE_MAX 节点）不画——每条边的箭头多边形都是逐帧成本。
+          // 不画时一并省略 endArrow* 子属性（v5 对 false 下子属性行为不明，展开掉更干净）。
           // (v5 的 endArrow 不接受回调形态,按展平属性逐项给值;显式 size 不被线宽放大)
-          endArrow: true,
-          endArrowType: 'vee',
-          endArrowSize: (d: EdgeData) => (d.data?.causal ? 7 : 4),
-          endArrowFill: (d: EdgeData) => (d.data?.causal ? causalColor : edgeColor),
-          endArrowStrokeOpacity: (d: EdgeData) => (d.data?.causal ? 1 : 0.55),
+          endArrow: arrows,
+          ...(arrows
+            ? {
+                endArrowType: 'vee',
+                endArrowSize: (d: EdgeData) => (d.data?.causal ? 7 : 4),
+                endArrowFill: (d: EdgeData) => (d.data?.causal ? causalColor : edgeColor),
+                endArrowStrokeOpacity: (d: EdgeData) => (d.data?.causal ? 1 : 0.55),
+              }
+            : {}),
         },
         state: {
           active: { strokeOpacity: 1, lineWidth: 2.4, labelFill: causalColor, labelFontSize: 11 },
@@ -188,13 +201,13 @@ export function GraphCanvas(props: {
       },
       layout: {
         type: 'd3-force',
-        // v5 实名 animation(v4 的 animated 在这儿不生效);true = 逐 tick 迭代过渡
-        animation: true,
+        // 星空化：几何冻结——300 轮同步收敛后只画一帧，不再逐 tick 重绘。
+        // 旧版 animated/alphaMin 的“持续漂浮”思路是把物理模拟耦到视图帧上，主因即在此；
+        // 动效若要补回应走 CSS transform 合成器层，不再碰这里（findings 教训锚点）。
+        animation: false,
         iterations: 300,
-        // 分散够了就停摆：旧版故意把 alphaMin 调小维持“漂浮感”，但 manyBody 与
-        // collide 的残余能量每 tick 都给节点重新加速，观感是随机摆动（用户裁定限制它）。
-        // alphaMin 抬到停摆线、alphaDecay 稍快冷却、velocityDecay 加强阻尼（d3 默认 0.4）
-        // ——前半段扩散行为不变，后半段残差速度快速衰减到静。
+        // 收敛品质参数保留：animation:false 下 d3 仍按这些跑完 300 轮再出图
+        // ——alphaMin 停摆线、alphaDecay 冷却、velocityDecay 阻尼（与漂浮版同源）。
         alphaMin: 0.012,
         alphaDecay: 0.028,
         velocityDecay: 0.55,
@@ -207,8 +220,9 @@ export function GraphCanvas(props: {
       behaviors: [
         'drag-canvas',
         'zoom-canvas',
-        // 钉位:拖完保持固定不再被力拽走(仅 d3-force 布局下可用)
-        { type: 'drag-element-force', fixed: true },
+        // 钉位仅小图（≤FORCE_DRAG_NODE_MAX）：drag-element-force 拖完会重加热整图模拟，
+        // 千级节点拖一下 = 全图重启；大图降级普通 drag-element（可拖不持久，下次重挂载复位）。
+        forceDrag ? { type: 'drag-element-force', fixed: true } : { type: 'drag-element' },
         { type: 'hover-activate', degree: 1, inactiveState: 'inactive' },
       ],
       plugins: [],

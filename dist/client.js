@@ -36930,7 +36930,11 @@ var __create = Object.create;
 		  "退役并退场该 Room 下全部记忆(软删,可在「已退场」区恢复)": 'Decommission and retire all memories under this Room (soft delete; restorable in the "retired" section)',
 		  "退役该 Room(存量 tags 不动)": "Decommission this Room (existing tags untouched)",
 		  "拖动调整详情宽度": "Drag to resize the detail panel",
-		  "拖动空白平移 · 滚轮缩放 · 拖节点可钉住 · 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域": "Drag empty space to pan · scroll to zoom · drag a node to pin it · hover to light up its neighborhood and see full names in a popover · click a star point to expand its neighborhood around it",
+		  "拖动空白平移 · 滚轮缩放": "Drag empty space to pan · scroll to zoom",
+		  "· 拖节点可钉住": "· drag a node to pin it",
+		  "· 大图拖拽仅临时移位(钉位请用邻域视图)": "· on large graphs dragging only moves nodes temporarily (pin them in the Neighborhood view)",
+		  "· 大图已简化绘制(无箭头/边标签)": "· large graph is drawn in simplified mode (no arrows / edge labels)",
+		  "· 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域": "· hover to light up its neighborhood and see full names in a popover · click a star point to expand its neighborhood around it",
 		  "拖入 room 归类到该 hall 下(major/minor;记录随迁,旧名进别名,预览后确认)": "Drag into a room to classify under that hall (major/minor; records move along, the old name becomes an alias, confirm after preview)",
 		  "外部存档（markdown 投射）": "External archive (Markdown projection)",
 		  "外部记忆": "External memory",
@@ -38389,7 +38393,11 @@ var __create = Object.create;
 		  "退役并退场该 Room 下全部记忆(软删,可在「已退场」区恢复)": 'Descomissionar e retirar todas as memórias deste Room (exclusão suave; recuperável na seção "retiradas")',
 		  "退役该 Room(存量 tags 不动)": "Descomissionar este Room (tags existentes intactas)",
 		  "拖动调整详情宽度": "Arraste para redimensionar o painel de detalhes",
-		  "拖动空白平移 · 滚轮缩放 · 拖节点可钉住 · 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域": "Arraste o espaço vazio para mover · roda para zoom · arraste um nó para fixá-lo · passe o mouse para iluminar a vizinhança e ver nomes completos no popover · clique numa estrela para expandir a vizinhança ao redor dela",
+		  "拖动空白平移 · 滚轮缩放": "Arraste o espaço vazio para mover · roda para zoom",
+		  "· 拖节点可钉住": "· arraste um nó para fixá-lo",
+		  "· 大图拖拽仅临时移位(钉位请用邻域视图)": "· em grafos grandes arrastar só move temporariamente (fixe na vizinhança no modo Vizinhança)",
+		  "· 大图已简化绘制(无箭头/边标签)": "· grafo grande desenhado em modo simplificado (sem setas nem rótulos de arestas)",
+		  "· 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域": "· passe o mouse para iluminar a vizinhança e ver nomes completos no popover · clique numa estrela para expandir a vizinhança ao redor dela",
 		  "拖入 room 归类到该 hall 下(major/minor;记录随迁,旧名进别名,预览后确认)": "Arraste para um room para categorizar sob esse hall (major/minor; registros acompanham, nome antigo vira alias; confirme após a prévia)",
 		  "外部存档（markdown 投射）": "Arquivo externo (projeção Markdown)",
 		  "外部记忆": "Memória externa",
@@ -39848,7 +39856,11 @@ var __create = Object.create;
 		  "退役并退场该 Room 下全部记忆(软删,可在「已退场」区恢复)": "Вывести из эксплуатации и отозвать все записи этого Room (мягкое удаление; восстановимы в разделе «отозвано»)",
 		  "退役该 Room(存量 tags 不动)": "Вывести Room из эксплуатации (существующие теги не меняются)",
 		  "拖动调整详情宽度": "Перетащите, чтобы изменить ширину панели деталей",
-		  "拖动空白平移 · 滚轮缩放 · 拖节点可钉住 · 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域": "Тяните пустое место для панорамирования · колесо — масштаб · перетащите узел, чтобы закрепить · наведите, чтобы подсветить окрестность и увидеть полные имена во всплывающем слое · щёлкните звёздную точку, чтобы раскрыть окрестность вокруг неё",
+		  "拖动空白平移 · 滚轮缩放": "Тяните пустое место для панорамирования · колесо — масштаб",
+		  "· 拖节点可钉住": "· перетащите узел, чтобы закрепить",
+		  "· 大图拖拽仅临时移位(钉位请用邻域视图)": "· на больших графах перетаскивание лишь временно смещает узлы (закрепляйте в виде «Окрестность»)",
+		  "· 大图已简化绘制(无箭头/边标签)": "· большой график упрощён (без стрелок и подписей рёбер)",
+		  "· 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域": "· наведите, чтобы подсветить окрестность и увидеть полные имена во всплывающем слое · щёлкните звёздную точку, чтобы раскрыть окрестность вокруг неё",
 		  "拖入 room 归类到该 hall 下(major/minor;记录随迁,旧名进别名,预览后确认)": "Перетащите в room, чтобы отнести к этому hall (major/minor; записи переносятся, старое имя становится псевдонимом, подтвердите после предпросмотра)",
 		  "外部存档（markdown 投射）": "Внешний архив (проекция Markdown)",
 		  "外部记忆": "Внешняя память",
@@ -48350,6 +48362,23 @@ var __create = Object.create;
 		var STAR_COUNT = 90;
 		var EGO_SUBGRAPH_HOPS = 3;
 		var EGO_SUBGRAPH_CAP = 400;
+		var DEFAULT_EGO_NODE_THRESHOLD = 400;
+		var EDGE_LABEL_MAX = 220;
+		var GRAPH_STYLED_EDGE_MAX = 1e3;
+		var ARROW_NODE_MAX = 400;
+		var FORCE_DRAG_NODE_MAX = 400;
+		function defaultViewFor(nodeCount) {
+		  return nodeCount >= DEFAULT_EGO_NODE_THRESHOLD ? "ego" : "full";
+		}
+		function edgeLabelMode(edgeCount) {
+		  return edgeCount <= EDGE_LABEL_MAX ? "all" : edgeCount <= GRAPH_STYLED_EDGE_MAX ? "causal" : "none";
+		}
+		function showArrows(nodeCount) {
+		  return nodeCount <= ARROW_NODE_MAX;
+		}
+		function allowForceDrag(nodeCount) {
+		  return nodeCount <= FORCE_DRAG_NODE_MAX;
+		}
 		function egoSubgraph2(full, rootId, hops = EGO_SUBGRAPH_HOPS, cap = EGO_SUBGRAPH_CAP) {
 		  const byId = new Map(full.nodes.map((n) => [n.id, n]));
 		  const root = byId.get(rootId);
@@ -48482,7 +48511,6 @@ var __create = Object.create;
 		var FALLBACK_TOKEN = "--dsh-mem-chart-8";
 		var FALLBACK_COLOR = "#8a8f98";
 		var CANVAS_H = 460;
-		var LABEL_ALL_EDGES_MAX = 220;
 		function resolveColor(host, token2) {
 		  const v = getComputedStyle(host).getPropertyValue(token2).trim();
 		  return v.length > 0 ? v : FALLBACK_COLOR;
@@ -48540,7 +48568,9 @@ var __create = Object.create;
 		    const dimColor = resolveColor(host, "--dsh-mem-text-3");
 		    const bgColor = resolveColor(host, "--dsh-mem-bg-card");
 		    const strongColor = resolveColor(host, "--dsh-mem-text-1");
-		    const labelAll = full.edges.length <= LABEL_ALL_EDGES_MAX;
+		    const labelMode = edgeLabelMode(full.edges.length);
+		    const arrows = showArrows(full.nodes.length);
+		    const forceDrag = allowForceDrag(full.nodes.length);
 		    const isSeed = (d) => emphasisRef.current !== void 0 && d.id === emphasisRef.current;
 		    const data = toGraphData(full, width, height);
 		    const graph = new import_g6.Graph({
@@ -48576,7 +48606,7 @@ var __create = Object.create;
 		          stroke: (d) => d.data?.causal ? causalColor : edgeColor,
 		          lineWidth: (d) => d.data?.causal ? 1.8 : 1,
 		          strokeOpacity: 0.5,
-		          labelText: (d) => labelAll || d.data?.causal ? String(d.data?.relation ?? "") : "",
+		          labelText: (d) => labelMode === "none" ? "" : labelMode === "all" || d.data?.causal ? String(d.data?.relation ?? "") : "",
 		          labelFill: (d) => d.data?.causal ? causalColor : dimColor,
 		          labelFontSize: 9,
 		          // 字底垫一块半透背景:否则字压在弹簧线上、星点上一律读不出
@@ -48584,13 +48614,16 @@ var __create = Object.create;
 		          labelBackgroundFill: bgColor,
 		          labelBackgroundOpacity: 0.78,
 		          labelBackgroundRadius: 3,
-		          // 全部边都有方向(from→to),所以全部带箭头;因果边用强调色+稍大箭头区分
+		          // 方向语义靠箭头；大图（>ARROW_NODE_MAX 节点）不画——每条边的箭头多边形都是逐帧成本。
+		          // 不画时一并省略 endArrow* 子属性（v5 对 false 下子属性行为不明，展开掉更干净）。
 		          // (v5 的 endArrow 不接受回调形态,按展平属性逐项给值;显式 size 不被线宽放大)
-		          endArrow: true,
-		          endArrowType: "vee",
-		          endArrowSize: (d) => d.data?.causal ? 7 : 4,
-		          endArrowFill: (d) => d.data?.causal ? causalColor : edgeColor,
-		          endArrowStrokeOpacity: (d) => d.data?.causal ? 1 : 0.55
+		          endArrow: arrows,
+		          ...arrows ? {
+		            endArrowType: "vee",
+		            endArrowSize: (d) => d.data?.causal ? 7 : 4,
+		            endArrowFill: (d) => d.data?.causal ? causalColor : edgeColor,
+		            endArrowStrokeOpacity: (d) => d.data?.causal ? 1 : 0.55
+		          } : {}
 		        },
 		        state: {
 		          active: { strokeOpacity: 1, lineWidth: 2.4, labelFill: causalColor, labelFontSize: 11 },
@@ -48599,13 +48632,13 @@ var __create = Object.create;
 		      },
 		      layout: {
 		        type: "d3-force",
-		        // v5 实名 animation(v4 的 animated 在这儿不生效);true = 逐 tick 迭代过渡
-		        animation: true,
+		        // 星空化：几何冻结——300 轮同步收敛后只画一帧，不再逐 tick 重绘。
+		        // 旧版 animated/alphaMin 的“持续漂浮”思路是把物理模拟耦到视图帧上，主因即在此；
+		        // 动效若要补回应走 CSS transform 合成器层，不再碰这里（findings 教训锚点）。
+		        animation: false,
 		        iterations: 300,
-		        // 分散够了就停摆：旧版故意把 alphaMin 调小维持“漂浮感”，但 manyBody 与
-		        // collide 的残余能量每 tick 都给节点重新加速，观感是随机摆动（用户裁定限制它）。
-		        // alphaMin 抬到停摆线、alphaDecay 稍快冷却、velocityDecay 加强阻尼（d3 默认 0.4）
-		        // ——前半段扩散行为不变，后半段残差速度快速衰减到静。
+		        // 收敛品质参数保留：animation:false 下 d3 仍按这些跑完 300 轮再出图
+		        // ——alphaMin 停摆线、alphaDecay 冷却、velocityDecay 阻尼（与漂浮版同源）。
 		        alphaMin: 0.012,
 		        alphaDecay: 0.028,
 		        velocityDecay: 0.55,
@@ -48618,8 +48651,9 @@ var __create = Object.create;
 		      behaviors: [
 		        "drag-canvas",
 		        "zoom-canvas",
-		        // 钉位:拖完保持固定不再被力拽走(仅 d3-force 布局下可用)
-		        { type: "drag-element-force", fixed: true },
+		        // 钉位仅小图（≤FORCE_DRAG_NODE_MAX）：drag-element-force 拖完会重加热整图模拟，
+		        // 千级节点拖一下 = 全图重启；大图降级普通 drag-element（可拖不持久，下次重挂载复位）。
+		        forceDrag ? { type: "drag-element-force", fixed: true } : { type: "drag-element" },
 		        { type: "hover-activate", degree: 1, inactiveState: "inactive" }
 		      ],
 		      plugins: []
@@ -48723,6 +48757,7 @@ var __create = Object.create;
 		  const rpc = props.rpc;
 		  const [board, setBoard] = (0, import_react29.useState)(null);
 		  const [view, setView] = (0, import_react29.useState)("full");
+		  const userViewTouched = (0, import_react29.useRef)(false);
 		  const [egoSeed, setEgoSeed] = (0, import_react29.useState)(null);
 		  const [hops, setHops] = (0, import_react29.useState)(2);
 		  const [loading, setLoading] = (0, import_react29.useState)(false);
@@ -48742,6 +48777,9 @@ var __create = Object.create;
 		    setError(null);
 		    call2({ mode: "full" }).then((v) => {
 		      setBoard(v);
+		      if (!userViewTouched.current && (v.full?.nodes.length ?? 0) > 0 && defaultViewFor(v.full?.nodes.length ?? 0) === "ego") {
+		        setView("ego");
+		      }
 		      const still = v.full?.nodes.some((n) => n.id === egoSeed);
 		      if (egoSeed && !still) setEgoSeed(null);
 		    }).catch((e) => setError(String(e?.message ?? e))).finally(() => setLoading(false));
@@ -48842,11 +48880,17 @@ var __create = Object.create;
 		      ) : null,
 		      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { style: S.grow }),
 		      /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { style: S.seg, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("button", { style: view === "full" ? { ...S.segBtn, ...S.segBtnOn } : S.segBtn, title: tr("全图星图：所有可见实体与关系一张图"), onClick: () => setView("full"), children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("button", { style: view === "full" ? { ...S.segBtn, ...S.segBtnOn } : S.segBtn, title: tr("全图星图：所有可见实体与关系一张图"), onClick: () => {
+		          userViewTouched.current = true;
+		          setView("full");
+		        }, children: [
 		          tr("全图"),
 		          " "
 		        ] }),
-		        /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("button", { style: view === "ego" ? { ...S.segBtn, ...S.segBtnOn } : S.segBtn, title: tr("邻域子图：以起点按跳数裁剪的浮动小图"), onClick: () => setView("ego"), children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("button", { style: view === "ego" ? { ...S.segBtn, ...S.segBtnOn } : S.segBtn, title: tr("邻域子图：以起点按跳数裁剪的浮动小图"), onClick: () => {
+		          userViewTouched.current = true;
+		          setView("ego");
+		        }, children: [
 		          tr("邻域"),
 		          " "
 		        ] })
@@ -48870,6 +48914,7 @@ var __create = Object.create;
 		        NButton,
 		        {
 		          onClick: () => {
+		            userViewTouched.current = true;
 		            setView("full");
 		            setEgoSeed(null);
 		          },
@@ -48893,7 +48938,7 @@ var __create = Object.create;
 		      graphEnableHint(),
 		      tr("（注意：这里指的是「{p1}」开关，不是「{p2}」——后者只管模型能不能读图）", { p1: tr(GRAPH_FEATURE_LABEL), p2: tr(GRAPH_TOOL_LABEL) })
 		    ] }) : null,
-		    board && board.seeds.length > 1 && view === "full" ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { style: { ...S.flexRow, marginBottom: 8, flexWrap: "wrap", gap: 6 }, children: board.seeds.map((s) => /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(
+		    board && board.seeds.length > 1 && (view === "full" || view === "ego") ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { style: { ...S.flexRow, marginBottom: 8, flexWrap: "wrap", gap: 6 }, children: board.seeds.map((s) => /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(
 		      "button",
 		      {
 		        className: egoSeed === s.node.id ? "dsh-mem-tab dsh-mem-tab-on" : "dsh-mem-tab",
@@ -48906,9 +48951,17 @@ var __create = Object.create;
 		    view === "full" && fullBlock && fullBlock.nodes.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { style: { marginBottom: 10 }, children: [
 		      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(GraphCanvas, { full: fullBlock, onPick: openEgo, height: FULL_H }),
 		      /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { style: { ...S.muted, marginTop: 4 }, children: [
-		        tr("拖动空白平移 · 滚轮缩放 · 拖节点可钉住 · 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域"),
+		        tr("拖动空白平移 · 滚轮缩放"),
 		        " ",
-		        fullBlock.truncated ? tr("· 已达绘制上限,只画前 {p1} 个节点", { p1: fullBlock.nodes.length }) : ""
+		        " ",
+		        allowForceDrag(fullBlock.nodes.length) ? tr("· 拖节点可钉住") : tr("· 大图拖拽仅临时移位(钉位请用邻域视图)"),
+		        " ",
+		        " ",
+		        tr("· 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域"),
+		        " ",
+		        fullBlock.truncated ? tr("· 已达绘制上限,只画前 {p1} 个节点", { p1: fullBlock.nodes.length }) : "",
+		        " ",
+		        allowForceDrag(fullBlock.nodes.length) ? "" : tr("· 大图已简化绘制(无箭头/边标签)")
 		      ] })
 		    ] }) : null,
 		    view === "ego" ? !fullBlock ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { style: S.intro, children: tr("当前服务端未提供全图块（旧版本降级），邻域视图无法本地裁剪。请点刷新重试。") }) : !seedNode ? /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("p", { style: S.intro, children: [
