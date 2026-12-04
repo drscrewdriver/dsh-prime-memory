@@ -31,7 +31,11 @@ async function tmp(): Promise<string> {
   return dir;
 }
 afterAll(async () => {
-  if (dir) await rm(dir, { recursive: true, force: true });
+  if (dir) {
+    // SQLite handles may release a beat late on Windows; retry the cleanup
+    // instead of letting a teardown race fail the whole suite (ENOTEMPTY).
+    await rm(dir, { recursive: true, force: true, maxRetries: 6, retryDelay: 250 });
+  }
 });
 
 const noopLogger: MemoryLogger = { info: () => {}, warn: () => {}, error: () => {} };
