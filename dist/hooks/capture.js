@@ -115,6 +115,13 @@ export function registerCapture(ctx, cfg, runner, watermark, logger, live, modes
     const settleTurn = (sid, turn, messages) => {
         watermark.record(sid, turn, lastStepOf(messages));
     };
+    /**
+     * 持久排除判定(防御式:测试替身可能只实现 get())。
+     * 缺席 isExcluded ⇒ 视为不排除,与旧行为逐字节一致。
+     */
+    const isExcluded = (sessionId) => typeof modes.isExcluded === 'function'
+        ? modes.isExcluded(sessionId) === true
+        : false;
     ctx.on('session/event', (session, event) => {
         try {
             const s = live.get();
@@ -130,8 +137,9 @@ export function registerCapture(ctx, cfg, runner, watermark, logger, live, modes
                 if (typeof mid === 'string' && mid)
                     confirmInjectionByMessageId(mid);
             }
-            // off 档:本会话对记忆系统完全隐身(不缓冲、不写 L0、不蒸馏)
-            if (modes.get(sid) === 'off')
+            // off 档 / 持久排除:本会话对记忆系统完全隐身(不缓冲、不写 L0、不蒸馏)。
+            // 排除是独立判据:档位仍是 auto 也照拦(切档不会解除排除)。
+            if (modes.get(sid) === 'off' || isExcluded(sid))
                 return;
             if (!isCaptureRelevant(event.type))
                 return;
@@ -154,8 +162,8 @@ export function registerCapture(ctx, cfg, runner, watermark, logger, live, modes
                     }, {});
                     // 轮末档位生效(中途切档:本轮按 turn/end 时的档位蒸馏)
                     const mode = modes.get(sid);
-                    if (mode === 'off') {
-                        logger.info(`[memory] turn=${turn} 结束时档位为关闭,本轮不落盘不蒸馏(session=${sid})`);
+                    if (mode === 'off' || isExcluded(sid)) {
+                        logger.info(`[memory] turn=${turn} 结束时档位为关闭/已持久排除,本轮不落盘不蒸馏(session=${sid},excluded=${isExcluded(sid)})`);
                         return;
                     }
                     logger.info(`[memory] L0 捕获 turn=${turn} ${messages.length} 条(${Object.entries(roles)
@@ -188,8 +196,8 @@ export function registerCapture(ctx, cfg, runner, watermark, logger, live, modes
             if (!sid)
                 return;
             const mode = modes.get(sid);
-            if (mode === 'off')
-                return; // off 档对记忆系统完全隐身,对齐现行为
+            if (mode === 'off' || isExcluded(sid))
+                return; // off 档/持久排除对记忆系统完全隐身,对齐现行为
             let events = typeof session?.snapshotEvents === 'function' ? session.snapshotEvents() : undefined;
             if (!events || events.length === 0) {
                 // task_8 降级链:events 不可得(宿主版本偏差)时依次试

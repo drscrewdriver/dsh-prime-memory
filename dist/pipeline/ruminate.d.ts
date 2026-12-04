@@ -63,6 +63,8 @@ export declare class RuminateController {
     private readonly stores;
     private readonly logger;
     private readonly live;
+    /** 会话档位存储(可选):仅用于**持久排除**判据;缺席 = 不排除任何会话。 */
+    private readonly modes?;
     private status;
     private cancelRequested;
     /** 启动守卫:置位早于 status.running,封住"await 读取"期间的双击窗口。 */
@@ -104,7 +106,11 @@ export declare class RuminateController {
             label?: string;
             description?: string;
         }>;
-    });
+    }, 
+    /** 会话档位存储(可选):仅用于**持久排除**判据;缺席 = 不排除任何会话。 */
+    modes?: {
+        isExcluded(sessionId: string): boolean;
+    } | undefined);
     /**
      * 污染隔离闸（计划 ext-to-l1-import）：为真时，反刍的 L2 取数排除外源导入条目。
      *

@@ -23,12 +23,15 @@ const IDLE_STATUS = {
     finishedAt: null,
     error: null,
 };
-function groupSessions(buckets) {
+function groupSessions(buckets, isExcluded) {
     const sessions = [];
     for (const mode of ['auto', 'chat', 'work']) {
         const groups = groupPendingBySession(buckets[mode]);
         for (const g of groups) {
             if (g.messages.length === 0)
+                continue;
+            // 持久排除:反刍不遍历排除会话(切回档位也不会把它捞回来)
+            if (isExcluded?.(g.sessionId) === true)
                 continue;
             sessions.push({ sessionId: g.sessionId, mode, messages: g.messages });
         }
@@ -42,6 +45,7 @@ export class RuminateController {
     stores;
     logger;
     live;
+    modes;
     status = IDLE_STATUS;
     cancelRequested = false;
     /** 启动守卫:置位早于 status.running,封住"await 读取"期间的双击窗口。 */
@@ -64,13 +68,16 @@ export class RuminateController {
     }
     constructor(ctx, cfg, runner, stores, logger, live, pendingFile, 
     /** Room 注册表(可选;孤儿候选预标记的合并词表来源)。 */
-    roomRegistry) {
+    roomRegistry, 
+    /** 会话档位存储(可选):仅用于**持久排除**判据;缺席 = 不排除任何会话。 */
+    modes) {
         this.ctx = ctx;
         this.cfg = cfg;
         this.runner = runner;
         this.stores = stores;
         this.logger = logger;
         this.live = live;
+        this.modes = modes;
         this.pendingFile = pendingFile;
         this.roomRegistry = roomRegistry;
     }
@@ -106,7 +113,7 @@ export class RuminateController {
             }
             // 读取 pending 三桶(loadPending 负责解包 PendingFile 并校验条目)
             const { buckets } = await loadPending(this.pendingFile, this.logger);
-            this.sessions = groupSessions(buckets);
+            this.sessions = groupSessions(buckets, (sid) => this.modes?.isExcluded(sid) === true);
             this.cancelRequested = false;
             this.totalL1 = 0;
             // md 投射基线（task_2.8）：两条收尾路径（finalize / doLightRefresh）共用同一份起点，

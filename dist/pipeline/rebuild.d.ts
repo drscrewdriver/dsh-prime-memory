@@ -44,6 +44,12 @@ export declare class RebuildController {
     private readonly runner;
     private readonly logger;
     private readonly live;
+    /**
+     * 会话档位存储（可选注入）：仅用于**持久排除**判据。
+     * 缺席时重建行为与改造前完全一致（不排除任何会话）——保证只装配旧调用面
+     * 的宿主（bench/测试）不会因为新增参数而崩。
+     */
+    private readonly modes?;
     private status;
     /**
      * 会话级事实源迭代器（issue #14-B）：不再把全量 L0 正文驻留内存。
@@ -53,7 +59,15 @@ export declare class RebuildController {
     private cancelRequested;
     /** 快照时刻(收尾时按它区分重建产物与重建后新对话的记录)。 */
     private rebuildStartMs;
-    constructor(ctx: Context, cfg: MemoryConfig, stores: RebuildStores, db: MemoryDb, runner: Pick<MemoryRunner, 'enqueueRebuildTask' | 'runRebuildTurn' | 'states'>, logger: MemoryLogger, live: LiveSettingsHandle);
+    constructor(ctx: Context, cfg: MemoryConfig, stores: RebuildStores, db: MemoryDb, runner: Pick<MemoryRunner, 'enqueueRebuildTask' | 'runRebuildTurn' | 'states'>, logger: MemoryLogger, live: LiveSettingsHandle, 
+    /**
+     * 会话档位存储（可选注入）：仅用于**持久排除**判据。
+     * 缺席时重建行为与改造前完全一致（不排除任何会话）——保证只装配旧调用面
+     * 的宿主（bench/测试）不会因为新增参数而崩。
+     */
+    modes?: {
+        isExcluded(sessionId: string): boolean;
+    } | undefined);
     /**
      * 污染隔离闸（计划 ext-to-l1-import）：为真时，重建收尾的 L2 取数排除外源导入条目。
      * 方向与其余 live 闸相反：关才关（`!== false`），缺值视为开——防污染应当默认生效。

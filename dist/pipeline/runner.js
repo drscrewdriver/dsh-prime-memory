@@ -458,7 +458,9 @@ export class MemoryRunner {
         }
         if (infos.size === 0)
             return;
-        const targets = idleSessionsToFlush([...infos.values()], this.lastActivity, now, idleMs, (sid) => this.modes?.get(sid) === 'off').filter((sid) => !this.inExtractBackoff(sid, now)); // 退避中的会话不入队(任务堆积源头)
+        const targets = idleSessionsToFlush([...infos.values()], this.lastActivity, now, idleMs, 
+        // 闲置兜底同样要认持久排除:排除会话的挂起切片不该被静默达标捞起来蒸
+        (sid) => this.modes?.get(sid) === 'off' || this.modes?.isExcluded?.(sid) === true).filter((sid) => !this.inExtractBackoff(sid, now)); // 退避中的会话不入队(任务堆积源头)
         for (const sid of targets) {
             this.logger.info(`[memory] 闲置兜底:会话 ${sid} 静默达标,未蒸馏切片落袋`);
             this.enqueueSessionSlices(sid);

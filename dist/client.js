@@ -37384,7 +37384,13 @@ var __create = Object.create;
 		  "settings 服务不可用，记忆模式开关未启用（记忆保持全开）。": "settings service unavailable, memory mode switches disabled (memory stays fully on).",
 		  "slug(如 dsh-plugin 或 dsh-plugin/merge)": "slug (e.g. dsh-plugin or dsh-plugin/merge)",
 		  "type（9 家之一）": "type (one of the 9 services)",
-		  "wing 回填": "wing backfill"
+		  "wing 回填": "wing backfill",
+		  "本会话对记忆系统隐身：不捕获、不蒸馏、不注入（切回后继续，重建仍处理）": "This session is invisible to the memory system: no capture, no distillation, no injection (switching back resumes; rebuild still processes it)",
+		  "持久排除：该会话数据永不进入蒸馏（全量重建、闲置补蒸、反刍都会跳过）": "Persistent exclude: this session's data never enters distillation (full rebuild, idle catch-up and rumination all skip it)",
+		  "排除": "Exclude",
+		  "排除后该会话数据将不参与任何蒸馏（包括全量重建）。确认？": "After excluding, this session's data will not participate in any distillation, including a full rebuild. Continue?",
+		  "排除设置失败": "Failed to set exclusion",
+		  "排除设置失败：": "Failed to set exclusion: "
 		};
 		
 		// client/src/locales/pt.ts
@@ -38837,7 +38843,13 @@ var __create = Object.create;
 		  "settings 服务不可用，记忆模式开关未启用（记忆保持全开）。": "Serviço settings indisponível; interruptores de modo de memória desabilitados (memória fica totalmente ligada).",
 		  "slug(如 dsh-plugin 或 dsh-plugin/merge)": "slug (ex.: dsh-plugin ou dsh-plugin/merge)",
 		  "type（9 家之一）": "type (um dos 9 serviços)",
-		  "wing 回填": "retroalimentação de wing"
+		  "wing 回填": "retroalimentação de wing",
+		  "本会话对记忆系统隐身：不捕获、不蒸馏、不注入（切回后继续，重建仍处理）": "Esta sessão fica invisível ao sistema de memória: sem captura, sem destilação, sem injeção (ao voltar, continua; a reconstrução completa ainda a processa)",
+		  "持久排除：该会话数据永不进入蒸馏（全量重建、闲置补蒸、反刍都会跳过）": "Exclusão persistente: os dados desta sessão nunca entram na destilação (reconstrução completa, destilação ociosa e ruminação a ignoram)",
+		  "排除": "Excluir",
+		  "排除后该会话数据将不参与任何蒸馏（包括全量重建）。确认？": "Após excluir, os dados desta sessão não participarão de nenhuma destilação, incluindo a reconstrução completa. Continuar?",
+		  "排除设置失败": "Falha ao definir a exclusão",
+		  "排除设置失败：": "Falha ao definir a exclusão: "
 		};
 		
 		// client/src/locales/ru.ts
@@ -40290,7 +40302,13 @@ var __create = Object.create;
 		  "settings 服务不可用，记忆模式开关未启用（记忆保持全开）。": "Сервис settings недоступен, переключатели режимов памяти отключены (память остаётся полностью включённой).",
 		  "slug(如 dsh-plugin 或 dsh-plugin/merge)": "slug (например, dsh-plugin или dsh-plugin/merge)",
 		  "type（9 家之一）": "type (один из 9 сервисов)",
-		  "wing 回填": "Заполнение wing"
+		  "wing 回填": "Заполнение wing",
+		  "本会话对记忆系统隐身：不捕获、不蒸馏、不注入（切回后继续，重建仍处理）": "Эта сессия невидима для системы памяти: без захвата, без дистилляции, без инъекции (после переключения обратно работа продолжится; полная перестройка её всё равно обработает)",
+		  "持久排除：该会话数据永不进入蒸馏（全量重建、闲置补蒸、反刍都会跳过）": "Постоянное исключение: данные этой сессии никогда не попадут в дистилляцию (полная перестройка, догоняющая дистилляция и руминация её пропускают)",
+		  "排除": "Исключить",
+		  "排除后该会话数据将不参与任何蒸馏（包括全量重建）。确认？": "После исключения данные этой сессии не будут участвовать ни в какой дистилляции, включая полную перестройку. Продолжить?",
+		  "排除设置失败": "Не удалось задать исключение",
+		  "排除设置失败：": "Не удалось задать исключение: "
 		};
 		
 		// client/src/i18n.ts
@@ -49954,6 +49972,7 @@ var __create = Object.create;
 		function WingWheel(props) {
 		  ensureThemeStyle();
 		  const isOff = props.mode === "off";
+		  const isExcluded = props.excluded === true;
 		  const [overview, setOverview] = (0, import_react33.useState)(null);
 		  (0, import_react33.useEffect)(() => {
 		    let alive = true;
@@ -50286,16 +50305,28 @@ var __create = Object.create;
 		    /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Row, { label: tr("会话"), children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(
 		      Segmented,
 		      {
-		        value: isOff ? "off" : "on",
+		        value: isExcluded ? "excluded" : isOff ? "off" : "on",
 		        options: [
 		          { key: "on", label: tr("启用"), title: tr("本会话正常捕获/蒸馏/注入记忆") },
 		          {
 		            key: "off",
 		            label: tr("关闭"),
-		            title: tr("本会话对记忆系统隐身：不捕获、不蒸馏、不注入（数据保留）")
+		            title: tr("本会话对记忆系统隐身：不捕获、不蒸馏、不注入（切回后继续，重建仍处理）")
+		          },
+		          {
+		            key: "excluded",
+		            label: tr("排除"),
+		            title: tr("持久排除：该会话数据永不进入蒸馏（全量重建、闲置补蒸、反刍都会跳过）")
 		          }
 		        ],
-		        onChange: (key) => props.onCommit(key === "off" ? "off" : "auto")
+		        onChange: (key) => {
+		          if (key === "excluded") {
+		            props.onCommitExcluded?.(true);
+		            return;
+		          }
+		          if (isExcluded) props.onCommitExcluded?.(false);
+		          props.onCommit(key === "off" ? "off" : "auto");
+		        }
 		      }
 		    ) }),
 		    props.recall !== void 0 && props.onCommitRecall ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Row, { label: tr("注入"), children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(
@@ -50375,6 +50406,7 @@ var __create = Object.create;
 		  const [recall, setRecall] = (0, import_react34.useState)(null);
 		  const [recallResolved, setRecallResolved] = (0, import_react34.useState)(true);
 		  const [extractResolved, setExtractResolved] = (0, import_react34.useState)(true);
+		  const [excluded, setExcluded] = (0, import_react34.useState)(false);
 		  const [halls, setWings] = (0, import_react34.useState)([]);
 		  const [hallIncludeUnlabeled, setWingIncludeUnlabeled] = (0, import_react34.useState)(true);
 		  const [hallIncludeGeneral, setWingIncludeGeneral] = (0, import_react34.useState)(false);
@@ -50396,6 +50428,7 @@ var __create = Object.create;
 		        setRecall(r.value.recall);
 		        setRecallResolved(r.value.recallResolved);
 		        setExtractResolved(r.value.extractResolved ?? true);
+		        setExcluded(r.value.excluded === true);
 		        setWings(r.value.halls ?? (r.value.hall ? [r.value.hall] : []));
 		        setWingIncludeUnlabeled(r.value.hallIncludeUnlabeled);
 		        setWingIncludeGeneral(r.value.hallIncludeGeneral);
@@ -50537,6 +50570,29 @@ var __create = Object.create;
 		      setError(tr("域设置失败：") + String(e && e.message || e));
 		    });
 		  };
+		  const commitExcluded = (next) => {
+		    if (!rpc || !sessionId) return;
+		    if (next && typeof window !== "undefined" && typeof window.confirm === "function") {
+		      if (!window.confirm(tr("排除后该会话数据将不参与任何蒸馏（包括全量重建）。确认？"))) return;
+		    }
+		    const prev = excluded;
+		    const token2 = seqRef.current;
+		    setExcluded(next);
+		    setError(null);
+		    rpc("dsh-memory/session-mode-set", { sessionId, mode: mode || "auto", excluded: next }).then((r) => {
+		      if (token2 !== seqRef.current) return;
+		      if (!r || !r.ok) {
+		        setExcluded(prev);
+		        setError(r && r.error ? tr("排除设置失败：") + r.error.message : tr("排除设置失败"));
+		        return;
+		      }
+		      setExcluded(r.value.excluded === true);
+		    }).catch((e) => {
+		      if (token2 !== seqRef.current) return;
+		      setExcluded(prev);
+		      setError(tr("排除设置失败：") + String(e && e.message || e));
+		    });
+		  };
 		  if (!sessionId || !rpc) return null;
 		  const info = modeInfo(mode);
 		  const loaded = mode !== null;
@@ -50609,6 +50665,8 @@ var __create = Object.create;
 		                hallIncludeUnlabeled,
 		                hallIncludeGeneral,
 		                onCommit: commit2,
+		                excluded,
+		                onCommitExcluded: commitExcluded,
 		                onCommitWing: commitWing,
 		                onCommitWingBoundaries: commitWingBoundaries,
 		                recall: loaded ? recall : void 0,

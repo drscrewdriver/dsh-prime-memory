@@ -606,7 +606,7 @@ export async function apply(ctx, config) {
     });
     // 重建控制器(存储降级时不建——RPC 端点走 supported=false 分支)
     const rebuild = storageOk && !db.isDegraded()
-        ? new RebuildController(ctx, config, stores, db, runner, logger, live)
+        ? new RebuildController(ctx, config, stores, db, runner, logger, live, modes)
         : undefined;
     // 反刍控制器(与重建共用数据,但更轻量;存储降级时不建)
     const ruminateFile = storageOk ? pendingPathFor(resolveDataDir(config)) : '';
@@ -659,7 +659,7 @@ export async function apply(ctx, config) {
         logger.warn('[memory] 技能开关已开但 skills.json 尚不存在：将在首轮结晶后生成（存量可在技能页点「立即检测历史」回灌）');
     }
     const ruminate = storageOk && !db.isDegraded() && ruminateFile
-        ? new RuminateController(ctx, config, runner, stores, logger, live, ruminateFile, roomRegistry)
+        ? new RuminateController(ctx, config, runner, stores, logger, live, ruminateFile, roomRegistry, modes)
         : undefined;
     let flushL0;
     if (storageOk) {
