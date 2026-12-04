@@ -337,6 +337,8 @@ export async function labelKeywordOne(
       // reasoning 上、正文吐 0 字符（真机 156/162 次 `llm empty output` 皆为此）。
       reasoningEffort: 'off',
       logger,
+      // 任务8:来源会话透传;老记录/无值时不传(可选字段,不伪造归属)。
+      ...(rec.sessionId !== undefined && rec.sessionId !== '' ? { sessionId: rec.sessionId } : {}),
       signal: (() => {
         const t = AbortSignal.timeout(callTimeoutMs > 0 ? callTimeoutMs : DEFAULT_CALL_TIMEOUT_MS);
         return externalSignal ? AbortSignal.any([t, externalSignal]) : t;

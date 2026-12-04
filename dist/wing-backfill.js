@@ -164,6 +164,8 @@ externalSignal) {
             // 打标是直答任务：显式关思考（不然思考模型把预算烧在 reasoning 上吐 0 字符）。
             reasoningEffort: 'off',
             logger,
+            // 任务8:来源会话透传;老记录/无值时不传(可选字段,不伪造归属)。
+            ...(rec.sessionId !== undefined && rec.sessionId !== '' ? { sessionId: rec.sessionId } : {}),
             signal: (() => {
                 const t = AbortSignal.timeout(callTimeoutMs > 0 ? callTimeoutMs : DEFAULT_CALL_TIMEOUT_MS);
                 return externalSignal ? AbortSignal.any([t, externalSignal]) : t;
@@ -211,6 +213,8 @@ export async function tagOne(ctx, cfg, logger, rec, callTimeoutMs = DEFAULT_CALL
             // 同 wing 标：直答任务，显式关思考。
             reasoningEffort: 'off',
             logger,
+            // 任务8:来源会话透传;老记录/无值时不传(可选字段,不伪造归属)。
+            ...(rec.sessionId !== undefined && rec.sessionId !== '' ? { sessionId: rec.sessionId } : {}),
             signal: AbortSignal.timeout(callTimeoutMs > 0 ? callTimeoutMs : DEFAULT_CALL_TIMEOUT_MS),
         });
         const parsed = parseJsonLogged(raw, 'tags 标注', logger);

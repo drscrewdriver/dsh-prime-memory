@@ -1,6 +1,8 @@
 import { callLLM, resolveLayerTokens } from '../llm.js';
 import { buildPersonaPrompt } from '../prompts/persona.js';
-export async function runPersona(ctx, cfg, scenes, persona, state, logger, family) {
+export async function runPersona(ctx, cfg, scenes, persona, state, logger, family, 
+/** 任务8:触发本轮蒸馏的会话 id(可选,来自 runner 的 runTurn 作用域)。无值不传。 */
+sessionId) {
     if (!cfg.l3.enabled)
         return { generated: false, reason: 'l3 disabled' };
     // ── 触发判定 ──
@@ -53,6 +55,7 @@ export async function runPersona(ctx, cfg, scenes, persona, state, logger, famil
         user: userPrompt,
         maxTokens: resolveLayerTokens(cfg, 'l3'),
         layer: 'l3',
+        ...(sessionId !== undefined && sessionId !== '' ? { sessionId } : {}),
         logger,
     });
     const body = unwrapFence(raw);

@@ -62,8 +62,9 @@ export interface MemoryVerdict {
 /** 核对器的依赖面——**只有读**。 */
 export interface ReconcileDeps {
   evidence: EvidenceSource
-  /** 把 prompt 交给模型,返回原始文本。单测里可注入假的。 */
-  judge: (prompt: { system: string; user: string }) => Promise<string>
+  /** 把 prompt 交给模型,返回原始文本。单测里可注入假的。
+   *  第二参为本条记忆的来源会话 id(可选;baseurl-header-injection task_8,供调用归属)。 */
+  judge: (prompt: { system: string; user: string }, sessionId?: string) => Promise<string>
   logger?: MemoryLogger
 }
 
@@ -232,7 +233,7 @@ export async function reconcileMemory(
   const prompt = buildReconcilePrompt(memory, events, maxEvidenceChars);
   let raw: string;
   try {
-    raw = await deps.judge(prompt);
+    raw = await deps.judge(prompt, sessionId);
   } catch (err) {
     return {
       ...base,
@@ -355,7 +356,7 @@ export function renderReport(
  * 单测注入假 judge;这里只做"把 prompt 转成模型调用"这一件事。
  */
 export function makeModelJudge(ctx: Context, cfg: MemoryConfig, logger?: MemoryLogger) {
-  return async (prompt: { system: string; user: string }): Promise<string> =>
+  return async (prompt: { system: string; user: string }, sessionId?: string): Promise<string> =>
     callLLM(ctx, cfg, {
       system: prompt.system,
       user: prompt.user,
@@ -363,5 +364,7 @@ export function makeModelJudge(ctx: Context, cfg: MemoryConfig, logger?: MemoryL
       maxTokens: 1024,
       temperature: 0,
       logger,
+      // 任务8:来源会话透传;无锚点/无值时不传(可选字段,不伪造归属)。
+      ...(sessionId !== undefined && sessionId !== '' ? { sessionId } : {}),
     });
 }

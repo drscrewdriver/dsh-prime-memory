@@ -24,6 +24,8 @@ export async function runPersona(
   state: MemoryState,
   logger: MemoryLogger,
   family: MemoryFamily,
+  /** 任务8:触发本轮蒸馏的会话 id(可选,来自 runner 的 runTurn 作用域)。无值不传。 */
+  sessionId?: string,
 ): Promise<PersonaResult> {
   if (!cfg.l3.enabled) return { generated: false, reason: 'l3 disabled' };
 
@@ -78,6 +80,7 @@ export async function runPersona(
     user: userPrompt,
     maxTokens: resolveLayerTokens(cfg, 'l3'),
     layer: 'l3',
+    ...(sessionId !== undefined && sessionId !== '' ? { sessionId } : {}),
     logger,
   });
   const body = unwrapFence(raw);

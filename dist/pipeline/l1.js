@@ -345,6 +345,12 @@ routeHealth) {
         }
     }
     const chunks = chunkByCharBudget(pending, perChunk);
+    // 任务8(baseurl-header-injection):把会话坐标透传给 LLM 调用,便于宿主侧按会话归属用量。
+    // 只信锚点携带的 sessionId(捕获侧打戳);锚点缺席/无 sessionId 时不传——不伪造会话归属
+    // (与 R7「不推算坐标」同一纪律;抽取与去重共用这一份提示,避免两处各猜各的)。
+    const anchorSessionIdHint = anchorMap === undefined
+        ? undefined
+        : [...anchorMap.values()].map((a) => a.sessionId).find((s) => typeof s === 'string' && s !== '');
     if (chunks.length > 1) {
         logger.info(`[memory] L1 输入超预算(${pending.length} 条消息),分 ${chunks.length} 块抽取(每块 ≤${perChunk} 字符)`);
     }
@@ -392,6 +398,7 @@ routeHealth) {
                 user: userPrompt,
                 maxTokens: resolveLayerTokens(cfg, 'extract'),
                 layer: 'l1-extract',
+                ...(anchorSessionIdHint !== undefined ? { sessionId: anchorSessionIdHint } : {}),
                 logger,
             });
             const parsed = parseJsonLogged(raw, 'L1 抽取', logger);
@@ -518,6 +525,7 @@ routeHealth) {
             user: batchPrompt,
             maxTokens: resolveLayerTokens(cfg, 'dedup'),
             layer: 'l1-dedup',
+            ...(anchorSessionIdHint !== undefined ? { sessionId: anchorSessionIdHint } : {}),
             logger,
         });
         const batchDecisions = parseJsonLogged(batchRaw, `L1 去重判定${dedupBatches.length > 1 ? `(批 ${bi + 1}/${dedupBatches.length})` : ''}`, logger);

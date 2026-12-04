@@ -470,6 +470,8 @@ async function callRoute(ctx, cfg, opts, route) {
         // 档位只在能力决策给出非空值时传;空串不传(跟随模型默认)
         ...(effort.effort ? { reasoningEffort: ReasoningEffortId(effort.effort) } : {}),
         signal,
+        // 会话 id 只在有值时透传(基座类型未必声明该键,收窄断言)
+        ...(opts.sessionId ? { sessionId: opts.sessionId } : {}),
     });
     const startedAt = Date.now();
     let deltaText = '';

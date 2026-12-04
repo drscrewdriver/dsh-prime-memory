@@ -490,6 +490,8 @@ export async function reshapeOne(
       // reasoning 上吐 0 字符（真机 156/162 次 `llm empty output` 皆为此）。
       reasoningEffort: 'off',
       logger,
+      // 任务8:来源会话透传;老记录/无值时不传(可选字段,不伪造归属)。
+      ...(rec.sessionId !== undefined && rec.sessionId !== '' ? { sessionId: rec.sessionId } : {}),
       // 自己给超时信号：沿用 cfg.llm.timeoutMs(120s) 会在回退链上被掐死；
       // 再与「本轮中止」取或——宽限到期后由它当场掐断。
       signal: (() => {

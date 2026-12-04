@@ -850,7 +850,7 @@ export class MemoryRunner {
             for (const family of ['chat', 'work']) {
                 const tL3 = Date.now();
                 try {
-                    await runPersona(this.ctx, cfg, this.stores.scenes[family], this.stores.persona[family], this.states[family], this.logger, family);
+                    await runPersona(this.ctx, cfg, this.stores.scenes[family], this.stores.persona[family], this.states[family], this.logger, family, sessionId);
                     // §F 追踪:L3 run 级事件
                     trace({ kind: 'distill_run', ts: Date.now(), layer: 'l3', sessionId, inputChars: 0, durationMs: Date.now() - tL3, ok: true });
                 }

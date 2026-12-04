@@ -26,6 +26,8 @@ export interface LlmCallOptions {
      * 显式传 `off` 后预算全留给答案。档位仍过一遍模型能力钳制：模型不支持 off 时不传。
      */
     reasoningEffort?: string;
+    /** 所属会话 id(可选)。传入后透传给 llm.stream,便于宿主侧按会话归属用量/日志。 */
+    sessionId?: string;
     /** 诊断日志(缺失时静默,不影响调用) */
     logger?: MemoryLogger;
 }
