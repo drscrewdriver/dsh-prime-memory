@@ -1,3 +1,18 @@
+## 0.30.1 (2026-12-05)
+
+**2D 星图性能优化（星空化四条）：默认视图按规模落 ego、力导离线冻结几何、大图渲染减法、大图去 force 拖拽——消除逐 tick 重绘导致的卡顿与风扇狂转。纯 client 改动，服务端契约零变更。**
+
+- **卡顿根因**：`GraphCanvas` 旧版 `layout.animation:true` 让 d3-force 每 tick 全量重绘（≤1500 节点 × ≤3000 边 × 每边箭头多边形 × 因果边 fillText），计算与绘制同在主线程；`drag-element-force` 每次拖拽重加热整图模拟是隐藏放大器。
+- **方案1 力导离线（`GraphCanvas.tsx`）**：`animation:false`，300 轮迭代同步跑完再画一帧，几何冻结；收敛参数（alphaMin/alphaDecay/velocityDecay）保留决定终态布局质量。动效若要补回走 CSS transform 合成器层，不再耦合物理（旧“持续漂浮”教训锚点）。
+- **方案3 默认 ego（`GraphTab.tsx` + `graph-canvas-data.ts:defaultViewFor`）**：节点 ≥400 时进 Tab 首屏落 ego 邻域态（seed=服务端种子榜榜首），全图降级为显式切换；`userViewTouched` ref 保证用户手动切过视图后刷新不被弹回。种子 chip 行放宽为 全图/邻域 双态可见（默认 ego 后它是唯一实体选择入口）。
+- **方案4 渲染减法（`edgeLabelMode`/`showArrows`）**：边数 ≤220 全标、≤1000 仅标因果、>1000 全不标；节点 >400 不画箭头（一并省略 endArrow* 子属性）。消灭大图逐帧 fillText 与箭头多边形。
+- **方案5 交互止血（`allowForceDrag`）**：节点 >400 用普通 `drag-element`（可拖不持久），杜绝拖一下重启整图模拟；≤400 保留 `drag-element-force` 钉位。全图提示文案按 `allowForceDrag` 条件输出，钉位/简化绘制描述与实际能力一致。
+- **阈值单源**：`DEFAULT_EGO_NODE_THRESHOLD/EDGE_LABEL_MAX/GRAPH_STYLED_EDGE_MAX/ARROW_NODE_MAX/FORCE_DRAG_NODE_MAX` 与 4 判定函数全落 `graph-canvas-data.ts` 纯函数层，渲染/面板层只消费不重算；旧 `LABEL_ALL_EDGES_MAX` 本地常量移除。
+- **兼容性**：`engines.dsh` 区间不变；服务端 `GraphPreviewResponse.full` 形状、双上限、`truncated` 语义原样；`graph.destroy()` 卸载红线未触碰。
+- **i18n**：全图态提示拆分，新增 4 个 `tr()` 内联键，回填 keys.json + en/ru/pt；`locale-guard`/`i18n-dict` 通过。
+- **测试**：新增 `tests/client-graph-perf-pure.test.ts`（阈值边界等号方向用例）；`graph-canvas-data`/`graph-ego-subgraph`/`graph-seed-layout`/`graph-preview`/`graph-budget` 零回归。
+- **门禁**：typecheck 三配置 0 错；eslint 0；vitest 全量绿（8 处 flaky 隔离单跑即绿）；client bundle gzip +1086B（≤600KB）；`src/**` 零改动。
+
 ## 0.30.0 (2026-12-04)
 
 **工作区身份分层（#52）：同一 git 仓库的主 checkout 与全部 worktree 共享 work 记忆，不同仓库仍互不可见；默认行为零漂移。**

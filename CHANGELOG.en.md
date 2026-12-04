@@ -1,3 +1,18 @@
+## 0.30.1 (2026-12-05)
+
+**2D star-map performance optimization (four "constellation-ization" measures): default view falls to ego by graph size, force layout goes offline / freezes geometry, large graphs drop rendering extras, large graphs drop force-drag — eliminating the per-tick repaint that caused jank and CPU fan spin-up. Client-only; server contract unchanged.**
+
+- **Root cause**: the old `GraphCanvas` `layout.animation:true` made d3-force repaint the whole canvas on every tick (≤1500 nodes × ≤3000 edges × per-edge arrow polygons × causal-edge `fillText`), all on the main thread; `drag-element-force` re-heating the whole simulation on every drag was a hidden amplifier.
+- **1 — Offline force (`GraphCanvas.tsx`)**: `animation:false` runs 300 iterations synchronously and draws a single frame; geometry is frozen. Convergence params (alphaMin/alphaDecay/velocityDecay) retained for final layout quality. Any motion should be re-added via CSS-transform compositing, no longer coupled to physics (the old "constant drift" lesson).
+- **3 — Default ego (`GraphTab.tsx` + `graph-canvas-data.ts:defaultViewFor`)**: when nodes ≥ 400 the tab first lands on the ego neighborhood (seed = top of the server seed board); full graph becomes an explicit switch. A `userViewTouched` ref prevents a refresh from yanking the user back to ego after they manually switched. Seed chip row is now visible in both full/ego (with default ego it is the only entity-selection entry).
+- **4 — Rendering subtraction (`edgeLabelMode`/`showArrows`)**: edges ≤ 220 label all, ≤ 1000 label causal only, > 1000 label none; nodes > 400 drop arrows (and omit the endArrow* sub-properties). Eliminates large-graph per-frame `fillText` and arrow polygons.
+- **5 — Interaction triage (`allowForceDrag`)**: nodes > 400 use plain `drag-element` (movable, not persistent), so a single drag no longer restarts the whole simulation; ≤ 400 keeps `drag-element-force` pinning. Full-graph hint text is emitted conditionally by `allowForceDrag` so pin/simplified-draw wording matches actual capability.
+- **Single-source thresholds**: `DEFAULT_EGO_NODE_THRESHOLD/EDGE_LABEL_MAX/GRAPH_STYLED_EDGE_MAX/ARROW_NODE_MAX/FORCE_DRAG_NODE_MAX` plus the 4 predicate functions all live in the `graph-canvas-data.ts` pure layer; render/panel layers only consume. The old local `LABEL_ALL_EDGES_MAX` constant is removed.
+- **Compatibility**: `engines.dsh` range unchanged; server `GraphPreviewResponse.full` shape, dual caps, and `truncated` semantics untouched; the `graph.destroy()` unload red line not crossed.
+- **i18n**: full-graph hint split; 4 new inline `tr()` keys registered into keys.json + en/ru/pt; `locale-guard`/`i18n-dict` pass.
+- **Tests**: new `tests/client-graph-perf-pure.test.ts` (threshold boundary / equality-direction cases); `graph-canvas-data`/`graph-ego-subgraph`/`graph-seed-layout`/`graph-preview`/`graph-budget` zero regression.
+- **Gates**: typecheck 3 configs 0 errors; eslint 0; full vitest green (8 flaky files green in isolation); client bundle gzip +1086B (≤600KB); `src/**` unchanged.
+
 ## 0.30.0 (2026-12-04)
 
 **Workspace identity layering (#52): the main checkout of a git repository and all of its worktrees now share work memory; different repositories stay invisible to each other; default behaviour is byte-identical to 0.29.13.**
