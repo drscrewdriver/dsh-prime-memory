@@ -778,6 +778,7 @@ export async function handleEndpoint(endpoint: string, payload: unknown, deps: E
         halls: locked,
         hallIncludeUnlabeled: bounds.includeUnlabeled,
         hallIncludeGeneral: bounds.includeGeneral,
+        excluded: modes.isExcluded(sessionId),
       };
       return v;
     }
@@ -1062,6 +1063,15 @@ export async function handleEndpoint(endpoint: string, payload: unknown, deps: E
           throw new Error(`非法 Wing 锁定: ${String(bad)}(允许 ${WING_CATALOG.map((h) => h.id).join('/')}/null)`);
         }
       }
+      // 持久排除:true = 排除;false/null = 取消;缺省 = 不动。
+      // 先于档位写入执行无副作用(setExcluded 只动 excluded,保留现档位)。
+      const excludedRaw = (p as { excluded?: unknown }).excluded;
+      if (excludedRaw !== undefined) {
+        if (typeof excludedRaw !== 'boolean' && excludedRaw !== null) {
+          throw new Error(`非法排除标记: ${String(excludedRaw)}(允许 true/false/null)`);
+        }
+        modes.setExcluded(sessionId, excludedRaw === true);
+      }
       if (p.mode !== undefined) modes.set(sessionId, p.mode as MemoryMode);
       if (typeof p.recall === 'boolean') {
         modes.setRecall(sessionId, p.recall);
@@ -1090,7 +1100,7 @@ export async function handleEndpoint(endpoint: string, payload: unknown, deps: E
         });
       }
       deps.logger.info(
-        `[memory] 会话档位设置 session=${sessionId} mode=${p.mode} recall=${JSON.stringify(modes.getRecall(sessionId) ?? null)} wing=${JSON.stringify(modes.getWing(sessionId) ?? null)}`,
+        `[memory] 会话档位设置 session=${sessionId} mode=${p.mode} recall=${JSON.stringify(modes.getRecall(sessionId) ?? null)} wing=${JSON.stringify(modes.getWing(sessionId) ?? null)} excluded=${modes.isExcluded(sessionId)}`,
       );
       const s = live?.get();
       const bounds = modes.wingBoundaries(sessionId);
@@ -1107,6 +1117,7 @@ export async function handleEndpoint(endpoint: string, payload: unknown, deps: E
         halls: locked,
         hallIncludeUnlabeled: bounds.includeUnlabeled,
         hallIncludeGeneral: bounds.includeGeneral,
+        excluded: modes.isExcluded(sessionId),
       };
       return v;
     }

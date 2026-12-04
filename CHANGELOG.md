@@ -11,6 +11,12 @@
 - **i18n**：新增 11 键，`scripts/i18n-extract.mjs` → `i18n-merge.mjs` 落 en/ru/pt 三语 + `keys.json`（保持原码点排序），`tests/i18n.test.ts` 通过（1456 键，无缺失）。
 - **门禁**：`npm run typecheck` 干净；`npm run lint` 0 error；`npx vitest run` 全绿；`npm run build` 产出 `dist/client.js` 与装入 profile 的副本同哈希（V6a）。
 
+- **会话排除闸门（excluded 常驻档）**：会话模式新增第四种常驻态，与 on / off / bypass 并列。一旦标记，该会话的所有记忆链路（capture 捕获、runner 蒸馏、rebuild 重造、ruminate 反刍、stats 计数）与面板侧分类计数一并短路跳过——整条链路不再读写该会话。
+- **落盘与兼容**：ModeEntry.excluded 随会话模式 JSON 持久化；读侧对老数据与测试替身做防御式退化（缺字段即视为未排除），版本文件兼容读取不因新字段降级只读。
+- **面板三态**：MemoryModePill / WingWheel 的会话闸改为 启用 / 关闭 / 排除 三态；排除态走 setExcluded 提交，不与 setRecall / setOff 互相冲刷。
+- **i18n**：排除态文案键入 en / ru / pt 与 keys.json。
+- **门禁**：typecheck 干净、vitest 全绿（2606）、dist 产物含 isExcluded（V6a）。
+
 ## 0.29.11 (2026-12-03)
 
 **修复 #58：`metadata.tags` 写入路径死锁 ——「wing 补标完成后，Room 条目永久不再产生」。**

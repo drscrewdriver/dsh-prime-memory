@@ -1449,4 +1449,10 @@ export const pt: Record<string, string> = {
   "slug(如 dsh-plugin 或 dsh-plugin/merge)": "slug (ex.: dsh-plugin ou dsh-plugin/merge)",
   "type（9 家之一）": "type (um dos 9 serviços)",
   "wing 回填": "retroalimentação de wing",
+  "本会话对记忆系统隐身：不捕获、不蒸馏、不注入（切回后继续，重建仍处理）": "Esta sessão fica invisível ao sistema de memória: sem captura, sem destilação, sem injeção (ao voltar, continua; a reconstrução completa ainda a processa)",
+  "持久排除：该会话数据永不进入蒸馏（全量重建、闲置补蒸、反刍都会跳过）": "Exclusão persistente: os dados desta sessão nunca entram na destilação (reconstrução completa, destilação ociosa e ruminação a ignoram)",
+  "排除": "Excluir",
+  "排除后该会话数据将不参与任何蒸馏（包括全量重建）。确认？": "Após excluir, os dados desta sessão não participarão de nenhuma destilação, incluindo a reconstrução completa. Continuar?",
+  "排除设置失败": "Falha ao definir a exclusão",
+  "排除设置失败：": "Falha ao definir a exclusão: ",
 };

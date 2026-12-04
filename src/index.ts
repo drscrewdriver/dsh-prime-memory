@@ -656,7 +656,7 @@ export async function apply(ctx: Context, config: MemoryConfig): Promise<void> {
   // 重建控制器(存储降级时不建——RPC 端点走 supported=false 分支)
   const rebuild =
     storageOk && !db.isDegraded()
-      ? new RebuildController(ctx, config, stores, db, runner, logger, live)
+      ? new RebuildController(ctx, config, stores, db, runner, logger, live, modes)
       : undefined;
 
   // 反刍控制器(与重建共用数据,但更轻量;存储降级时不建)
@@ -716,7 +716,7 @@ export async function apply(ctx: Context, config: MemoryConfig): Promise<void> {
   }
   const ruminate =
     storageOk && !db.isDegraded() && ruminateFile
-      ? new RuminateController(ctx, config, runner, stores, logger, live, ruminateFile, roomRegistry)
+      ? new RuminateController(ctx, config, runner, stores, logger, live, ruminateFile, roomRegistry, modes)
       : undefined;
 
   let flushL0: (() => Promise<void>) | undefined;

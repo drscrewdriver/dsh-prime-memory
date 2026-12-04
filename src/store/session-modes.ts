@@ -9,7 +9,7 @@ import type { MemoryLogger, MemoryMode } from '../types.js';
 import { WING_CATALOG } from '../types.js';
 import { errDetail } from '../util/filelog.js';
 import { ensureDir, readJsonStrict, rmwJson } from '../util/io.js';
-import { SESSION_MODES_FILE_VERSION } from './file-versions.js';
+import { SESSION_MODES_FILE_VERSION, SESSION_MODES_FILE_VERSION_LEGACY } from './file-versions.js';
 
 const MODES: readonly MemoryMode[] = ['auto', 'chat', 'work', 'off'];
 const PRUNE_MS = 90 * 24 * 3600_000;
@@ -32,6 +32,15 @@ interface ModeEntry {
   hallIncludeUnlabeled?: boolean;
   /** 锁定域时跨域兜底 `general` 是否参与召回(默认不含——跨域与单主题相悖)。 */
   hallIncludeGeneral?: boolean;
+  /**
+   * 持久排除标记(与档位正交):true = 该会话数据**永不进入**蒸馏管线。
+   *
+   * 与 `mode === 'off'` 的区别正是本字段存在的理由:off 只是"现在不采"——
+   * 切回 auto 后照常采集,rebuild 仍会按 sessionId 枚举事实源把它的历史重蒸一遍;
+   * excluded 是面向未来的硬阻断:捕获层直接隐身、闲置扫描跳过、全量重建逐 chunk
+   * 跳过、反刍不遍历。缺省/undefined = 不排除(向后兼容旧文件)。
+   */
+  excluded?: boolean;
   updatedAt: number;
 }
 
@@ -92,7 +101,11 @@ export class SessionModeStore {
    * 版本回退后全部失效)+ 只读降级(禁写)。
    */
   async init(): Promise<void> {
-    const r = await readJsonStrict<Partial<ModeFile>>(this.file, { expectedVersion: SESSION_MODES_FILE_VERSION });
+    // 版本双向兼容:v1(无 excluded)照常读,v2 才是当前写侧版本。
+    // 只认单一版本会让升级当次把整份档位判成"未知版本"并只读降级。
+    const r = await readJsonStrict<Partial<ModeFile>>(this.file, {
+      expectedVersion: [SESSION_MODES_FILE_VERSION_LEGACY, SESSION_MODES_FILE_VERSION],
+    });
     let data: Partial<ModeFile> | undefined;
     if (r.ok) {
       data = r.value;
@@ -134,6 +147,8 @@ export class SessionModeStore {
           typeof entry.hallIncludeUnlabeled === 'boolean' ? entry.hallIncludeUnlabeled : undefined,
         hallIncludeGeneral:
           typeof entry.hallIncludeGeneral === 'boolean' ? entry.hallIncludeGeneral : undefined,
+        // 持久排除:非布尔视为损坏丢弃(= 不排除);旧文件无此键同款兼容
+        excluded: typeof entry.excluded === 'boolean' ? entry.excluded : undefined,
         updatedAt: entry.updatedAt ?? now,
       });
       count++;
@@ -154,6 +169,47 @@ export class SessionModeStore {
    */
   hasEntry(sessionId: string): boolean {
     return this.entries.has(sessionId);
+  }
+
+  /**
+   * 持久排除判定(同步热路径:capture/rebuild/ruminate 每处都要问)。
+   *
+   * 只认显式 true——缺省、损坏、旧文件无此键一律 = 不排除。
+   * **与 `get(sid) === 'off'` 是两个独立判据**:排除态下即使档位是 auto 也必须
+   * 阻断蒸馏;反之 off 档也不算排除(用户可能只是暂时静音)。
+   */
+  isExcluded(sessionId: string): boolean {
+    return this.entries.get(sessionId)?.excluded === true;
+  }
+
+  /** 当前被持久排除的会话 id 列表(重建报告/面板计数用)。 */
+  excludedSessions(): string[] {
+    const out: string[] = [];
+    for (const [sid, e] of this.entries) if (e.excluded === true) out.push(sid);
+    return out;
+  }
+
+  /**
+   * 设置持久排除标记(写穿持久化)。
+   *
+   * @param excluded `true` = 排除;`false` = 取消排除;`undefined` = **不动**
+   *   (与 setWing 的"缺省不动"同模板——否则只想改别的字段的调用会把排除悄悄清掉)
+   */
+  setExcluded(sessionId: string, excluded: boolean | undefined): void {
+    if (excluded === undefined) return;
+    const entry = this.entries.get(sessionId);
+    this.entries.set(sessionId, {
+      mode: entry?.mode ?? this._defaultMode,
+      recall: entry?.recall,
+      hall: entry?.hall,
+      halls: entry?.halls,
+      hallIncludeUnlabeled: entry?.hallIncludeUnlabeled,
+      hallIncludeGeneral: entry?.hallIncludeGeneral,
+      // false 归一成 undefined:不排除即"无标记",别在文件里留 excluded:false 垃圾键
+      excluded: excluded === true ? true : undefined,
+      updatedAt: Date.now(),
+    });
+    this.writeChain = this.writeChain.then(() => this.persist());
   }
 
   /** 会话级注入覆盖原始值:undefined = 未覆盖,跟随全局。 */
@@ -180,6 +236,8 @@ export class SessionModeStore {
       halls: entry?.halls,
       hallIncludeUnlabeled: entry?.hallIncludeUnlabeled,
       hallIncludeGeneral: entry?.hallIncludeGeneral,
+      // 持久排除与注入正交:设置注入不动排除标记
+      excluded: entry?.excluded,
       updatedAt: Date.now(),
     });
     this.writeChain = this.writeChain.then(() => this.persist());
@@ -226,6 +284,8 @@ export class SessionModeStore {
       halls: locked === undefined ? entry?.halls : locked.length > 0 ? locked : undefined,
       hallIncludeUnlabeled: boundaries?.includeUnlabeled ?? entry?.hallIncludeUnlabeled,
       hallIncludeGeneral: boundaries?.includeGeneral ?? entry?.hallIncludeGeneral,
+      // 持久排除与锁域正交:改锁域不动排除标记
+      excluded: entry?.excluded,
       updatedAt: Date.now(),
     });
     this.writeChain = this.writeChain.then(() => this.persist());
@@ -249,6 +309,8 @@ export class SessionModeStore {
       halls: entry?.halls,
       hallIncludeUnlabeled: entry?.hallIncludeUnlabeled,
       hallIncludeGeneral: entry?.hallIncludeGeneral,
+      // 持久排除跨切档保留(与档位正交:排除态下切档只改"将来按哪族蒸")
+      excluded: entry?.excluded,
       updatedAt: Date.now(),
     });
     this.writeChain = this.writeChain.then(() => this.persist());

@@ -84,6 +84,9 @@ export function WingWheel(props: {
   hallIncludeUnlabeled: boolean;
   hallIncludeGeneral: boolean;
   onCommit(key: string): void;
+  /** 持久排除态（第三态；与档位正交）。 */
+  excluded?: boolean;
+  onCommitExcluded?(next: boolean): void;
   /** 锁定提交：[id] = 以该角为主题；null = 回中心（清除锁定）。 */
   onCommitWing(halls: string[] | null): void;
   onCommitWingBoundaries(patch: { includeUnlabeled?: boolean; includeGeneral?: boolean }): void;
@@ -96,6 +99,7 @@ export function WingWheel(props: {
 }) {
   ensureThemeStyle();
   const isOff = props.mode === 'off';
+  const isExcluded = props.excluded === true;
   const [overview, setOverview] = useState<WingOverviewResponse | null>(null);
 
   // 角计数与词表随打开拉取一次
@@ -460,19 +464,32 @@ export function WingWheel(props: {
         </div>
       </div>
 
-      {/* 会话闸：off = 本会话完全隐身 */}
+      {/* 会话闸三态：启用 / 关闭（临时隐身，切回即恢复）/ 排除（持久阻断，重建也跳过） */}
       <Row label={tr("会话")}>
         <Segmented
-          value={isOff ? 'off' : 'on'}
+          value={isExcluded ? 'excluded' : isOff ? 'off' : 'on'}
           options={[
             { key: 'on', label: tr("启用"), title: tr("本会话正常捕获/蒸馏/注入记忆") },
             {
               key: 'off',
               label: tr("关闭"),
-              title: tr("本会话对记忆系统隐身：不捕获、不蒸馏、不注入（数据保留）"),
+              title: tr("本会话对记忆系统隐身：不捕获、不蒸馏、不注入（切回后继续，重建仍处理）"),
+            },
+            {
+              key: 'excluded',
+              label: tr("排除"),
+              title: tr("持久排除：该会话数据永不进入蒸馏（全量重建、闲置补蒸、反刍都会跳过）"),
             },
           ]}
-          onChange={(key) => props.onCommit(key === 'off' ? 'off' : 'auto')}
+          onChange={(key) => {
+            // 先清排除再看档位：从排除态点"启用"必须同时解除排除，否则点了没反应
+            if (key === 'excluded') {
+              props.onCommitExcluded?.(true);
+              return;
+            }
+            if (isExcluded) props.onCommitExcluded?.(false);
+            props.onCommit(key === 'off' ? 'off' : 'auto');
+          }}
         />
       </Row>
 

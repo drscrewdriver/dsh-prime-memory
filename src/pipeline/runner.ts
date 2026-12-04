@@ -332,7 +332,7 @@ export class MemoryRunner {
     private readonly logger: MemoryLogger,
     private readonly live: LiveSettingsHandle,
     /** 会话档位只读句柄(闲置扫描跳过 off 档会话;挂起语义)。 */
-    private readonly modes?: { get(sessionId: string): string },
+    private readonly modes?: { get(sessionId: string): string; isExcluded?(sessionId: string): boolean },
     /** 外部图提示缝(计划 T3.6;缺席 = 外部图不参与投影,零行为差)。 */
     private readonly extGraphHints?: () => Promise<string[]>,
   ) {
@@ -555,7 +555,8 @@ export class MemoryRunner {
       this.lastActivity,
       now,
       idleMs,
-      (sid) => this.modes?.get(sid) === 'off',
+      // 闲置兜底同样要认持久排除:排除会话的挂起切片不该被静默达标捞起来蒸
+      (sid) => this.modes?.get(sid) === 'off' || this.modes?.isExcluded?.(sid) === true,
     ).filter((sid) => !this.inExtractBackoff(sid, now)); // 退避中的会话不入队(任务堆积源头)
     for (const sid of targets) {
       this.logger.info(`[memory] 闲置兜底:会话 ${sid} 静默达标,未蒸馏切片落袋`);

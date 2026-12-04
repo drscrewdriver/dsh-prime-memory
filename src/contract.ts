@@ -259,6 +259,8 @@ export interface RebuildStatus {
   rederivableCount: number | null;
   /** 本次重建**必须保留**的条数（无来源 / 来源不在快照 / 来源无从证明）。 */
   preserveCount: number | null;
+  /** 因**持久排除**被跳过的会话数（收尾报告"少蒸了多少"的交代）。 */
+  excludedSessions: number;
   /**
    * 事实源**覆盖到的时刻**（ISO；本地 L0 写停后即不再前移）。
    *
@@ -618,6 +620,13 @@ export interface SessionModeGetResponse {
   hallIncludeUnlabeled: boolean;
   /** 锁定域边界开关:跨域兜底 general 是否参与召回(默认不含)。 */
   hallIncludeGeneral: boolean;
+  /**
+   * 持久排除标记(与档位正交;线上 JSON 用布尔,缺省 false)。
+   *
+   * 语义与 `mode: 'off'` 不同:off 是"现在不采"(切回即恢复、rebuild 仍处理),
+   * excluded 是"永不蒸馏"(捕获隐身 + 闲置跳过 + 全量重建逐 chunk 跳过 + 反刍不遍历)。
+   */
+  excluded: boolean;
 }
 export interface SessionModeSetRequest {
   sessionId: string;
@@ -634,6 +643,8 @@ export interface SessionModeSetRequest {
   /** 锁定域边界开关(缺省 = 不动)。 */
   hallIncludeUnlabeled?: boolean;
   hallIncludeGeneral?: boolean;
+  /** 持久排除:true = 标记排除;false/null = 取消排除;缺省 = 不动(旧 client 兼容)。 */
+  excluded?: boolean | null;
 }
 export interface SessionModeSetResponse {
   sessionId: string;
@@ -649,6 +660,8 @@ export interface SessionModeSetResponse {
   halls: string[];
   hallIncludeUnlabeled: boolean;
   hallIncludeGeneral: boolean;
+  /** 设置后的持久排除态(false = 不排除)。 */
+  excluded: boolean;
 }
 
 /** dsh-memory/wing-overview(八边形角计数;WingWheel 打开时拉取,非热路径)。 */

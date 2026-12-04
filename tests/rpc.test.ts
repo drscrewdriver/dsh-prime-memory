@@ -326,6 +326,8 @@ describe('rpc: session mode endpoints', () => {
       halls: [],
       hallIncludeUnlabeled: true,
       hallIncludeGeneral: false,
+      // 持久排除（正交标记）：默认不排除，线上 JSON 恒为布尔
+      excluded: false,
     });
     // 显式 null 清除覆盖
     const cleared = await h.call('dsh-memory/session-mode-set', { sessionId: 's1', mode: 'auto', recall: null }) as { recall: null; recallResolved: boolean };
@@ -340,8 +342,21 @@ describe('rpc: session mode endpoints', () => {
     await expect(h.call('dsh-memory/session-mode-set', { sessionId: 's' })).rejects.toThrow('需要 mode');
     await expect(h.call('dsh-memory/session-mode-set', { sessionId: 's', mode: 'auto', recall: 'yes' })).rejects.toThrow('非法注入覆盖');
     await expect(h.call('dsh-memory/session-mode-set', { sessionId: 'x'.repeat(600), mode: 'auto' })).rejects.toThrow('过长');
-    const get = await h.call('dsh-memory/session-mode-get', { sessionId: 's1' }) as { mode: string; recallResolved: boolean };
+    const get = await h.call('dsh-memory/session-mode-get', { sessionId: 's1' }) as { mode: string; recallResolved: boolean; excluded: boolean };
     expect(get.mode).toBe('off');
+    expect(get.excluded).toBe(false);
+
+    // 持久排除往返：true → get 为 true；false → 清除；缺省 → 不动
+    const ex1 = await h.call('dsh-memory/session-mode-set', { sessionId: 's1', mode: 'off', excluded: true }) as { excluded: boolean };
+    expect(ex1.excluded).toBe(true);
+    const exGet = await h.call('dsh-memory/session-mode-get', { sessionId: 's1' }) as { excluded: boolean };
+    expect(exGet.excluded).toBe(true);
+    // 缺省 excluded 的调用不得清掉标记（与 recall 同款"缺省不动"语义）
+    const exKeep = await h.call('dsh-memory/session-mode-set', { sessionId: 's1', mode: 'auto' }) as { excluded: boolean };
+    expect(exKeep.excluded).toBe(true);
+    const ex2 = await h.call('dsh-memory/session-mode-set', { sessionId: 's1', mode: 'auto', excluded: false }) as { excluded: boolean };
+    expect(ex2.excluded).toBe(false);
+    await expect(h.call('dsh-memory/session-mode-set', { sessionId: 's1', mode: 'auto', excluded: 'yes' })).rejects.toThrow('非法排除标记');
     h.db.close();
   });
 });

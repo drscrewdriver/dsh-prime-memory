@@ -11,6 +11,12 @@
 - **i18n**: 11 new keys merged into en/ru/pt plus `keys.json` (original codepoint order preserved); `tests/i18n.test.ts` green at 1456 keys with no missing entries.
 - **Gates**: `npm run typecheck` clean; `npm run lint` 0 errors; `npx vitest run` green; `npm run build` output `dist/client.js` hashes identically to the copy installed into the profile (V6a).
 
+- **Session exclusion gate (persistent excluded mode)**: a fourth persistent session mode joins on / off / bypass. Once marked, every memory path for that session is short-circuited — capture, runner distillation, rebuild, ruminate, and stats — along with panel-side class counts. A full bypass, not a partial reduction.
+- **Persistence and compatibility**: ModeEntry.excluded is stored with the session-mode JSON; readers degrade defensively on old data and test doubles (missing field means not excluded), and version-file compat reads do not fall back to read-only because of the new field.
+- **Three-state panel**: MemoryModePill / WingWheel now offers Enable / Off / Exclude; the exclude state commits through setExcluded and is never overwritten by setRecall / setOff.
+- **i18n**: exclude-state copy keys merged into en / ru / pt and keys.json.
+- **Gates**: typecheck clean, vitest green (2606), isExcluded present in dist (V6a).
+
 # Changelog (English)
 
 - [中文更新日志](./CHANGELOG.md)

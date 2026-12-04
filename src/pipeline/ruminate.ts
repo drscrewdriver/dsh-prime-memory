@@ -87,12 +87,17 @@ interface RuminateSession {
   messages: ConversationMessage[];
 }
 
-function groupSessions(buckets: PendingBuckets): RuminateSession[] {
+function groupSessions(
+  buckets: PendingBuckets,
+  isExcluded?: (sessionId: string) => boolean,
+): RuminateSession[] {
   const sessions: RuminateSession[] = [];
   for (const mode of ['auto' as ExtractMode, 'chat' as ExtractMode, 'work' as ExtractMode]) {
     const groups = groupPendingBySession(buckets[mode]);
     for (const g of groups) {
       if (g.messages.length === 0) continue;
+      // 持久排除:反刍不遍历排除会话(切回档位也不会把它捞回来)
+      if (isExcluded?.(g.sessionId) === true) continue;
       sessions.push({ sessionId: g.sessionId, mode, messages: g.messages });
     }
   }
@@ -147,6 +152,8 @@ export class RuminateController {
     pendingFile: string,
     /** Room 注册表(可选;孤儿候选预标记的合并词表来源)。 */
     roomRegistry?: { listActive(): Array<{ slug: string; label?: string; description?: string }> },
+    /** 会话档位存储(可选):仅用于**持久排除**判据;缺席 = 不排除任何会话。 */
+    private readonly modes?: { isExcluded(sessionId: string): boolean },
   ) {
     this.pendingFile = pendingFile;
     this.roomRegistry = roomRegistry;
@@ -186,7 +193,7 @@ export class RuminateController {
 
       // 读取 pending 三桶(loadPending 负责解包 PendingFile 并校验条目)
       const { buckets } = await loadPending(this.pendingFile, this.logger);
-      this.sessions = groupSessions(buckets);
+      this.sessions = groupSessions(buckets, (sid) => this.modes?.isExcluded(sid) === true);
 
       this.cancelRequested = false;
       this.totalL1 = 0;
