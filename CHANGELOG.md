@@ -1,6 +1,6 @@
 ## 0.30.1 (2026-12-05)
 
-**2D 星图性能优化（星空化四条）：默认视图按规模落 ego、力导离线冻结几何、大图渲染减法、大图去 force 拖拽——消除逐 tick 重绘导致的卡顿与风扇狂转。纯 client 改动，服务端契约零变更。**
+**2D 星图性能优化（星空化四条 + 全图打样降规模）：默认视图按规模落 ego、力导离线冻结几何、大图渲染减法、大图去 force 拖拽——消除逐 tick 重绘导致的卡顿与风扇狂转；全图块触顶时改按重要性打样下发 ~500 节点，消除首帧同步力导冻结。**
 
 - **卡顿根因**：`GraphCanvas` 旧版 `layout.animation:true` 让 d3-force 每 tick 全量重绘（≤1500 节点 × ≤3000 边 × 每边箭头多边形 × 因果边 fillText），计算与绘制同在主线程；`drag-element-force` 每次拖拽重加热整图模拟是隐藏放大器。
 - **方案1 力导离线（`GraphCanvas.tsx`）**：`animation:false`，300 轮迭代同步跑完再画一帧，几何冻结；收敛参数（alphaMin/alphaDecay/velocityDecay）保留决定终态布局质量。动效若要补回走 CSS transform 合成器层，不再耦合物理（旧“持续漂浮”教训锚点）。
@@ -8,10 +8,23 @@
 - **方案4 渲染减法（`edgeLabelMode`/`showArrows`）**：边数 ≤220 全标、≤1000 仅标因果、>1000 全不标；节点 >400 不画箭头（一并省略 endArrow* 子属性）。消灭大图逐帧 fillText 与箭头多边形。
 - **方案5 交互止血（`allowForceDrag`）**：节点 >400 用普通 `drag-element`（可拖不持久），杜绝拖一下重启整图模拟；≤400 保留 `drag-element-force` 钉位。全图提示文案按 `allowForceDrag` 条件输出，钉位/简化绘制描述与实际能力一致。
 - **阈值单源**：`DEFAULT_EGO_NODE_THRESHOLD/EDGE_LABEL_MAX/GRAPH_STYLED_EDGE_MAX/ARROW_NODE_MAX/FORCE_DRAG_NODE_MAX` 与 4 判定函数全落 `graph-canvas-data.ts` 纯函数层，渲染/面板层只消费不重算；旧 `LABEL_ALL_EDGES_MAX` 本地常量移除。
-- **兼容性**：`engines.dsh` 区间不变；服务端 `GraphPreviewResponse.full` 形状、双上限、`truncated` 语义原样；`graph.destroy()` 卸载红线未触碰。
+- **兼容性**：`engines.dsh` 区间不变；`GraphPreviewResponse.full` 形状、`truncated` 语义原样（仅服务端上限默认值与采样口径调整，见下）；`graph.destroy()` 卸载红线未触碰。
 - **i18n**：全图态提示拆分，新增 4 个 `tr()` 内联键，回填 keys.json + en/ru/pt；`locale-guard`/`i18n-dict` 通过。
 - **测试**：新增 `tests/client-graph-perf-pure.test.ts`（阈值边界等号方向用例）；`graph-canvas-data`/`graph-ego-subgraph`/`graph-seed-layout`/`graph-preview`/`graph-budget` 零回归。
-- **门禁**：typecheck 三配置 0 错；eslint 0；vitest 全量绿（8 处 flaky 隔离单跑即绿）；client bundle gzip +1086B（≤600KB）；`src/**` 零改动。
+- **门禁**：typecheck 三配置 0 错；eslint 0；vitest 全量绿（8 处 flaky 隔离单跑即绿）；client bundle gzip +1086B（≤600KB）。
+
+### 续作：全图打样降规模（同版叠入，实测 1554 节点仍“进图卡很久”后补）
+
+上版 `animation:false` 只摊平了负载，未消除 300 轮同步力求解的一次性首帧冻结，也未降低 1500 元素的重绘基数。本期降规模治本：
+
+- **上限分两口径（`src/graph/types.ts`）**：新增 `GRAPH_PREVIEW_2D_NODES=500`/`GRAPH_PREVIEW_2D_EDGES=1200`（力导=可动画规模，与 `EGO_SUBGRAPH_CAP` 同量级）；`GRAPH_PREVIEW_FULL_NODES/EDGES` **保留 1500/3000** 服务静态渲染消费方（3D 记忆海、记忆库视图）——它本就是 Canvas2D 手写投影、无首帧冻结问题，且基准就是 1500 点 fps 60。
+- **caps 走请求侧（`src/contract.ts` + `src/stats.ts`）**：`GraphPreviewRequest` 新增可选 `fullNodeCap`/`fullEdgeCap`（**响应形状零漂移**），端点钳到 `[1, 静态上限]`——客户端不得反向抬高；`buildPreview` 加 `fullCaps` 尾参。2D 传 500/1200，3D 不传→沿用 1500/3000；老客户端不传参自然退回旧行为。
+- **代表性采样（`src/graph/preview.ts:buildFullView`）**：截断由“行序砍尾”改为“重要性 Top-K”——抽 `rankByImportance()` 作种子榜与打样的**唯一真源**（`score = degree + causal×WEIGHT`，同分链 `score↓→causal↓→sources↓→updatedAt↓→id↑`），避免行序前 N 个恰为陈旧叶节点。选出后**还原原行序**再下发（客户端 seed-layout 星点坐标依赖入参序，采样只改“选谁”不改“摆哪”）；无 Math.random/Date.now，同输入逐位一致。
+- **全图节点标签 LOD（`graph-canvas-data.ts:shouldLabelNode` + `GraphCanvas.tsx`）**：全图态只对度数 ≥`FULL_LABEL_MIN_DEGREE`(6) 的 hub 写名（`isEgo` 复用 `fit==='view'` 判定，不新增 prop），ego 态全标；hover 气泡仍读全名，每帧 `fillText` 降一个量级。
+- **文案**：截断提示由“只画前 N 个节点”改为“核心实体打样仅画 N 个（点搜索或单击星点看邻域细节）”，避免用户误判漏画为 bug；新键同步 keys.json + en/ru/pt。
+- **与记忆库三层配额的关系**：`select.ts` 故意保留“骨架/新鲜/长尾”三层（记忆库视图必须让用户刚记的东西看得见），与 2D 打样的纯重要性 Top-K 不同源——已在头注锚定“对齐的是形状与序，不是选择判据”。
+- **测试**：`graph-preview.test.ts` 新增代表性打样/序还原/确定性/因果加权同源/上限分档/缺省仍 1500 六类用例；`graph-canvas-data.test.ts` 新增 `shouldLabelNode` 边界 4 例；`rpc.test.ts` 新增端点 caps 钳制用例（缺省全给 / caps 生效 / 1e9 不反向抬高 / 0 与负值钳 1 / 非法值忽略）。
+- **门禁**：vitest 全量绿（3 个既知 flaky 文件隔离单跑 27 用例全绿）；typecheck 三配置 0 错；eslint exit 0；bundle raw +988B / gzip +465B；上版四条优化逐项复核未回收。
 
 ## 0.30.0 (2026-12-04)
 
