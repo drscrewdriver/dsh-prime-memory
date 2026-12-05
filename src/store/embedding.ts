@@ -66,6 +66,12 @@ export interface RemoteEmbeddingOptions {
   maxRetries?: number;
   /** 全局并发信号量上限(默认 4)。 */
   concurrency?: number;
+  /**
+   * 非对称检索 input_type(#62):''/缺省 = 请求体**不含**该字段(存量行为逐字不变)；
+   * 'query'/'document' 随请求发送。**不进** EmbeddingProviderInfo——那个结构参与
+   * swapProvider 维度/模型比对，塞进去会让「只改 input_type」触发整表重建。
+   */
+  inputType?: '' | 'query' | 'document';
 }
 
 /** 计数信号量(嵌入调用并发受限;防批量抽取候选召回打爆上游)。 */
@@ -171,7 +177,12 @@ export class RemoteEmbeddingService implements EmbeddingService {
     const res = await fetch(`${base}/embeddings`, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ model: this.opts.model, input }),
+      // #62:inputType 空值不发送——保持存量请求体逐字不变(零漂移)
+      body: JSON.stringify({
+        model: this.opts.model,
+        input,
+        ...(this.opts.inputType ? { input_type: this.opts.inputType } : {}),
+      }),
       signal: AbortSignal.timeout(timeoutMs),
     });
     if (!res.ok) {

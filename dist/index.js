@@ -172,7 +172,9 @@ export async function apply(ctx, config) {
     if (storageOk) {
         try {
             await sourceStore.init();
-            initial = await resolveInitialEmbedding(config, sourceStore, downloader, makeLocalService, logger);
+            // 初始解析读**生效配置**（#62）：设置页写入的 embedRemote* 经 live 覆盖后，
+            // 重启也要第一次就拿到远程端点，否则日志永远是「embedding 未启用、按 keyword 检索」。
+            initial = await resolveInitialEmbedding(effectiveCfg(config, live), sourceStore, downloader, makeLocalService, logger);
         }
         catch (err) {
             logger.warn(`[memory] 嵌入源初始解析失败(降级纯 FTS): ${errDetail(err)}`);
@@ -566,6 +568,9 @@ export async function apply(ctx, config) {
         ? new EmbeddingManager({
             dataDir,
             cfg: config,
+            // #62：把生效配置读取器接上——此前 getEff 只有声明无赋值，eff() 恒回退静态 cfg，
+            // 设置页写的 embedRemote* 永远进不了 snapshot/remoteCeiling（「远程」档恒灰）。
+            getEff: () => effectiveCfg(config, live),
             db,
             l1: stores.l1,
             sourceStore,

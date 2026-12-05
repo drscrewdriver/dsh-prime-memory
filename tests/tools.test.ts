@@ -71,7 +71,7 @@ function harness(opts: { liveMutate?: boolean; sessionMode?: (sid: string) => st
     distillBudgets: { extract: 0, dedup: 0, l2: 0, l3: 0, graph: 0 }, distillMaxInputChars: 0,
     distillLayerChains: { l1: [], l2: [], l3: [] } as MemoryLiveSettings['distillLayerChains'],
     distillMode: '', directBaseURL: '', directApiKey: '',
-    embedRemoteBaseURL: '', embedRemoteApiKey: '', embedRemoteModel: '', embedRemoteDimensions: 0,
+    embedRemoteBaseURL: '', embedRemoteApiKey: '', embedRemoteModel: '', embedRemoteDimensions: 0, embedRemoteInputType: '',
     memoryMutate: opts.liveMutate ?? false,
     skillsEnabled: opts.liveSkillsEnabled === true,
     toolSkills: true,

@@ -2175,6 +2175,7 @@ export async function handleEndpoint(endpoint: string, payload: unknown, deps: E
           distillLayerChains: { l1: [], l2: [], l3: [] },
           distillMode: '', directBaseURL: '', directApiKey: '',
           embedRemoteBaseURL: '', embedRemoteApiKey: '', embedRemoteModel: '', embedRemoteDimensions: 0,
+          embedRemoteInputType: '',
           memoryMutate: false,
           conflictFreeze: live?.get()?.conflictFreeze === true,
           skillsEnabled: live?.get()?.skillsEnabled === true,
@@ -2430,6 +2431,14 @@ export async function handleEndpoint(endpoint: string, payload: unknown, deps: E
         const key = String(patch.embedRemoteApiKey);
         if (key.length > 2000) throw new Error('embedRemoteApiKey 过长(≤2000 字符)');
         clean.embedRemoteApiKey = key;
+      }
+      // 非对称检索 input_type(#62):白名单门，'' = 不发送该字段(存量行为)
+      if (patch.embedRemoteInputType !== undefined) {
+        const it = String(patch.embedRemoteInputType);
+        if (it !== '' && it !== 'query' && it !== 'document') {
+          throw new Error("embedRemoteInputType 须为 '' | 'query' | 'document'");
+        }
+        clean.embedRemoteInputType = it;
       }
       if (Object.keys(clean).length === 0) throw new Error('开关更新载荷为空');
       // 启动挡位是"重启才兑现"的键：写后立即回读比对——权威源是 BootModeStore

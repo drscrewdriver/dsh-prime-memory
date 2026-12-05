@@ -70,7 +70,7 @@ function liveHandle(over: Partial<MemoryLiveSettings> = {}): LiveSettingsHandle 
     reasoningEffort: '', distillProvider: '', distillModel: '', distillChain: [],
     distillBudgets: { extract: 0, dedup: 0, l2: 0, l3: 0, graph: 0 }, distillMaxInputChars: 0,
     distillLayerChains: { l1: [], l2: [], l3: [] }, distillMode: '', directBaseURL: '', directApiKey: '',
-    embedRemoteBaseURL: '', embedRemoteApiKey: '', embedRemoteModel: '', embedRemoteDimensions: 0, memoryMutate: false,
+    embedRemoteBaseURL: '', embedRemoteApiKey: '', embedRemoteModel: '', embedRemoteDimensions: 0, embedRemoteInputType: '', memoryMutate: false,
     ...over,
   } as MemoryLiveSettings;
   return { supported: true, get: () => s, update: async (patch) => { Object.assign(s, patch); } };
@@ -380,6 +380,14 @@ describe('rpc: settings get/set (incl. reverse-engineered keys)', () => {
     // 越界/非法
     await expect(h.call('dsh-memory/settings-set', { embedRemoteDimensions: 9000 })).rejects.toThrow('0~8192');
     await expect(h.call('dsh-memory/settings-set', { embedRemoteModel: 'x'.repeat(300) })).rejects.toThrow('过长');
+    // #62 input_type：白名单三态；非法值（如 'search'）拒绝，合法写入后 settings-get 可回读。
+    await expect(h.call('dsh-memory/settings-set', { embedRemoteInputType: 'search' })).rejects.toThrow("embedRemoteInputType 须为 '' | 'query' | 'document'");
+    await h.call('dsh-memory/settings-set', { embedRemoteInputType: 'query' });
+    const itGet = await h.call('dsh-memory/settings-get', {}) as { settings: MemoryLiveSettings };
+    expect(itGet.settings.embedRemoteInputType).toBe('query');
+    await h.call('dsh-memory/settings-set', { embedRemoteInputType: '' });
+    const itOff = await h.call('dsh-memory/settings-get', {}) as { settings: MemoryLiveSettings };
+    expect(itOff.settings.embedRemoteInputType).toBe('');
     await expect(h.call('dsh-memory/settings-set', { memoryMutate: 'yes' })).rejects.toThrow('载荷为空'); // 非布尔不收,空载荷报错
     h.db.close();
   });

@@ -463,6 +463,11 @@ export interface MemoryConfig {
         model: string;
         /** 向量维度(启用时必填,须与模型输出一致;vec0 建表需要固定维度)。 */
         dimensions: number;
+        /**
+         * 非对称检索模型的 input_type(#62,默认 ''=不发送该字段,请求体逐字不变)。
+         * 'query' = 检索侧编码;'document' = 入库侧编码。仅远程档生效。
+         */
+        inputType: '' | 'query' | 'document';
         /** 单条文本最大字符数(超长截断)。 */
         maxInputChars: number;
         /**

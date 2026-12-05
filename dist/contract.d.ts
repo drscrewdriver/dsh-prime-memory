@@ -120,6 +120,9 @@ export interface MemoryLiveSettings {
     embedRemoteModel: string;
     /** 远程嵌入维度运行时覆盖:注入 cfg.embedding.dimensions;0 = 未配置/跟随部署。 */
     embedRemoteDimensions: number;
+    /** 非对称检索 input_type 运行时覆盖(#62):'' = 不发送该字段(存量请求逐字不变)。
+     *  经 effectiveCfg 注入 cfg.embedding.inputType。 */
+    embedRemoteInputType: '' | 'query' | 'document';
     /** 记忆写删权限门:true 才允许写删记忆工具(memory_add/memory_delete)与面板高权限删除
      *  (records-delete)。默认 false(模型写删风险高,须显式在面板开启高权限模式)。 */
     memoryMutate: boolean;
@@ -528,6 +531,8 @@ export interface EmbeddingStateView {
         baseURL: string;
         model: string;
         dimensions: number;
+        /** 非对称检索 input_type(#62):'' = 不发送该字段;来自生效配置。 */
+        inputType: '' | 'query' | 'document';
         apiKeySet: boolean;
     };
     runtime: RuntimeProgress;
@@ -974,6 +979,8 @@ export interface SettingsSetRequest {
     embedRemoteModel?: string;
     /** 远程嵌入维度运行时覆盖(0 = 未配置)。 */
     embedRemoteDimensions?: number;
+    /** 非对称检索 input_type 运行时覆盖('' = 不发送;#62)。 */
+    embedRemoteInputType?: '' | 'query' | 'document';
     /** 远程嵌入 API Key 运行时覆盖(属机密,写入后不回读、不落日志)。 */
     embedRemoteApiKey?: string;
     /** 记忆写删权限门(true = 允许写删工具与面板高权限删除)。 */

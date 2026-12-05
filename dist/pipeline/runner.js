@@ -118,7 +118,9 @@ export function effectiveCfg(cfg, live) {
     const erc = s?.embedRemoteApiKey;
     const erm = s?.embedRemoteModel;
     const erd = s?.embedRemoteDimensions;
-    const embedOverride = erb || erc || erm || (erd ?? 0) > 0
+    // #62:只配 input_type 也算「有覆盖」——用户先选非对称档、后补端点时不应被默默丢掉。
+    const eri = s?.embedRemoteInputType;
+    const embedOverride = erb || erc || erm || (erd ?? 0) > 0 || (eri ?? '') !== ''
         ? {
             embedding: {
                 ...(cfg.embedding ?? {}),
@@ -127,6 +129,7 @@ export function effectiveCfg(cfg, live) {
                 ...(erc ? { apiKey: erc } : {}),
                 ...(erm ? { model: erm } : {}),
                 ...((erd ?? 0) > 0 ? { dimensions: erd } : {}),
+                ...(eri !== undefined ? { inputType: eri } : {}),
             },
         }
         : null;

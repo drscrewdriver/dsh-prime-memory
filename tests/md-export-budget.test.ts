@@ -17,7 +17,7 @@ function live(over: Partial<MemoryLiveSettings> = {}): LiveSettingsHandle {
     reasoningEffort: '', distillProvider: '', distillModel: '', distillChain: [],
     distillBudgets: { extract: 0, dedup: 0, l2: 0, l3: 0, graph: 0 }, distillMaxInputChars: 0,
     distillLayerChains: { l1: [], l2: [], l3: [] }, distillMode: '', directBaseURL: '', directApiKey: '',
-    embedRemoteBaseURL: '', embedRemoteApiKey: '', embedRemoteModel: '', embedRemoteDimensions: 0,
+    embedRemoteBaseURL: '', embedRemoteApiKey: '', embedRemoteModel: '', embedRemoteDimensions: 0, embedRemoteInputType: '',
     memoryMutate: false, conflictFreeze: false, skillsEnabled: false, mdExportMaxRecords: 0,
     ...over,
   } as MemoryLiveSettings;

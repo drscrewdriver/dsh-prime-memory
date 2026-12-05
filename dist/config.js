@@ -72,6 +72,8 @@ export function liveSettingsSchema() {
         embedRemoteApiKey: Schema.string().default(''),
         embedRemoteModel: Schema.string().default(''),
         embedRemoteDimensions: Schema.number().min(0).max(8192).default(0),
+        // #62 非对称检索 input_type:'' = 不发送该字段(存量请求逐字不变)
+        embedRemoteInputType: Schema.union(['', 'query', 'document']).default(''),
         // 记忆写删权限门:默认 false(模型写删风险高,须显式在面板开启高权限模式)
         memoryMutate: Schema.boolean().default(false),
         // 外部同步运行时开关(T4.2 后补):档位 '' = 跟随部署 ext_memory.syncMode;
@@ -473,6 +475,9 @@ export const memorySchema = Schema.object({
         respawnOnCrash: Schema.boolean().default(true),
         mirror: Schema.string().default('https://hf-mirror.com'),
         proxy: Schema.string().default(''),
+        // #62:非对称检索 input_type。空串 = 不发送(保持存量请求逐字不变);
+        // 非法值由 schemastery 抛错(与 llm.mode 同款写法)。
+        inputType: Schema.union(['', 'query', 'document']).default(''),
     }),
     llm: Schema.object({
         provider: Schema.string().default(''),

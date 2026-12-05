@@ -35962,10 +35962,13 @@ var __create = Object.create;
 		  "：把远端已有条目搬进本地 L1 检索库（逐条向量化，可中断、断点保留）。 它只能走各家的": ": move entries that already exist on the remote side into the local L1 retrieval store (vectorized one by one, interruptible, checkpoint preserved). It only goes through each service’s ",
 		  "：新": ": new ",
 		  "。上方数据为最后一次成功读取的值，记忆功能当前未工作。": ". The data above is from the last successful read, the memory feature is not working right now.",
+		  "。填齐后重新选择「远程」。": ". Fill them in, then select “Remote” again.",
 		  "· 本次预算 {p1} 个文件": "· {p1} files in this budget",
 		  "· 陈旧根 {p1} 个文件未参与同步（交给孤儿归档）": "· {p1} stale root files not synced (handed to orphan archive)",
 		  "· 冲突 {p1}": "· conflicts {p1}",
 		  "· 出站待同步": " · outbound pending sync",
+		  "· 大图拖拽仅临时移位(钉位请用邻域视图)": "· on large graphs dragging only moves nodes temporarily (pin them in the Neighborhood view)",
+		  "· 大图已简化绘制(无箭头/边标签)": "· large graph is drawn in simplified mode (no arrows / edge labels)",
 		  "· 待推": " · pending push",
 		  "· 当前起点": "· current start",
 		  "· 档:{p1}{p2} · 覆盖 {p3} 会话 / 证据 {p4} 条": "· mode:{p1}{p2} · covers {p3} sessions / {p4} evidence",
@@ -35998,11 +36001,13 @@ var __create = Object.create;
 		  "· 死信": " · dead letters",
 		  "· 同记录多路径 {p1} 份未动（先跑孤儿归档再同步）": "· {p1} copies of the same record on multiple paths untouched (run orphan archive before sync)",
 		  "· 投影 完成{p1}/失败{p2}/排队{p3}": "· projection done {p1}/failed {p2}/queued {p3}",
+		  "· 拖节点可钉住": "· drag a node to pin it",
 		  "· 未配置密钥": "· key not configured",
 		  "· 未签名 {p1} 个（老投射文件无 hash，下轮导出补盖）": "· {p1} unsigned (old projection files have no hash, next export will stamp them)",
 		  "· 未探活/异常": " · unprobed/abnormal",
 		  "· 新起名 {p1} 条": "· {p1} newly named",
 		  "· 新文件 {p1} 个未入库（导入须走写入内核）": "· {p1} new files not ingested (import must go through the write kernel)",
+		  "· 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域": "· hover to light up its neighborhood and see full names in a popover · click a star point to expand its neighborhood around it",
 		  "· 疑似冲突": "· possible conflict ",
 		  "· 已达绘制上限,核心实体打样仅画 {p1} 个(点搜索或单击星点看邻域细节)": "· draw limit reached; sampled to the {p1} most significant core entities (search or click a star point to see neighborhood detail)",
 		  "· 已达子图上限,另有 {p1} 个连通节点未画": "· subgraph limit reached, {p1} more connected nodes not drawn",
@@ -36140,7 +36145,7 @@ var __create = Object.create;
 		  "本地待推": "Local pending push",
 		  "本地免 key 可留空": "Local, no key needed; can be left empty",
 		  "本地模型目录（下载后离线可用，不随插件分发）": "Local model directory (usable offline after download; not shipped with the plugin)",
-		  "本会话对记忆系统隐身：不捕获、不蒸馏、不注入（数据保留）": "This session is invisible to the memory system: no capture, no distillation, no injection (data is retained)",
+		  "本会话对记忆系统隐身：不捕获、不蒸馏、不注入（切回后继续，重建仍处理）": "This session is invisible to the memory system: no capture, no distillation, no injection (switching back resumes; rebuild still processes it)",
 		  "本会话记忆": "This session's memory",
 		  "本会话记忆域与档位（点击切换）": "This session's memory domain and tier (click to switch)",
 		  "本会话强制注入记忆": "Force memory injection in this session",
@@ -36159,6 +36164,7 @@ var __create = Object.create;
 		  "编辑为运行时链": "Edit as runtime chain",
 		  "编辑显示名/归类说明": "Edit display name/category note",
 		  "变异": "variant",
+		  "便利でしたら⭐で、このツールがもっと届きます": "If it comes in handy, a ⭐ helps this tool reach more people",
 		  "遍历端点": "traversal endpoint",
 		  "标签": "Tag",
 		  "标注校验/重标定中": "Label validation/recalibration in progress",
@@ -36224,6 +36230,7 @@ var __create = Object.create;
 		  "成熟度 ·": "Maturity ·",
 		  "成熟度（优先级 + 被用次数 + 新鲜度合成）：": "Maturity (priority + use count + freshness combined):",
 		  "成员": "member",
+		  "持久排除：该会话数据永不进入蒸馏（全量重建、闲置补蒸、反刍都会跳过）": "Persistent exclude: this session's data never enters distillation (full rebuild, idle catch-up and rumination all skip it)",
 		  "持续性 {p1}": "Persistence {p1}",
 		  "冲刷未蒸馏缓冲，跑一轮 L1→L2→L3 消化；不清库不改 L0": "Flush the undistilled buffer and run one L1→L2→L3 digestion pass; does not clear the store or touch L0",
 		  "冲突": "Conflict",
@@ -36334,6 +36341,7 @@ var __create = Object.create;
 		  "度 {p1} · 因果 {p2} · 点击在图上强调": "Degree {p1} · causal {p2} · click to highlight on the graph",
 		  "度 {p1}(因果 {p2})——点击展开它的邻域": "Degree {p1} (causal {p2}) — click to expand its neighborhood",
 		  "端点 URL": "Endpoint URL",
+		  "端点/模型变更后需重新选择「远程」档或重启生效；改 input_type 后建议重建索引。": "After changing the endpoint/model, re-select “Remote” (or restart) for it to take effect; rebuilding the index is recommended after changing input_type.",
 		  "端点无响应": "Endpoint not responding",
 		  "端点选择：显式直连，别跟随": "Endpoint: pin a direct one, do not follow",
 		  "端口": "port",
@@ -36342,8 +36350,10 @@ var __create = Object.create;
 		  "多语言": "multilingual",
 		  "反刍工具": "Rumination tools",
 		  "反刍整理": "Rumination tidy-up",
+		  "反馈建议 / 提 issue": "Feedback / file an issue",
 		  "范围：": "Scope:",
 		  "方案": "proposal",
+		  "非对称检索模型的 input_type；「跟随」= 请求体不发送该字段": "input_type for asymmetric retrieval models; “Follow” = the field is not sent in the request body",
 		  "分": " min",
 		  "分块蒸馏中": "Chunk distillation in progress",
 		  "分钟前": " minutes ago",
@@ -36388,6 +36398,7 @@ var __create = Object.create;
 		  "个作业；每个作业一次 LLM 抽取（单批约 2 分钟），预计总计": "jobs; one LLM extraction per job (~2 minutes per batch), estimated total",
 		  "各自前提不同才显得矛盾（环境/配置/工作区）；先确认前提是否还成立。": "They look contradictory only because their premises differ (environment/config/workspace); first confirm whether the premises still hold.",
 		  "跟随": "Follow",
+		  "跟随（不发送）": "Follow (do not send)",
 		  "跟随部署": "Follow deployment",
 		  "跟随部署 ·": "Follows deployment ·",
 		  "跟随部署配置": "Follow deployment config",
@@ -36551,6 +36562,8 @@ var __create = Object.create;
 		  "静态 · YAML": "Static · YAML",
 		  "居家": "Home",
 		  "绝对路径(目录或 .mem)": "Absolute path (directory or .mem)",
+		  "觉得好用？": "Finding it useful?",
+		  "觉得省事了？一颗 Star 让工具被更多人看见": "Saved yourself some trouble? A star helps more people find this tool",
 		  "均衡": "balanced",
 		  "开": "On",
 		  "开发团队": "dev team",
@@ -36659,6 +36672,10 @@ var __create = Object.create;
 		  "目标 slug": "Target slug",
 		  "目标 slug 不能为空": "Target slug must not be empty",
 		  "目标与源相同": "Target and source are identical",
+		  "排除": "Exclude",
+		  "排除后该会话数据将不参与任何蒸馏（包括全量重建）。确认？": "After excluding, this session's data will not participate in any distillation, including a full rebuild. Continue?",
+		  "排除设置失败": "Failed to set exclusion",
+		  "排除设置失败：": "Failed to set exclusion: ",
 		  "盘状": "disk",
 		  "判 LLM 建议的胜方为真；败方从检索库退场": "Rule the LLM's suggested winner true; the loser is retired from recall",
 		  "判败方为真": "Rule the loser true",
@@ -36725,6 +36742,7 @@ var __create = Object.create;
 		  "取消整理": "Cancel tidy-up",
 		  "取消中…": "Cancelling…",
 		  "取消重建": "Cancel rebuild",
+		  "去 GitHub 点个 Star": "Star it on GitHub",
 		  "去重": "Dedupe",
 		  "去重输出": "Dedupe output",
 		  "全部": "All",
@@ -36741,7 +36759,6 @@ var __create = Object.create;
 		  "全图星图：所有可见实体与关系一张图": "Full star map: all visible entities and relations in one graph",
 		  "全文档": "Full document",
 		  "全栈开发者": "full-stack developer",
-		  "确定隐藏「LLM 使用提示」？之后面板不再展示；清空 localStorage 键 dsh.llm-notice.prime-memory.hidden.v1 可恢复。": "Hide the “LLM usage notice”? The panel will stop showing it; to restore, clear the localStorage key dsh.llm-notice.prime-memory.hidden.v1.",
 		  "确认搬走孤儿文件": "Confirm moving orphan files",
 		  "确认反刍整理？": "Confirm rumination?",
 		  "确认关闭隔离": "Confirm deactivation",
@@ -36931,10 +36948,6 @@ var __create = Object.create;
 		  "退役该 Room(存量 tags 不动)": "Decommission this Room (existing tags untouched)",
 		  "拖动调整详情宽度": "Drag to resize the detail panel",
 		  "拖动空白平移 · 滚轮缩放": "Drag empty space to pan · scroll to zoom",
-		  "· 拖节点可钉住": "· drag a node to pin it",
-		  "· 大图拖拽仅临时移位(钉位请用邻域视图)": "· on large graphs dragging only moves nodes temporarily (pin them in the Neighborhood view)",
-		  "· 大图已简化绘制(无箭头/边标签)": "· large graph is drawn in simplified mode (no arrows / edge labels)",
-		  "· 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域": "· hover to light up its neighborhood and see full names in a popover · click a star point to expand its neighborhood around it",
 		  "拖入 room 归类到该 hall 下(major/minor;记录随迁,旧名进别名,预览后确认)": "Drag into a room to classify under that hall (major/minor; records move along, the old name becomes an alias, confirm after preview)",
 		  "外部存档（markdown 投射）": "External archive (Markdown projection)",
 		  "外部记忆": "External memory",
@@ -36977,6 +36990,7 @@ var __create = Object.create;
 		  "文字": "text",
 		  "问题": "problem",
 		  "我已了解，仍要继续（不重蒸水位后的记录）": "I understand, continue anyway (records behind the watermark are not re-distilled)",
+		  "我已支持": "Already supported",
 		  "我已知晓": "Got it",
 		  "无": "none",
 		  "无。": "none.",
@@ -37150,6 +37164,7 @@ var __create = Object.create;
 		  "原因": "reason",
 		  "圆盘": "disk",
 		  "远程": "Remote",
+		  "远程档暂不可选，还缺：": "Remote is not selectable yet, still missing:",
 		  "远程服务需要密钥时填写": "Fill in if the remote service requires a key",
 		  "远程连接（生效值；运行时覆盖优先于部署 YAML）": "Remote connection (effective value; runtime override takes precedence over deployment YAML)",
 		  "远程连接保存失败": "Failed to save remote connection",
@@ -37389,12 +37404,8 @@ var __create = Object.create;
 		  "slug(如 dsh-plugin 或 dsh-plugin/merge)": "slug (e.g. dsh-plugin or dsh-plugin/merge)",
 		  "type（9 家之一）": "type (one of the 9 services)",
 		  "wing 回填": "wing backfill",
-		  "本会话对记忆系统隐身：不捕获、不蒸馏、不注入（切回后继续，重建仍处理）": "This session is invisible to the memory system: no capture, no distillation, no injection (switching back resumes; rebuild still processes it)",
-		  "持久排除：该会话数据永不进入蒸馏（全量重建、闲置补蒸、反刍都会跳过）": "Persistent exclude: this session's data never enters distillation (full rebuild, idle catch-up and rumination all skip it)",
-		  "排除": "Exclude",
-		  "排除后该会话数据将不参与任何蒸馏（包括全量重建）。确认？": "After excluding, this session's data will not participate in any distillation, including a full rebuild. Continue?",
-		  "排除设置失败": "Failed to set exclusion",
-		  "排除设置失败：": "Failed to set exclusion: "
+		  "お役に立っていますか？": "Is it being useful to you?",
+		  "ご意見・不具合報告": "Feedback / bug reports"
 		};
 		
 		// client/src/locales/pt.ts
@@ -37425,10 +37436,13 @@ var __create = Object.create;
 		  "：把远端已有条目搬进本地 L1 检索库（逐条向量化，可中断、断点保留）。 它只能走各家的": ": mover entradas que já existem no lado remoto para o repositório local de recuperação L1 (vetorização uma a uma, interrompível, ponto de retomada preservado). Usa apenas o ",
 		  "：新": ": novo ",
 		  "。上方数据为最后一次成功读取的值，记忆功能当前未工作。": ". Os dados acima são da última leitura bem-sucedida; a função de memória não está funcionando no momento.",
+		  "。填齐后重新选择「远程」。": ". Preencha-os e selecione “Remoto” novamente.",
 		  "· 本次预算 {p1} 个文件": "· {p1} arquivos neste orçamento",
 		  "· 陈旧根 {p1} 个文件未参与同步（交给孤儿归档）": "· {p1} arquivos de raiz obsoletos fora da sincronização (entregues ao arquivamento de órfãos)",
 		  "· 冲突 {p1}": "· conflitos {p1}",
 		  "· 出站待同步": " · saída pendente de sincronização",
+		  "· 大图拖拽仅临时移位(钉位请用邻域视图)": "· em grafos grandes arrastar só move temporariamente (fixe na vizinhança no modo Vizinhança)",
+		  "· 大图已简化绘制(无箭头/边标签)": "· grafo grande desenhado em modo simplificado (sem setas nem rótulos de arestas)",
 		  "· 待推": " · pendentes de push",
 		  "· 当前起点": "· ponto de partida atual",
 		  "· 档:{p1}{p2} · 覆盖 {p3} 会话 / 证据 {p4} 条": "· modo:{p1}{p2} · cobre {p3} sessões / {p4} evidências",
@@ -37461,11 +37475,13 @@ var __create = Object.create;
 		  "· 死信": " · mensagens mortas",
 		  "· 同记录多路径 {p1} 份未动（先跑孤儿归档再同步）": "· {p1} cópias do mesmo registro em múltiplos caminhos intocadas (execute o arquivamento de órfãos antes de sincronizar)",
 		  "· 投影 完成{p1}/失败{p2}/排队{p3}": "· projeção concluídas {p1}/falhas {p2}/na fila {p3}",
+		  "· 拖节点可钉住": "· arraste um nó para fixá-lo",
 		  "· 未配置密钥": "· chave não configurada",
 		  "· 未签名 {p1} 个（老投射文件无 hash，下轮导出补盖）": "· {p1} não assinados (arquivos de projeção antigos sem hash; a próxima exportação carimba)",
 		  "· 未探活/异常": " · sem sonda/anormal",
 		  "· 新起名 {p1} 条": "· {p1} recém-nomeadas",
 		  "· 新文件 {p1} 个未入库（导入须走写入内核）": "· {p1} arquivos novos não ingeridos (a importação passa pelo kernel de escrita)",
+		  "· 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域": "· passe o mouse para iluminar a vizinhança e ver nomes completos no popover · clique numa estrela para expandir a vizinhança ao redor dela",
 		  "· 疑似冲突": "· possível conflito ",
 		  "· 已达绘制上限,核心实体打样仅画 {p1} 个(点搜索或单击星点看邻域细节)": "· limite de desenho atingido; amostra das {p1} entidades centrais mais relevantes (busque ou clique numa estrela para ver a vizinhança)",
 		  "· 已达子图上限,另有 {p1} 个连通节点未画": "· limite de subgrafo atingido; {p1} nós conectados não desenhados",
@@ -37603,7 +37619,7 @@ var __create = Object.create;
 		  "本地待推": "Locais pendentes de push",
 		  "本地免 key 可留空": "Local, não exige chave; pode deixar vazio",
 		  "本地模型目录（下载后离线可用，不随插件分发）": "Diretório de modelos local (utilizável offline após o download; não distribuído com o plugin)",
-		  "本会话对记忆系统隐身：不捕获、不蒸馏、不注入（数据保留）": "Esta sessão fica invisível ao sistema de memória: sem captura, sem destilação, sem injeção (dados preservados)",
+		  "本会话对记忆系统隐身：不捕获、不蒸馏、不注入（切回后继续，重建仍处理）": "Esta sessão fica invisível ao sistema de memória: sem captura, sem destilação, sem injeção (ao voltar, continua; a reconstrução completa ainda a processa)",
 		  "本会话记忆": "Memória desta sessão",
 		  "本会话记忆域与档位（点击切换）": "Domínio e modo de memória desta sessão (clique para alternar)",
 		  "本会话强制注入记忆": "Forçar injeção de memória nesta sessão",
@@ -37622,6 +37638,7 @@ var __create = Object.create;
 		  "编辑为运行时链": "Editar como cadeia de runtime",
 		  "编辑显示名/归类说明": "Editar nome de exibição/nota de categorização",
 		  "变异": "variante",
+		  "便利でしたら⭐で、このツールがもっと届きます": "Se for conveniente, uma ⭐ ajuda esta ferramenta a chegar a mais pessoas",
 		  "遍历端点": "endpoint de travessia",
 		  "标签": "Tag",
 		  "标注校验/重标定中": "Validação/recalibração de marcações em andamento",
@@ -37687,6 +37704,7 @@ var __create = Object.create;
 		  "成熟度 ·": "Maturidade · ",
 		  "成熟度（优先级 + 被用次数 + 新鲜度合成）：": "Maturidade (prioridade + vezes usado + frescor combinados):",
 		  "成员": "membro",
+		  "持久排除：该会话数据永不进入蒸馏（全量重建、闲置补蒸、反刍都会跳过）": "Exclusão persistente: os dados desta sessão nunca entram na destilação (reconstrução completa, destilação ociosa e ruminação a ignoram)",
 		  "持续性 {p1}": "Persistência {p1}",
 		  "冲刷未蒸馏缓冲，跑一轮 L1→L2→L3 消化；不清库不改 L0": "Descarrega o buffer não destilado e roda uma passada de digestão L1→L2→L3; não limpa o repositório nem toca no L0",
 		  "冲突": "Conflito",
@@ -37797,6 +37815,7 @@ var __create = Object.create;
 		  "度 {p1} · 因果 {p2} · 点击在图上强调": "Grau {p1} · causal {p2} · clique para destacar no grafo",
 		  "度 {p1}(因果 {p2})——点击展开它的邻域": "Grau {p1} (causal {p2}) — clique para expandir sua vizinhança",
 		  "端点 URL": "URL do endpoint",
+		  "端点/模型变更后需重新选择「远程」档或重启生效；改 input_type 后建议重建索引。": "Depois de alterar endpoint/modelo, selecione “Remoto” novamente (ou reinicie) para valer; após mudar input_type, recomenda-se reconstruir o índice.",
 		  "端点无响应": "Endpoint sem resposta",
 		  "端点选择：显式直连，别跟随": "Endpoint: fixe um direto, não siga o host",
 		  "端口": "porta",
@@ -37805,8 +37824,10 @@ var __create = Object.create;
 		  "多语言": "multilíngue",
 		  "反刍工具": "Ferramentas de ruminação",
 		  "反刍整理": "Arrumação da ruminação",
+		  "反馈建议 / 提 issue": "Feedback / abrir uma issue",
 		  "范围：": "Escopo:",
 		  "方案": "proposta",
+		  "非对称检索模型的 input_type；「跟随」= 请求体不发送该字段": "input_type para modelos de busca assimétrica; “Seguir” = o campo não é enviado no corpo da requisição",
 		  "分": " min",
 		  "分块蒸馏中": "Destilação em blocos em andamento",
 		  "分钟前": " minutos atrás",
@@ -37851,6 +37872,7 @@ var __create = Object.create;
 		  "个作业；每个作业一次 LLM 抽取（单批约 2 分钟），预计总计": " tarefas; uma extração LLM por tarefa (~2 minutos por lote), total estimado ",
 		  "各自前提不同才显得矛盾（环境/配置/工作区）；先确认前提是否还成立。": "Elas parecem contraditórias só porque as premissas diferem (ambiente/configuração/espaço de trabalho); primeiro confirme se as premissas ainda valem.",
 		  "跟随": "Seguir",
+		  "跟随（不发送）": "Seguir (não enviar)",
 		  "跟随部署": "Seguir implantação",
 		  "跟随部署 ·": "Segue a implantação ·",
 		  "跟随部署配置": "Seguir configuração de implantação",
@@ -38014,6 +38036,8 @@ var __create = Object.create;
 		  "静态 · YAML": "Estático · YAML",
 		  "居家": "Casa",
 		  "绝对路径(目录或 .mem)": "Caminho absoluto (diretório ou .mem)",
+		  "觉得好用？": "Achou útil?",
+		  "觉得省事了？一颗 Star 让工具被更多人看见": "Economizou seu tempo? Uma estrela ajuda mais pessoas a encontrar esta ferramenta",
 		  "均衡": "equilibrado",
 		  "开": "Lig.",
 		  "开发团队": "equipe de desenvolvimento",
@@ -38122,6 +38146,10 @@ var __create = Object.create;
 		  "目标 slug": "slug de destino",
 		  "目标 slug 不能为空": "O slug de destino não pode ser vazio",
 		  "目标与源相同": "Destino e origem são iguais",
+		  "排除": "Excluir",
+		  "排除后该会话数据将不参与任何蒸馏（包括全量重建）。确认？": "Após excluir, os dados desta sessão não participarão de nenhuma destilação, incluindo a reconstrução completa. Continuar?",
+		  "排除设置失败": "Falha ao definir a exclusão",
+		  "排除设置失败：": "Falha ao definir a exclusão: ",
 		  "盘状": "disco",
 		  "判 LLM 建议的胜方为真；败方从检索库退场": "Considerar verdadeiro o vencedor sugerido pelo LLM; o perdedor é retirado da recuperação",
 		  "判败方为真": "Considerar verdadeiro o perdedor",
@@ -38188,6 +38216,7 @@ var __create = Object.create;
 		  "取消整理": "Cancelar arrumação",
 		  "取消中…": "Cancelando…",
 		  "取消重建": "Cancelar reconstrução",
+		  "去 GitHub 点个 Star": "Dê uma estrela no GitHub",
 		  "去重": "Deduplicação",
 		  "去重输出": "Saída da deduplicação",
 		  "全部": "Tudo",
@@ -38204,7 +38233,6 @@ var __create = Object.create;
 		  "全图星图：所有可见实体与关系一张图": "Mapa estelar completo: todas as entidades e relações visíveis num grafo",
 		  "全文档": "Documento completo",
 		  "全栈开发者": "desenvolvedor full-stack",
-		  "确定隐藏「LLM 使用提示」？之后面板不再展示；清空 localStorage 键 dsh.llm-notice.prime-memory.hidden.v1 可恢复。": "Ocultar o «Aviso de uso de LLM»? O painel deixará de exibi-lo; para restaurar, limpe a chave localStorage dsh.llm-notice.prime-memory.hidden.v1.",
 		  "确认搬走孤儿文件": "Confirmar mudança dos arquivos órfãos",
 		  "确认反刍整理？": "Confirmar ruminação?",
 		  "确认关闭隔离": "Confirmar desativação",
@@ -38394,10 +38422,6 @@ var __create = Object.create;
 		  "退役该 Room(存量 tags 不动)": "Descomissionar este Room (tags existentes intactas)",
 		  "拖动调整详情宽度": "Arraste para redimensionar o painel de detalhes",
 		  "拖动空白平移 · 滚轮缩放": "Arraste o espaço vazio para mover · roda para zoom",
-		  "· 拖节点可钉住": "· arraste um nó para fixá-lo",
-		  "· 大图拖拽仅临时移位(钉位请用邻域视图)": "· em grafos grandes arrastar só move temporariamente (fixe na vizinhança no modo Vizinhança)",
-		  "· 大图已简化绘制(无箭头/边标签)": "· grafo grande desenhado em modo simplificado (sem setas nem rótulos de arestas)",
-		  "· 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域": "· passe o mouse para iluminar a vizinhança e ver nomes completos no popover · clique numa estrela para expandir a vizinhança ao redor dela",
 		  "拖入 room 归类到该 hall 下(major/minor;记录随迁,旧名进别名,预览后确认)": "Arraste para um room para categorizar sob esse hall (major/minor; registros acompanham, nome antigo vira alias; confirme após a prévia)",
 		  "外部存档（markdown 投射）": "Arquivo externo (projeção Markdown)",
 		  "外部记忆": "Memória externa",
@@ -38440,6 +38464,7 @@ var __create = Object.create;
 		  "文字": "texto",
 		  "问题": "problema",
 		  "我已了解，仍要继续（不重蒸水位后的记录）": "Entendi, e quero continuar (registros além da marca d'água não são redestilados)",
+		  "我已支持": "Já apoiei",
 		  "我已知晓": "Entendi",
 		  "无": "nenhum",
 		  "无。": "nenhum.",
@@ -38613,6 +38638,7 @@ var __create = Object.create;
 		  "原因": "motivo",
 		  "圆盘": "disco",
 		  "远程": "Remoto",
+		  "远程档暂不可选，还缺：": "“Remoto” ainda não pode ser selecionado, falta:",
 		  "远程服务需要密钥时填写": "Preencha se o serviço remoto exigir chave",
 		  "远程连接（生效值；运行时覆盖优先于部署 YAML）": "Conexão remota (valor em vigor; override de runtime prevalece sobre o YAML de implantação)",
 		  "远程连接保存失败": "Falha ao salvar conexão remota",
@@ -38852,12 +38878,8 @@ var __create = Object.create;
 		  "slug(如 dsh-plugin 或 dsh-plugin/merge)": "slug (ex.: dsh-plugin ou dsh-plugin/merge)",
 		  "type（9 家之一）": "type (um dos 9 serviços)",
 		  "wing 回填": "retroalimentação de wing",
-		  "本会话对记忆系统隐身：不捕获、不蒸馏、不注入（切回后继续，重建仍处理）": "Esta sessão fica invisível ao sistema de memória: sem captura, sem destilação, sem injeção (ao voltar, continua; a reconstrução completa ainda a processa)",
-		  "持久排除：该会话数据永不进入蒸馏（全量重建、闲置补蒸、反刍都会跳过）": "Exclusão persistente: os dados desta sessão nunca entram na destilação (reconstrução completa, destilação ociosa e ruminação a ignoram)",
-		  "排除": "Excluir",
-		  "排除后该会话数据将不参与任何蒸馏（包括全量重建）。确认？": "Após excluir, os dados desta sessão não participarão de nenhuma destilação, incluindo a reconstrução completa. Continuar?",
-		  "排除设置失败": "Falha ao definir a exclusão",
-		  "排除设置失败：": "Falha ao definir a exclusão: "
+		  "お役に立っていますか？": "Está sendo útil para você?",
+		  "ご意見・不具合報告": "Feedback e relatórios de bugs"
 		};
 		
 		// client/src/locales/ru.ts
@@ -38888,10 +38910,13 @@ var __create = Object.create;
 		  "：把远端已有条目搬进本地 L1 检索库（逐条向量化，可中断、断点保留）。 它只能走各家的": ": перенести уже существующие на удалённой стороне записи в локальное L1-хранилище поиска (векторизация по одной записи, прерывается, точка возобновления сохраняется). Она работает только через ",
 		  "：新": ": новый ",
 		  "。上方数据为最后一次成功读取的值，记忆功能当前未工作。": ". Данные выше — с последнего успешного чтения, функция памяти сейчас не работает.",
+		  "。填齐后重新选择「远程」。": ". Заполните их, затем снова выберите «Удалённо».",
 		  "· 本次预算 {p1} 个文件": "· бюджет этого прогона: {p1} файлов",
 		  "· 陈旧根 {p1} 个文件未参与同步（交给孤儿归档）": "· {p1} файлов устаревших корней не синхронизированы (переданы в архив сирот)",
 		  "· 冲突 {p1}": "· конфликтов: {p1}",
 		  "· 出站待同步": " · исходящие к синхронизации",
+		  "· 大图拖拽仅临时移位(钉位请用邻域视图)": "· на больших графах перетаскивание лишь временно смещает узлы (закрепляйте в виде «Окрестность»)",
+		  "· 大图已简化绘制(无箭头/边标签)": "· большой график упрощён (без стрелок и подписей рёбер)",
 		  "· 待推": " · ожидают push",
 		  "· 当前起点": "· текущая точка старта",
 		  "· 档:{p1}{p2} · 覆盖 {p3} 会话 / 证据 {p4} 条": "· режим:{p1}{p2} · охват {p3} сессий / свидетельств: {p4}",
@@ -38924,11 +38949,13 @@ var __create = Object.create;
 		  "· 死信": " · мёртвые письма",
 		  "· 同记录多路径 {p1} 份未动（先跑孤儿归档再同步）": "· {p1} копий одной записи по разным путям не тронуты (сначала запустите архив сирот, потом синхронизацию)",
 		  "· 投影 完成{p1}/失败{p2}/排队{p3}": "· проекция готово {p1}/сбой {p2}/очередь {p3}",
+		  "· 拖节点可钉住": "· перетащите узел, чтобы закрепить",
 		  "· 未配置密钥": "· ключ не настроен",
 		  "· 未签名 {p1} 个（老投射文件无 hash，下轮导出补盖）": "· {p1} без подписи (у старых файлов проекции нет hash, следующая выгрузка проставит)",
 		  "· 未探活/异常": " · не проверен/аномалия",
 		  "· 新起名 {p1} 条": "· новых имён: {p1}",
 		  "· 新文件 {p1} 个未入库（导入须走写入内核）": "· {p1} новых файлов не в хранилище (импорт только через ядро записи)",
+		  "· 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域": "· наведите, чтобы подсветить окрестность и увидеть полные имена во всплывающем слое · щёлкните звёздную точку, чтобы раскрыть окрестность вокруг неё",
 		  "· 疑似冲突": "· возможный конфликт ",
 		  "· 已达绘制上限,核心实体打样仅画 {p1} 个(点搜索或单击星点看邻域细节)": "· достигнут предел отрисовки; выборка из {p1} ключевых сущностей по значимости (поиск или клик по звёздной точке покажет окрестность)",
 		  "· 已达子图上限,另有 {p1} 个连通节点未画": "· достигнут предел подграфа, ещё {p1} связных узлов не нарисовано",
@@ -39066,7 +39093,7 @@ var __create = Object.create;
 		  "本地待推": "Локальные ожидающие push",
 		  "本地免 key 可留空": "Локально, без ключа — можно оставить пустым",
 		  "本地模型目录（下载后离线可用，不随插件分发）": "Локальный каталог моделей (доступен офлайн после загрузки; не поставляется с плагином)",
-		  "本会话对记忆系统隐身：不捕获、不蒸馏、不注入（数据保留）": "Эта сессия невидима для системы памяти: без захвата, без дистилляции, без инъекции (данные сохраняются)",
+		  "本会话对记忆系统隐身：不捕获、不蒸馏、不注入（切回后继续，重建仍处理）": "Эта сессия невидима для системы памяти: без захвата, без дистилляции, без инъекции (после переключения обратно работа продолжится; полная перестройка её всё равно обработает)",
 		  "本会话记忆": "Память этой сессии",
 		  "本会话记忆域与档位（点击切换）": "Домен и режим памяти этой сессии (нажмите, чтобы переключить)",
 		  "本会话强制注入记忆": "Принудительная инъекция памяти в этой сессии",
@@ -39085,6 +39112,7 @@ var __create = Object.create;
 		  "编辑为运行时链": "Изменить как цепочку выполнения",
 		  "编辑显示名/归类说明": "Изменить отображаемое имя/описание категории",
 		  "变异": "вариант",
+		  "便利でしたら⭐で、このツールがもっと届きます": "Если удобно, ⭐ поможет этому инструменту добраться до большего числа людей",
 		  "遍历端点": "endpoint обхода",
 		  "标签": "Тег",
 		  "标注校验/重标定中": "Идёт проверка меток/перекалибровка",
@@ -39150,6 +39178,7 @@ var __create = Object.create;
 		  "成熟度 ·": "Зрелость ·",
 		  "成熟度（优先级 + 被用次数 + 新鲜度合成）：": "Зрелость (приоритет + число использований + свежесть):",
 		  "成员": "участник",
+		  "持久排除：该会话数据永不进入蒸馏（全量重建、闲置补蒸、反刍都会跳过）": "Постоянное исключение: данные этой сессии никогда не попадут в дистилляцию (полная перестройка, догоняющая дистилляция и руминация её пропускают)",
 		  "持续性 {p1}": "Постоянство {p1}",
 		  "冲刷未蒸馏缓冲，跑一轮 L1→L2→L3 消化；不清库不改 L0": "Сбросить недистиллированный буфер и прогнать один цикл L1→L2→L3; хранилище не очищается, L0 не меняется",
 		  "冲突": "Конфликт",
@@ -39260,6 +39289,7 @@ var __create = Object.create;
 		  "度 {p1} · 因果 {p2} · 点击在图上强调": "Степень {p1} · причинность {p2} · клик выделяет на графе",
 		  "度 {p1}(因果 {p2})——点击展开它的邻域": "Степень {p1} (причинность {p2}) — клик раскрывает его окрестность",
 		  "端点 URL": "URL эндпоинта",
+		  "端点/模型变更后需重新选择「远程」档或重启生效；改 input_type 后建议重建索引。": "После смены эндпоинта/модели нужно заново выбрать «Удалённо» (или перезапустить), чтобы изменения вступили в силу; после смены input_type рекомендуется перестроить индекс.",
 		  "端点无响应": "Эндпоинт не отвечает",
 		  "端点选择：显式直连，别跟随": "Эндпоинт: укажите прямой, не «follow»",
 		  "端口": "порт",
@@ -39268,8 +39298,10 @@ var __create = Object.create;
 		  "多语言": "многоязычная",
 		  "反刍工具": "Инструменты руминации",
 		  "反刍整理": "Упорядочивание руминации",
+		  "反馈建议 / 提 issue": "Отзывы / создать issue",
 		  "范围：": "Область:",
 		  "方案": "предложение",
+		  "非对称检索模型的 input_type；「跟随」= 请求体不发送该字段": "input_type для асимметричных поисковых моделей; «Следовать» = поле не отправляется в теле запроса",
 		  "分": " мин",
 		  "分块蒸馏中": "Идёт дистилляция блоками",
 		  "分钟前": " минут назад",
@@ -39314,6 +39346,7 @@ var __create = Object.create;
 		  "个作业；每个作业一次 LLM 抽取（单批约 2 分钟），预计总计": "заданий; по одному извлечению LLM на задание (~2 минуты на партию), всего ожидается",
 		  "各自前提不同才显得矛盾（环境/配置/工作区）；先确认前提是否还成立。": "Они кажутся противоречивыми только из-за разных предпосылок (окружение/конфигурация/рабочая область); сначала проверьте, действуют ли ещё предпосылки.",
 		  "跟随": "Следовать",
+		  "跟随（不发送）": "Следовать (не отправлять)",
 		  "跟随部署": "Следовать за развёртыванием",
 		  "跟随部署 ·": "По конфигурации развёртывания ·",
 		  "跟随部署配置": "Следовать конфигурации развёртывания",
@@ -39477,6 +39510,8 @@ var __create = Object.create;
 		  "静态 · YAML": "Статический · YAML",
 		  "居家": "Дом",
 		  "绝对路径(目录或 .mem)": "Абсолютный путь (каталог или .mem)",
+		  "觉得好用？": "Полезно?",
+		  "觉得省事了？一颗 Star 让工具被更多人看见": "Сэкономило вам время? Звезда поможет большему числу людей узнать об этом инструменте",
 		  "均衡": "сбалансированная",
 		  "开": "Вкл.",
 		  "开发团队": "команда разработки",
@@ -39585,6 +39620,10 @@ var __create = Object.create;
 		  "目标 slug": "Целевой slug",
 		  "目标 slug 不能为空": "Целевой slug не может быть пустым",
 		  "目标与源相同": "Цель совпадает с источником",
+		  "排除": "Исключить",
+		  "排除后该会话数据将不参与任何蒸馏（包括全量重建）。确认？": "После исключения данные этой сессии не будут участвовать ни в какой дистилляции, включая полную перестройку. Продолжить?",
+		  "排除设置失败": "Не удалось задать исключение",
+		  "排除设置失败：": "Не удалось задать исключение: ",
 		  "盘状": "диск",
 		  "判 LLM 建议的胜方为真；败方从检索库退场": "Признать предложенного LLM победителя верным; проигравший отзывается из выдачи",
 		  "判败方为真": "Признать проигравшего верным",
@@ -39651,6 +39690,7 @@ var __create = Object.create;
 		  "取消整理": "Отменить упорядочивание",
 		  "取消中…": "Отмена…",
 		  "取消重建": "Отменить перестроение",
+		  "去 GitHub 点个 Star": "Поставить звёздочку на GitHub",
 		  "去重": "Дедупликация",
 		  "去重输出": "Вывод дедупликации",
 		  "全部": "Все",
@@ -39667,7 +39707,6 @@ var __create = Object.create;
 		  "全图星图：所有可见实体与关系一张图": "Полная карта: все видимые сущности и связи на одном графе",
 		  "全文档": "Весь документ",
 		  "全栈开发者": "фулстек-разработчик",
-		  "确定隐藏「LLM 使用提示」？之后面板不再展示；清空 localStorage 键 dsh.llm-notice.prime-memory.hidden.v1 可恢复。": "Скрыть «Уведомление об использовании LLM»? Панель перестанет его показывать; чтобы вернуть, очистите ключ localStorage dsh.llm-notice.prime-memory.hidden.v1.",
 		  "确认搬走孤儿文件": "Подтвердить перенос файлов-сирот",
 		  "确认反刍整理？": "Подтвердить руминацию?",
 		  "确认关闭隔离": "Подтвердить отключение",
@@ -39857,10 +39896,6 @@ var __create = Object.create;
 		  "退役该 Room(存量 tags 不动)": "Вывести Room из эксплуатации (существующие теги не меняются)",
 		  "拖动调整详情宽度": "Перетащите, чтобы изменить ширину панели деталей",
 		  "拖动空白平移 · 滚轮缩放": "Тяните пустое место для панорамирования · колесо — масштаб",
-		  "· 拖节点可钉住": "· перетащите узел, чтобы закрепить",
-		  "· 大图拖拽仅临时移位(钉位请用邻域视图)": "· на больших графах перетаскивание лишь временно смещает узлы (закрепляйте в виде «Окрестность»)",
-		  "· 大图已简化绘制(无箭头/边标签)": "· большой график упрощён (без стрелок и подписей рёбер)",
-		  "· 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域": "· наведите, чтобы подсветить окрестность и увидеть полные имена во всплывающем слое · щёлкните звёздную точку, чтобы раскрыть окрестность вокруг неё",
 		  "拖入 room 归类到该 hall 下(major/minor;记录随迁,旧名进别名,预览后确认)": "Перетащите в room, чтобы отнести к этому hall (major/minor; записи переносятся, старое имя становится псевдонимом, подтвердите после предпросмотра)",
 		  "外部存档（markdown 投射）": "Внешний архив (проекция Markdown)",
 		  "外部记忆": "Внешняя память",
@@ -39903,6 +39938,7 @@ var __create = Object.create;
 		  "文字": "текст",
 		  "问题": "проблема",
 		  "我已了解，仍要继续（不重蒸水位后的记录）": "Понимаю, продолжить (записи за отметкой не передистиллируются)",
+		  "我已支持": "Я уже поддержал",
 		  "我已知晓": "Понятно",
 		  "无": "нет",
 		  "无。": "нет.",
@@ -40076,6 +40112,7 @@ var __create = Object.create;
 		  "原因": "причина",
 		  "圆盘": "диск",
 		  "远程": "Удалённое",
+		  "远程档暂不可选，还缺：": "Режим «Удалённо» пока недоступен, не хватает:",
 		  "远程服务需要密钥时填写": "Заполните, если удалённому сервису нужен ключ",
 		  "远程连接（生效值；运行时覆盖优先于部署 YAML）": "Удалённое подключение (действующее значение; переопределение во время выполнения важнее YAML развёртывания)",
 		  "远程连接保存失败": "Не удалось сохранить удалённое подключение",
@@ -40315,12 +40352,8 @@ var __create = Object.create;
 		  "slug(如 dsh-plugin 或 dsh-plugin/merge)": "slug (например, dsh-plugin или dsh-plugin/merge)",
 		  "type（9 家之一）": "type (один из 9 сервисов)",
 		  "wing 回填": "Заполнение wing",
-		  "本会话对记忆系统隐身：不捕获、不蒸馏、不注入（切回后继续，重建仍处理）": "Эта сессия невидима для системы памяти: без захвата, без дистилляции, без инъекции (после переключения обратно работа продолжится; полная перестройка её всё равно обработает)",
-		  "持久排除：该会话数据永不进入蒸馏（全量重建、闲置补蒸、反刍都会跳过）": "Постоянное исключение: данные этой сессии никогда не попадут в дистилляцию (полная перестройка, догоняющая дистилляция и руминация её пропускают)",
-		  "排除": "Исключить",
-		  "排除后该会话数据将不参与任何蒸馏（包括全量重建）。确认？": "После исключения данные этой сессии не будут участвовать ни в какой дистилляции, включая полную перестройку. Продолжить?",
-		  "排除设置失败": "Не удалось задать исключение",
-		  "排除设置失败：": "Не удалось задать исключение: "
+		  "お役に立っていますか？": "Приносится пользу?",
+		  "ご意見・不具合報告": "Отзывы и сообщения об ошибках"
 		};
 		
 		// client/src/i18n.ts
@@ -44737,6 +44770,7 @@ var __create = Object.create;
 		  const [rModel, setRModel] = (0, import_react18.useState)("");
 		  const [rDims, setRDims] = (0, import_react18.useState)("");
 		  const [rKey, setRKey] = (0, import_react18.useState)("");
+		  const [rInputType, setRInputType] = (0, import_react18.useState)("");
 		  const remoteDirty = (0, import_react18.useRef)({ base: false, model: false, dims: false });
 		  const baseTimer = (0, import_react18.useRef)(void 0);
 		  const modelTimer = (0, import_react18.useRef)(void 0);
@@ -44787,6 +44821,7 @@ var __create = Object.create;
 		    if (!remoteDirty.current.base) setRBase(st.remote.baseURL || "");
 		    if (!remoteDirty.current.model) setRModel(st.remote.model || "");
 		    if (!remoteDirty.current.dims) setRDims(st.remote.dimensions > 0 ? String(st.remote.dimensions) : "");
+		    setRInputType(st.remote.inputType || "");
 		  }, [st]);
 		  const commitRemote = (patch) => {
 		    rpc("dsh-memory/settings-set", patch).then((r) => {
@@ -44830,6 +44865,17 @@ var __create = Object.create;
 		    if (v) commitRemote({ embedRemoteApiKey: v });
 		    setRKey("");
 		  };
+		  const commitInputType = (v) => {
+		    setRInputType(v);
+		    commitRemote({ embedRemoteInputType: v });
+		  };
+		  const remoteGaps = [];
+		  if (st && !st.ceilings.remote && st.source !== "remote") {
+		    const re = st.remote;
+		    if (!re.baseURL) remoteGaps.push(tr("端点 URL"));
+		    if (!re.model) remoteGaps.push(tr("模型名"));
+		    if (!(re.dimensions > 0)) remoteGaps.push(tr("维度"));
+		  }
 		  const call2 = (endpoint, payload, confirmText) => {
 		    if (confirmText && !window.confirm(confirmText)) return;
 		    loose(endpoint, payload).then((r) => {
@@ -45014,6 +45060,7 @@ var __create = Object.create;
 		        }
 		      )
 		    ] }),
+		    remoteGaps.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: { ...RSTY.note, color: "var(--dsh-mem-danger)" }, children: tr("远程档暂不可选，还缺：") + remoteGaps.join("、") + tr("。填齐后重新选择「远程」。") }) : null,
 		    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "dsh-mem-rb-muted", style: { marginTop: 4 }, children: st.source === "off" ? tr("当前：关键词（BM25）检索，不做向量嵌入") : st.source === "remote" ? tr("当前：远程嵌入（") + (remote.model || tr("未配置模型")) + (remote.baseURL ? " · " + remote.baseURL : "") + "）" : tr("当前：本地嵌入") + (st.activeModel ? "（" + st.activeModel + "）" : "") }),
 		    st.activeNote ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: { marginTop: 4, fontSize: 12, color: "var(--dsh-mem-danger)" }, children: st.activeNote }) : null,
 		    err && err !== "__unsupported__" ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: { marginTop: 6, fontSize: 12, color: "var(--dsh-mem-danger)" }, children: err }) : null,
@@ -45081,6 +45128,24 @@ var __create = Object.create;
 		          }
 		        )
 		      ] }),
+		      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { style: RSTY.row, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { style: RSTY.label, children: "input_type" }),
+		        /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
+		          "select",
+		          {
+		            style: { ...RSTY.input, background: "var(--dsh-mem-bg-inset)", color: "var(--dsh-mem-text-1)", border: "1px solid var(--dsh-mem-border)", borderRadius: 6, padding: "3px 6px", fontSize: 12 },
+		            title: tr("非对称检索模型的 input_type；「跟随」= 请求体不发送该字段"),
+		            value: rInputType,
+		            onChange: (e) => commitInputType(e.target.value === "query" || e.target.value === "document" ? e.target.value : ""),
+		            children: [
+		              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("option", { value: "", children: tr("跟随（不发送）") }),
+		              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("option", { value: "query", children: "query" }),
+		              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("option", { value: "document", children: "document" })
+		            ]
+		          }
+		        )
+		      ] }),
+		      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: RSTY.note, children: tr("端点/模型变更后需重新选择「远程」档或重启生效；改 input_type 后建议重建索引。") }),
 		      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { style: RSTY.row, children: [
 		        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { style: RSTY.label, children: "API Key" }),
 		        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(

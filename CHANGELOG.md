@@ -1,3 +1,16 @@
+## 0.31.0 (2026-12-05)
+
+**修复 #62：语义检索的远程连接现在真的可配置（无需重启）；新增非对称检索 `input_type`。**
+
+- **根因**：`EmbeddingManagerDeps.getEff` 自声明以来从未被赋值（`grep getEff src/` 只有声明处与 `eff()` 的回退命中），`eff()` 恒回退静态 `deps.cfg`；`resolveInitialEmbedding(config, …)` 同样吃静态配置。而 `pipeline/runner.ts` 里的 `embedOverride` 覆盖逻辑早已写完整——只是嵌入面没消费它。结果：设置页写的 `embedRemote*` 只落 live 设置与配置文件，`snapshot()`/`remoteCeiling` 永远读不到 → 「远程」档恒灰、输入框被 5 s 轮询写回空值、重启后仍 `embedding 未启用、按 keyword 检索`。
+- **接线**：`src/index.ts` 构造 `EmbeddingManager` 时传 `getEff: () => effectiveCfg(config, live)`，初始解析改 `resolveInitialEmbedding(effectiveCfg(config, live), …)`。设置页写入同一进程内即成为生效值（`embedding-state-get` 可直接看到），不需要重启。`remoteCeiling` 判据逐字不改（`enabled && baseUrl && model && dimensions > 0`，key 可选）。
+- **静态面保持静态**：`embedding.allowLocalModels`（部署上限）/`maxInputChars`/`maxInputTokens`/`respawnOnCrash`（本地推理参数）仍读 `deps.cfg`，它们不在本次覆盖面。
+- **input_type（新能力）**：`embedding.inputType: '' | 'query' | 'document'`（默认 `''` = 请求体**不发送**该字段，存量请求逐字不变）。贯通链：config schema（`Schema.union`）→ live 设置新键 `embedRemoteInputType`（ALWAYS_ON 默认 + `sanitizeSettings` 白名单）→ contract 的 live 视图与 `SettingsSetRequest` → `settings-set` 白名单门（非法值抛错）→ `effectiveCfg` 注入（只配 input_type 也算「有覆盖」）→ `RemoteEmbeddingService` 条件展开 `input_type` → `applyChain` remote 分支传值。**不进** `EmbeddingProviderInfo`：那个结构参与 `swapProvider` 比对，塞进去会让「只改 input_type」触发清表重建。
+- **面板**：远程区新增 `input_type` 三态下拉（跟随（不发送）/ query / document，选完即写）；远程配置不完整时（`ceilings.remote=false` 且未选中远程）在选项下方**逐项列出缺什么**（端点 URL/模型名/维度），把「一个灰选项」变成可行动信息；附「端点/模型变更后需重选远程档、改 input_type 后建议重建索引」提示。文案入 keys.json + en/ru/pt（并补齐了抽取器发现的历史缺口，字典与抽取集回到完全对齐）。
+- **不做（YAGNI）**：不自动重连/自动重嵌（自动重嵌会在大库上产生不可控批量嵌入成本，另开一期）；不加远程连通性测试按钮。
+- **测试**：`embedding-subsystem.test.ts` 新增 getEff 生效值进 snapshot / 配置不全仍 false 两组（既有的 `remote ceiling requires baseUrl+model+dims+enabled (key optional)` 未改写）；新增 `tests/embedding-input-type.test.ts` 钉请求体含/不含 `input_type` 与 providerInfo 零漂移；`pipeline.test.ts` 新增「只有 inputType 也启用远程覆盖」；`rpc.test.ts` 新增 `settings-set` 非法值拒绝与回读；`contract-keys.test.ts` live 键清单 30→31（两面同步守卫）。
+- **兼容性**：`engines.dsh` 区间不变；`EmbeddingStateView.remote` 新增 `inputType` 字段（向后兼容的形状追加）；旧部署 YAML 无 `embedding.inputType` = schema 默认 `''` = 行为逐字不变。
+
 ## 0.30.2 (2026-12-05)
 
 **修复 #61：去重 merge 产物不再继承仍被占用的 `ext_key`——消除 `UNIQUE constraint failed: l1_records.ext_key` 导致的整批回滚与静默丢合并结果。**
