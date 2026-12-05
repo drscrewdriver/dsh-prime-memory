@@ -1,3 +1,14 @@
+## 0.30.2 (2026-12-05)
+
+**修复 #61：去重 merge 产物不再继承仍被占用的 `ext_key`——消除 `UNIQUE constraint failed: l1_records.ext_key` 导致的整批回滚与静默丢合并结果。**
+
+- **根因**：`src/pipeline/l1.ts` 的 merge 分支无条件继承 target 的 `extKey`（P0-c），而写序是**先 `appendNew(合并产物)` 后 `retire(target)`**；`retire` 是软删——主表行与 `ext_key` 列都留在表内，部分唯一索引 `l1_records_ext_key_uidx` 对退场行同样生效 → 新行同键插入必然撞索引，整事务回滚（真机 90 连撞，`逐条回退后仍失败 2/12 条`）。
+- **修法（占用即不继承）**：引入 `candidateExtKey` → `store.findIdByExtKey()` 查占用者 → 无占用者才继承。口径与本仓 `src/tools/index.ts`「`extKey` 不随血缘走」既有决策同源：锚点留在原记录，幂等预检不筛退场态，同一 (来源, 稳定身份) 重复导入照样被挡住，P0-c 要治的「写入空 ext_key 导致全链无锚」不回潮。
+- **可观测**：`[memory] merge 传播身份(...)` 日志的 `extKey` 位改为三态——`(无)` / 实际继承值 / `(被 <id> 占用，未继承)`，不得再声称「已继承」一个实际没继承的锚点；不新增静默路径。
+- **零改动面**：不改 `retireL1Batch`、不改 DDL/索引定义（`git diff src/store/sqlite.ts` 为空）、不改 `appendNew` 写序；`name` 列沿用 `assignMissingNames` 的 `foreignName` 重命名分支，本期只补回归护栏。
+- **测试**：`tests/l1-merge-inherit.test.ts` 新增真库四例（不继承被占用锚点 / 合并后 `findIdByExtKey` 仍命中 target / name 撞车自动换名两条都在 / 裸写同键必撞索引的反向钉），另加一条源文件性质断言钉住「继承必须经占用判定」口径；`l1-name-column`/`l1-retire`/`l1-supersede-path`/`intra-dedupe` 零回归。
+- **兼容性**：`engines.dsh` 区间不变；记录形状、JSONL 事实源、退场/恢复语义逐字不变（仅合并产物可能不带 `extKey`，而那是本来就不该带上的值）。
+
 ## 0.30.1 (2026-12-05)
 
 **2D 星图性能优化（星空化四条 + 全图打样降规模）：默认视图按规模落 ego、力导离线冻结几何、大图渲染减法、大图去 force 拖拽——消除逐 tick 重绘导致的卡顿与风扇狂转；全图块触顶时改按重要性打样下发 ~500 节点，消除首帧同步力导冻结。**
