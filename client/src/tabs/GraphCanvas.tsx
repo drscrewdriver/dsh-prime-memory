@@ -20,15 +20,26 @@ import {
   allowForceDrag,
   clipByWidth,
   edgeLabelMode,
+  focalNodeIdOf,
   hash32,
+  INITIAL_FOCAL_MIN_NODES,
+  INITIAL_FOCAL_ZOOM,
+  labelMinDegreeForBand,
   nodeKeyOf,
+  nodeVisibleForBand,
   radiusForDegree,
+  REVEAL_BATCH_MS,
+  REVEAL_FADE,
   seededRandom,
   shouldLabelNode,
   showArrows,
   starField,
   toGraphData,
+  revealBatchesOf,
+  revealOrderOf,
+  zoomBandOf,
   type GraphFull,
+  type ZoomBand,
 } from './graph-canvas-data.js';
 
 /** type → 既有图表系列令牌(与 GraphTab 径向卡同源七色)。 */
@@ -138,6 +149,40 @@ export function GraphCanvas(props: {
 
     const data = toGraphData(full, width, height);
 
+    /**
+     * 当前缩放档位（全图态专用）：labelText 回调每次 draw 重求值时读它，
+     * 因此换档只需一次批量可见性 + 一次 draw，不重建元素也不重跑布局。
+     */
+    let band: ZoomBand = 'far';
+
+    /**
+     * 分批补显：首帧只让首批核心在场，边缘对象由时间轴分批带出——
+     * 不靠手势触发，也不为了“装下全部”把画面自动缩小。
+     * 最终可见 = 已入场 AND 当前档允许（entered 与 band 两个独立轴）。
+     */
+    const shouldReveal = !isEgo && full.nodes.length >= INITIAL_FOCAL_MIN_NODES;
+    const revealFocal = focalNodeIdOf(data.nodes.map((n) => ({ id: n.id, degree: n.data.degree })));
+    const revealBatches = shouldReveal
+      ? revealBatchesOf(revealOrderOf(
+          data.nodes.map((n) => ({ id: n.id, degree: n.data.degree, x: n.style.x, y: n.style.y })),
+          revealFocal,
+        ))
+      : [];
+    const entered = new Set<string>(shouldReveal ? revealBatches[0] ?? [] : data.nodes.map((n) => n.id));
+    if (shouldReveal) {
+      // 未入场的元素在**装配数据里就标 hidden**：否则首帧仍画满五百点再收起，等于白画一遍。
+      for (const n of data.nodes) {
+        if (!entered.has(n.id)) n.style.visibility = 'hidden';
+      }
+      for (const e of data.edges) {
+        if (!entered.has(e.source) || !entered.has(e.target)) {
+          (e.style ??= {}).visibility = 'hidden';
+        }
+      }
+    }
+    /** 补显定时器：cleanup 必清，否则切 Tab 后仍在给已销毁实例排任务。 */
+    const revealTimers: ReturnType<typeof setTimeout>[] = [];
+
     const graph = new Graph({
       container: host,
       width,
@@ -154,8 +199,11 @@ export function GraphCanvas(props: {
           stroke: (d: NodeData) => (isSeed(d) ? strongColor : 'transparent'),
           lineWidth: (d: NodeData) => (isSeed(d) ? 2.5 : 0),
           labelText: (d: NodeData) =>
-            // 节点标签 LOD：全图态只给高度数 hub 写名（低度星点隐名，hover 气泡仍读得出全名）。
-            shouldLabelNode(Number(d.data?.degree ?? 0), isEgo)
+            // 节点标签 LOD：ego 态（≤400 精读面）全标不参与分档；
+            // 全图态按缩放档阈值——far 只标 hub，拉近逐级放宽到几乎全标。
+            (isEgo
+              ? shouldLabelNode(Number(d.data?.degree ?? 0), true)
+              : Number(d.data?.degree ?? 0) >= labelMinDegreeForBand(band))
               ? clipByWidth(String(d.data?.name ?? ''))
               : '',
           labelFill: textColor,
@@ -235,8 +283,71 @@ export function GraphCanvas(props: {
       plugins: [],
     });
   
+    /**
+     * 按「已入场集 + 当前档」重算元素可见性（一次批量 + 一次 draw，不重跑布局）。
+     * animated 只给补显路用（且 REVEAL_FADE 默认关）；换档一律瞬切。
+     */
+    const syncVisibility = (animated: boolean): void => {
+      if (graph.destroyed) return;
+      const visible = new Map<string, boolean>();
+      const record: Record<string, 'visible' | 'hidden'> = {};
+      for (const n of data.nodes) {
+        const vis = entered.has(n.id) && (isEgo || nodeVisibleForBand(n.data.degree, band));
+        visible.set(n.id, vis);
+        record[n.id] = vis ? 'visible' : 'hidden';
+      }
+      // 边跟随端点：任一端隐去即隐该边（否则留下悬空线）。
+      for (const e of data.edges) {
+        record[e.id] = visible.get(e.source) === true && visible.get(e.target) === true ? 'visible' : 'hidden';
+      }
+      void graph
+        .setElementVisibility(record, animated)
+        .then(() => (graph.destroyed ? undefined : graph.draw()))
+        .catch(() => {});
+    };
+    
+    /** 换档（仅全图态）：同档直接 return——wheel 缩放每格都发 aftertransform，早退使逐事件成本接近 0。 */
+    const applyBand = (next: ZoomBand): void => {
+      if (graph.destroyed || isEgo || next === band) return;
+      band = next;
+      syncVisibility(false);
+    };
+    
+    /** 剩余批次按 REVEAL_BATCH_MS 依次入场（每批一次可见性更新，无逐帧动画）。 */
+    const scheduleReveal = (): void => {
+      for (let i = 1; i < revealBatches.length; i++) {
+        const batch = revealBatches[i] ?? [];
+        revealTimers.push(setTimeout(() => {
+          if (graph.destroyed) return;
+          for (const id of batch) entered.add(id);
+          syncVisibility(REVEAL_FADE);
+        }, i * REVEAL_BATCH_MS));
+      }
+    };
+    
     // render 是异步方法;卸载竞态由 cleanup 的 destroyed 判据兆住
-    void graph.render().catch(() => {});
+    void graph
+      .render()
+      .then(() => {
+        if (graph.destroyed) return;
+        // 小图与 ego 态：不分批、不聚焦，保持旧行为逐字不变。
+        if (!shouldReveal) return;
+        // 首屏取景：聚焦度数最高的枢纽 + 固定初始缩放（落在 near 档）。
+        // 只放大不缩小——不为“装下全部节点”去自动拉远，边缘对象交给下面的时间轴分批。
+        if (!revealFocal) {
+          scheduleReveal();
+          return;
+        }
+        return graph
+          .focusElement(revealFocal, false)
+          .then(() => (graph.destroyed ? undefined : graph.zoomTo(INITIAL_FOCAL_ZOOM, false)))
+          .then(() => {
+            if (graph.destroyed) return;
+            applyBand(zoomBandOf(INITIAL_FOCAL_ZOOM));
+            scheduleReveal();
+          });
+      })
+      .catch(() => {});
     graphRef.current = graph;
   
     // ── 气泡事件绑定(取代 G6 tooltip) ────────────────────
@@ -262,9 +373,18 @@ export function GraphCanvas(props: {
     });
     // 画布空白点击 = 收起气泡
     graph.on('canvas:click', () => { setHovered(null); });
+
+    // 缩放分档：aftertransform 在 wheel 缩放快路径即发（G6 5.1.1 runtime/viewport.js:152），
+    // 监听随 graph.destroy() 一同释放（不在 effect 外注册，免得累积）。
+    graph.on('aftertransform', () => {
+      if (!graph.destroyed) applyBand(zoomBandOf(graph.getZoom()));
+    });
   
     return () => {
       // 红线:实例必销毁，否则切 Tab/刷新会累积 canvas 与力模拟循环
+      // 补显定时器同样要清：否则旧实例被 GC 前还会收到可见性任务。
+      revealTimers.forEach(clearTimeout);
+      revealTimers.length = 0;
       if (!graph.destroyed) graph.destroy();
       graphRef.current = null;
     };

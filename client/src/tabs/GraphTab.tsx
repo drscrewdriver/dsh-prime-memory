@@ -27,7 +27,7 @@ import { fmtTime, tagClass, typeLabel } from '../format.js';
 import { EGO_HOPS_MAX, canGrow, clipName, egoSubgraph, groupNeighbors, type RawNeighbor } from './graph-ego-subgraph.js';
 import { GRAPH_FEATURE_LABEL, GRAPH_TOOL_LABEL, graphEnableHint } from '../copy.js';
 import { GraphCanvas } from './GraphCanvas.js';
-import { allowForceDrag, defaultViewFor, FULL_FORCE_EDGE_CAP, FULL_FORCE_NODE_CAP, type GraphFull } from './graph-canvas-data.js';
+import { allowForceDrag, defaultViewFor, FULL_FORCE_EDGE_CAP, FULL_FORCE_NODE_CAP, INITIAL_FOCAL_MIN_NODES, type GraphFull } from './graph-canvas-data.js';
 
 /** 绘制态:全图 / 邻域子图（同一画布组件，只差数据与取景）。 */
 type GraphView = 'full' | 'ego';
@@ -280,7 +280,9 @@ export function GraphTab(props: { rpc: RpcFn }) {
             {tr("拖动空白平移 · 滚轮缩放")} {' '}
             {allowForceDrag(fullBlock.nodes.length) ? tr("· 拖节点可钉住") : tr("· 大图拖拽仅临时移位(钉位请用邻域视图)")} {' '}
             {tr("· 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域")} {fullBlock.truncated ? tr("· 已达绘制上限,核心实体打样仅画 {p1} 个(点搜索或单击星点看邻域细节)", { p1: fullBlock.nodes.length }) : ''}{' '}
-            {allowForceDrag(fullBlock.nodes.length) ? '' : tr("· 大图已简化绘制(无箭头/边标签)")}
+            {allowForceDrag(fullBlock.nodes.length) ? '' : tr("· 大图已简化绘制(无箭头/边标签)")} {' '}
+            {/* 缩放分档语义要说在前面，否则拉近后叶点消失会被读成图坏了。 */}
+            {fullBlock.nodes.length >= INITIAL_FOCAL_MIN_NODES ? tr("· 首屏聚焦核心枢纽,其余星点陆续补上(拉近收拢到骨架、拉远扩大范围)") : ''}
           </div>
         </div>
       ) : null}

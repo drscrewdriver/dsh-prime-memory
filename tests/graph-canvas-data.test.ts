@@ -12,17 +12,33 @@
 import { describe, expect, it } from 'vitest';
 import {
   FULL_LABEL_MIN_DEGREE,
+  INITIAL_FOCAL_MIN_NODES,
+  INITIAL_FOCAL_ZOOM,
   LABEL_WIDTH_BUDGET,
+  REVEAL_BATCH_MS,
+  REVEAL_BATCH_SIZE,
+  REVEAL_FADE,
+  REVEAL_FIRST_BATCH,
   STAR_COUNT,
+  ZOOM_BAND_DEEP,
+  ZOOM_BAND_NEAR,
+  ZOOM_CULL_MIN_DEGREE,
+  ZOOM_LABEL_MIN_DEGREE,
   clipByWidth,
   degreeMapOf,
+  focalNodeIdOf,
   hash32,
+  labelMinDegreeForBand,
   nodeKeyOf,
+  nodeVisibleForBand,
   radiusForDegree,
+  revealBatchesOf,
+  revealOrderOf,
   seededRandom,
   shouldLabelNode,
   starField,
   toGraphData,
+  zoomBandOf,
   type GraphFull,
 } from '../client/src/tabs/graph-canvas-data.js';
 import { seedPositions } from '../client/src/tabs/graph-seed-layout.js';
@@ -194,5 +210,110 @@ describe('shouldLabelNode —— 全图节点标签 LOD', () => {
   it('纯函数：同输入恒等输出，不依赖外部状态', () => {
     expect(shouldLabelNode(7, false)).toBe(shouldLabelNode(7, false));
     expect(shouldLabelNode(7, true)).toBe(shouldLabelNode(7, true));
+  });
+});
+
+describe('缩放分档 LOD —— zoomBandOf / nodeVisibleForBand / labelMinDegreeForBand', () => {
+  it('常量锚定：阈值序与“首屏就在 near 档”前提成立', () => {
+    expect(ZOOM_BAND_NEAR).toBe(1.2);
+    expect(ZOOM_BAND_DEEP).toBe(2.2);
+    expect(ZOOM_BAND_DEEP).toBeGreaterThan(ZOOM_BAND_NEAR);
+    expect(INITIAL_FOCAL_MIN_NODES).toBe(120);
+    expect(INITIAL_FOCAL_ZOOM).toBe(1.8);
+    // 锁住语义：首屏缩放必须落在 near 档（否则“量力而行”白做）
+    expect(INITIAL_FOCAL_ZOOM).toBeGreaterThanOrEqual(ZOOM_BAND_NEAR);
+    expect(zoomBandOf(INITIAL_FOCAL_ZOOM)).toBe('near');
+    expect(ZOOM_CULL_MIN_DEGREE).toEqual({ far: 0, near: 2, deep: 3 });
+    expect(ZOOM_LABEL_MIN_DEGREE).toEqual({ far: 6, near: 2, deep: 1 });
+  });
+
+  it('zoomBandOf 含等号方向：1.19→far、1.2→near、2.19→near、2.2→deep', () => {
+    expect(zoomBandOf(1.19)).toBe('far');
+    expect(zoomBandOf(ZOOM_BAND_NEAR)).toBe('near');
+    expect(zoomBandOf(2.19)).toBe('near');
+    expect(zoomBandOf(ZOOM_BAND_DEEP)).toBe('deep');
+    expect(zoomBandOf(3)).toBe('deep');
+  });
+
+  it('zoomBandOf 异常值一律保守落 far（不丢元素）', () => {
+    for (const z of [NaN, Infinity, -Infinity, 0, -1]) expect(zoomBandOf(z)).toBe('far');
+  });
+
+  it('nodeVisibleForBand：far 恒显；near 1→隐 2→显；deep 2→隐 3→显', () => {
+    for (const d of [0, 1, 5, 6, 99]) expect(nodeVisibleForBand(d, 'far')).toBe(true);
+    expect(nodeVisibleForBand(1, 'near')).toBe(false);
+    expect(nodeVisibleForBand(2, 'near')).toBe(true);
+    expect(nodeVisibleForBand(2, 'deep')).toBe(false);
+    expect(nodeVisibleForBand(3, 'deep')).toBe(true);
+  });
+
+  it('labelMinDegreeForBand 随拉近单调不升（6→2→1）', () => {
+    expect(labelMinDegreeForBand('far')).toBe(FULL_LABEL_MIN_DEGREE);
+    expect(labelMinDegreeForBand('near')).toBeLessThan(labelMinDegreeForBand('far'));
+    expect(labelMinDegreeForBand('deep')).toBeLessThanOrEqual(labelMinDegreeForBand('near'));
+    expect(labelMinDegreeForBand('deep')).toBe(1);
+  });
+
+  it('focalNodeIdOf：高度数优先、同分取 id 小、空集 undefined、入参序不影响结果', () => {
+    expect(focalNodeIdOf([])).toBeUndefined();
+    expect(focalNodeIdOf([{ id: 'a', degree: 1 }, { id: 'b', degree: 7 }, { id: 'c', degree: 3 }])).toBe('b');
+    // 同分：无论入参序如何，焦点恒为 id 升序首项
+    const tie = [{ id: 'zz', degree: 4 }, { id: 'aa', degree: 4 }];
+    expect(focalNodeIdOf(tie)).toBe('aa');
+    expect(focalNodeIdOf([...tie].reverse())).toBe('aa');
+    // 零度图也有确定焦点（首屏不能因为“没枢纽”而不聚焦）
+    expect(focalNodeIdOf([{ id: 'm', degree: 0 }, { id: 'k', degree: 0 }])).toBe('k');
+  });
+
+  it('同输入恒等输出（无外部状态/无随机）', () => {
+    const nodes = [{ id: 'a', degree: 2 }, { id: 'b', degree: 9 }, { id: 'c', degree: 9 }];
+    expect(zoomBandOf(2.5)).toBe(zoomBandOf(2.5));
+    expect(focalNodeIdOf(nodes)).toBe(focalNodeIdOf(nodes));
+  });
+});
+
+describe('分批补显 —— revealOrderOf / revealBatchesOf', () => {
+  type N = { id: string; degree: number; x: number; y: number };
+  const nodes: N[] = [
+    { id: 'far', degree: 9, x: 900, y: 900 },
+    { id: 'mid-b', degree: 3, x: 100, y: 0 },
+    { id: 'mid-a', degree: 5, x: 100, y: 0 },
+    { id: 'near', degree: 1, x: 10, y: 0 },
+  ];
+
+  it('由近及远：离焦点距离升序，同距高度数在前，再同则 id 升序', () => {
+    expect(revealOrderOf(nodes, 'near')).toEqual(['near', 'mid-a', 'mid-b', 'far']);
+  });
+
+  it('无焦点（空图/未命中）时以世界中心为原点，不报错', () => {
+    expect(revealOrderOf(nodes, undefined)).toEqual(['near', 'mid-a', 'mid-b', 'far']);
+    expect(revealOrderOf([], 'x')).toEqual([]);
+  });
+
+  it('确定性：入参顺序不影响结果', () => {
+    const rev = [...nodes].reverse();
+    expect(revealOrderOf(rev, 'near')).toEqual(revealOrderOf(nodes, 'near'));
+    expect(revealOrderOf(nodes, 'near')).toEqual(revealOrderOf(nodes, 'near'));
+  });
+
+  it('revealBatchesOf：首批 REVEAL_FIRST_BATCH，其余每批 REVEAL_BATCH_SIZE且不重不漏', () => {
+    expect(REVEAL_FIRST_BATCH).toBe(60);
+    expect(REVEAL_BATCH_SIZE).toBe(45);
+    expect(REVEAL_BATCH_MS).toBe(150);
+    // 淡入默认关：canvas 逐帧 opacity 动画会把第一轮杀掉的整场重绘请回来
+    expect(REVEAL_FADE).toBe(false);
+
+    expect(revealBatchesOf([])).toEqual([]);
+    const small = Array.from({ length: 60 }, (_, i) => `n${i}`);
+    expect(revealBatchesOf(small)).toEqual([small]);
+
+    const order = Array.from({ length: 500 }, (_, i) => `n${i}`);
+    const batches = revealBatchesOf(order);
+    expect(batches[0]).toHaveLength(REVEAL_FIRST_BATCH);
+    expect(batches.slice(1).every((b) => b.length === REVEAL_BATCH_SIZE || b === batches[batches.length - 1])).toBe(true);
+    expect(batches.flat()).toEqual(order);           // 不重不漏且保序
+    // 500 点→ 11 批，铺完时间≤ REVEAL_BATCH_MS × 批数
+    expect(batches.length).toBe(11);
+    expect((batches.length - 1) * REVEAL_BATCH_MS).toBeLessThanOrEqual(2000);
   });
 });

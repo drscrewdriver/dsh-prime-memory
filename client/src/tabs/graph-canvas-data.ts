@@ -92,6 +92,111 @@ export function shouldLabelNode(degree: number, isEgo: boolean): boolean {
   return isEgo || degree >= FULL_LABEL_MIN_DEGREE;
 }
 
+// ── 缩放分档 LOD（第三轮：拉近收拢到骨架、拉远看全貌）──────────────
+
+/** 缩放档位：far=拉远看全貌（全点、只标枢纽）；near=中景；deep=近景看结构（只留骨架、标签几乎全标）。 */
+export type ZoomBand = 'far' | 'near' | 'deep';
+
+/** 进 near 档的 zoom 下限（**绝对 zoom**：全图态首屏恒为 1——`autoFit:'center'` 只居中不缩放——故 1.2 起算“用户在主动拉近”）。 */
+export const ZOOM_BAND_NEAR = 1.2;
+/** 进 deep 档的 zoom 下限。 */
+export const ZOOM_BAND_DEEP = 2.2;
+
+/**
+ * 各档最低可见度数：低于此值的节点整体隐去（其悬挂边同隐）——近景重绘基数随档下降。
+ * 阈值量级故意低于标签阈值（元素生死 vs 写不写名），且判据用 induced 度（采样后子图度）。
+ */
+export const ZOOM_CULL_MIN_DEGREE: Record<ZoomBand, number> = { far: 0, near: 2, deep: 3 };
+/** 各档最低写名度数：随拉近逐级放宽（far 只标 hub；deep 档骨架已收拢，几乎全标）。 */
+export const ZOOM_LABEL_MIN_DEGREE: Record<ZoomBand, number> = { far: FULL_LABEL_MIN_DEGREE, near: 2, deep: 1 };
+
+/** 首屏聚焦门槛：节点数 ≥ 此值的全图不再“一屏全装”（小图本就装得下，强行聚焦是倒退）。 */
+export const INITIAL_FOCAL_MIN_NODES = 120;
+/** 大图首屏缩放：刻意落在 near 档（必须 ≥ ZOOM_BAND_NEAR，否则首屏仍在 far 档平铺全图）。 */
+export const INITIAL_FOCAL_ZOOM = 1.8;
+
+/** 缩放→档位判定（纯函数）：非有限值/≤0 一律保守落 far（首屏与异常态不丢元素）。 */
+export function zoomBandOf(zoom: number): ZoomBand {
+  if (!Number.isFinite(zoom) || zoom <= 0) return 'far';
+  if (zoom >= ZOOM_BAND_DEEP) return 'deep';
+  if (zoom >= ZOOM_BAND_NEAR) return 'near';
+  return 'far';
+}
+
+/** 本档下该节点是否可见（far 档恒真——拉远就是把关系少的对象铺开看全貌）。 */
+export function nodeVisibleForBand(degree: number, band: ZoomBand): boolean {
+  return degree >= ZOOM_CULL_MIN_DEGREE[band];
+}
+
+/** 本档的写名度数门槛（渲染层标签回调逐档读它，不自己定数字）。 */
+export function labelMinDegreeForBand(band: ZoomBand): number {
+  return ZOOM_LABEL_MIN_DEGREE[band];
+}
+
+/** 首屏焦点：induced 度数最高者，同分由 id 升序兜底（确定性——同节点集恒同焦点）。 */
+export function focalNodeIdOf(nodes: readonly { id: string; degree: number }[]): string | undefined {
+  let best: string | undefined;
+  let bestDeg = -1;
+  for (const n of nodes) {
+    if (n.degree > bestDeg || (n.degree === bestDeg && best !== undefined && n.id < best)) {
+      best = n.id;
+      bestDeg = n.degree;
+    }
+  }
+  return best;
+}
+
+// ── 分批补显（第四轮：首屏只画核心，边缘按时间轴缓缓长出）──────
+
+/** 首批（随首帧直接在场）元素数：盖住焦点与其周围枢纽，其余分批补。 */
+export const REVEAL_FIRST_BATCH = 60;
+/** 后续每批补显的元素数。 */
+export const REVEAL_BATCH_SIZE = 45;
+/** 批间隔（ms）：500 点约 10 批≈1.5s 铺完，不靠手势触发。 */
+export const REVEAL_BATCH_MS = 150;
+/**
+ * true = 走 G6 'fade' 逐帧淡入（默认 duration 1000ms）。
+ * 默认关：百级元素并发跟帧改 opacity 会把第一轮杀掉的“逐帧重绘”请回来，
+ * 分批瞬切（每批一次 draw）在视觉上已是“缓缓长出”。留作实测可开开关。
+ */
+export const REVEAL_FADE = false;
+
+/**
+ * 由近及远的补显序：离焦点距离升序 → 度数降序 → id 升序（确定性，同入参恒同序）。
+ * 坐标取**装配期 seed 坐标**：力导只在扇区内做局部微调，且这避开“布局坐标何时回写”的时机耦合。
+ */
+export function revealOrderOf(
+  nodes: readonly { id: string; degree: number; x: number; y: number }[],
+  focalId: string | undefined,
+): string[] {
+  const focal = focalId === undefined ? undefined : nodes.find((n) => n.id === focalId);
+  const fx = focal?.x ?? 0;
+  const fy = focal?.y ?? 0;
+  return nodes
+    .slice()
+    .sort((a, b) => {
+      const da = (a.x - fx) ** 2 + (a.y - fy) ** 2;
+      const db = (b.x - fx) ** 2 + (b.y - fy) ** 2;
+      if (da !== db) return da - db;
+      if (a.degree !== b.degree) return b.degree - a.degree;
+      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    })
+    .map((n) => n.id);
+}
+
+/**
+ * 把补显序切成批次：首批 REVEAL_FIRST_BATCH，其后每批 REVEAL_BATCH_SIZE。
+ * 元素数 ≤ 首批容量时只返一批（等于不拆批，首批即全量）。
+ */
+export function revealBatchesOf(order: readonly string[]): string[][] {
+  if (order.length <= REVEAL_FIRST_BATCH) return order.length > 0 ? [order.slice()] : [];
+  const out: string[][] = [order.slice(0, REVEAL_FIRST_BATCH)];
+  for (let i = REVEAL_FIRST_BATCH; i < order.length; i += REVEAL_BATCH_SIZE) {
+    out.push(order.slice(i, i + REVEAL_BATCH_SIZE));
+  }
+  return out;
+}
+
 /**
  * 2D 图的 ego 子集（纯函数）：从 root 沿无向边 BFS ≤hops 跳，只留可达节点与两端都入选的边。
  *
@@ -196,7 +301,8 @@ export type CanvasEdge = {
   data: { relation: string; causal: boolean };
   /** 同对节点多边时逐条改曲线并错开偏移（默认 line 会把它们画成完全重合的一条）。 */
   type?: 'quadratic';
-  style?: { curveOffset?: number };
+  /** visibility：分批补显/缩放换档时未入场或被节隐的边标 hidden，免得留悬空线。 */
+  style?: { curveOffset?: number; visibility?: 'visible' | 'hidden' };
 };
 
 /**
@@ -208,7 +314,7 @@ export type CanvasEdge = {
  * 两个关系词也重在一个中点——按出现序给第 2 条起交替弯向两侧并逐条加大偏移。
  */
 export function toGraphData(full: GraphFull, width: number, height: number): {
-  nodes: Array<{ id: string; data: { name: string; type: string; degree: number }; style: { x: number; y: number } }>;
+  nodes: Array<{ id: string; data: { name: string; type: string; degree: number }; style: { x: number; y: number; visibility?: 'visible' | 'hidden' } }>;
   edges: CanvasEdge[];
 } {
   const deg = degreeMapOf(full);

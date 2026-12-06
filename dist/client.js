@@ -36010,6 +36010,7 @@ var __create = Object.create;
 		  "· 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域": "· hover to light up its neighborhood and see full names in a popover · click a star point to expand its neighborhood around it",
 		  "· 疑似冲突": "· possible conflict ",
 		  "· 已达绘制上限,核心实体打样仅画 {p1} 个(点搜索或单击星点看邻域细节)": "· draw limit reached; sampled to the {p1} most significant core entities (search or click a star point to see neighborhood detail)",
+		  "· 首屏聚焦核心枢纽,其余星点陆续补上(拉近收拢到骨架、拉远扩大范围)": "· first paint focuses the core hubs, the rest appears in batches (zoom in keeps the skeleton, zoom out widens the view)",
 		  "· 已达子图上限,另有 {p1} 个连通节点未画": "· subgraph limit reached, {p1} more connected nodes not drawn",
 		  "· 已固定": "· pinned",
 		  "· 已停用": "· disabled",
@@ -37484,6 +37485,7 @@ var __create = Object.create;
 		  "· 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域": "· passe o mouse para iluminar a vizinhança e ver nomes completos no popover · clique numa estrela para expandir a vizinhança ao redor dela",
 		  "· 疑似冲突": "· possível conflito ",
 		  "· 已达绘制上限,核心实体打样仅画 {p1} 个(点搜索或单击星点看邻域细节)": "· limite de desenho atingido; amostra das {p1} entidades centrais mais relevantes (busque ou clique numa estrela para ver a vizinhança)",
+		  "· 首屏聚焦核心枢纽,其余星点陆续补上(拉近收拢到骨架、拉远扩大范围)": "· o primeiro traço foca os hubs centrais, o resto aparece em lotes (aproximar mantém o esqueleto, afastar amplia a visão)",
 		  "· 已达子图上限,另有 {p1} 个连通节点未画": "· limite de subgrafo atingido; {p1} nós conectados não desenhados",
 		  "· 已固定": "· fixado",
 		  "· 已停用": "· desativado",
@@ -38958,6 +38960,7 @@ var __create = Object.create;
 		  "· 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域": "· наведите, чтобы подсветить окрестность и увидеть полные имена во всплывающем слое · щёлкните звёздную точку, чтобы раскрыть окрестность вокруг неё",
 		  "· 疑似冲突": "· возможный конфликт ",
 		  "· 已达绘制上限,核心实体打样仅画 {p1} 个(点搜索或单击星点看邻域细节)": "· достигнут предел отрисовки; выборка из {p1} ключевых сущностей по значимости (поиск или клик по звёздной точке покажет окрестность)",
+		  "· 首屏聚焦核心枢纽,其余星点陆续补上(拉近收拢到骨架、拉远扩大范围)": "· первый кадр фокусируется на узлах-хабах, остальное появляется партиями (приближение оставляет каркас, отдаление расширяет вид)",
 		  "· 已达子图上限,另有 {p1} 个连通节点未画": "· достигнут предел подграфа, ещё {p1} связных узлов не нарисовано",
 		  "· 已固定": "· закреплено",
 		  "· 已停用": "· отключено",
@@ -48450,6 +48453,59 @@ var __create = Object.create;
 		function shouldLabelNode(degree, isEgo) {
 		  return isEgo || degree >= FULL_LABEL_MIN_DEGREE;
 		}
+		var ZOOM_BAND_NEAR = 1.2;
+		var ZOOM_BAND_DEEP = 2.2;
+		var ZOOM_CULL_MIN_DEGREE = { far: 0, near: 2, deep: 3 };
+		var ZOOM_LABEL_MIN_DEGREE = { far: FULL_LABEL_MIN_DEGREE, near: 2, deep: 1 };
+		var INITIAL_FOCAL_MIN_NODES = 120;
+		var INITIAL_FOCAL_ZOOM = 1.8;
+		function zoomBandOf(zoom) {
+		  if (!Number.isFinite(zoom) || zoom <= 0) return "far";
+		  if (zoom >= ZOOM_BAND_DEEP) return "deep";
+		  if (zoom >= ZOOM_BAND_NEAR) return "near";
+		  return "far";
+		}
+		function nodeVisibleForBand(degree, band) {
+		  return degree >= ZOOM_CULL_MIN_DEGREE[band];
+		}
+		function labelMinDegreeForBand(band) {
+		  return ZOOM_LABEL_MIN_DEGREE[band];
+		}
+		function focalNodeIdOf(nodes) {
+		  let best;
+		  let bestDeg = -1;
+		  for (const n of nodes) {
+		    if (n.degree > bestDeg || n.degree === bestDeg && best !== void 0 && n.id < best) {
+		      best = n.id;
+		      bestDeg = n.degree;
+		    }
+		  }
+		  return best;
+		}
+		var REVEAL_FIRST_BATCH = 60;
+		var REVEAL_BATCH_SIZE = 45;
+		var REVEAL_BATCH_MS = 150;
+		var REVEAL_FADE = false;
+		function revealOrderOf(nodes, focalId) {
+		  const focal = focalId === void 0 ? void 0 : nodes.find((n) => n.id === focalId);
+		  const fx = focal?.x ?? 0;
+		  const fy = focal?.y ?? 0;
+		  return nodes.slice().sort((a, b) => {
+		    const da = (a.x - fx) ** 2 + (a.y - fy) ** 2;
+		    const db = (b.x - fx) ** 2 + (b.y - fy) ** 2;
+		    if (da !== db) return da - db;
+		    if (a.degree !== b.degree) return b.degree - a.degree;
+		    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+		  }).map((n) => n.id);
+		}
+		function revealBatchesOf(order) {
+		  if (order.length <= REVEAL_FIRST_BATCH) return order.length > 0 ? [order.slice()] : [];
+		  const out = [order.slice(0, REVEAL_FIRST_BATCH)];
+		  for (let i = REVEAL_FIRST_BATCH; i < order.length; i += REVEAL_BATCH_SIZE) {
+		    out.push(order.slice(i, i + REVEAL_BATCH_SIZE));
+		  }
+		  return out;
+		}
 		function egoSubgraph2(full, rootId, hops = EGO_SUBGRAPH_HOPS, cap = EGO_SUBGRAPH_CAP) {
 		  const byId = new Map(full.nodes.map((n) => [n.id, n]));
 		  const root = byId.get(rootId);
@@ -48645,6 +48701,25 @@ var __create = Object.create;
 		    const isEgo = fit === "view";
 		    const isSeed = (d) => emphasisRef.current !== void 0 && d.id === emphasisRef.current;
 		    const data = toGraphData(full, width, height);
+		    let band = "far";
+		    const shouldReveal = !isEgo && full.nodes.length >= INITIAL_FOCAL_MIN_NODES;
+		    const revealFocal = focalNodeIdOf(data.nodes.map((n) => ({ id: n.id, degree: n.data.degree })));
+		    const revealBatches = shouldReveal ? revealBatchesOf(revealOrderOf(
+		      data.nodes.map((n) => ({ id: n.id, degree: n.data.degree, x: n.style.x, y: n.style.y })),
+		      revealFocal
+		    )) : [];
+		    const entered = new Set(shouldReveal ? revealBatches[0] ?? [] : data.nodes.map((n) => n.id));
+		    if (shouldReveal) {
+		      for (const n of data.nodes) {
+		        if (!entered.has(n.id)) n.style.visibility = "hidden";
+		      }
+		      for (const e of data.edges) {
+		        if (!entered.has(e.source) || !entered.has(e.target)) {
+		          (e.style ?? (e.style = {})).visibility = "hidden";
+		        }
+		      }
+		    }
+		    const revealTimers = [];
 		    const graph = new import_g6.Graph({
 		      container: host,
 		      width,
@@ -48661,8 +48736,9 @@ var __create = Object.create;
 		          stroke: (d) => isSeed(d) ? strongColor : "transparent",
 		          lineWidth: (d) => isSeed(d) ? 2.5 : 0,
 		          labelText: (d) => (
-		            // 节点标签 LOD：全图态只给高度数 hub 写名（低度星点隐名，hover 气泡仍读得出全名）。
-		            shouldLabelNode(Number(d.data?.degree ?? 0), isEgo) ? clipByWidth(String(d.data?.name ?? "")) : ""
+		            // 节点标签 LOD：ego 态（≤400 精读面）全标不参与分档；
+		            // 全图态按缩放档阈值——far 只标 hub，拉近逐级放宽到几乎全标。
+		            (isEgo ? shouldLabelNode(Number(d.data?.degree ?? 0), true) : Number(d.data?.degree ?? 0) >= labelMinDegreeForBand(band)) ? clipByWidth(String(d.data?.name ?? "")) : ""
 		          ),
 		          labelFill: textColor,
 		          labelFontSize: 10,
@@ -48733,7 +48809,49 @@ var __create = Object.create;
 		      ],
 		      plugins: []
 		    });
-		    void graph.render().catch(() => {
+		    const syncVisibility = (animated) => {
+		      if (graph.destroyed) return;
+		      const visible = /* @__PURE__ */ new Map();
+		      const record = {};
+		      for (const n of data.nodes) {
+		        const vis = entered.has(n.id) && (isEgo || nodeVisibleForBand(n.data.degree, band));
+		        visible.set(n.id, vis);
+		        record[n.id] = vis ? "visible" : "hidden";
+		      }
+		      for (const e of data.edges) {
+		        record[e.id] = visible.get(e.source) === true && visible.get(e.target) === true ? "visible" : "hidden";
+		      }
+		      void graph.setElementVisibility(record, animated).then(() => graph.destroyed ? void 0 : graph.draw()).catch(() => {
+		      });
+		    };
+		    const applyBand = (next) => {
+		      if (graph.destroyed || isEgo || next === band) return;
+		      band = next;
+		      syncVisibility(false);
+		    };
+		    const scheduleReveal = () => {
+		      for (let i = 1; i < revealBatches.length; i++) {
+		        const batch = revealBatches[i] ?? [];
+		        revealTimers.push(setTimeout(() => {
+		          if (graph.destroyed) return;
+		          for (const id of batch) entered.add(id);
+		          syncVisibility(REVEAL_FADE);
+		        }, i * REVEAL_BATCH_MS));
+		      }
+		    };
+		    void graph.render().then(() => {
+		      if (graph.destroyed) return;
+		      if (!shouldReveal) return;
+		      if (!revealFocal) {
+		        scheduleReveal();
+		        return;
+		      }
+		      return graph.focusElement(revealFocal, false).then(() => graph.destroyed ? void 0 : graph.zoomTo(INITIAL_FOCAL_ZOOM, false)).then(() => {
+		        if (graph.destroyed) return;
+		        applyBand(zoomBandOf(INITIAL_FOCAL_ZOOM));
+		        scheduleReveal();
+		      });
+		    }).catch(() => {
 		    });
 		    graphRef.current = graph;
 		    graph.on("node:pointerenter", (evt) => {
@@ -48759,7 +48877,12 @@ var __create = Object.create;
 		    graph.on("canvas:click", () => {
 		      setHovered(null);
 		    });
+		    graph.on("aftertransform", () => {
+		      if (!graph.destroyed) applyBand(zoomBandOf(graph.getZoom()));
+		    });
 		    return () => {
+		      revealTimers.forEach(clearTimeout);
+		      revealTimers.length = 0;
 		      if (!graph.destroyed) graph.destroy();
 		      graphRef.current = null;
 		    };
@@ -49036,7 +49159,10 @@ var __create = Object.create;
 		        " ",
 		        fullBlock.truncated ? tr("· 已达绘制上限,核心实体打样仅画 {p1} 个(点搜索或单击星点看邻域细节)", { p1: fullBlock.nodes.length }) : "",
 		        " ",
-		        allowForceDrag(fullBlock.nodes.length) ? "" : tr("· 大图已简化绘制(无箭头/边标签)")
+		        allowForceDrag(fullBlock.nodes.length) ? "" : tr("· 大图已简化绘制(无箭头/边标签)"),
+		        " ",
+		        " ",
+		        fullBlock.nodes.length >= INITIAL_FOCAL_MIN_NODES ? tr("· 首屏聚焦核心枢纽,其余星点陆续补上(拉近收拢到骨架、拉远扩大范围)") : ""
 		      ] })
 		    ] }) : null,
 		    view === "ego" ? !fullBlock ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { style: S.intro, children: tr("当前服务端未提供全图块（旧版本降级），邻域视图无法本地裁剪。请点刷新重试。") }) : !seedNode ? /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("p", { style: S.intro, children: [

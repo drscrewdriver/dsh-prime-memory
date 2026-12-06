@@ -74,6 +74,7 @@ export const en: Record<string, string> = {
   "· 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域": "· hover to light up its neighborhood and see full names in a popover · click a star point to expand its neighborhood around it",
   "· 疑似冲突": "· possible conflict ",
   "· 已达绘制上限,核心实体打样仅画 {p1} 个(点搜索或单击星点看邻域细节)": "· draw limit reached; sampled to the {p1} most significant core entities (search or click a star point to see neighborhood detail)",
+  "· 首屏聚焦核心枢纽,其余星点陆续补上(拉近收拢到骨架、拉远扩大范围)": "· first paint focuses the core hubs, the rest appears in batches (zoom in keeps the skeleton, zoom out widens the view)",
   "· 已达子图上限,另有 {p1} 个连通节点未画": "· subgraph limit reached, {p1} more connected nodes not drawn",
   "· 已固定": "· pinned",
   "· 已停用": "· disabled",

@@ -74,6 +74,7 @@ export const pt: Record<string, string> = {
   "· 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域": "· passe o mouse para iluminar a vizinhança e ver nomes completos no popover · clique numa estrela para expandir a vizinhança ao redor dela",
   "· 疑似冲突": "· possível conflito ",
   "· 已达绘制上限,核心实体打样仅画 {p1} 个(点搜索或单击星点看邻域细节)": "· limite de desenho atingido; amostra das {p1} entidades centrais mais relevantes (busque ou clique numa estrela para ver a vizinhança)",
+  "· 首屏聚焦核心枢纽,其余星点陆续补上(拉近收拢到骨架、拉远扩大范围)": "· o primeiro traço foca os hubs centrais, o resto aparece em lotes (aproximar mantém o esqueleto, afastar amplia a visão)",
   "· 已达子图上限,另有 {p1} 个连通节点未画": "· limite de subgrafo atingido; {p1} nós conectados não desenhados",
   "· 已固定": "· fixado",
   "· 已停用": "· desativado",
