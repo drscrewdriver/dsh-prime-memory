@@ -137,7 +137,7 @@ export async function reconcileMemory(deps, memory, opts = {}) {
     const prompt = buildReconcilePrompt(memory, events, maxEvidenceChars);
     let raw;
     try {
-        raw = await deps.judge(prompt);
+        raw = await deps.judge(prompt, sessionId);
     }
     catch (err) {
         return {
@@ -249,12 +249,14 @@ export function renderReport(verdicts, counts, totalInput, maxRecords) {
  * 单测注入假 judge;这里只做"把 prompt 转成模型调用"这一件事。
  */
 export function makeModelJudge(ctx, cfg, logger) {
-    return async (prompt) => callLLM(ctx, cfg, {
+    return async (prompt, sessionId) => callLLM(ctx, cfg, {
         system: prompt.system,
         user: prompt.user,
         // 核对不是蒸馏层,借用抽取档的 token 预算(输出只有一个短 JSON)
         maxTokens: 1024,
         temperature: 0,
         logger,
+        // 任务8:来源会话透传;无锚点/无值时不传(可选字段,不伪造归属)。
+        ...(sessionId !== undefined && sessionId !== '' ? { sessionId } : {}),
     });
 }

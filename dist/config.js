@@ -72,6 +72,8 @@ export function liveSettingsSchema() {
         embedRemoteApiKey: Schema.string().default(''),
         embedRemoteModel: Schema.string().default(''),
         embedRemoteDimensions: Schema.number().min(0).max(8192).default(0),
+        // #62 非对称检索 input_type:'' = 不发送该字段(存量请求逐字不变)
+        embedRemoteInputType: Schema.union(['', 'query', 'document']).default(''),
         // 记忆写删权限门:默认 false(模型写删风险高,须显式在面板开启高权限模式)
         memoryMutate: Schema.boolean().default(false),
         // 外部同步运行时开关(T4.2 后补):档位 '' = 跟随部署 ext_memory.syncMode;
@@ -196,6 +198,9 @@ export const memorySchema = Schema.object({
     // (历史上 `nullable` 崩溃整棵插件树的教训在案),故此处用 string + 消费侧 `normScope` 归一。
     // ⚠️ 既有 `family` 仍是 union,存在同款风险(传 'bogus' 会抛)——已登记 findings §17,不在本波修。
     scope: Schema.string().default('global'),
+    // issue #52 工作区身份轴:同上条 string+消费侧归一的纪律(union 对非法值抛错,
+    // 违反 ADR-0008 条 4;先例注释见上)。默认 'cwd' = 既有部署零漂移,切 'git-common' 必须显式。
+    workspaceIdentity: Schema.string().default('cwd'),
     capture: Schema.object({
         enabled: Schema.boolean().default(true),
         stripCodeBlocks: Schema.boolean().default(true),
@@ -393,6 +398,14 @@ export const memorySchema = Schema.object({
     usageScenario: Schema.object({
         enabled: Schema.boolean().default(false),
     }),
+    // 人格泄露审计（persona-leak-guardrails 模块 B）：默认开、只报告不删。
+    // 关时定时器空转（tick 内判），审计报告与状态文件都不产出。
+    audit: Schema.object({
+        enabled: Schema.boolean().default(true),
+        intervalMs: Schema.number().min(60_000).max(604_800_000).default(86_400_000),
+        windowDays: Schema.number().min(1).max(90).default(7),
+        autoRetire: Schema.boolean().default(false),
+    }),
     // 关键词蒸馏回填：默认关（关时不回填、不产 dsh_keywords、FTS 逐字不变）；护栏复用 backfill。
     keyword: Schema.object({
         enabled: Schema.boolean().default(false),
@@ -462,6 +475,9 @@ export const memorySchema = Schema.object({
         respawnOnCrash: Schema.boolean().default(true),
         mirror: Schema.string().default('https://hf-mirror.com'),
         proxy: Schema.string().default(''),
+        // #62:非对称检索 input_type。空串 = 不发送(保持存量请求逐字不变);
+        // 非法值由 schemastery 抛错(与 llm.mode 同款写法)。
+        inputType: Schema.union(['', 'query', 'document']).default(''),
     }),
     llm: Schema.object({
         provider: Schema.string().default(''),

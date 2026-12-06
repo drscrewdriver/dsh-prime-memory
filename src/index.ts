@@ -77,12 +77,15 @@ import { registerRecallProjection } from './projection/recall.js';
 import { DrscClient } from './clients/drsc.js';
 import { readWebServerOrigin } from './clients/web-server-origin.js';
 import type { MemoryLogger } from './types.js';
+import { normWorkspaceIdentity } from './types.js';
+import { legacyWorkspaceKeysFor } from './workspace.js';
 import { errDetail, withFileLog } from './util/filelog.js';
 import { buildRouteChain, resolveModelRoute, invalidateEffortCache } from './llm.js';
 import { effectiveCfg } from './pipeline/runner.js';
 import { pendingPathFor } from './store/pending.js';
 import { initTokenCost, resetTokenCost } from './token-cost.js';
 import { initTraceStore } from './store/trace.js';
+import { registerPersonaAuditTimer } from './persona-audit-wiring.js';
 
 export const name = 'dsh-memory-plugin';
 
@@ -200,7 +203,9 @@ export async function apply(ctx: Context, config: MemoryConfig): Promise<void> {
   if (storageOk) {
     try {
       await sourceStore.init();
-      initial = await resolveInitialEmbedding(config, sourceStore, downloader, makeLocalService, logger);
+      // 初始解析读**生效配置**（#62）：设置页写入的 embedRemote* 经 live 覆盖后，
+      // 重启也要第一次就拿到远程端点，否则日志永远是「embedding 未启用、按 keyword 检索」。
+      initial = await resolveInitialEmbedding(effectiveCfg(config, live), sourceStore, downloader, makeLocalService, logger);
     } catch (err) {
       logger.warn(`[memory] 嵌入源初始解析失败(降级纯 FTS): ${errDetail(err)}`);
     }
@@ -453,6 +458,12 @@ export async function apply(ctx: Context, config: MemoryConfig): Promise<void> {
     // 后台记忆后端:初始化完成后填充(worker 隔离,失败则进程内)
     backend: undefined as MemoryBackend | undefined,
   };
+  // issue #52 读侧双键:仅身份轴为 git-common 时装配 legacy 别名解析器——
+  // cwd 档不接线 = 结构性单键路径(零漂移由构造保证,不靠运行时判断)。
+  // 解析器抛错时 store 侧自行退化为单键(scopeAliases 内 try/catch)。
+  if (normWorkspaceIdentity(config.workspaceIdentity) === 'git-common') {
+    stores.l1.setScopeAliasResolver((want) => legacyWorkspaceKeysFor(db.listDistinctWorkspaceIds(), want));
+  }
   // 惰性缝接线:provider 在检索时才解引用(l1 已就绪);声明序上的"先声明后赋值"
   // 只影响装配期,而装配期不会有检索在飞(启动未完就没有 agent 回合)。
   laneEmbedQuery = (q) => stores.l1.embedText(q);
@@ -604,6 +615,9 @@ export async function apply(ctx: Context, config: MemoryConfig): Promise<void> {
       ? new EmbeddingManager({
           dataDir,
           cfg: config,
+          // #62：把生效配置读取器接上——此前 getEff 只有声明无赋值，eff() 恒回退静态 cfg，
+          // 设置页写的 embedRemote* 永远进不了 snapshot/remoteCeiling（「远程」档恒灰）。
+          getEff: () => effectiveCfg(config, live),
           db,
           l1: stores.l1,
           sourceStore,
@@ -641,11 +655,21 @@ export async function apply(ctx: Context, config: MemoryConfig): Promise<void> {
   runner.startGraphBackfillTimer();
   // 时效标注存量回填(expiry-tiering task_6.3:tieringEnabled 门控,低频、让位蒸馏)
   runner.startValidityBackfillTimer();
+  // 人格泄露审计（persona-leak-guardrails 模块 B）：默认开、只报告不删、零 LLM。
+  // 定时器自己判开关（运行时打开即时生效），首轮在启动 5 分钟后。
+  // l1 只给「显式开启 autoRetire」时用：默认路径审计对库始终只读。
+  registerPersonaAuditTimer(ctx, {
+    dataDir,
+    dbPath: path.join(dataDir, 'memory.db'),
+    cfg: config,
+    logger,
+    ...(storageOk && !db.isDegraded() ? { l1: stores.l1 } : {}),
+  });
 
   // 重建控制器(存储降级时不建——RPC 端点走 supported=false 分支)
   const rebuild =
     storageOk && !db.isDegraded()
-      ? new RebuildController(ctx, config, stores, db, runner, logger, live)
+      ? new RebuildController(ctx, config, stores, db, runner, logger, live, modes)
       : undefined;
 
   // 反刍控制器(与重建共用数据,但更轻量;存储降级时不建)
@@ -705,7 +729,7 @@ export async function apply(ctx: Context, config: MemoryConfig): Promise<void> {
   }
   const ruminate =
     storageOk && !db.isDegraded() && ruminateFile
-      ? new RuminateController(ctx, config, runner, stores, logger, live, ruminateFile, roomRegistry)
+      ? new RuminateController(ctx, config, runner, stores, logger, live, ruminateFile, roomRegistry, modes)
       : undefined;
 
   let flushL0: (() => Promise<void>) | undefined;

@@ -175,6 +175,7 @@ const ALWAYS_ON: MemoryLiveSettings = {
   embedRemoteApiKey: '',
   embedRemoteModel: '',
   embedRemoteDimensions: 0,
+  embedRemoteInputType: '',
   memoryMutate: false,
   conflictFreeze: false,
   skillsEnabled: false,
@@ -616,6 +617,9 @@ export function resolveSettings(value: unknown): MemoryLiveSettings {  if (!valu
       typeof v.embedRemoteDimensions === 'number' && Number.isFinite(v.embedRemoteDimensions)
         ? Math.min(Math.max(Math.floor(v.embedRemoteDimensions), 0), 8192)
         : 0,
+    // input_type 白名单(#62):非法值归 '' = 不发送，与 distillMode 同款收敛
+    embedRemoteInputType:
+      v.embedRemoteInputType === 'query' || v.embedRemoteInputType === 'document' ? v.embedRemoteInputType : '',
     // 写删门:严格 === true(任何异常值都视为关,模型写删风险宁紧勿松)
     memoryMutate: v.memoryMutate === true,
     // §C 人工冲突裁决:严格 === true(默认关,冻结消耗注意力)

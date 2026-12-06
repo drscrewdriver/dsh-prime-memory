@@ -158,6 +158,31 @@ describe('T4.4 陈旧回收(两条件都要)', () => {
       FileLockTimeoutError,
     );
   });
+
+  it('0 字节损坏锁 + mtime 超阈 → 回收并记诊断', async () => {
+    const d = await flTmp('lock-empty-stale');
+    const f = join(d, 'state.json');
+    // 故意写 0 字节：模拟进程在 open+write 两步间被杀留下的锁
+    await writeFile(`${f}.lock`, '', 'utf8');
+    const back = new Date(Date.now() - 60_000);
+    await utimes(`${f}.lock`, back, back);
+    const log = logs();
+    const r = await withFileLock(f, async () => 'ok', { staleMs: 30_000, logger: log.logger });
+    expect(r.value).toBe('ok');
+    expect(r.staleReclaimed).toBe(true);
+    expect(log.warn.some((m) => m.includes('回收陈旧文件锁') && m.includes('锁内容损坏/空锁'))).toBe(true);
+  });
+
+  it('0 字节损坏锁 + mtime 很新 → 不回收、超时', async () => {
+    const d = await flTmp('lock-empty-fresh');
+    const f = join(d, 'state.json');
+    await writeFile(`${f}.lock`, '', 'utf8');
+    const back = new Date(Date.now() - 1_000); // 才 1s，未超阈
+    await utimes(`${f}.lock`, back, back);
+    await expect(withFileLock(f, async () => 'x', { timeoutMs: 300, staleMs: 30_000 })).rejects.toThrow(
+      FileLockTimeoutError,
+    );
+  });
 });
 
 describe('T4.5 三种情形诊断可区分', () => {

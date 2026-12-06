@@ -190,8 +190,11 @@ describe('四个汇流口都点火', () => {
     expect(await until(() => existsSync(`${mdFile(h.dataDir, 'hook-restore')}.disable`))).toBe(true);
     await h.store.restore(['w3']);
     expect(await until(() => existsSync(mdFile(h.dataDir, 'hook-restore')))).toBe(true);
-    expect(existsSync(`${mdFile(h.dataDir, 'hook-restore')}.disable`)).toBe(false);
-  });
+    // 掉后缀与重落 active 同属后台那一轮的收敛(rename 后还有账本侧动作)：
+    // active 出现不等于 `.disable` 已消失，全量并发下即时读会偶发误红——同前面各例一样用 until 轮询。
+    // 反向对照不破：注掉 restore 点火则上一行先红（文件根本不会回到 active）。
+    expect(await until(() => !existsSync(`${mdFile(h.dataDir, 'hook-restore')}.disable`))).toBe(true);
+  }, 30_000); // 两处 until 叠满上限会超过 vitest 默认 5s；照本文件 166 行先例放宽
 
   it('rename → 投射文件搬到新名，账本跟着换键', async () => {
     const h = await harness();

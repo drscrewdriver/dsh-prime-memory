@@ -38,10 +38,169 @@ export const EGO_SUBGRAPH_HOPS = 3;
 /** 2D ego 子图节点软上限：与服务端 graph-ego-subgraph 同量级（hub 三跳可爆千级，触顶即截并标记）。 */
 export const EGO_SUBGRAPH_CAP = 400;
 
+// ── 星空化性能判定（纯函数层单源，渲染/面板层只消费不重算）──────────────
+
+/** 默认 ego 判定的节点阈值：≥400 时全图动画成本进入不可接受区（与 EGO_SUBGRAPH_CAP 同值不同源，语义是"一屏可动画规模"）。 */
+export const DEFAULT_EGO_NODE_THRESHOLD = 400;
+/** 渲染减法阈值：边数超过 → 不画边标签（取代旧 GraphCanvas 本地 LABEL_ALL_EDGES_MAX=220 的一档判定，判据升级为三档）。 */
+export const EDGE_LABEL_MAX = 220;
+/** 边标签中间档上限：(EDGE_LABEL_MAX, GRAPH_STYLED_EDGE_MAX] 只标因果边，再超全不标。 */
+export const GRAPH_STYLED_EDGE_MAX = 1000;
+/** 箭头阈值：节点数超过 → 不画箭头（方向语义由 ego 详情清单兜底）。 */
+export const ARROW_NODE_MAX = 400;
+/** 拖拽策略阈值：节点数超过 → 不启用 force 拖拽（drag-element-force 每次拖拽都会重加热整图模拟）。 */
+export const FORCE_DRAG_NODE_MAX = 400;
+
+/** 方案3：进 Tab 默认视图判定——大图默认落 ego 邻域态，全图降级为显式切换（纯函数，GraphTab 消费）。 */
+export function defaultViewFor(nodeCount: number): 'full' | 'ego' {
+  return nodeCount >= DEFAULT_EGO_NODE_THRESHOLD ? 'ego' : 'full';
+}
+
+/** 方案4：边标签模式——'all'（≤220 边全标）/ 'causal'（中间档仅因果边，维持现行为）/ 'none'（>1000 边全不标）。 */
+export function edgeLabelMode(edgeCount: number): 'all' | 'causal' | 'none' {
+  return edgeCount <= EDGE_LABEL_MAX ? 'all' : edgeCount <= GRAPH_STYLED_EDGE_MAX ? 'causal' : 'none';
+}
+
+/** 方案4：是否画箭头（节点数 ≤ ARROW_NODE_MAX 才画）。 */
+export function showArrows(nodeCount: number): boolean {
+  return nodeCount <= ARROW_NODE_MAX;
+}
+
+/** 方案5：是否启用 force 拖拽（钉位）——节点数 ≤ FORCE_DRAG_NODE_MAX 才启用。 */
+export function allowForceDrag(nodeCount: number): boolean {
+  return nodeCount <= FORCE_DRAG_NODE_MAX;
+}
+
+/**
+ * 2D 力导全图请求上限（服务端 `graph-preview` 的 `fullNodeCap`）：服务端默认 1500 是
+ * **静态渲染口径**（3D 记忆海用它刚好），而力导首帧是 animation:false 下的同步阻塞计算，
+ * 1500 节点即秒级冻结——按「可动画规模」取（与 EGO_SUBGRAPH_CAP 同量级留余量）。
+ * 与服务端 GRAPH_PREVIEW_2D_NODES 同值；3D 侧不传此参，继续拿默认 1500。
+ */
+export const FULL_FORCE_NODE_CAP = 500;
+/** 2D 力导全图边上限（与服务端 GRAPH_PREVIEW_2D_EDGES 同值）。 */
+export const FULL_FORCE_EDGE_CAP = 1200;
+
+/** 节点标签 LOD 阈值：全图态只给度数 ≥ 此值的星点写名（hub 优先可见）。 */
+export const FULL_LABEL_MIN_DEGREE = 6;
+
+/**
+ * 方案6（打样叠加）：节点标签 LOD——ego 态全标（≤400 可承受），全图态只标高度数 hub。
+ * 低度星点隐名后仍靠 hover 气泡读全名（tips 不走本判据），读感不丢但每帧 fillText 数量降一个量级。
+ */
+export function shouldLabelNode(degree: number, isEgo: boolean): boolean {
+  return isEgo || degree >= FULL_LABEL_MIN_DEGREE;
+}
+
+// ── 缩放分档 LOD（第三轮：拉近收拢到骨架、拉远看全貌）──────────────
+
+/** 缩放档位：far=拉远看全貌（全点、只标枢纽）；near=中景；deep=近景看结构（只留骨架、标签几乎全标）。 */
+export type ZoomBand = 'far' | 'near' | 'deep';
+
+/** 进 near 档的 zoom 下限（**绝对 zoom**：全图态首屏恒为 1——`autoFit:'center'` 只居中不缩放——故 1.2 起算“用户在主动拉近”）。 */
+export const ZOOM_BAND_NEAR = 1.2;
+/** 进 deep 档的 zoom 下限。 */
+export const ZOOM_BAND_DEEP = 2.2;
+
+/**
+ * 各档最低可见度数：低于此值的节点整体隐去（其悬挂边同隐）——近景重绘基数随档下降。
+ * 阈值量级故意低于标签阈值（元素生死 vs 写不写名），且判据用 induced 度（采样后子图度）。
+ */
+export const ZOOM_CULL_MIN_DEGREE: Record<ZoomBand, number> = { far: 0, near: 2, deep: 3 };
+/** 各档最低写名度数：随拉近逐级放宽（far 只标 hub；deep 档骨架已收拢，几乎全标）。 */
+export const ZOOM_LABEL_MIN_DEGREE: Record<ZoomBand, number> = { far: FULL_LABEL_MIN_DEGREE, near: 2, deep: 1 };
+
+/** 首屏聚焦门槛：节点数 ≥ 此值的全图不再“一屏全装”（小图本就装得下，强行聚焦是倒退）。 */
+export const INITIAL_FOCAL_MIN_NODES = 120;
+/** 大图首屏缩放：刻意落在 near 档（必须 ≥ ZOOM_BAND_NEAR，否则首屏仍在 far 档平铺全图）。 */
+export const INITIAL_FOCAL_ZOOM = 1.8;
+
+/** 缩放→档位判定（纯函数）：非有限值/≤0 一律保守落 far（首屏与异常态不丢元素）。 */
+export function zoomBandOf(zoom: number): ZoomBand {
+  if (!Number.isFinite(zoom) || zoom <= 0) return 'far';
+  if (zoom >= ZOOM_BAND_DEEP) return 'deep';
+  if (zoom >= ZOOM_BAND_NEAR) return 'near';
+  return 'far';
+}
+
+/** 本档下该节点是否可见（far 档恒真——拉远就是把关系少的对象铺开看全貌）。 */
+export function nodeVisibleForBand(degree: number, band: ZoomBand): boolean {
+  return degree >= ZOOM_CULL_MIN_DEGREE[band];
+}
+
+/** 本档的写名度数门槛（渲染层标签回调逐档读它，不自己定数字）。 */
+export function labelMinDegreeForBand(band: ZoomBand): number {
+  return ZOOM_LABEL_MIN_DEGREE[band];
+}
+
+/** 首屏焦点：induced 度数最高者，同分由 id 升序兜底（确定性——同节点集恒同焦点）。 */
+export function focalNodeIdOf(nodes: readonly { id: string; degree: number }[]): string | undefined {
+  let best: string | undefined;
+  let bestDeg = -1;
+  for (const n of nodes) {
+    if (n.degree > bestDeg || (n.degree === bestDeg && best !== undefined && n.id < best)) {
+      best = n.id;
+      bestDeg = n.degree;
+    }
+  }
+  return best;
+}
+
+// ── 分批补显（第四轮：首屏只画核心，边缘按时间轴缓缓长出）──────
+
+/** 首批（随首帧直接在场）元素数：盖住焦点与其周围枢纽，其余分批补。 */
+export const REVEAL_FIRST_BATCH = 60;
+/** 后续每批补显的元素数。 */
+export const REVEAL_BATCH_SIZE = 45;
+/** 批间隔（ms）：500 点约 10 批≈1.5s 铺完，不靠手势触发。 */
+export const REVEAL_BATCH_MS = 150;
+/**
+ * true = 走 G6 'fade' 逐帧淡入（默认 duration 1000ms）。
+ * 默认关：百级元素并发跟帧改 opacity 会把第一轮杀掉的“逐帧重绘”请回来，
+ * 分批瞬切（每批一次 draw）在视觉上已是“缓缓长出”。留作实测可开开关。
+ */
+export const REVEAL_FADE = false;
+
+/**
+ * 由近及远的补显序：离焦点距离升序 → 度数降序 → id 升序（确定性，同入参恒同序）。
+ * 坐标取**装配期 seed 坐标**：力导只在扇区内做局部微调，且这避开“布局坐标何时回写”的时机耦合。
+ */
+export function revealOrderOf(
+  nodes: readonly { id: string; degree: number; x: number; y: number }[],
+  focalId: string | undefined,
+): string[] {
+  const focal = focalId === undefined ? undefined : nodes.find((n) => n.id === focalId);
+  const fx = focal?.x ?? 0;
+  const fy = focal?.y ?? 0;
+  return nodes
+    .slice()
+    .sort((a, b) => {
+      const da = (a.x - fx) ** 2 + (a.y - fy) ** 2;
+      const db = (b.x - fx) ** 2 + (b.y - fy) ** 2;
+      if (da !== db) return da - db;
+      if (a.degree !== b.degree) return b.degree - a.degree;
+      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    })
+    .map((n) => n.id);
+}
+
+/**
+ * 把补显序切成批次：首批 REVEAL_FIRST_BATCH，其后每批 REVEAL_BATCH_SIZE。
+ * 元素数 ≤ 首批容量时只返一批（等于不拆批，首批即全量）。
+ */
+export function revealBatchesOf(order: readonly string[]): string[][] {
+  if (order.length <= REVEAL_FIRST_BATCH) return order.length > 0 ? [order.slice()] : [];
+  const out: string[][] = [order.slice(0, REVEAL_FIRST_BATCH)];
+  for (let i = REVEAL_FIRST_BATCH; i < order.length; i += REVEAL_BATCH_SIZE) {
+    out.push(order.slice(i, i + REVEAL_BATCH_SIZE));
+  }
+  return out;
+}
+
 /**
  * 2D 图的 ego 子集（纯函数）：从 root 沿无向边 BFS ≤hops 跳，只留可达节点与两端都入选的边。
  *
- * 为什么在客户端算而不是再发一次请求：full 块已在手（≤1500 节点），千级邻域扫描
+ * 为什么在客户端算而不是再发一次请求：full 块已在手（2D 侧请求上限 500 节点），百级邻域扫描
  * 零成本；且与当前画布元素集天然同源——服务端 ego 端点吃全图，可能包含被截断
  * 预算排除的节点，两套判据对不齐会出现“子图里有根却没有邻居”。
  * 确定性：同输入同输出（BFS 发现序 + 邻接表按边入参序），无 Math.random。
@@ -142,7 +301,8 @@ export type CanvasEdge = {
   data: { relation: string; causal: boolean };
   /** 同对节点多边时逐条改曲线并错开偏移（默认 line 会把它们画成完全重合的一条）。 */
   type?: 'quadratic';
-  style?: { curveOffset?: number };
+  /** visibility：分批补显/缩放换档时未入场或被节隐的边标 hidden，免得留悬空线。 */
+  style?: { curveOffset?: number; visibility?: 'visible' | 'hidden' };
 };
 
 /**
@@ -154,7 +314,7 @@ export type CanvasEdge = {
  * 两个关系词也重在一个中点——按出现序给第 2 条起交替弯向两侧并逐条加大偏移。
  */
 export function toGraphData(full: GraphFull, width: number, height: number): {
-  nodes: Array<{ id: string; data: { name: string; type: string; degree: number }; style: { x: number; y: number } }>;
+  nodes: Array<{ id: string; data: { name: string; type: string; degree: number }; style: { x: number; y: number; visibility?: 'visible' | 'hidden' } }>;
   edges: CanvasEdge[];
 } {
   const deg = degreeMapOf(full);

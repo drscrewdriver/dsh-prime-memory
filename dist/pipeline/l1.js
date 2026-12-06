@@ -22,6 +22,8 @@ import { stampValidity, validToSourceOf } from '../store/validity.js';
 import { familyForType, normPersistence, normScope, resolveRecordFamily, resolveRecordScope, WING_FALLBACK } from '../types.js';
 import { normApplicability, resolveRepoScope } from '../repo-scope.js';
 import { routeWorkspace } from '../workspace-route.js';
+import { loadPersonaTerms } from '../audit/persona-terms.js';
+import { scrubPersonaArtifacts } from '../audit/persona-scrub.js';
 /**
  * L1 抽取单块字符硬顶(修复 #10 分批过大)
  *
@@ -343,10 +345,19 @@ routeHealth) {
         }
     }
     const chunks = chunkByCharBudget(pending, perChunk);
+    // 任务8(baseurl-header-injection):把会话坐标透传给 LLM 调用,便于宿主侧按会话归属用量。
+    // 只信锚点携带的 sessionId(捕获侧打戳);锚点缺席/无 sessionId 时不传——不伪造会话归属
+    // (与 R7「不推算坐标」同一纪律;抽取与去重共用这一份提示,避免两处各猜各的)。
+    const anchorSessionIdHint = anchorMap === undefined
+        ? undefined
+        : [...anchorMap.values()].map((a) => a.sessionId).find((s) => typeof s === 'string' && s !== '');
     if (chunks.length > 1) {
         logger.info(`[memory] L1 输入超预算(${pending.length} 条消息),分 ${chunks.length} 块抽取(每块 ≤${perChunk} 字符)`);
     }
     const extracted = [];
+    // 人格词表：整轮读一次（读文件/只读库，不在逐条循环里重复 IO）。
+    // 读不到 ⇒ 空词表，只剥人设行（退化为"至少不让人设块落库"，绝不静默放行）。
+    const personaTerms = loadPersonaTerms();
     // R1′ 抽取块级失败的消息(留桶下轮重投，实现部分消费)
     const failedMessages = [];
     let lastScene = chainState.lastSceneName;
@@ -387,6 +398,7 @@ routeHealth) {
                 user: userPrompt,
                 maxTokens: resolveLayerTokens(cfg, 'extract'),
                 layer: 'l1-extract',
+                ...(anchorSessionIdHint !== undefined ? { sessionId: anchorSessionIdHint } : {}),
                 logger,
             });
             const parsed = parseJsonLogged(raw, 'L1 抽取', logger);
@@ -420,8 +432,21 @@ routeHealth) {
                 const routed = cfg.workspaceSource?.enabled === true
                     ? routeWorkspace(`${m.content}\n${scene.scene_name}`, cfg.workspaceSource.routes)
                     : undefined;
+                // ── 输出侧人格闸（persona-leak-guardrails C3）──
+                // 裁决①：**摘特征后保留**，不是整条丢——「本鱼已核实 X」的事实部分仍然有效。
+                // 摘完为空（纯人设条目）才丢，且必须 warn：静默丢会让"蒸馏怎么少了一条"无从查起。
+                // 只在净化真的改动了文本时打 info，正常记忆（绝大多数）零日志。
+                const scrubbed = scrubPersonaArtifacts(m.content, personaTerms);
+                if (scrubbed === '') {
+                    logger.warn(`[memory] L1 整条皆人格化，跳过: ${scene.scene_name}`);
+                    continue;
+                }
+                if (scrubbed !== m.content) {
+                    logger.info(`[memory] L1 去人格化后入库: ${scene.scene_name}（原 ${m.content.length} → ${scrubbed.length} 字）`);
+                }
                 extracted.push({
                     ...m,
+                    content: scrubbed,
                     // 开关关着时**不把 title 带进管线**：旧记录形状逐字不变（不新增键、不参与任何判据）。
                     ...(cfg.naming?.enabled === true && m.title !== undefined && m.title !== null
                         ? { title: m.title }
@@ -500,6 +525,7 @@ routeHealth) {
             user: batchPrompt,
             maxTokens: resolveLayerTokens(cfg, 'dedup'),
             layer: 'l1-dedup',
+            ...(anchorSessionIdHint !== undefined ? { sessionId: anchorSessionIdHint } : {}),
             logger,
         });
         const batchDecisions = parseJsonLogged(batchRaw, `L1 去重判定${dedupBatches.length > 1 ? `(批 ${bi + 1}/${dedupBatches.length})` : ''}`, logger);
@@ -715,19 +741,31 @@ routeHealth) {
         // `name` 同理 ⇒ 文件身份随合并漂移；tags/hall/使用场景全丢 ⇒ 一次合并就把这条
         // 记忆从它原来的 Room/Wing 摘出去，且全程无日志（F2）。
         const inheritedName = targetRecords.find((r) => typeof r.name === 'string' && r.name.length > 0)?.name;
-        const inheritedExtKey = targetRecords.find((r) => typeof r.extKey === 'string' && r.extKey.length > 0)?.extKey;
+        // extKey 不能无条件继承（#61）：retire 是软删，target 行与它的 ext_key 都还在表内，
+        // 部分唯一索引 l1_records_ext_key_uidx 对退场行同样生效 → 合并产物同键插入必然撞
+        // 索引、整批回滚（真机 90 连撞）。口径与 `tools/index.ts`「extKey 不随血缘走」同源：
+        // 锚点留在原记录，幂等预检 findIdByExtKey 不筛退场态，同一 (来源, 稳定身份) 重导照样被挡住。
+        const candidateExtKey = targetRecords.find((r) => typeof r.extKey === 'string' && r.extKey.length > 0)?.extKey;
+        const extKeyOwner = candidateExtKey === undefined ? undefined : store.findIdByExtKey(candidateExtKey);
+        const inheritedExtKey = candidateExtKey !== undefined && extKeyOwner === undefined ? candidateExtKey : undefined;
         const axes = mergeAxes(m.metadata, targetRecords.map((r) => r.metadata));
         // 名字优先继承（保持文件身份连续）；没得继承就留空，由写库前的起名器按**合并后的正文**分。
         // 继承来的名字如果已被库里另一条占着（典型：本轮正要退场的那条旧记录），
         // `assignMissingNames` 会把它重命到一个带后缀的变体——不能直接写，写了就是撞唯一索引、
         // 整条合并产物丢进不了检索库。
         const mergedName = inheritedName;
-        // 丢东西必须说话：静默合并是这一整期要结的账。
+        // 丢东西必须说话：静默合并是这一整期要结的账。#61 后锚点可能因占用而不继承，
+        // 三态日志写明原因与占用者，不得再声称「已继承」一个实际没继承的锚点。
         for (const note of axes.notes) {
             logger.info(`[memory] merge 轴冲突(${m.record_id} ← ${targets.join(',')}): ${note}`);
         }
+        const extKeyNote = candidateExtKey === undefined
+            ? '(无)'
+            : inheritedExtKey !== undefined
+                ? inheritedExtKey
+                : `(被 ${extKeyOwner ?? '?'} 占用，未继承)`;
         logger.info(`[memory] merge 传播身份(${m.record_id} ← ${targets.length} 条): `
-            + `name=${mergedName ?? '(本轮没继承到，由起名器分配)'} extKey=${inheritedExtKey ?? '(无)'} `
+            + `name=${mergedName ?? '(本轮没继承到，由起名器分配)'} extKey=${extKeyNote} `
             + `tags=${Array.isArray(axes.metadata.tags) ? axes.metadata.tags.length : 0}`);
         // 名字优先级：继承旧身份（保持文件连续）> 模型当场给的 merged_title > 交给起名器。
         // 顺序反了会让每次合并都把新语义挂在旧名字上，而旧名字描述的正是被合并掉的那批内容。

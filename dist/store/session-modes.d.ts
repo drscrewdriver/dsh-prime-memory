@@ -44,6 +44,23 @@ export declare class SessionModeStore {
      * 而不是立刻吃默认档——后者正是"用户显式 off 被绕过"的成因。
      */
     hasEntry(sessionId: string): boolean;
+    /**
+     * 持久排除判定(同步热路径:capture/rebuild/ruminate 每处都要问)。
+     *
+     * 只认显式 true——缺省、损坏、旧文件无此键一律 = 不排除。
+     * **与 `get(sid) === 'off'` 是两个独立判据**:排除态下即使档位是 auto 也必须
+     * 阻断蒸馏;反之 off 档也不算排除(用户可能只是暂时静音)。
+     */
+    isExcluded(sessionId: string): boolean;
+    /** 当前被持久排除的会话 id 列表(重建报告/面板计数用)。 */
+    excludedSessions(): string[];
+    /**
+     * 设置持久排除标记(写穿持久化)。
+     *
+     * @param excluded `true` = 排除;`false` = 取消排除;`undefined` = **不动**
+     *   (与 setWing 的"缺省不动"同模板——否则只想改别的字段的调用会把排除悄悄清掉)
+     */
+    setExcluded(sessionId: string, excluded: boolean | undefined): void;
     /** 会话级注入覆盖原始值:undefined = 未覆盖,跟随全局。 */
     getRecall(sessionId: string): boolean | undefined;
     /** 解析后的注入开关:会话覆盖 ?? 启动默认 ?? 全局运行时开关。 */

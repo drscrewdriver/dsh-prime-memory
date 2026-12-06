@@ -3,8 +3,10 @@
  * 用量计数器/成本快照(注入假 db)。
  */
 import { describe, expect, it } from 'vitest';
+import type { Context } from '@deepseek-ai/cordis';
 import {
   buildRouteChain,
+  callLLM,
   decideSendableEffort,
   layerChainOrNull,
   layerEffortTrigger,
@@ -13,9 +15,11 @@ import {
   LAYER_DEFAULT_BUDGETS,
   parseJson,
   resolveLayerTokens,
+  routeOmitsTemperature,
   HIGH_EFFORT_TIERS,
   type ModelEffortInfo,
 } from '../src/llm.js';
+import type { MemoryConfig } from '../src/config.js';
 import { recordDistillCall, snapshotDistillUsage } from '../src/llm-usage.js';
 import { snapshotTokenCost, initTokenCost, resetTokenCost } from '../src/token-cost.js';
 import type { BucketRow, MemoryDb } from '../src/store/sqlite.js';
@@ -144,6 +148,77 @@ describe('distill usage counters', () => {
     recordDistillCall('l2', 1, 1, 1, false);
     expect(snapshotDistillUsage().layers['l2'].calls).toBe(2);
     expect(l2.calls).toBe(1);
+  });
+});
+
+describe('routeOmitsTemperature (#54: codex 网关拒收 temperature)', () => {
+  it('codex provider 省略 temperature', () => {
+    expect(routeOmitsTemperature('openai-codex')).toBe(true);
+  });
+  it('其他 provider 照旧发送(含 api 类型同名干扰项)', () => {
+    for (const p of ['deepseek', 'openai', 'anthropic', 'openai-codex-responses', '']) {
+      expect(routeOmitsTemperature(p)).toBe(false);
+    }
+  });
+});
+
+describe('callRoute temperature assembly (#54)', () => {
+  // 假 Context:捕获 stream 入参,流回一个 block-end 文本即结束
+  function captureCtx() {
+    const captured: Array<Record<string, unknown>> = [];
+    const ctx = {
+      llm: {
+        stream: (options: Record<string, unknown>) => {
+          captured.push(options);
+          return {
+            [Symbol.asyncIterator]: async function* () {
+              yield { type: 'block-end', block: { type: 'text', text: 'ok' } };
+              yield { type: 'finish', reason: { kind: 'end' } };
+            },
+          };
+        },
+      },
+    } as unknown as Context;
+    return { ctx, captured };
+  }
+  function cfgFor(provider: string): MemoryConfig {
+    return {
+      llm: {
+        provider,
+        model: 'm-test',
+        temperature: 0.3,
+        maxTokens: 1000,
+        timeoutMs: 5000,
+        maxInputChars: 10000,
+        reasoningEffort: '',
+        primaryEffort: '',
+        fallbacks: [],
+      },
+    } as unknown as MemoryConfig;
+  }
+
+  it('codex 路由:stream options 里根本没有 temperature 键(不是 undefined)', async () => {
+    const { ctx, captured } = captureCtx();
+    const out = await callLLM(ctx, cfgFor('openai-codex'), { system: 's', user: 'u' });
+    expect(out).toBe('ok');
+    expect(captured).toHaveLength(1);
+    expect('temperature' in captured[0]).toBe(false);
+  });
+
+  it('非 codex 路由:temperature 键存在且值 = opts ?? cfg', async () => {
+    const { ctx, captured } = captureCtx();
+    await callLLM(ctx, cfgFor('deepseek'), { system: 's', user: 'u' });
+    expect('temperature' in captured[0]).toBe(true);
+    expect(captured[0].temperature).toBe(0.3);
+    // 调用级显式覆盖仍生效
+    await callLLM(ctx, cfgFor('deepseek'), { system: 's', user: 'u', temperature: 0.9 });
+    expect(captured[1].temperature).toBe(0.9);
+  });
+
+  it('codex 路由上调用方显式传 temperature 也省略(R3)', async () => {
+    const { ctx, captured } = captureCtx();
+    await callLLM(ctx, cfgFor('openai-codex'), { system: 's', user: 'u', temperature: 0.9 });
+    expect('temperature' in captured[0]).toBe(false);
   });
 });
 

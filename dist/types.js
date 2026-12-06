@@ -59,17 +59,31 @@ export function normScope(raw) {
     return typeof raw === 'string' && raw.toLowerCase() === 'workspace' ? 'workspace' : 'global';
 }
 /**
+ * 身份轴归一:非 `git-common` 一律归 `cwd`——与 `normScope` 同条纪律(ADR-0008 条 4)。
+ * 配置面刻意用 `Schema.string()` 而非 union(schemastery 对 union 非法值**抛错**,
+ * 会阻断启动;先例注释见 `config.ts` 的 `scope` 段)。
+ */
+export function normWorkspaceIdentity(raw) {
+    return typeof raw === 'string' && raw.trim().toLowerCase() === 'git-common' ? 'git-common' : 'cwd';
+}
+/**
  * 可见性判定(§E **读取侧**,与 `resolveRecordScope` 是同一判据的两面)。
  * `global` 记录对任何工作区可见;`workspace` 记录只对**归属工作区相同**的调用可见。
  *
  * `want` 为空串表示"不做过滤"——调用方没传工作区标识(即 `cfg.scope='global'`)时
  * 必须**看不见这个函数存在**,而不是"过滤掉一切"。两条路径分开写死,
  * 免得日后有人把"没传"误当成"匹配空归属"。
+ *
+ * `aliases`(issue #52 读侧双键):切到 `git-common` 后,迁移前按 legacy cwd 键写入的
+ * 记录仍可召回——别名集由调用侧派生(`legacyWorkspaceKeysFor`)。缺省不传 = 与
+ * 旧行为逐字一致(三参签名不变,既有调用点零改动)。
  */
-export function isScopeVisible(scope, workspaceId, want) {
+export function isScopeVisible(scope, workspaceId, want, aliases) {
     if (normScope(scope) === 'global')
         return true;
-    return typeof workspaceId === 'string' && workspaceId !== '' && workspaceId === want;
+    if (typeof workspaceId !== 'string' || workspaceId === '')
+        return false;
+    return workspaceId === want || (aliases !== undefined && aliases.includes(workspaceId));
 }
 /**
  * 记录级归属判定(§E 写入侧)。与 `resolveRecordFamily` 同构的三级链:

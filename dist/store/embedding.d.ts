@@ -51,6 +51,12 @@ export interface RemoteEmbeddingOptions {
     maxRetries?: number;
     /** 全局并发信号量上限(默认 4)。 */
     concurrency?: number;
+    /**
+     * 非对称检索 input_type(#62):''/缺省 = 请求体**不含**该字段(存量行为逐字不变)；
+     * 'query'/'document' 随请求发送。**不进** EmbeddingProviderInfo——那个结构参与
+     * swapProvider 维度/模型比对，塞进去会让「只改 input_type」触发整表重建。
+     */
+    inputType?: '' | 'query' | 'document';
 }
 /**
  * OpenAI 兼容远程 embedding:POST {baseUrl}/embeddings。

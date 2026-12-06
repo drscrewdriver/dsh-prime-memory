@@ -38,6 +38,7 @@ import { scanSources } from './memport/scan.js';
 import type { RecallUsageStore } from './store/recall-usage.js';
 import { projectDistillChain, validateDistillChain, type DistillChainEntry, type LiveSettingsHandle } from './settings.js';
 import type { GraphStore } from './store/graph-store.js';
+import { GRAPH_PREVIEW_FULL_EDGES, GRAPH_PREVIEW_FULL_NODES } from './graph/types.js';
 import type { L0Store } from './store/l0.js';
 import type { L1Store } from './store/l1.js';
 import { RECEIPTS_QUERY_LIMIT_MAX, dimensionOf, toReceiptView } from './store/receipts.js';
@@ -52,7 +53,8 @@ import type { SceneStore } from './store/scenes.js';
 import type { SessionModeStore } from './store/session-modes.js';
 import type { EmbeddingManager } from './store/embedding-source.js';
 import type { StateStore } from './store/state.js';
-import { WING_CATALOG, WING_FALLBACK, type MemoryFamily, type MemoryLogger, type MemoryMode, type MemoryRecord } from './types.js';
+import { WING_CATALOG, WING_FALLBACK, normWorkspaceIdentity, type MemoryFamily, type MemoryLogger, type MemoryMode, type MemoryRecord } from './types.js';
+import { repoIdentityStats } from './repo-identity.js';
 import { isRoomSlug } from './metadata-validators.js';
 import { InProcMemoryBackend, type MemoryBackend } from './store/memory-backend.js';
 import { isWingCorner } from './store/session-modes.js';
@@ -668,6 +670,11 @@ async function buildStats(
     pendingExtract: status?.pending() ?? 0,
     message: degraded ? 'degraded:存储不可用,记忆功能已停用' : 'running',
     thresholds: { l2MinNewMemories: cfg.l2.minNewMemories, l3Interval: cfg.l3.interval },
+    // issue #52 回落可观测面(spec 约束条 4:计数进面板,不发散日志)。
+    workspaceIdentity: {
+      mode: normWorkspaceIdentity(cfg.workspaceIdentity),
+      ...repoIdentityStats(),
+    },
   };
 }
 
@@ -778,6 +785,7 @@ export async function handleEndpoint(endpoint: string, payload: unknown, deps: E
         halls: locked,
         hallIncludeUnlabeled: bounds.includeUnlabeled,
         hallIncludeGeneral: bounds.includeGeneral,
+        excluded: modes.isExcluded(sessionId),
       };
       return v;
     }
@@ -1062,6 +1070,15 @@ export async function handleEndpoint(endpoint: string, payload: unknown, deps: E
           throw new Error(`非法 Wing 锁定: ${String(bad)}(允许 ${WING_CATALOG.map((h) => h.id).join('/')}/null)`);
         }
       }
+      // 持久排除:true = 排除;false/null = 取消;缺省 = 不动。
+      // 先于档位写入执行无副作用(setExcluded 只动 excluded,保留现档位)。
+      const excludedRaw = (p as { excluded?: unknown }).excluded;
+      if (excludedRaw !== undefined) {
+        if (typeof excludedRaw !== 'boolean' && excludedRaw !== null) {
+          throw new Error(`非法排除标记: ${String(excludedRaw)}(允许 true/false/null)`);
+        }
+        modes.setExcluded(sessionId, excludedRaw === true);
+      }
       if (p.mode !== undefined) modes.set(sessionId, p.mode as MemoryMode);
       if (typeof p.recall === 'boolean') {
         modes.setRecall(sessionId, p.recall);
@@ -1090,7 +1107,7 @@ export async function handleEndpoint(endpoint: string, payload: unknown, deps: E
         });
       }
       deps.logger.info(
-        `[memory] 会话档位设置 session=${sessionId} mode=${p.mode} recall=${JSON.stringify(modes.getRecall(sessionId) ?? null)} wing=${JSON.stringify(modes.getWing(sessionId) ?? null)}`,
+        `[memory] 会话档位设置 session=${sessionId} mode=${p.mode} recall=${JSON.stringify(modes.getRecall(sessionId) ?? null)} wing=${JSON.stringify(modes.getWing(sessionId) ?? null)} excluded=${modes.isExcluded(sessionId)}`,
       );
       const s = live?.get();
       const bounds = modes.wingBoundaries(sessionId);
@@ -1107,6 +1124,7 @@ export async function handleEndpoint(endpoint: string, payload: unknown, deps: E
         halls: locked,
         hallIncludeUnlabeled: bounds.includeUnlabeled,
         hallIncludeGeneral: bounds.includeGeneral,
+        excluded: modes.isExcluded(sessionId),
       };
       return v;
     }
@@ -2157,6 +2175,7 @@ export async function handleEndpoint(endpoint: string, payload: unknown, deps: E
           distillLayerChains: { l1: [], l2: [], l3: [] },
           distillMode: '', directBaseURL: '', directApiKey: '',
           embedRemoteBaseURL: '', embedRemoteApiKey: '', embedRemoteModel: '', embedRemoteDimensions: 0,
+          embedRemoteInputType: '',
           memoryMutate: false,
           conflictFreeze: live?.get()?.conflictFreeze === true,
           skillsEnabled: live?.get()?.skillsEnabled === true,
@@ -2412,6 +2431,14 @@ export async function handleEndpoint(endpoint: string, payload: unknown, deps: E
         const key = String(patch.embedRemoteApiKey);
         if (key.length > 2000) throw new Error('embedRemoteApiKey 过长(≤2000 字符)');
         clean.embedRemoteApiKey = key;
+      }
+      // 非对称检索 input_type(#62):白名单门，'' = 不发送该字段(存量行为)
+      if (patch.embedRemoteInputType !== undefined) {
+        const it = String(patch.embedRemoteInputType);
+        if (it !== '' && it !== 'query' && it !== 'document') {
+          throw new Error("embedRemoteInputType 须为 '' | 'query' | 'document'");
+        }
+        clean.embedRemoteInputType = it;
       }
       if (Object.keys(clean).length === 0) throw new Error('开关更新载荷为空');
       // 启动挡位是"重启才兑现"的键：写后立即回读比对——权威源是 BootModeStore
@@ -2970,9 +2997,13 @@ export async function handleEndpoint(endpoint: string, payload: unknown, deps: E
     case 'dsh-memory/graph-preview': {
       // 面板图谱预览:缺省种子推荐榜,seedId 给定展开该邻域(悬挂/不可见→空 seeds 不抛)。
       // mode==='full' 附全图轻量块(大图星图);非 'full' 一律按缺省——无 full 键零漂移。
-      const p = (payload ?? {}) as { seedId?: unknown; mode?: unknown };
+      const p = (payload ?? {}) as { seedId?: unknown; mode?: unknown; fullNodeCap?: unknown; fullEdgeCap?: unknown };
       const seedId = typeof p.seedId === 'string' && p.seedId.length > 0 ? p.seedId.slice(0, 200) : undefined;
       const mode = p.mode === 'full' ? ('full' as const) : undefined;
+      // 请求侧 caps（契约 fullNodeCap/fullEdgeCap）：2D 力导全图自带「可动画规模」上限，
+      // 静态渲染消费方（3D 记忆海）不传→沿用服务端默认。钳到 [1, 默认上限]：客户端不得反向抬高。
+      const clampCap = (v: unknown, max: number): number | undefined =>
+        typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(1, Math.floor(v))) : undefined;
       const graph = stores.graph;
       if (!graph) {
         const zero = { seeds: [], stats: { nodes: 0, edges: 0, causalEdges: 0, pendingJobs: 0, jobsTotal: 0 } };
@@ -2998,7 +3029,10 @@ export async function handleEndpoint(endpoint: string, payload: unknown, deps: E
           };
         }
       }
-      return graph.buildPreview(seedId, mode, agingOf, sourceOf, hallOf);
+      return graph.buildPreview(seedId, mode, agingOf, sourceOf, hallOf, {
+        nodeCap: clampCap(p.fullNodeCap, GRAPH_PREVIEW_FULL_NODES),
+        edgeCap: clampCap(p.fullEdgeCap, GRAPH_PREVIEW_FULL_EDGES),
+      });
     }
 
     case 'dsh-memory/record-links': {

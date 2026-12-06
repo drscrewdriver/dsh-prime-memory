@@ -32,6 +32,11 @@ export async function runSceneConsolidation(
 
   const summaries = await scenes.list();
 
+  // 任务8:LLM 调用的会话归属提示(取新记忆里第一条携带的 sessionId;无值则不传)。
+  const sessionIdHint: string | undefined = newMemories
+    .map((m) => m.sessionId)
+    .find((s) => typeof s === 'string' && s !== '');
+
   // 跨块共享的上下文：相关场景全文只选一次（BM25 按全量新记忆选），各块复用。
   const sceneSummaries = formatSceneSummaries(summaries);
   const sceneContents = await pickSceneContents(scenes, summaries, newMemories, cfg.l2.sceneContextLimit);
@@ -81,6 +86,8 @@ export async function runSceneConsolidation(
         user: userPrompt,
         maxTokens: resolveLayerTokens(cfg, 'l2'),
         layer: 'l2',
+        // 任务8:来源会话透传(LLM 调用归属);无值时不传,不伪造。
+        ...(sessionIdHint !== undefined ? { sessionId: sessionIdHint } : {}),
         logger,
       });
       // 解析:先取 PERSONA_UPDATE_REQUEST 标记,再解析操作数组

@@ -156,6 +156,8 @@ export async function roomCandidateOne(
       // 归类是直答任务：显式关思考（不然思考模型把预算烧在 reasoning 上吐 0 字符）。
       reasoningEffort: 'off',
       logger,
+      // 任务8:来源会话透传;老记录/无值时不传(可选字段,不伪造归属)。
+      ...(rec.sessionId !== undefined && rec.sessionId !== '' ? { sessionId: rec.sessionId } : {}),
     });
     const parsed = parseJsonLogged<Record<string, unknown> | Array<Record<string, unknown>>>(raw, 'Room 候选标注', logger);
     // 通吃两种形状:模型偶尔回单元素数组(或带 id 的旧形状)。

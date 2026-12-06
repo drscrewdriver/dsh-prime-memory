@@ -65,6 +65,7 @@ function idleStatus() {
         rederivableCount: null,
         preserveCount: null,
         factWatermark: null,
+        excludedSessions: 0,
     };
 }
 /** 时间戳后缀(归档命名,秒级防撞)。 */
@@ -80,6 +81,7 @@ export class RebuildController {
     runner;
     logger;
     live;
+    modes;
     status = idleStatus();
     /**
      * 会话级事实源迭代器（issue #14-B）：不再把全量 L0 正文驻留内存。
@@ -89,7 +91,13 @@ export class RebuildController {
     cancelRequested = false;
     /** 快照时刻(收尾时按它区分重建产物与重建后新对话的记录)。 */
     rebuildStartMs = 0;
-    constructor(ctx, cfg, stores, db, runner, logger, live) {
+    constructor(ctx, cfg, stores, db, runner, logger, live, 
+    /**
+     * 会话档位存储（可选注入）：仅用于**持久排除**判据。
+     * 缺席时重建行为与改造前完全一致（不排除任何会话）——保证只装配旧调用面
+     * 的宿主（bench/测试）不会因为新增参数而崩。
+     */
+    modes) {
         this.ctx = ctx;
         this.cfg = cfg;
         this.stores = stores;
@@ -97,6 +105,7 @@ export class RebuildController {
         this.runner = runner;
         this.logger = logger;
         this.live = live;
+        this.modes = modes;
     }
     /**
      * 污染隔离闸（计划 ext-to-l1-import）：为真时，重建收尾的 L2 取数排除外源导入条目。
@@ -317,6 +326,14 @@ export class RebuildController {
                 return;
             }
             const chunk = next.value;
+            // 持久排除闸门:排除会话连事实源里的历史都不蒸(这是 excluded 与 off 的核心差别)
+            if (this.modes?.isExcluded(chunk.sessionId) === true) {
+                this.status.excludedSessions += 1;
+                this.status.done += 1;
+                this.logger.info(`[memory] 重建跳过已排除会话(session=${chunk.sessionId},累计 ${this.status.excludedSessions} 个)`);
+                this.scheduleNext();
+                return;
+            }
             try {
                 const n = await this.runner.runRebuildTurn(chunk.sessionId, chunk.messages);
                 this.status.recordsBuilt += n;

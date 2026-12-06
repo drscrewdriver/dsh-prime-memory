@@ -177,6 +177,10 @@ externalHints) {
     if (!claim)
         return false;
     const { job, records } = claim;
+    // 任务8:LLM 调用的会话归属提示(取本批来源记录里第一条携带的 sessionId;无值不传,不伪造)。
+    const sessionIdHint = records
+        .map((r) => r.sessionId)
+        .find((s) => typeof s === 'string' && s !== '');
     try {
         const graph = graphs.loadGraph();
         const ctxNodes = selectContextNodes(records, graph.nodes);
@@ -196,6 +200,7 @@ externalHints) {
             user: userPrompt,
             maxTokens: resolveLayerTokens(cfg, 'graph'),
             layer: 'graph',
+            ...(sessionIdHint !== undefined ? { sessionId: sessionIdHint } : {}),
             logger,
             // 自带宽超时信号:不传则沿用 cfg.llm.timeoutMs(120s)——图谱批 prompt 在本地网关上
             // 实测 ~2min/job,正好撞线(14 dead 根因);照 backfill callTimeoutMs 先例给 240s。

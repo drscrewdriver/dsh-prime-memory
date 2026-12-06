@@ -71,6 +71,8 @@ const MEMORY_LIVE_SETTINGS_KEYS = [
   'extAllowHardDelete',
   // 污染隔离闸（计划 ext-to-l1-import）：本仓第一个默认开的 live 闸
   'extImportIsolate',
+  // #62：非对称检索 input_type 运行时覆盖（'' = 不发送该字段）
+  'embedRemoteInputType',
 ] as const;
 
 /** 端点全集(41 个;含 records-delete / 图谱四端点(含记忆库入口的 record-links) / receipts / §C 冲突队列读写+丢弃留痕三端点 / ruminate 三端点 / 退场与快照五端点)。 */
@@ -248,11 +250,12 @@ describe('endpoint surface', () => {
 });
 
 describe('memory live settings key registry', () => {
-  it('registers 30 keys incl. the v0.9.0 reverse-engineered ones', () => {
+  it('registers 31 keys incl. the v0.9.0 reverse-engineered ones', () => {
     // 25 → 29:T4.2 后补外部同步运行时开关四键（档位 + 推/拉/hard-delete 三热阀）
     // 29 → 30:ext-to-l1-import 补污染隔离闸（默认开）
-    expect(MEMORY_LIVE_SETTINGS_KEYS.length).toBe(30);
-    for (const k of ['embedRemoteBaseURL', 'embedRemoteApiKey', 'embedRemoteModel', 'embedRemoteDimensions', 'memoryMutate']) {
+    // 30 → 31:#62 补远程嵌入 input_type 覆盖键
+    expect(MEMORY_LIVE_SETTINGS_KEYS.length).toBe(31);
+    for (const k of ['embedRemoteBaseURL', 'embedRemoteApiKey', 'embedRemoteModel', 'embedRemoteDimensions', 'embedRemoteInputType', 'memoryMutate']) {
       expect(MEMORY_LIVE_SETTINGS_KEYS).toContain(k);
     }
   });
@@ -274,6 +277,9 @@ describe('memory live settings key registry', () => {
     // 新增的隔离闸必须两面都在：只加 schema 不加清单，或反之，都是半接状态。
     expect(schemaKeys.has('extImportIsolate'), 'live schema 缺 extImportIsolate').toBe(true);
     expect(MEMORY_LIVE_SETTINGS_KEYS).toContain('extImportIsolate');
+    // #62 input_type 同样两面齐——只加一面 = 写了丢 / 登记了个寂寞。
+    expect(schemaKeys.has('embedRemoteInputType'), 'live schema 缺 embedRemoteInputType').toBe(true);
+    expect(MEMORY_LIVE_SETTINGS_KEYS).toContain('embedRemoteInputType');
   });
 
   it('static config schema keeps every deploy key with defaults', () => {
@@ -344,6 +350,7 @@ describe('memory live settings key registry', () => {
     expect(live.memoryMutate).toBe(false);
     expect(live.conflictFreeze).toBe(false);
     expect(live.embedRemoteDimensions).toBe(0);
+    expect(live.embedRemoteInputType).toBe('');
   });
 
   it('resolveDataDir falls back to dshHomePath("memory") shape', () => {

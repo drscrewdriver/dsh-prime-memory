@@ -212,6 +212,8 @@ export async function resolveInitialEmbedding(
     dimensions: cfg.embedding.dimensions,
     maxInputChars: cfg.embedding.maxInputChars,
     timeoutMs: cfg.embedding.timeoutMs,
+    // #62:非对称检索档随初始解析一起落地(旧配置无此键 = schema 默认 '' = 不发送)
+    inputType: cfg.embedding.inputType,
     logger,
   });
   return { svc, dims: cfg.embedding.dimensions, providerInfo: svc.getProviderInfo() };
@@ -508,6 +510,8 @@ export class EmbeddingManager {
           dimensions: re.dimensions,
           maxInputChars: re.maxInputChars,
           timeoutMs: re.timeoutMs,
+          // #62:活切远程时把生效配置里的 input_type 一并带进请求面
+          inputType: re.inputType,
           logger: this.deps.logger,
         });
         providerInfo = svc.getProviderInfo();
@@ -667,6 +671,8 @@ export class EmbeddingManager {
         baseURL: effE.baseUrl ?? '',
         model: effE.model ?? '',
         dimensions: effE.dimensions ?? 0,
+        // #62:生效值回显（旧部署配置无此键 = '' = 不发送）
+        inputType: effE.inputType ?? '',
         // API key:生效(运行时覆盖 ? 静态配置)非空即视为已配置——明文不回传
         apiKeySet: Boolean(effE.apiKey),
       },

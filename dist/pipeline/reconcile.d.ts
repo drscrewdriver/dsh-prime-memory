@@ -56,11 +56,12 @@ export interface MemoryVerdict {
 /** 核对器的依赖面——**只有读**。 */
 export interface ReconcileDeps {
     evidence: EvidenceSource;
-    /** 把 prompt 交给模型,返回原始文本。单测里可注入假的。 */
+    /** 把 prompt 交给模型,返回原始文本。单测里可注入假的。
+     *  第二参为本条记忆的来源会话 id(可选;baseurl-header-injection task_8,供调用归属)。 */
     judge: (prompt: {
         system: string;
         user: string;
-    }) => Promise<string>;
+    }, sessionId?: string) => Promise<string>;
     logger?: MemoryLogger;
 }
 export interface ReconcileOptions {
@@ -133,4 +134,4 @@ export declare function renderReport(verdicts: readonly MemoryVerdict[], counts:
 export declare function makeModelJudge(ctx: Context, cfg: MemoryConfig, logger?: MemoryLogger): (prompt: {
     system: string;
     user: string;
-}) => Promise<string>;
+}, sessionId?: string) => Promise<string>;

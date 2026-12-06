@@ -15,8 +15,12 @@ export const STATE_FILE_VERSION = 2;
 export const STATE_FILE_VERSION_LEGACY = 1;
 /** `slots.json`。 */
 export const SLOTS_FILE_VERSION = 1;
-/** `session-modes.json`。 */
-export const SESSION_MODES_FILE_VERSION = 1;
+/** `session-modes.json`:v2 起条目可带 `excluded`(持久排除,与档位正交)。
+ *  读侧对旧 v1 文件仍按当前形状解析(无该键 = 不排除),但版本不匹配会进入
+ *  只读降级——故升级时写入即抬版本,读取用 [1, 2] 双向兼容。 */
+export const SESSION_MODES_FILE_VERSION = 2;
+/** v1 无 `excluded` 键的旧文件版本(读侧兼容用)。 */
+export const SESSION_MODES_FILE_VERSION_LEGACY = 1;
 /** `occupancy.json`。 */
 export const OCCUPANCY_FILE_VERSION = 1;
 /** `recall-dedupe.json`。 */

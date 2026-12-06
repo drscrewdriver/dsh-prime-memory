@@ -34,9 +34,22 @@
  *
  * **另注**:`realpathNormalize` 是 async 且会抛,若要接它必须包 try/catch 并回落——
  * 这属可选精化,已登记为开放项,不在本波做。
+ *
+ * ## 工作区身份分层(issue #52 / 计划 pm-workspace-identity)
+ *
+ * 在 cwd 轴之上叠一层可选的 **git 仓库身份**(`workspaceIdentity:'git-common'`):
+ * 同一仓库的主 checkout 与其 worktree 归入同一个 `workspace_id`,不同仓库仍隔离。
+ * 解析实现全部收在 `repo-identity.ts`(纯文件读、同步、不抛、零子进程,ADR-0009)。
+ * **零漂移纪律**:默认 `cwd` 模式下本文件**不碰** `workingDirectory` 服务也不读 fs——
+ * 既有部署升级后取值与 0.29.13 逐字一致(需求 5/验收锚点条 3)。服务优先取当前目录
+ * (修「移动后陈旧」)属 `git-common` 轴的新行为,由调用方显式传 `opts` 才启用。
  */
-import * as path from 'node:path';
-import { normScope } from './types.js';
+import { normScope, normWorkspaceIdentity } from './types.js';
+import { normalizeWorkspacePath, resolveRepoIdentity } from './repo-identity.js';
+
+// 归一分母的实现已搬到 repo-identity.ts(避免 workspace ↔ repo-identity 模块环),
+// 对外路径保持从本模块具名导出——既有消费方(repo-scope.ts、tests)零改动。
+export { normalizeWorkspacePath } from './repo-identity.js';
 
 /** 会话上下文的最小形状(与 `tools/index.ts` 的 `ToolExecLike` 同源,只取 cwd)。 */
 export interface WorkspaceExecLike {
@@ -44,25 +57,61 @@ export interface WorkspaceExecLike {
 }
 
 /**
- * 把 cwd 归一成工作区标识。**纯字符串操作**——不碰文件系统、不抛、无 I/O。
- *
- * 三条归一:① `path.resolve` 吃掉 `..` 与尾分隔符;② Windows 大小写不敏感 →
- * 转小写(否则 `E:\proj` 与 `e:\proj` 会被当成两个工作区,记忆凭空分成两份);
- * ③ 空/非字符串 → `undefined`(= 不做隔离,由调用方回落)。
- *
- * @returns 归一后的绝对路径;无法归一时 `undefined`。
+ * `workspaceIdOf`/`scopeFilterOf`/`sessionWorkspaceIdOf` 的**可选**分层参数。
+ * 缺席 = 走 0.29.13 原路(只看 header.cwd,不碰服务、不读 fs)——既有调用方
+ * 不传本参数即结构性零漂移。接线方(tools/recall/runner)在装配时传入。
  */
-export function normalizeWorkspacePath(raw: unknown, platform: NodeJS.Platform = process.platform): string | undefined {
-  if (typeof raw !== 'string') return undefined;
-  const trimmed = raw.trim();
-  if (!trimmed) return undefined;
+export interface WorkspaceIdOptions {
+  /** 插件 ctx(取 `workingDirectory`/`agents` 服务一律走 `ctx.get()` 宽容路径,ADR-0008 条 4)。 */
+  ctx?: unknown;
+  /** 身份轴原始配置值(非法值经 `normWorkspaceIdentity` 归 `cwd`,不抛)。 */
+  identity?: unknown;
+}
+
+/**
+ * 取会话的**当前目录**(spec §分层身份 L1):优先 `workingDirectory` 服务的
+ * `get(session)`(同步),回落 `header.cwd`。
+ *
+ * 两个安全门:
+ * 1. 服务一律 `ctx.get()` + `typeof get === 'function'` 探测——0.1.x 宿主没有该服务
+ *    (`79bd3d8da7` 自 0.2.1-alpha.2 起才存在),严禁写进 `inject`;
+ * 2. **`header.cwd` 为空时直接判「无目录」**,不信服务返回值——宿主 `get()` 在无投影
+ *    记录时回退 `defaultDirectory`(= DSH 启动目录),照单全收会把所有无 cwd 会话
+ *    静默归并进启动目录一个桶(findings §4),比不隔离更隐蔽。
+ */
+export function currentCwdOf(ctx: unknown, session: unknown): string | undefined {
+  const headerCwd = (session as WorkspaceExecLike['agent'] | undefined)?.session?.header?.cwd ?? (session as { header?: { cwd?: string } } | undefined)?.header?.cwd;
+  const headerTrimmed = typeof headerCwd === 'string' && headerCwd.trim() ? headerCwd.trim() : undefined;
+  if (headerTrimmed === undefined) return undefined; // 门 2:宁可不隔离,不落宿主默认桶
   try {
-    const resolved = path.resolve(trimmed);
-    return platform === 'win32' ? resolved.toLowerCase() : resolved;
+    const svc = (ctx as { get?: (name: string) => unknown } | undefined)?.get?.('workingDirectory') as
+      | { get?: (session: unknown) => unknown }
+      | undefined;
+    if (typeof svc?.get === 'function') {
+      const v = svc.get(session);
+      if (typeof v === 'string' && v.trim()) return v.trim();
+    }
   } catch {
-    // 理论上不会走到(纯字符串解析),但宁可回落也不让一次路径解析炸掉蒸馏
-    return undefined;
+    // 服务抛(形态异常/宿主内部拒读)→ 静默回落 header,不影响主链路
   }
+  return headerTrimmed;
+}
+
+/**
+ * 在归一 cwd 之上按身份轴派生 `workspace_id`(spec §分层身份 L2)。
+ * `git-common` 且解析命中仓库 → 仓库根;其余一律原样返回 cwd(单一回落口径,
+ * 绝不造第三种键——findings 风险条 2)。入参必须是**已归一**的 cwd。
+ */
+function applyRepoIdentity(cwdNorm: string | undefined, identity: unknown): string | undefined {
+  if (cwdNorm === undefined) return undefined;
+  if (normWorkspaceIdentity(identity) !== 'git-common') return cwdNorm;
+  const resolved = resolveRepoIdentity(cwdNorm);
+  if (resolved.kind === 'git') {
+    // 同源再归一次:common dir 来自 git 写的字面量,拼写可能与 cwd 不同(findings 风险条 3),
+    // 必须过同一个归一分母才能与既有键对得上。
+    return normalizeWorkspacePath(resolved.root) ?? cwdNorm;
+  }
+  return cwdNorm;
 }
 
 /**
@@ -71,10 +120,19 @@ export function normalizeWorkspacePath(raw: unknown, platform: NodeJS.Platform =
  * 这是 §E 唯一从宿主读工作区的入口——所有调用点共用它,免得某处自己拼
  * `exec.agent.session.header.cwd` 而漏掉归一(那会让两个拼写不同的同一目录
  * 各写各的归属)。
+ *
+ * `opts` 缺席 = 0.29.13 原路(header.cwd + 归一);`opts.identity='git-common'`
+ * 时先经 `currentCwdOf` 取当前目录,再按仓库根归并(issue #52)。
+ * `cwd` 档即使传了 opts 也**不碰服务**——需求 5「默认部署零漂移」优先于接线表的
+ * 取序描述(移动后陈旧属新轴要修的问题,旧轴行为不动)。
  */
-export function workspaceIdOf(exec: unknown): string | undefined {
-  const cwd = (exec as WorkspaceExecLike | undefined)?.agent?.session?.header?.cwd;
-  return normalizeWorkspacePath(cwd);
+export function workspaceIdOf(exec: unknown, opts?: WorkspaceIdOptions): string | undefined {
+  const session = (exec as WorkspaceExecLike | undefined)?.agent?.session;
+  const useService = opts !== undefined && normWorkspaceIdentity(opts.identity) === 'git-common';
+  const cwd = useService
+    ? currentCwdOf(opts?.ctx, session)
+    : session?.header?.cwd;
+  return applyRepoIdentity(normalizeWorkspacePath(cwd), opts?.identity);
 }
 
 /**
@@ -86,9 +144,9 @@ export function workspaceIdOf(exec: unknown): string | undefined {
  * 若让每个调用点自己去读 `cfg.scope`,迟早有一处漏判——而漏判的表现是
  * "某条路径悄悄不做隔离",不会有任何报错。
  */
-export function scopeFilterOf(cfgScope: unknown, exec: unknown): string | undefined {
+export function scopeFilterOf(cfgScope: unknown, exec: unknown, opts?: WorkspaceIdOptions): string | undefined {
   if (normScope(cfgScope) !== 'workspace') return undefined;
-  return workspaceIdOf(exec);
+  return workspaceIdOf(exec, opts);
 }
 
 /**
@@ -97,15 +155,45 @@ export function scopeFilterOf(cfgScope: unknown, exec: unknown): string | undefi
  * 走 `ctx.get('agents')` 的**宽容路径**——与 §A 的多级父链解析同一招,
  * 刻意不把它写进 `inject`(声明成硬依赖会让宿主缺该服务时整棵插件树加载失败)。
  * 任何一步拿不到(服务缺失 / agent 不在 / header 无 cwd)→ `undefined` = 不隔离。
+ *
+ * `opts.identity` 语义与 {@link workspaceIdOf} 同:`cwd`(缺省)逐字原路,
+ * `git-common` 时取当前目录再按仓库根归并。
  */
-export function sessionWorkspaceIdOf(ctx: unknown, sessionId: string): string | undefined {
+export function sessionWorkspaceIdOf(ctx: unknown, sessionId: string, opts?: WorkspaceIdOptions): string | undefined {
   try {
     const agents = (ctx as { get?: (name: string) => unknown } | undefined)?.get?.('agents') as
       | { get?: (id: string) => { session?: { header?: { cwd?: string } } } | undefined }
       | undefined;
-    const cwd = agents?.get?.(sessionId)?.session?.header?.cwd;
-    return normalizeWorkspacePath(cwd);
+    const session = agents?.get?.(sessionId)?.session;
+    const useService = opts !== undefined && normWorkspaceIdentity(opts.identity) === 'git-common';
+    const cwd = useService
+      ? currentCwdOf(ctx, session)
+      : session?.header?.cwd;
+    return applyRepoIdentity(normalizeWorkspacePath(cwd), opts?.identity);
   } catch {
     return undefined;
   }
+}
+
+/**
+ * 读侧双键的派生器(spec §存量迁移):从库中已有的 `workspace_id` 全集里挑出
+ * 「与 `want`(某仓库根键)同仓的 legacy cwd 键」——迁移前按 cwd 写入的记录在
+ * 切到 `git-common` 后仍能召回,而不是静默分裂。
+ *
+ * 纯函数(键计算交给调用方持有的 distinct 查询),容量上限由调用侧钳。
+ * 已删除的目录解析不出仓库身份 → 不进别名集(宁缺勿猜,方向同 workspace-relink)。
+ */
+export function legacyWorkspaceKeysFor(distinctKeys: readonly string[], want: string): string[] {
+  const out: string[] = [];
+  for (const k of distinctKeys) {
+    if (typeof k !== 'string' || k === '' || k === want) continue;
+    try {
+      const resolved = resolveRepoIdentity(k);
+      if (resolved.kind !== 'git') continue;
+      if (normalizeWorkspacePath(resolved.root) === want) out.push(k);
+    } catch {
+      // 单个键解析异常不影响其余别名(回落计数已在 resolve 内部) 
+    }
+  }
+  return out;
 }

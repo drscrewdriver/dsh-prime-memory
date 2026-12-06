@@ -124,6 +124,7 @@ export declare class MemoryRunner {
     /** 会话档位只读句柄(闲置扫描跳过 off 档会话;挂起语义)。 */
     modes?: {
         get(sessionId: string): string;
+        isExcluded?(sessionId: string): boolean;
     } | undefined, 
     /** 外部图提示缝(计划 T3.6;缺席 = 外部图不参与投影,零行为差)。 */
     extGraphHints?: (() => Promise<string[]>) | undefined);

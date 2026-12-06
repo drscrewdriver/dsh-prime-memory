@@ -148,14 +148,30 @@ export type ScopeMode = MemoryScope;
 /** 作用域归一:非法/缺省一律归 `global`(ADR-0008 条 4:不抛错、不阻断启动)。 */
 export declare function normScope(raw: unknown): MemoryScope;
 /**
+ * 工作区身份轴(issue #52 / spec §配置):`workspace_id` 按哪条轴取值。
+ * - `cwd`        —— 目录路径(默认,与 0.29.13 逐字一致的零漂移档);
+ * - `git-common` —— git 仓库身份(主 checkout 与其 worktree 归入同一键)。
+ */
+export type WorkspaceIdentityMode = 'cwd' | 'git-common';
+/**
+ * 身份轴归一:非 `git-common` 一律归 `cwd`——与 `normScope` 同条纪律(ADR-0008 条 4)。
+ * 配置面刻意用 `Schema.string()` 而非 union(schemastery 对 union 非法值**抛错**,
+ * 会阻断启动;先例注释见 `config.ts` 的 `scope` 段)。
+ */
+export declare function normWorkspaceIdentity(raw: unknown): WorkspaceIdentityMode;
+/**
  * 可见性判定(§E **读取侧**,与 `resolveRecordScope` 是同一判据的两面)。
  * `global` 记录对任何工作区可见;`workspace` 记录只对**归属工作区相同**的调用可见。
  *
  * `want` 为空串表示"不做过滤"——调用方没传工作区标识(即 `cfg.scope='global'`)时
  * 必须**看不见这个函数存在**,而不是"过滤掉一切"。两条路径分开写死,
  * 免得日后有人把"没传"误当成"匹配空归属"。
+ *
+ * `aliases`(issue #52 读侧双键):切到 `git-common` 后,迁移前按 legacy cwd 键写入的
+ * 记录仍可召回——别名集由调用侧派生(`legacyWorkspaceKeysFor`)。缺省不传 = 与
+ * 旧行为逐字一致(三参签名不变,既有调用点零改动)。
  */
-export declare function isScopeVisible(scope: unknown, workspaceId: unknown, want: string): boolean;
+export declare function isScopeVisible(scope: unknown, workspaceId: unknown, want: string, aliases?: readonly string[]): boolean;
 /**
  * 记录级归属判定(§E 写入侧)。与 `resolveRecordFamily` 同构的三级链:
  * **记录显式覆盖 → 配置模式默认 → 兜底 global**。

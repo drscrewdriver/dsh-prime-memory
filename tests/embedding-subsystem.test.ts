@@ -429,6 +429,88 @@ describe('embedding manager', () => {
     expect((await manager.snapshot()).apply.phase).toBe('done');
     manager.dispose();
   });
+
+  // ── #62：getEff 接线后，设置页写的 embedRemote* 必须立即成为 snapshot 的生效值 ──
+  it('getEff 生效值进 snapshot：部署配置全空、live 覆盖后 ceilings.remote=true', async () => {
+    const dataDir = join(await tmp(), `mgr-eff-${Date.now()}`);
+    await mkdir(dataDir, { recursive: true });
+    const store = new EmbeddingSourceStore(dataDir);
+    await store.init();
+    const downloader = new ModelDownloadQueue(dataDir, { mirror: 'https://hf-mirror.com' });
+    const installer = new RuntimeInstaller(dataDir, PINNED_TRANSFORMERS_VERSION, { logger: noopLogger });
+    const db = {
+      swapProvider: vi.fn(() => ({ ok: true, needsReindex: false })),
+      markEmbeddingSynced: vi.fn(),
+      getVecSkipSet: () => new Set<string>(),
+      countL1Vec: () => 0,
+      countL1Retired: () => 0,
+      countL1: () => 0,
+      countL1VecMissing: () => 0,
+      countL0Vec: () => 0,
+      countL0: () => 0,
+      countL0VecMissing: () => 0,
+    } as never;
+    const l1 = { setEmbeddingService: vi.fn() } as never;
+    // 部署态：远程嵌入未启用、端点全空（报告人环境的真实形态）。
+    const deploy = cfg({ enabled: false, baseUrl: '', model: '', dimensions: 0, apiKey: '' });
+    // 无 getEff：回退静态 cfg → ceiling 恒 false（旧行为，即 issue 症状）。
+    const legacy = new EmbeddingManager({
+      dataDir, cfg: deploy, db, l1, sourceStore: store, installer, downloader,
+      initial: { svc: new NoopEmbeddingService(), dims: 0 },
+      logger: noopLogger,
+    });
+    expect((await legacy.snapshot()).ceilings.remote).toBe(false);
+    legacy.dispose();
+    // 接入 getEff（模拟 effectiveCfg 把 live 的 embedRemote* 注入 embedding 子树）：
+    // 同一进程内不重启即可见——面板「远程」档不再灰、输入框不再被轮询写回空值。
+    const manager = new EmbeddingManager({
+      dataDir, cfg: deploy, db, l1, sourceStore: store, installer, downloader,
+      initial: { svc: new NoopEmbeddingService(), dims: 0 },
+      logger: noopLogger,
+      getEff: () => cfg({ enabled: true, baseUrl: 'https://integrate.api.nvidia.com/v1', model: 'nvidia/nemotron-3.5-embed-8b', dimensions: 4096, apiKey: 'sk-x' }),
+    });
+    const snap = await manager.snapshot();
+    expect(snap.ceilings.remote).toBe(true);
+    expect(snap.remote.baseURL).toBe('https://integrate.api.nvidia.com/v1');
+    expect(snap.remote.model).toBe('nvidia/nemotron-3.5-embed-8b');
+    expect(snap.remote.dimensions).toBe(4096);
+    expect(snap.remote.apiKeySet).toBe(true);
+    manager.dispose();
+  });
+
+  it('getEff 生效值配置不全时 ceilings.remote 仍 false（既有判据不放宽）', async () => {
+    const dataDir = join(await tmp(), `mgr-eff2-${Date.now()}`);
+    await mkdir(dataDir, { recursive: true });
+    const store = new EmbeddingSourceStore(dataDir);
+    await store.init();
+    const downloader = new ModelDownloadQueue(dataDir, { mirror: 'https://hf-mirror.com' });
+    const installer = new RuntimeInstaller(dataDir, PINNED_TRANSFORMERS_VERSION, { logger: noopLogger });
+    const db = {
+      swapProvider: vi.fn(() => ({ ok: true, needsReindex: false })),
+      markEmbeddingSynced: vi.fn(),
+      getVecSkipSet: () => new Set<string>(),
+      countL1Vec: () => 0,
+      countL1Retired: () => 0,
+      countL1: () => 0,
+      countL1VecMissing: () => 0,
+      countL0Vec: () => 0,
+      countL0: () => 0,
+      countL0VecMissing: () => 0,
+    } as never;
+    const l1 = { setEmbeddingService: vi.fn() } as never;
+    const mk2 = (over: Partial<MemoryConfig['embedding']>) => new EmbeddingManager({
+      dataDir, cfg: cfg(), db, l1, sourceStore: store, installer, downloader,
+      initial: { svc: new NoopEmbeddingService(), dims: 0 },
+      logger: noopLogger,
+      getEff: () => cfg(over),
+    });
+    // enabled=false / 缺 dimensions / 空 model：三种不完整形态都不得放行。
+    expect((await mk2({ enabled: false }).snapshot()).ceilings.remote).toBe(false);
+    expect((await mk2({ dimensions: 0 }).snapshot()).ceilings.remote).toBe(false);
+    expect((await mk2({ model: '' }).snapshot()).ceilings.remote).toBe(false);
+    // key 可选的既有判据保持：齐三件+enabled 无 key 也放行。
+    expect((await mk2({ apiKey: '' }).snapshot()).ceilings.remote).toBe(true);
+  });
 });
 
 describe('makeLocalServiceFactory', () => {

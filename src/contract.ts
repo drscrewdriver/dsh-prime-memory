@@ -133,6 +133,9 @@ export interface MemoryLiveSettings {
   embedRemoteModel: string;
   /** 远程嵌入维度运行时覆盖:注入 cfg.embedding.dimensions;0 = 未配置/跟随部署。 */
   embedRemoteDimensions: number;
+  /** 非对称检索 input_type 运行时覆盖(#62):'' = 不发送该字段(存量请求逐字不变)。
+   *  经 effectiveCfg 注入 cfg.embedding.inputType。 */
+  embedRemoteInputType: '' | 'query' | 'document';
   /** 记忆写删权限门:true 才允许写删记忆工具(memory_add/memory_delete)与面板高权限删除
    *  (records-delete)。默认 false(模型写删风险高,须显式在面板开启高权限模式)。 */
   memoryMutate: boolean;
@@ -259,6 +262,8 @@ export interface RebuildStatus {
   rederivableCount: number | null;
   /** 本次重建**必须保留**的条数（无来源 / 来源不在快照 / 来源无从证明）。 */
   preserveCount: number | null;
+  /** 因**持久排除**被跳过的会话数（收尾报告"少蒸了多少"的交代）。 */
+  excludedSessions: number;
   /**
    * 事实源**覆盖到的时刻**（ISO；本地 L0 写停后即不再前移）。
    *
@@ -345,6 +350,16 @@ export interface MemoryStats {
   message: string;
   /** 实际生效的阈值(概览进度分母用,避免 UI 硬编码与部署配置脱节)。 */
   thresholds: { l2MinNewMemories: number; l3Interval: number };
+  /** issue #52 工作区身份解析观测面(回落计数进面板;旧版客户端未读不影响)。 */
+  workspaceIdentity?: {
+    mode: 'cwd' | 'git-common';
+    lookups: number;
+    git: number;
+    cwd: number;
+    none: number;
+    throws: number;
+    cacheHits: number;
+  };
 }
 
 // ── 成本看板(token-cost 端点) ──
@@ -537,6 +552,8 @@ export interface EmbeddingStateView {
     baseURL: string;
     model: string;
     dimensions: number;
+    /** 非对称检索 input_type(#62):'' = 不发送该字段;来自生效配置。 */
+    inputType: '' | 'query' | 'document';
     apiKeySet: boolean;
   };
   runtime: RuntimeProgress;
@@ -618,6 +635,13 @@ export interface SessionModeGetResponse {
   hallIncludeUnlabeled: boolean;
   /** 锁定域边界开关:跨域兜底 general 是否参与召回(默认不含)。 */
   hallIncludeGeneral: boolean;
+  /**
+   * 持久排除标记(与档位正交;线上 JSON 用布尔,缺省 false)。
+   *
+   * 语义与 `mode: 'off'` 不同:off 是"现在不采"(切回即恢复、rebuild 仍处理),
+   * excluded 是"永不蒸馏"(捕获隐身 + 闲置跳过 + 全量重建逐 chunk 跳过 + 反刍不遍历)。
+   */
+  excluded: boolean;
 }
 export interface SessionModeSetRequest {
   sessionId: string;
@@ -634,6 +658,8 @@ export interface SessionModeSetRequest {
   /** 锁定域边界开关(缺省 = 不动)。 */
   hallIncludeUnlabeled?: boolean;
   hallIncludeGeneral?: boolean;
+  /** 持久排除:true = 标记排除;false/null = 取消排除;缺省 = 不动(旧 client 兼容)。 */
+  excluded?: boolean | null;
 }
 export interface SessionModeSetResponse {
   sessionId: string;
@@ -649,6 +675,8 @@ export interface SessionModeSetResponse {
   halls: string[];
   hallIncludeUnlabeled: boolean;
   hallIncludeGeneral: boolean;
+  /** 设置后的持久排除态(false = 不排除)。 */
+  excluded: boolean;
 }
 
 /** dsh-memory/wing-overview(八边形角计数;WingWheel 打开时拉取,非热路径)。 */
@@ -940,6 +968,8 @@ export interface SettingsSetRequest {
   embedRemoteModel?: string;
   /** 远程嵌入维度运行时覆盖(0 = 未配置)。 */
   embedRemoteDimensions?: number;
+  /** 非对称检索 input_type 运行时覆盖('' = 不发送;#62)。 */
+  embedRemoteInputType?: '' | 'query' | 'document';
   /** 远程嵌入 API Key 运行时覆盖(属机密,写入后不回读、不落日志)。 */
   embedRemoteApiKey?: string;
   /** 记忆写删权限门(true = 允许写删工具与面板高权限删除)。 */
@@ -1347,6 +1377,15 @@ export interface GraphPreviewRequest {
   /** 'full' = 响应附全图轻量块(mode:'full' 与大图星图共用同端点,一次 loadGraph 全供)。
    *  非 'full' 一律按缺省——无 mode 响应形状与旧版逐字一致(可选键缺席=零漂移)。 */
   mode?: 'full';
+  /**
+   * 仅对 mode:'full' 生效:本次全图块的节点上限(触顶按重要性打样取 Top-K)。
+   * 2D 力导全图传 GRAPH_PREVIEW_2D_NODES(500)——力导首帧为同步阻塞计算,
+   * 静态渲染上限(1500)直接喂给它会秒级冻结;缺省=沿用 GRAPH_PREVIEW_FULL_NODES。
+   * 端点钳制到 [1, GRAPH_PREVIEW_FULL_NODES](客户端不得反向抬高);老服务端忽略此键退回旧行为。
+   */
+  fullNodeCap?: number;
+  /** 仅对 mode:'full' 生效:本次全图块的边上限,钳制与缺省同 fullNodeCap(对应 GRAPH_PREVIEW_2D_EDGES)。 */
+  fullEdgeCap?: number;
 }
 export interface GraphPreviewResponse {
   seeds: Array<{

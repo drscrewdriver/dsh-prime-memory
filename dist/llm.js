@@ -89,6 +89,10 @@ export function pickSecondary(cfg, inputChars) {
         return null;
     return { provider: sec.provider, model: sec.model, ...(sec.reasoningEffort ? { reasoningEffort: sec.reasoningEffort } : {}) };
 }
+/** 该 provider 的路线不接受 temperature 请求字段(codex 官方端点报 Unsupported parameter: temperature)。 */
+export function routeOmitsTemperature(provider) {
+    return provider === 'openai-codex';
+}
 /**
  * 组装蒸馏路由链(纯决策,决策表缝):主路由在前、回退条目按配置顺序在后。
  * provider/model 缺失的条目剔除;与主路由或先前条目完全相同(provider+model)的
@@ -312,7 +316,7 @@ async function callDirect(cfg, opts) {
                     { role: 'system', content: opts.system },
                     { role: 'user', content: user },
                 ],
-                temperature: opts.temperature ?? cfg.llm.temperature,
+                ...(routeOmitsTemperature(cfg.llm.provider) ? {} : { temperature: opts.temperature ?? cfg.llm.temperature }),
                 max_tokens: opts.maxTokens ?? cfg.llm.maxTokens,
             }),
         });
@@ -460,11 +464,14 @@ async function callRoute(ctx, cfg, opts, route) {
         model,
         system: opts.system,
         messages: [createUserMessage({ content: [{ type: 'text', text: user }], source: { kind: 'user' } })],
-        temperature: opts.temperature ?? cfg.llm.temperature,
+        // codex 路由完全省略 temperature 键(#54:该网关拒收该字段,传了必 400)
+        ...(routeOmitsTemperature(provider) ? {} : { temperature: opts.temperature ?? cfg.llm.temperature }),
         maxTokens,
         // 档位只在能力决策给出非空值时传;空串不传(跟随模型默认)
         ...(effort.effort ? { reasoningEffort: ReasoningEffortId(effort.effort) } : {}),
         signal,
+        // 会话 id 只在有值时透传(基座类型未必声明该键,收窄断言)
+        ...(opts.sessionId ? { sessionId: opts.sessionId } : {}),
     });
     const startedAt = Date.now();
     let deltaText = '';

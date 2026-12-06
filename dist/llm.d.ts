@@ -26,6 +26,8 @@ export interface LlmCallOptions {
      * 显式传 `off` 后预算全留给答案。档位仍过一遍模型能力钳制：模型不支持 off 时不传。
      */
     reasoningEffort?: string;
+    /** 所属会话 id(可选)。传入后透传给 llm.stream,便于宿主侧按会话归属用量/日志。 */
+    sessionId?: string;
     /** 诊断日志(缺失时静默,不影响调用) */
     logger?: MemoryLogger;
 }
@@ -102,6 +104,8 @@ export interface DistillRoute {
     model: string;
     effort: string;
 }
+/** 该 provider 的路线不接受 temperature 请求字段(codex 官方端点报 Unsupported parameter: temperature)。 */
+export declare function routeOmitsTemperature(provider: string): boolean;
 /**
  * 组装蒸馏路由链(纯决策,决策表缝):主路由在前、回退条目按配置顺序在后。
  * provider/model 缺失的条目剔除;与主路由或先前条目完全相同(provider+model)的

@@ -25,6 +25,8 @@ export function MemoryModePill(props: {
   const [recallResolved, setRecallResolved] = useState(true);
   // 会话级提取生效值（全局 capture&&distill 且 mode≠off）：用于区分“只写”与“关”。
   const [extractResolved, setExtractResolved] = useState(true);
+  // 持久排除标记（与档位正交）：true = 该会话数据永不进入蒸馏（含全量重建）
+  const [excluded, setExcluded] = useState(false);
   // 会话级域锁定（wing 八边形手动挡，Phase 2 多选）：空数组 = 中心（智能档）
   const [halls, setWings] = useState<string[]>([]);
   const [hallIncludeUnlabeled, setWingIncludeUnlabeled] = useState(true);
@@ -51,6 +53,8 @@ export function MemoryModePill(props: {
           setRecall(r.value.recall);
           setRecallResolved(r.value.recallResolved);
           setExtractResolved(r.value.extractResolved ?? true);
+          // 旧 host 不下发 excluded（undefined）⇒ 视为不排除，UI 自然降级为两态
+          setExcluded(r.value.excluded === true);
           setWings(r.value.halls ?? (r.value.hall ? [r.value.hall] : []));
           setWingIncludeUnlabeled(r.value.hallIncludeUnlabeled);
           setWingIncludeGeneral(r.value.hallIncludeGeneral);
@@ -226,6 +230,38 @@ export function MemoryModePill(props: {
       });
   };
 
+  /**
+   * 持久排除开关（第三态）。
+   *
+   * 与"关闭"分开提交：excluded 是独立字段，切它**不动档位**；失败回滚并提示。
+   * 进排除前弹一次确认——这个标记会让全量重建也跳过该会话，误点代价太大。
+   */
+  const commitExcluded = (next: boolean) => {
+    if (!rpc || !sessionId) return;
+    if (next && typeof window !== 'undefined' && typeof window.confirm === 'function') {
+      if (!window.confirm(tr("排除后该会话数据将不参与任何蒸馏（包括全量重建）。确认？"))) return;
+    }
+    const prev = excluded;
+    const token = seqRef.current;
+    setExcluded(next);
+    setError(null);
+    rpc('dsh-memory/session-mode-set', { sessionId, mode: (mode || 'auto') as 'auto', excluded: next })
+      .then((r) => {
+        if (token !== seqRef.current) return;
+        if (!r || !r.ok) {
+          setExcluded(prev);
+          setError(r && r.error ? tr("排除设置失败：") + r.error.message : tr("排除设置失败"));
+          return;
+        }
+        setExcluded(r.value.excluded === true);
+      })
+      .catch((e: unknown) => {
+        if (token !== seqRef.current) return;
+        setExcluded(prev);
+        setError(tr("排除设置失败：") + String((e && (e as Error).message) || e));
+      });
+  };
+
   if (!sessionId || !rpc) return null;
   const info = modeInfo(mode);
   const loaded = mode !== null;
@@ -315,6 +351,8 @@ export function MemoryModePill(props: {
               hallIncludeUnlabeled={hallIncludeUnlabeled}
               hallIncludeGeneral={hallIncludeGeneral}
               onCommit={commit}
+              excluded={excluded}
+              onCommitExcluded={commitExcluded}
               onCommitWing={commitWing}
               onCommitWingBoundaries={commitWingBoundaries}
               recall={loaded ? recall : undefined}

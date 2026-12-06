@@ -1,3 +1,146 @@
+## 0.31.0 (2026-12-05)
+
+**修复 #62：语义检索的远程连接现在真的可配置（无需重启）；新增非对称检索 `input_type`。**
+
+- **根因**：`EmbeddingManagerDeps.getEff` 自声明以来从未被赋值（`grep getEff src/` 只有声明处与 `eff()` 的回退命中），`eff()` 恒回退静态 `deps.cfg`；`resolveInitialEmbedding(config, …)` 同样吃静态配置。而 `pipeline/runner.ts` 里的 `embedOverride` 覆盖逻辑早已写完整——只是嵌入面没消费它。结果：设置页写的 `embedRemote*` 只落 live 设置与配置文件，`snapshot()`/`remoteCeiling` 永远读不到 → 「远程」档恒灰、输入框被 5 s 轮询写回空值、重启后仍 `embedding 未启用、按 keyword 检索`。
+- **接线**：`src/index.ts` 构造 `EmbeddingManager` 时传 `getEff: () => effectiveCfg(config, live)`，初始解析改 `resolveInitialEmbedding(effectiveCfg(config, live), …)`。设置页写入同一进程内即成为生效值（`embedding-state-get` 可直接看到），不需要重启。`remoteCeiling` 判据逐字不改（`enabled && baseUrl && model && dimensions > 0`，key 可选）。
+- **静态面保持静态**：`embedding.allowLocalModels`（部署上限）/`maxInputChars`/`maxInputTokens`/`respawnOnCrash`（本地推理参数）仍读 `deps.cfg`，它们不在本次覆盖面。
+- **input_type（新能力）**：`embedding.inputType: '' | 'query' | 'document'`（默认 `''` = 请求体**不发送**该字段，存量请求逐字不变）。贯通链：config schema（`Schema.union`）→ live 设置新键 `embedRemoteInputType`（ALWAYS_ON 默认 + `sanitizeSettings` 白名单）→ contract 的 live 视图与 `SettingsSetRequest` → `settings-set` 白名单门（非法值抛错）→ `effectiveCfg` 注入（只配 input_type 也算「有覆盖」）→ `RemoteEmbeddingService` 条件展开 `input_type` → `applyChain` remote 分支传值。**不进** `EmbeddingProviderInfo`：那个结构参与 `swapProvider` 比对，塞进去会让「只改 input_type」触发清表重建。
+- **面板**：远程区新增 `input_type` 三态下拉（跟随（不发送）/ query / document，选完即写）；远程配置不完整时（`ceilings.remote=false` 且未选中远程）在选项下方**逐项列出缺什么**（端点 URL/模型名/维度），把「一个灰选项」变成可行动信息；附「端点/模型变更后需重选远程档、改 input_type 后建议重建索引」提示。文案入 keys.json + en/ru/pt（并补齐了抽取器发现的历史缺口，字典与抽取集回到完全对齐）。
+- **不做（YAGNI）**：不自动重连/自动重嵌（自动重嵌会在大库上产生不可控批量嵌入成本，另开一期）；不加远程连通性测试按钮。
+- **测试**：`embedding-subsystem.test.ts` 新增 getEff 生效值进 snapshot / 配置不全仍 false 两组（既有的 `remote ceiling requires baseUrl+model+dims+enabled (key optional)` 未改写）；新增 `tests/embedding-input-type.test.ts` 钉请求体含/不含 `input_type` 与 providerInfo 零漂移；`pipeline.test.ts` 新增「只有 inputType 也启用远程覆盖」；`rpc.test.ts` 新增 `settings-set` 非法值拒绝与回读；`contract-keys.test.ts` live 键清单 30→31（两面同步守卫）。
+- **兼容性**：`engines.dsh` 区间不变；`EmbeddingStateView.remote` 新增 `inputType` 字段（向后兼容的形状追加）；旧部署 YAML 无 `embedding.inputType` = schema 默认 `''` = 行为逐字不变。
+
+## 0.30.2 (2026-12-05)
+
+**修复 #61：去重 merge 产物不再继承仍被占用的 `ext_key`——消除 `UNIQUE constraint failed: l1_records.ext_key` 导致的整批回滚与静默丢合并结果。**
+
+- **根因**：`src/pipeline/l1.ts` 的 merge 分支无条件继承 target 的 `extKey`（P0-c），而写序是**先 `appendNew(合并产物)` 后 `retire(target)`**；`retire` 是软删——主表行与 `ext_key` 列都留在表内，部分唯一索引 `l1_records_ext_key_uidx` 对退场行同样生效 → 新行同键插入必然撞索引，整事务回滚（真机 90 连撞，`逐条回退后仍失败 2/12 条`）。
+- **修法（占用即不继承）**：引入 `candidateExtKey` → `store.findIdByExtKey()` 查占用者 → 无占用者才继承。口径与本仓 `src/tools/index.ts`「`extKey` 不随血缘走」既有决策同源：锚点留在原记录，幂等预检不筛退场态，同一 (来源, 稳定身份) 重复导入照样被挡住，P0-c 要治的「写入空 ext_key 导致全链无锚」不回潮。
+- **可观测**：`[memory] merge 传播身份(...)` 日志的 `extKey` 位改为三态——`(无)` / 实际继承值 / `(被 <id> 占用，未继承)`，不得再声称「已继承」一个实际没继承的锚点；不新增静默路径。
+- **零改动面**：不改 `retireL1Batch`、不改 DDL/索引定义（`git diff src/store/sqlite.ts` 为空）、不改 `appendNew` 写序；`name` 列沿用 `assignMissingNames` 的 `foreignName` 重命名分支，本期只补回归护栏。
+- **测试**：`tests/l1-merge-inherit.test.ts` 新增真库四例（不继承被占用锚点 / 合并后 `findIdByExtKey` 仍命中 target / name 撞车自动换名两条都在 / 裸写同键必撞索引的反向钉），另加一条源文件性质断言钉住「继承必须经占用判定」口径；`l1-name-column`/`l1-retire`/`l1-supersede-path`/`intra-dedupe` 零回归。
+- **兼容性**：`engines.dsh` 区间不变；记录形状、JSONL 事实源、退场/恢复语义逐字不变（仅合并产物可能不带 `extKey`，而那是本来就不该带上的值）。
+
+## 0.30.1 (2026-12-05)
+
+**2D 星图性能优化（星空化四条 + 全图打样降规模）：默认视图按规模落 ego、力导离线冻结几何、大图渲染减法、大图去 force 拖拽——消除逐 tick 重绘导致的卡顿与风扇狂转；全图块触顶时改按重要性打样下发 ~500 节点，消除首帧同步力导冻结。**
+
+- **卡顿根因**：`GraphCanvas` 旧版 `layout.animation:true` 让 d3-force 每 tick 全量重绘（≤1500 节点 × ≤3000 边 × 每边箭头多边形 × 因果边 fillText），计算与绘制同在主线程；`drag-element-force` 每次拖拽重加热整图模拟是隐藏放大器。
+- **方案1 力导离线（`GraphCanvas.tsx`）**：`animation:false`，300 轮迭代同步跑完再画一帧，几何冻结；收敛参数（alphaMin/alphaDecay/velocityDecay）保留决定终态布局质量。动效若要补回走 CSS transform 合成器层，不再耦合物理（旧“持续漂浮”教训锚点）。
+- **方案3 默认 ego（`GraphTab.tsx` + `graph-canvas-data.ts:defaultViewFor`）**：节点 ≥400 时进 Tab 首屏落 ego 邻域态（seed=服务端种子榜榜首），全图降级为显式切换；`userViewTouched` ref 保证用户手动切过视图后刷新不被弹回。种子 chip 行放宽为 全图/邻域 双态可见（默认 ego 后它是唯一实体选择入口）。
+- **方案4 渲染减法（`edgeLabelMode`/`showArrows`）**：边数 ≤220 全标、≤1000 仅标因果、>1000 全不标；节点 >400 不画箭头（一并省略 endArrow* 子属性）。消灭大图逐帧 fillText 与箭头多边形。
+- **方案5 交互止血（`allowForceDrag`）**：节点 >400 用普通 `drag-element`（可拖不持久），杜绝拖一下重启整图模拟；≤400 保留 `drag-element-force` 钉位。全图提示文案按 `allowForceDrag` 条件输出，钉位/简化绘制描述与实际能力一致。
+- **阈值单源**：`DEFAULT_EGO_NODE_THRESHOLD/EDGE_LABEL_MAX/GRAPH_STYLED_EDGE_MAX/ARROW_NODE_MAX/FORCE_DRAG_NODE_MAX` 与 4 判定函数全落 `graph-canvas-data.ts` 纯函数层，渲染/面板层只消费不重算；旧 `LABEL_ALL_EDGES_MAX` 本地常量移除。
+- **兼容性**：`engines.dsh` 区间不变；`GraphPreviewResponse.full` 形状、`truncated` 语义原样（仅服务端上限默认值与采样口径调整，见下）；`graph.destroy()` 卸载红线未触碰。
+- **i18n**：全图态提示拆分，新增 4 个 `tr()` 内联键，回填 keys.json + en/ru/pt；`locale-guard`/`i18n-dict` 通过。
+- **测试**：新增 `tests/client-graph-perf-pure.test.ts`（阈值边界等号方向用例）；`graph-canvas-data`/`graph-ego-subgraph`/`graph-seed-layout`/`graph-preview`/`graph-budget` 零回归。
+- **门禁**：typecheck 三配置 0 错；eslint 0；vitest 全量绿（8 处 flaky 隔离单跑即绿）；client bundle gzip +1086B（≤600KB）。
+
+### 续作：全图打样降规模（同版叠入，实测 1554 节点仍“进图卡很久”后补）
+
+上版 `animation:false` 只摊平了负载，未消除 300 轮同步力求解的一次性首帧冻结，也未降低 1500 元素的重绘基数。本期降规模治本：
+
+- **上限分两口径（`src/graph/types.ts`）**：新增 `GRAPH_PREVIEW_2D_NODES=500`/`GRAPH_PREVIEW_2D_EDGES=1200`（力导=可动画规模，与 `EGO_SUBGRAPH_CAP` 同量级）；`GRAPH_PREVIEW_FULL_NODES/EDGES` **保留 1500/3000** 服务静态渲染消费方（3D 记忆海、记忆库视图）——它本就是 Canvas2D 手写投影、无首帧冻结问题，且基准就是 1500 点 fps 60。
+- **caps 走请求侧（`src/contract.ts` + `src/stats.ts`）**：`GraphPreviewRequest` 新增可选 `fullNodeCap`/`fullEdgeCap`（**响应形状零漂移**），端点钳到 `[1, 静态上限]`——客户端不得反向抬高；`buildPreview` 加 `fullCaps` 尾参。2D 传 500/1200，3D 不传→沿用 1500/3000；老客户端不传参自然退回旧行为。
+- **代表性采样（`src/graph/preview.ts:buildFullView`）**：截断由“行序砍尾”改为“重要性 Top-K”——抽 `rankByImportance()` 作种子榜与打样的**唯一真源**（`score = degree + causal×WEIGHT`，同分链 `score↓→causal↓→sources↓→updatedAt↓→id↑`），避免行序前 N 个恰为陈旧叶节点。选出后**还原原行序**再下发（客户端 seed-layout 星点坐标依赖入参序，采样只改“选谁”不改“摆哪”）；无 Math.random/Date.now，同输入逐位一致。
+- **全图节点标签 LOD（`graph-canvas-data.ts:shouldLabelNode` + `GraphCanvas.tsx`）**：全图态只对度数 ≥`FULL_LABEL_MIN_DEGREE`(6) 的 hub 写名（`isEgo` 复用 `fit==='view'` 判定，不新增 prop），ego 态全标；hover 气泡仍读全名，每帧 `fillText` 降一个量级。
+- **文案**：截断提示由“只画前 N 个节点”改为“核心实体打样仅画 N 个（点搜索或单击星点看邻域细节）”，避免用户误判漏画为 bug；新键同步 keys.json + en/ru/pt。
+- **与记忆库三层配额的关系**：`select.ts` 故意保留“骨架/新鲜/长尾”三层（记忆库视图必须让用户刚记的东西看得见），与 2D 打样的纯重要性 Top-K 不同源——已在头注锚定“对齐的是形状与序，不是选择判据”。
+- **测试**：`graph-preview.test.ts` 新增代表性打样/序还原/确定性/因果加权同源/上限分档/缺省仍 1500 六类用例；`graph-canvas-data.test.ts` 新增 `shouldLabelNode` 边界 4 例；`rpc.test.ts` 新增端点 caps 钳制用例（缺省全给 / caps 生效 / 1e9 不反向抬高 / 0 与负值钳 1 / 非法值忽略）。
+- **门禁**：vitest 全量绿（3 个既知 flaky 文件隔离单跑 27 用例全绿）；typecheck 三配置 0 错；eslint exit 0；bundle raw +988B / gzip +465B；上版四条优化逐项复核未回收。
+
+## 0.30.0 (2026-12-04)
+
+**工作区身份分层（#52）：同一 git 仓库的主 checkout 与全部 worktree 共享 work 记忆，不同仓库仍互不可见；默认行为零漂移。**
+
+- **背景（issue #52）**：`workspace_id` 一直按 cwd 取键。git worktree 把同一仓库劈成多个目录路径时，work 族记忆随目录分裂——主仓写的记忆在 worktree 会话里召不回（反向同）。宿主自己的 `client-ui-forge` 就是拿 `--git-common-dir` 判仓的，插件侧补齐同一口径。
+- **三层身份（`src/workspace.ts` 头注 + `src/repo-identity.ts`）**：L1 当前目录（`workingDirectory.get(session)` 优先、回落 `header.cwd`，两者都空=不隔离）；L2 仓库身份（git 主仓根，**work 记忆的分组键**）；L3 分支/worktree 只作软标签不做围栏。chat 记忆照旧跨项目全局共享。
+- **解析内核（`src/repo-identity.ts`）**：纯文件读拿 common dir——`.git` 目录→自身；`.git` 文件→读 `gitdir:`（相对该文件所在目录解析）→读 `commondir`（缺省按布局回推，`.git/worktrees/*` 同解）；子模块（gitdir 落在 `.git/modules/`）**不**并父仓；非法指针/已删目录回落 cwd。全程同步、不抛、零子进程（ADR-0009 不破例：不起 git 进程）；按 cwd 做 ≤256 项 LRU，同目录不重复读盘；回落计数进 stats 面板不发散日志。
+- **配置（`src/config.ts`）**：新增 `workspaceIdentity: 'cwd' | 'git-common'`，默认 `cwd`。用 `Schema.string()`+消费侧 `normWorkspaceIdentity` 而非 union（schemastery 对 union 非法值抛错，违反 ADR-0008 条 4，同 `scope` 段先例）。**默认档即使传了 ctx 也不碰 `workingDirectory` 服务、不读 fs**——既有部署升级后 `workspace_id` 取值与 0.29.13 逐字一致（结构性零漂移，不靠运行时判断）。
+- **隐藏回退陷阱的防法（findings §4）**：宿主 `workingDirectory.get()` 在无投影记录时回退 `defaultDirectory`（=DSH 启动目录），照单全收会把所有无 cwd 会话静默归并进启动目录一个桶。`currentCwdOf` 以 `header.cwd` 存在为门：拿不到就当「无目录=不隔离」，绝不落宿主默认桶。
+- **repoKey 同源升级**：`resolveRepoScope` 的入参改为身份轴产出的键（tools/recall/runner 三处接线同一 `wsOpts`），worktree 与主仓同 `repoKey`，同名不同仓（`~/a/api` vs `~/b/api`）因 root 不同而分离；冲突消歧仍由既有 `repoKeyOwner` 负责。
+- **存量迁移不可静默（两条腿）**：① 读侧双键——`git-common` 模式下检索/去重候选/浏览三面同时匹配「新键 + 同仓 legacy cwd 键集」（`isScopeVisible` 加可选第四参；FTS 走动态 IN 语句，单键路径不走它）；不迁移也不丢召回。② 新工具 `memory_migrate_workspace_identity`（mutate 组，与 memory_write 同规）——缺省干跑返「旧键→新键→条数」映射表与迁移前 `PRAGMA user_version` 快照，`apply="true"` 吃 memoryMutate 高权限门才写库；旧值逐条留 `metadata_json.migrated_from`；回滚走事务（单批全退）；`updated_time` 刻意不动（快照哈希/衰减/排序三约束，同 `setL1WorkspaceIds`）；apply 后自动刷别名缓存。
+- **兼容性**：`engines.dsh` 区间不变（`>=0.1.0-rc.2 <0.3.0-0`）；0.1.x 无 `workingDirectory` 服务——一律 `ctx.get()` 宽容路径 + `typeof === 'function'` 探测，严禁进 `inject`（ADR-0008 条 4）；服务缺失/抛错/畸形形态均静默回落 `header.cwd`。
+- **不做（YAGNI）**：git-remote 指纹保留 P2（ADR-0013 §G 已据实改登记：原触发条件被 #52 满足，common-dir 已承接）；不按分支分库；不改 Room/wing 维度与 UI。
+- **测试**：新增 `tests/repo-identity.test.ts`（14 例：身份解析 9 项 + LRU/计数）、`tests/workspace-identity-compat.test.ts`（13 例：零漂移对照 + 服务三形态 + 0.1.7 无服务形态）、`tests/workspace-identity-e2e.test.ts`（5 例：主仓↔worktree 双向召回、同名不同仓隔离、chat 全局、双键召回）、`tests/workspace-identity-migrate.test.ts`（5 例：dry-run 零写、migrated_from 留痕、FTS 跟改、事务回滚、幂等重跑）；`tests/tools.test.ts` 穷举清单登记新工具。
+- **门禁**：`npm run typecheck` 三配置干净；`npm run lint` 零新增错误；`npx vitest run` 全绿；`npm run build` + `npm pack` 产物与源码同源（V6a）。
+
+## 0.29.12 (2026-12-03)
+
+**设置页首屏「记忆蒸馏使用 LLM 能力」卡片改版：三页可翻 + 末页中性 + 可联动插件清单，消失条件收敛为「仅点我已知晓」。**
+
+- **改版动因（用户裁定）**：旧版是一张常驻红色长卡，同时塞了费用事实、本地端点建议、宿主通道告警三段不同性质的信息——红边把「推荐」也染成了「故障」，用户既读不完也分不清哪条是真告警。
+- **三页结构（`client/src/LlmNotice.tsx`）**：①费用事实 ②本地端点建议 ③可联动插件。页脚前后翻页 + 页码点，页码如实显示（`第 n / 3 步`）。
+- **判定语义四值档位落到配色**：红边只留给费用与端点两页（真会影响钱包/隐私），末页「可联动插件」是锦上添花的推荐，改用中性色（`--dsh-mem-text-3`）——无据不当异常，推荐更不该冒充告警。
+- **消失条件唯一**：只有点「我已知晓」才消失（`dsh.llm-notice.prime-memory.hidden.v1` 持久化），不做自动收起、不做定时淡出。`panel.tsx` 的「重新查看引导」调 `resetLlmNotice()` 并换 `key` 重挂，把首屏与引导一起放回来。
+- **关联插件勾连（只展示不执行）**：列出代码里**真有接口**的三家并写明角色——`dsh-reference-session-collector`（本仓 npm 依赖，缺失时蒸馏/召回静默为空）、`dsh-brief-sidebar`（消费本仓 `projection/{recall,slots}`）、`dsh-spirit`（本仓只读消费其人格词表）。每行给包名 + 一键复制 + 指向 DRSC 横幅指引。
+- **为什么不代装**：桌面版 profile 由 Electron 应用独占管理，插件代改 profile `package.json`（并发重写/BOM）有历史事故，故只给文案与复制按钮，安装动作交回用户。
+- **i18n**：新增 11 键，`scripts/i18n-extract.mjs` → `i18n-merge.mjs` 落 en/ru/pt 三语 + `keys.json`（保持原码点排序），`tests/i18n.test.ts` 通过（1456 键，无缺失）。
+- **门禁**：`npm run typecheck` 干净；`npm run lint` 0 error；`npx vitest run` 全绿；`npm run build` 产出 `dist/client.js` 与装入 profile 的副本同哈希（V6a）。
+
+- **会话排除闸门（excluded 常驻档）**：会话模式新增第四种常驻态，与 on / off / bypass 并列。一旦标记，该会话的所有记忆链路（capture 捕获、runner 蒸馏、rebuild 重造、ruminate 反刍、stats 计数）与面板侧分类计数一并短路跳过——整条链路不再读写该会话。
+- **落盘与兼容**：ModeEntry.excluded 随会话模式 JSON 持久化；读侧对老数据与测试替身做防御式退化（缺字段即视为未排除），版本文件兼容读取不因新字段降级只读。
+- **面板三态**：MemoryModePill / WingWheel 的会话闸改为 启用 / 关闭 / 排除 三态；排除态走 setExcluded 提交，不与 setRecall / setOff 互相冲刷。
+- **i18n**：排除态文案键入 en / ru / pt 与 keys.json。
+- **门禁**：typecheck 干净、vitest 全绿（2606）、dist 产物含 isExcluded（V6a）。
+
+## 0.29.11 (2026-12-03)
+
+**修复 #58：`metadata.tags` 写入路径死锁 ——「wing 补标完成后，Room 条目永久不再产生」。**
+
+- **根因 A（`src/pipeline/relabel.ts`，tags 段被 wing 队列绑死）**：`needWingIds` 只收 `metadata.hall` 为空的记录，而 LLM 段总闸是 `if (wingEnabled.length === 0 || needWingIds.length === 0) return stats;`，tags 又只跑在本轮**刚补上 wing** 的记录池（`taggedPool`）上。于是「库内所有记录都已有 hall」这一**正常终态**成为 tags 的死亡条件：wing 回填把空补满后，tags 再也长不出来（报告者实测 345 条库中 `metadata.tags` 非空 = 0）。
+- **修法 A（队列解耦 + 门控降到 band 级）**：
+  - 机械巡检段新增**平行**队列 `needTagIds`（判据 `hall` 非空字符串且 `tags` 为空/缺失），不再依附 wing 队列；
+  - 总闸改为 `if (wingEnabled.length === 0) return stats;` + `if (needWingIds.length === 0 && needTagIds.length === 0) return stats;`——`hall.enabled` 仍是唯一「能不能花 LLM」开关，但**队列空不再一票否决整段**；
+  - wing 段改为 `needWingIds.length > 0` 时才补水/执行；`taggedPool: MemoryRecord[]` 降级为 `wingTaggedIds: string[]`（写回成功处 push id），保住「新补 wing 的记录顺带打 tags」的既有语义；
+  - tags 段独立取数：`tagIds = [...new Set([...wingTaggedIds, ...needTagIds])].slice(0, TAG_CAP=40)`，`getByIds` 顺序不可依赖故用 `Map` 按 `tagIds` 重排；进度 `total` 由错用的 `batch.length` 改为 `tagBatch.length`。
+- **根因 B（`src/pipeline/ruminate.ts`，孤儿预标记只挂 finalize）**：`annotateOrphanCandidates` 原先只内联在 `finalize()`（有 pending 切片的全量路径）；而日常 `pendingQueue` 长期为空，`start()` 第 197 行走 `doLightRefresh()`，永不进入 `finalize` → annotate 永不执行 → `roomCandidates` 恒空 → `memory_room_review action=next` 恒空（报告者「日志中从未出现 `孤儿候选预标记:`」）。
+- **修法 B**：把那段提成私有方法 `annotateOrphans(stage)`（带 stage 的 info 日志 + 吞错 warn），`finalize()` 与 `doLightRefresh()` 两条收尾路径**各调一次**（后者在 relabel 段之后、`projectMd` 之前）。**不加节流**：`selectPendingOrphans` 无孤儿时返回空数组、`written=0` 时零 LLM；有孤儿时每轮 ≤40 条本就是有界排空，额外定时器只会引入新的「什么时候该跑」判定（正是本 issue 的反面教训）。
+- **旧断言改写（摘缺陷，非回归）**：`tests/relabel.test.ts` 首例原写 `stats.tagged === 1`（注释「tags 只打在成功补上 wing 的记录池上」），那是把缺陷锁成了契约；修后 `r1`（已有合法 wing、无 tags）也进 tags 池，改为 2 并补断言 `r1.metadata.tags` 落库。
+- **新增测试（均验证过改前红/改后绿）**：
+  - `tests/relabel.test.ts`「全部记录已有 wing 但无 tags → tags 仍产出」：三条记录 wing 合法且无 tags，`wingLabeler` 桩断言**未被调用**、`stats.tagged === 3`、每条 `metadata.tags` 非空；
+  - `tests/relabel.test.ts`「已有 tags 的记录不重复进 tags 池」：`tagger` 桩只允许被调 1 次，既有 `tags: ['old']` 不被覆盖；
+  - `tests/ruminate.test.ts`「轻量刷新也做孤儿预标记」：`vi.mock('../src/room-review.js')` 打桩 `annotateOrphanCandidates`，走 `start()` 无 pending 分支，断言调用恰好 1 次、`limit=40`、日志含 `孤儿候选预标记(轻量刷新)`，且 `done === total`（不新增 step）；
+  - `tests/ruminate.test.ts`「轻量刷新的孤儿预标记失败只 warn，反刍仍跑到 done」：annotate 注入 reject，断言 `phase==='done'` 且 warn 含 `孤儿候选预标记失败(轻量刷新,忽略)`（与 finalize 同一纪律）。
+- **门禁**：`npm run typecheck` 干净；`npm run lint` 0 error（4 条既有 `no-explicit-any` warning，均在本版未触碰的文件）；`npx vitest run` **249 文件通过 / 1 skipped，2600 tests 通过 / 2 skipped**（本 head 改前基线实测 2596 例，+4 为本版新增）；`git diff` 仅上述 4 个源/测试文件 + 本 CHANGELOG + 3 处版本号，无 `dist/` 产物。
+- **真机复验**：见 `checklist.md` 的 Manual 段（发版后在 desktop profile 上按序执行；关键断言是「再跑一次走轻量刷新时日志出现 `孤儿候选预标记(轻量刷新):`」与 tags 计数由 0 变正）。
+
+## 0.29.8 (2026-11-29)
+
+**修复 #54：`openai-codex` 蒸馏路由报 `Unsupported parameter: temperature`。**
+
+- **根因**：Codex 官方端点（provider id `openai-codex`）严格校验请求体，不接受 `temperature` 字段；`callRoute` 组装 stream 参数与 `callDirect` 组装 fetch body 时都无条件透传 `temperature`，导致全局蒸馏路由设为 openai-codex 时 L1 抽取必 400、消息留待重试。
+- **C1 判定纯函数**：`src/llm.ts` 新增导出 `routeOmitsTemperature(provider)`，仅 `provider === 'openai-codex'` 返回 true（精确相等，不误伤 api 类型 `openai-codex-responses`；host `resolveModelInfo` 不暴露 `supportsTemperature`，故按 provider id 判定）。
+- **C2 按路由省略**：`callRoute` 用展开式 `...(routeOmitsTemperature(provider) ? {} : { temperature })` 组装 stream 参数——codex 路由的请求对象里**根本没有 `temperature` 键**（非 undefined），其他路由照旧 `opts.temperature ?? cfg.llm.temperature`。
+- **C3 直连同规则**：`callDirect` 的 body 按 `cfg.llm.provider` 同法省略，覆盖 `llm.mode='direct'` 自管 HTTP 路径（provider 留空则行为不变，保守取舍）。
+- **C4 测试**：`tests/llm-gateway.test.ts` 新增纯函数两例（codex true / 含同名干扰项的其他 provider false）+ 组装层三例（注入假 `ctx.llm.stream` 捕获 options，断言 codex 路由无 `temperature` 键、非 codex 键存在且值正确、显式传值在 codex 上仍省略）。
+- 门禁：typecheck 干净 / lint 0 error / llm-gateway 测试全绿 / build 产物 `dist/llm.js` 含 `routeOmitsTemperature` 与 `openai-codex` 标记。真实 Codex 联测依赖报告者复验。
+
+## 0.29.7 (2026-11-29)
+
+**修复 #53：空锁文件（0 字节）死锁 `state.json` 写入。**
+
+- **根因**：`createLockFile` 采两步 `open('wx') + writeFile`，进程若在这两步间被杀则留下 0 字节锁；`readLockInfo` 读失败返回 `info=undefined`，回收判定 `holder &&` 短路导致空锁永远进入不了回收分支。
+- **C1 兼容回收**：`acquireLockFile` 将 `if (holder && ...)` 拆为 `staleByMtime` + `reclaimable`：有 holder 仍走双条件；无 holder（0 字节/损坏）时 mtime 一超阈即回收，保留 `mtimeMs > 0` 守卫防止误删。
+- **C2 原子创建**：`createLockFile` 改为 `writeFile(tmp) → fs.link(tmp, lockPath)` 并 `finally unlink(tmp)`：`.lock` 一旦出现内容即完整，不再产生 0 字节窗口。
+- **C3 新测试**：`file-layer-lock.test.ts` 新增两例——空锁超阈应被回收 / 空锁很新应抛 `FileLockTimeoutError`。
+- 门禁：typecheck 干净 / lint 0 error / lock 测试 10 例全绿 / build 产物含新逻辑标记。
+
+## 0.29.6 (2026-11-28)
+
+**人格泄露三道防线：定期抽查（只报告）+ 蒸馏侧过滤（去特征不整条丢）+ 存量去人格化命令。**
+
+- **审计**（`src/audit/persona-terms.ts` + `persona-leak.ts` + `src/persona-audit-wiring.ts`）：定期扫 L1 / L0 / md 投影，发现 spirit 人格词即产出 `<dataDir>/audit/persona-leak.json` 并 warn。**默认开、只报告不删**（`audit.autoRetire=false`）。
+- 词表三级回退：`$DSH_HOME/spirit/persona.md` → `spirit.db: persona_current.card_json` → 内置 `['本鱼']`。换人设不用改代码，读不到时不静默失效。
+- **判定纯关键词、零 LLM、零 embedding**：审计自己不能成为新的漂移源。分级 high（自称/角色名/人设行标签，任意出现即命中）/ medium（昵称词需**紧邻字符**边界 + 排除词 淘宝/支付宝/宝藏/宝马）。
+- 首跑深扫 / 常态增量：无 `audit/.persona-leak-state.json` ⇒ 全库扫（不受窗口限制）；有 ⇒ 只扫 `updated_time > lastRanAt` 的 L1、`timestamp > lastRanAt` 的 L0、mtime 变化的 md。真机首跑实测：L1 2436 / L0 29955 / md 2770，耗时 < 2s。
+- 配置新增 `audit` 节四键（`enabled` / `intervalMs` / `windowDays` / `autoRetire`），全部带默认值；定时器 `ctx.effect + setInterval` 可 dispose，开关在 tick 内判（运行时打开即时生效），首轮在启动 5 分钟后。
+- **蒸馏过滤**：`sanitizeText` 增人格区块剥离（只剥连续方括号人设行块，不碰正文里的普通方括号）；L1 抽取 prompt 三处【不应该提取的内容】各加人格化禁令；L1 落库前 `scrubPersonaArtifacts` **摘特征后保留**——「本鱼已核实 X」→「已核实 X」，摘完为空才丢并 warn，字数变化打 info。
+- **存量去人格化**（`src/audit/persona-retire.ts`）：`dryRun` 默认 true；实跑时改正文同步更新 `l1_fts`，摘空者写全仓统一的 `dsh_superseded` 退场标记（不删行、可恢复）。
+- 测试：`tests/persona-leak-audit.test.ts`（19 例）、`tests/persona-filter.test.ts`（13 例）、`tests/persona-retire.test.ts`（3 例）、`tests/persona-leak-live.test.ts`（真机一次性，`PM_LIVE_AUDIT=1` 才跑）。
+- 门禁：typecheck 干净 / lint 0 error / 249 文件 2587 测试全绿。
+
 ## 0.29.5 (2026-11-27)
 
 **修掉 #51：`withFileLog` 的 `beforeExit` 监听器与 500ms 定时器在插件卸载/重跑时不释放，随 webServer/tools 重启单调累积。**

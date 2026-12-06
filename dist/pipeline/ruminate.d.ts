@@ -63,6 +63,8 @@ export declare class RuminateController {
     private readonly stores;
     private readonly logger;
     private readonly live;
+    /** 会话档位存储(可选):仅用于**持久排除**判据;缺席 = 不排除任何会话。 */
+    private readonly modes?;
     private status;
     private cancelRequested;
     /** 启动守卫:置位早于 status.running,封住"await 读取"期间的双击窗口。 */
@@ -104,7 +106,11 @@ export declare class RuminateController {
             label?: string;
             description?: string;
         }>;
-    });
+    }, 
+    /** 会话档位存储(可选):仅用于**持久排除**判据;缺席 = 不排除任何会话。 */
+    modes?: {
+        isExcluded(sessionId: string): boolean;
+    } | undefined);
     /**
      * 污染隔离闸（计划 ext-to-l1-import）：为真时，反刍的 L2 取数排除外源导入条目。
      *
@@ -124,6 +130,18 @@ export declare class RuminateController {
     requestCancel(): RuminateStatus;
     /** 入队一个会话。 */
     private doEnqueue;
+    /**
+     * 孤儿候选预标记(长尾治理):finalize 与轻量刷新两条收尾路径**必须都挂**。
+     *
+     * 为什么提到方法里:issue #58 根因 B —— 原先这段只内联在 finalize() 里,而日常
+     * pending 三桶长期为空,轻量刷新是唯一被走到的收尾路径,于是 annotate 永不执行,
+     * roomCandidates/roomReview 恒空、memory_room_review action=next 恒空。
+     *
+     * 为什么不加节流:selectPendingOrphans 在无孤儿时返回空数组 → 零 LLM 调用;
+     * 有孤儿时每轮最多 `limit`(40)条,本身就是有界的排空。额外定时器/时间戳只会
+     * 引入新的「什么时候该跑」判定,正是本 issue 的反面教训。
+     */
+    private annotateOrphans;
     /** 收尾:强制 L2 + L3。 */
     private finalize;
     /**

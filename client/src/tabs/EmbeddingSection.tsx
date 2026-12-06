@@ -42,6 +42,8 @@ export function EmbeddingSection(props: { rpc: RpcFn }) {
   const [rModel, setRModel] = useState('');
   const [rDims, setRDims] = useState('');
   const [rKey, setRKey] = useState('');
+  // #62 input_type（非对称检索）：下拉即选即提交，不参与防抖 dirty 门控
+  const [rInputType, setRInputType] = useState<'' | 'query' | 'document'>('');
   // 每字段「用户正在编辑」标记：轮询回传不覆盖未提交草稿
   const remoteDirty = useRef<{ base: boolean; model: boolean; dims: boolean }>({ base: false, model: false, dims: false });
   const baseTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -105,6 +107,7 @@ export function EmbeddingSection(props: { rpc: RpcFn }) {
     if (!remoteDirty.current.base) setRBase(st.remote.baseURL || '');
     if (!remoteDirty.current.model) setRModel(st.remote.model || '');
     if (!remoteDirty.current.dims) setRDims(st.remote.dimensions > 0 ? String(st.remote.dimensions) : '');
+    setRInputType(st.remote.inputType || '');
   }, [st]);
 
   /** 远程连接运行时覆盖写入（settings-set；apiKey 属机密只写不读）。 */
@@ -156,6 +159,20 @@ export function EmbeddingSection(props: { rpc: RpcFn }) {
     if (v) commitRemote({ embedRemoteApiKey: v });
     setRKey('');
   };
+
+  // ── #62 input_type：选完即写 settings-set（无防抖，三态枚举不存在半输入态）──
+  const commitInputType = (v: '' | 'query' | 'document') => {
+    setRInputType(v);
+    commitRemote({ embedRemoteInputType: v });
+  };
+  // 远程档不可选且没选中时，把「灰」变成可行动信息：逐个列出还空着的必填项。
+  const remoteGaps: string[] = [];
+  if (st && !st.ceilings.remote && st.source !== 'remote') {
+    const re = st.remote;
+    if (!re.baseURL) remoteGaps.push(tr('端点 URL'));
+    if (!re.model) remoteGaps.push(tr('模型名'));
+    if (!(re.dimensions > 0)) remoteGaps.push(tr('维度'));
+  }
 
   const call = (endpoint: Parameters<RpcLoose>[0], payload: unknown, confirmText?: string | null) => {
     if (confirmText && !window.confirm(confirmText)) return;
@@ -425,6 +442,11 @@ export function EmbeddingSection(props: { rpc: RpcFn }) {
           onChange={onSource}
         />
       </div>
+      {remoteGaps.length > 0 ? (
+        <div style={{ ...RSTY.note, color: 'var(--dsh-mem-danger)' }}>
+          {tr("远程档暂不可选，还缺：") + remoteGaps.join('、') + tr("。填齐后重新选择「远程」。")}
+        </div>
+      ) : null}
       <div className="dsh-mem-rb-muted" style={{ marginTop: 4 }}>
         {st.source === 'off'
           ? tr("当前：关键词（BM25）检索，不做向量嵌入")
@@ -499,6 +521,22 @@ export function EmbeddingSection(props: { rpc: RpcFn }) {
             }}
             onBlur={commitRemoteDims}
           />
+        </div>
+        <div style={RSTY.row}>
+          <span style={RSTY.label}>input_type</span>
+          <select
+            style={{ ...RSTY.input, background: 'var(--dsh-mem-bg-inset)', color: 'var(--dsh-mem-text-1)', border: '1px solid var(--dsh-mem-border)', borderRadius: 6, padding: '3px 6px', fontSize: 12 }}
+            title={tr("非对称检索模型的 input_type；「跟随」= 请求体不发送该字段")}
+            value={rInputType}
+            onChange={(e: { target: { value: string } }) => commitInputType((e.target.value === 'query' || e.target.value === 'document') ? e.target.value as 'query' | 'document' : '')}
+          >
+            <option value="">{tr("跟随（不发送）")}</option>
+            <option value="query">query</option>
+            <option value="document">document</option>
+          </select>
+        </div>
+        <div style={RSTY.note}>
+          {tr("端点/模型变更后需重新选择「远程」档或重启生效；改 input_type 后建议重建索引。")}
         </div>
         <div style={RSTY.row}>
           <span style={RSTY.label}>API Key</span>

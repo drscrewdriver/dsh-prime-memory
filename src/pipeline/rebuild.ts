@@ -103,6 +103,7 @@ function idleStatus(): RebuildStatus {
     rederivableCount: null,
     preserveCount: null,
     factWatermark: null,
+    excludedSessions: 0,
   };
 }
 
@@ -131,6 +132,12 @@ export class RebuildController {
     private readonly runner: Pick<MemoryRunner, 'enqueueRebuildTask' | 'runRebuildTurn' | 'states'>,
     private readonly logger: MemoryLogger,
     private readonly live: LiveSettingsHandle,
+    /**
+     * 会话档位存储（可选注入）：仅用于**持久排除**判据。
+     * 缺席时重建行为与改造前完全一致（不排除任何会话）——保证只装配旧调用面
+     * 的宿主（bench/测试）不会因为新增参数而崩。
+     */
+    private readonly modes?: { isExcluded(sessionId: string): boolean },
   ) {}
 
   /**
@@ -377,6 +384,16 @@ export class RebuildController {
         return;
       }
       const chunk = next.value;
+      // 持久排除闸门:排除会话连事实源里的历史都不蒸(这是 excluded 与 off 的核心差别)
+      if (this.modes?.isExcluded(chunk.sessionId) === true) {
+        this.status.excludedSessions += 1;
+        this.status.done += 1;
+        this.logger.info(
+          `[memory] 重建跳过已排除会话(session=${chunk.sessionId},累计 ${this.status.excludedSessions} 个)`,
+        );
+        this.scheduleNext();
+        return;
+      }
       try {
         const n = await this.runner.runRebuildTurn(chunk.sessionId, chunk.messages);
         this.status.recordsBuilt += n;

@@ -33,6 +33,8 @@ export interface LlmCallOptions {
    * 显式传 `off` 后预算全留给答案。档位仍过一遍模型能力钳制：模型不支持 off 时不传。
    */
   reasoningEffort?: string;
+  /** 所属会话 id(可选)。传入后透传给 llm.stream,便于宿主侧按会话归属用量/日志。 */
+  sessionId?: string;
   /** 诊断日志(缺失时静默,不影响调用) */
   logger?: MemoryLogger;
 }
@@ -168,6 +170,11 @@ export interface DistillRoute {
   provider: string;
   model: string;
   effort: string;
+}
+
+/** 该 provider 的路线不接受 temperature 请求字段(codex 官方端点报 Unsupported parameter: temperature)。 */
+export function routeOmitsTemperature(provider: string): boolean {
+  return provider === 'openai-codex';
 }
 
 /**
@@ -450,7 +457,7 @@ async function callDirect(cfg: MemoryConfig, opts: LlmCallOptions): Promise<stri
           { role: 'system', content: opts.system },
           { role: 'user', content: user },
         ],
-        temperature: opts.temperature ?? cfg.llm.temperature,
+        ...(routeOmitsTemperature(cfg.llm.provider) ? {} : { temperature: opts.temperature ?? cfg.llm.temperature }),
         max_tokens: opts.maxTokens ?? cfg.llm.maxTokens,
       }),
     });
@@ -597,11 +604,14 @@ async function callRoute(ctx: Context, cfg: MemoryConfig, opts: LlmCallOptions, 
     model,
     system: opts.system,
     messages: [createUserMessage({ content: [{ type: 'text', text: user }], source: { kind: 'user' } })],
-    temperature: opts.temperature ?? cfg.llm.temperature,
+    // codex 路由完全省略 temperature 键(#54:该网关拒收该字段,传了必 400)
+    ...(routeOmitsTemperature(provider) ? {} : { temperature: opts.temperature ?? cfg.llm.temperature }),
     maxTokens,
     // 档位只在能力决策给出非空值时传;空串不传(跟随模型默认)
     ...(effort.effort ? { reasoningEffort: ReasoningEffortId(effort.effort) } : {}),
     signal,
+    // 会话 id 只在有值时透传(基座类型未必声明该键,收窄断言)
+    ...(opts.sessionId ? { sessionId: opts.sessionId as never } : {}),
   });
 
   const startedAt = Date.now();

@@ -19,7 +19,7 @@ export interface VolatileRef<T> {
 }
 import { dshHomePath } from '@deepseek-ai/dsh-home-paths';
 import type { EffortChoice, LayerRouteKey, MemoryLiveSettings, StaticFallbackEntry } from './contract.js';
-import type { ExtractMode, ScopeMode } from './types.js';
+import type { ExtractMode, ScopeMode, WorkspaceIdentityMode } from './types.js';
 import type { WorkspaceRoute } from './workspace-route.js';
 import { WING_DEFAULT_ENABLED, WING_FALLBACK } from './types.js';
 
@@ -39,6 +39,11 @@ export interface MemoryConfig {
    *  与 `family` **正交**——前者问"这是什么内容",后者问"它该在多大范围内可见"(ADR-0008 条 1)。
    *  默认 `global` 保证既有部署零漂移:检索侧"是否带工作区标识"即开关,不带即不过滤。 */
   scope: ScopeMode;
+  /** issue #52 工作区身份轴:`cwd`(默认,workspace_id=目录路径,与 0.29.13 逐字一致)或
+   *  `git-common`(同一 git 仓库的主 checkout 与全部 worktree 共享 work 记忆归属;
+   *  chat 记忆照旧跨项目)。解析失败一律回落 cwd,造不出第三种键。
+   *  切换前先看 `memory_migrate_workspace_identity` 的 dry-run 映射表(读侧另有双键兼容)。 */
+  workspaceIdentity: WorkspaceIdentityMode;
   capture: {
     enabled: boolean;
     /** 助手消息是否剥离代码块(减少嵌入噪声)。 */
@@ -339,6 +344,22 @@ export interface MemoryConfig {
     enabled: boolean;
   };
   /**
+   * 人格泄露审计（persona-leak-guardrails 模块 B）：定期扫 L1/L0/画像 md，
+   * 发现 spirit 人格词（自称/昵称/角色名/人设行）即产出报告并告警。
+   *
+   * **默认开、只报告不删**——审计本身零 LLM、零 embedding（纯关键词），
+   * 自动删记忆违反显式优先纪律且误删不可逆。
+   */
+  audit: {
+    enabled: boolean;
+    /** 审计周期（ms）。默认 24h。 */
+    intervalMs: number;
+    /** 常态增量的窗口天数（首跑不受此限：第一次把全库过一遍）。 */
+    windowDays: number;
+    /** 显式开启才动库（默认 false = 只写报告）。 */
+    autoRetire: boolean;
+  };
+  /**
    * 关键词蒸馏回填（keyword 检索轴的产出方）：**独立回填批扫**，为缺 `metadata.dsh_keywords` 的
    * L1 记录批量补关键词，喂 `l1_fts` 的关键词轴（`ftsKeywordText` 读该键）。由
    * `dsh-memory/keyword-backfill` 端点触发，镜像 wing 回填（单飞/后台/有界）。
@@ -453,6 +474,11 @@ export interface MemoryConfig {
     model: string;
     /** 向量维度(启用时必填,须与模型输出一致;vec0 建表需要固定维度)。 */
     dimensions: number;
+    /**
+     * 非对称检索模型的 input_type(#62,默认 ''=不发送该字段,请求体逐字不变)。
+     * 'query' = 检索侧编码;'document' = 入库侧编码。仅远程档生效。
+     */
+    inputType: '' | 'query' | 'document';
     /** 单条文本最大字符数(超长截断)。 */
     maxInputChars: number;
     /**
@@ -638,6 +664,8 @@ export function liveSettingsSchema(): VolatileRef<MemoryLiveSettings> {
     embedRemoteApiKey: Schema.string().default(''),
     embedRemoteModel: Schema.string().default(''),
     embedRemoteDimensions: Schema.number().min(0).max(8192).default(0),
+    // #62 非对称检索 input_type:'' = 不发送该字段(存量请求逐字不变)
+    embedRemoteInputType: Schema.union(['', 'query', 'document']).default(''),
     // 记忆写删权限门:默认 false(模型写删风险高,须显式在面板开启高权限模式)
     memoryMutate: Schema.boolean().default(false),
     // 外部同步运行时开关(T4.2 后补):档位 '' = 跟随部署 ext_memory.syncMode;
@@ -777,6 +805,9 @@ export const memorySchema: ConfigSchema = Schema.object({
   // (历史上 `nullable` 崩溃整棵插件树的教训在案),故此处用 string + 消费侧 `normScope` 归一。
   // ⚠️ 既有 `family` 仍是 union,存在同款风险(传 'bogus' 会抛)——已登记 findings §17,不在本波修。
   scope: Schema.string().default('global'),
+  // issue #52 工作区身份轴:同上条 string+消费侧归一的纪律(union 对非法值抛错,
+  // 违反 ADR-0008 条 4;先例注释见上)。默认 'cwd' = 既有部署零漂移,切 'git-common' 必须显式。
+  workspaceIdentity: Schema.string().default('cwd'),
   capture: Schema.object({
     enabled: Schema.boolean().default(true),
     stripCodeBlocks: Schema.boolean().default(true),
@@ -974,6 +1005,14 @@ export const memorySchema: ConfigSchema = Schema.object({
   usageScenario: Schema.object({
     enabled: Schema.boolean().default(false),
   }),
+  // 人格泄露审计（persona-leak-guardrails 模块 B）：默认开、只报告不删。
+  // 关时定时器空转（tick 内判），审计报告与状态文件都不产出。
+  audit: Schema.object({
+    enabled: Schema.boolean().default(true),
+    intervalMs: Schema.number().min(60_000).max(604_800_000).default(86_400_000),
+    windowDays: Schema.number().min(1).max(90).default(7),
+    autoRetire: Schema.boolean().default(false),
+  }),
   // 关键词蒸馏回填：默认关（关时不回填、不产 dsh_keywords、FTS 逐字不变）；护栏复用 backfill。
   keyword: Schema.object({
     enabled: Schema.boolean().default(false),
@@ -1043,6 +1082,9 @@ export const memorySchema: ConfigSchema = Schema.object({
     respawnOnCrash: Schema.boolean().default(true),
     mirror: Schema.string().default('https://hf-mirror.com'),
     proxy: Schema.string().default(''),
+    // #62:非对称检索 input_type。空串 = 不发送(保持存量请求逐字不变);
+    // 非法值由 schemastery 抛错(与 llm.mode 同款写法)。
+    inputType: Schema.union(['', 'query', 'document']).default(''),
   }),
   llm: Schema.object({
     provider: Schema.string().default(''),

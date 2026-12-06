@@ -36,7 +36,7 @@ function live(over: Partial<MemoryLiveSettings>): LiveSettingsHandle {
     reasoningEffort: '', distillProvider: '', distillModel: '', distillChain: [],
     distillBudgets: { extract: 0, dedup: 0, l2: 0, l3: 0, graph: 0 }, distillMaxInputChars: 0,
     distillLayerChains: { l1: [], l2: [], l3: [] }, distillMode: '', directBaseURL: '', directApiKey: '',
-    embedRemoteBaseURL: '', embedRemoteApiKey: '', embedRemoteModel: '', embedRemoteDimensions: 0, memoryMutate: false,
+    embedRemoteBaseURL: '', embedRemoteApiKey: '', embedRemoteModel: '', embedRemoteDimensions: 0, embedRemoteInputType: '', memoryMutate: false,
     ...over,
   } as MemoryLiveSettings;
   return { supported: true, get: () => s, update: async () => {} };
@@ -135,6 +135,17 @@ describe('effectiveCfg priority table', () => {
     expect(out.embedding.apiKey).toBe('dk'); // 未覆盖保留部署值
     // 空覆盖 → 原引用
     expect(effectiveCfg(c, live({}))).toBe(c);
+  });
+
+  it('#62 只有 inputType 也算有覆盖：enabled 强开且注入 embedding.inputType', () => {
+    const c = cfg({ reasoningEffort: '' });
+    c.embedding = { ...c.embedding, enabled: false, inputType: '' };
+    // 用户先选非对称档、后补端点：只配 input_type 也必须进生效配置（不被默默丢掉）。
+    const out = effectiveCfg(c, live({ embedRemoteInputType: 'document' }));
+    expect(out.embedding.enabled).toBe(true);
+    expect(out.embedding.inputType).toBe('document');
+    // 回拨 '' 仍算「未覆盖」——空串不触发覆盖，零漂移不破。
+    expect(effectiveCfg(c, live({ embedRemoteInputType: '' }))).toBe(c);
   });
 });
 

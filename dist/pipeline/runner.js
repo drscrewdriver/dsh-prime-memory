@@ -118,7 +118,9 @@ export function effectiveCfg(cfg, live) {
     const erc = s?.embedRemoteApiKey;
     const erm = s?.embedRemoteModel;
     const erd = s?.embedRemoteDimensions;
-    const embedOverride = erb || erc || erm || (erd ?? 0) > 0
+    // #62:只配 input_type 也算「有覆盖」——用户先选非对称档、后补端点时不应被默默丢掉。
+    const eri = s?.embedRemoteInputType;
+    const embedOverride = erb || erc || erm || (erd ?? 0) > 0 || (eri ?? '') !== ''
         ? {
             embedding: {
                 ...(cfg.embedding ?? {}),
@@ -127,6 +129,7 @@ export function effectiveCfg(cfg, live) {
                 ...(erc ? { apiKey: erc } : {}),
                 ...(erm ? { model: erm } : {}),
                 ...((erd ?? 0) > 0 ? { dimensions: erd } : {}),
+                ...(eri !== undefined ? { inputType: eri } : {}),
             },
         }
         : null;
@@ -458,7 +461,9 @@ export class MemoryRunner {
         }
         if (infos.size === 0)
             return;
-        const targets = idleSessionsToFlush([...infos.values()], this.lastActivity, now, idleMs, (sid) => this.modes?.get(sid) === 'off').filter((sid) => !this.inExtractBackoff(sid, now)); // 退避中的会话不入队(任务堆积源头)
+        const targets = idleSessionsToFlush([...infos.values()], this.lastActivity, now, idleMs, 
+        // 闲置兜底同样要认持久排除:排除会话的挂起切片不该被静默达标捞起来蒸
+        (sid) => this.modes?.get(sid) === 'off' || this.modes?.isExcluded?.(sid) === true).filter((sid) => !this.inExtractBackoff(sid, now)); // 退避中的会话不入队(任务堆积源头)
         for (const sid of targets) {
             this.logger.info(`[memory] 闲置兜底:会话 ${sid} 静默达标,未蒸馏切片落袋`);
             this.enqueueSessionSlices(sid);
@@ -848,7 +853,7 @@ export class MemoryRunner {
             for (const family of ['chat', 'work']) {
                 const tL3 = Date.now();
                 try {
-                    await runPersona(this.ctx, cfg, this.stores.scenes[family], this.stores.persona[family], this.states[family], this.logger, family);
+                    await runPersona(this.ctx, cfg, this.stores.scenes[family], this.stores.persona[family], this.states[family], this.logger, family, sessionId);
                     // §F 追踪:L3 run 级事件
                     trace({ kind: 'distill_run', ts: Date.now(), layer: 'l3', sessionId, inputChars: 0, durationMs: Date.now() - tL3, ok: true });
                 }
@@ -928,7 +933,8 @@ export class MemoryRunner {
             // §E 写入侧工作区:后台蒸馏手上只有 sessionId(没有 exec),经
             // `ctx.get('agents')` 宽容解析——与 §A 的多级父链解析同一招。
             // 拿不到 → undefined → 归属回落 global(pipeline 侧 `resolveRecordScope` 兜底)。
-            sessionWorkspaceIdOf(this.ctx, sessionId), anchorMap, 
+            // issue #52:身份轴经 opts 同源注入(默认 'cwd' 逐字原路,git-common 才归并仓库根)。
+            sessionWorkspaceIdOf(this.ctx, sessionId, { ctx: this.ctx, identity: cfg.workspaceIdentity }), anchorMap, 
             // 派生数据跟着搬（P0-d）：不搬等于每次合并把这条记忆的使用史与人工标注清零。
             // 两个 sidecar 都是后装上的（`stores.usage` 在装配段才填），故在调用时点现取。
             (oldId, newId) => {

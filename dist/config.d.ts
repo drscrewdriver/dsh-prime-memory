@@ -11,7 +11,7 @@ export interface VolatileRef<T> {
     get(): T;
 }
 import type { LayerRouteKey, MemoryLiveSettings, StaticFallbackEntry } from './contract.js';
-import type { ExtractMode, ScopeMode } from './types.js';
+import type { ExtractMode, ScopeMode, WorkspaceIdentityMode } from './types.js';
 import type { WorkspaceRoute } from './workspace-route.js';
 /**
  * 蒸馏思考档位全词汇表(唯一事实源):'' = 自动(模型默认档 → high),
@@ -28,6 +28,11 @@ export interface MemoryConfig {
      *  与 `family` **正交**——前者问"这是什么内容",后者问"它该在多大范围内可见"(ADR-0008 条 1)。
      *  默认 `global` 保证既有部署零漂移:检索侧"是否带工作区标识"即开关,不带即不过滤。 */
     scope: ScopeMode;
+    /** issue #52 工作区身份轴:`cwd`(默认,workspace_id=目录路径,与 0.29.13 逐字一致)或
+     *  `git-common`(同一 git 仓库的主 checkout 与全部 worktree 共享 work 记忆归属;
+     *  chat 记忆照旧跨项目)。解析失败一律回落 cwd,造不出第三种键。
+     *  切换前先看 `memory_migrate_workspace_identity` 的 dry-run 映射表(读侧另有双键兼容)。 */
+    workspaceIdentity: WorkspaceIdentityMode;
     capture: {
         enabled: boolean;
         /** 助手消息是否剥离代码块(减少嵌入噪声)。 */
@@ -328,6 +333,22 @@ export interface MemoryConfig {
         enabled: boolean;
     };
     /**
+     * 人格泄露审计（persona-leak-guardrails 模块 B）：定期扫 L1/L0/画像 md，
+     * 发现 spirit 人格词（自称/昵称/角色名/人设行）即产出报告并告警。
+     *
+     * **默认开、只报告不删**——审计本身零 LLM、零 embedding（纯关键词），
+     * 自动删记忆违反显式优先纪律且误删不可逆。
+     */
+    audit: {
+        enabled: boolean;
+        /** 审计周期（ms）。默认 24h。 */
+        intervalMs: number;
+        /** 常态增量的窗口天数（首跑不受此限：第一次把全库过一遍）。 */
+        windowDays: number;
+        /** 显式开启才动库（默认 false = 只写报告）。 */
+        autoRetire: boolean;
+    };
+    /**
      * 关键词蒸馏回填（keyword 检索轴的产出方）：**独立回填批扫**，为缺 `metadata.dsh_keywords` 的
      * L1 记录批量补关键词，喂 `l1_fts` 的关键词轴（`ftsKeywordText` 读该键）。由
      * `dsh-memory/keyword-backfill` 端点触发，镜像 wing 回填（单飞/后台/有界）。
@@ -442,6 +463,11 @@ export interface MemoryConfig {
         model: string;
         /** 向量维度(启用时必填,须与模型输出一致;vec0 建表需要固定维度)。 */
         dimensions: number;
+        /**
+         * 非对称检索模型的 input_type(#62,默认 ''=不发送该字段,请求体逐字不变)。
+         * 'query' = 检索侧编码;'document' = 入库侧编码。仅远程档生效。
+         */
+        inputType: '' | 'query' | 'document';
         /** 单条文本最大字符数(超长截断)。 */
         maxInputChars: number;
         /**

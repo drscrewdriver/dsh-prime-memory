@@ -23,12 +23,15 @@ const IDLE_STATUS = {
     finishedAt: null,
     error: null,
 };
-function groupSessions(buckets) {
+function groupSessions(buckets, isExcluded) {
     const sessions = [];
     for (const mode of ['auto', 'chat', 'work']) {
         const groups = groupPendingBySession(buckets[mode]);
         for (const g of groups) {
             if (g.messages.length === 0)
+                continue;
+            // 持久排除:反刍不遍历排除会话(切回档位也不会把它捞回来)
+            if (isExcluded?.(g.sessionId) === true)
                 continue;
             sessions.push({ sessionId: g.sessionId, mode, messages: g.messages });
         }
@@ -42,6 +45,7 @@ export class RuminateController {
     stores;
     logger;
     live;
+    modes;
     status = IDLE_STATUS;
     cancelRequested = false;
     /** 启动守卫:置位早于 status.running,封住"await 读取"期间的双击窗口。 */
@@ -64,13 +68,16 @@ export class RuminateController {
     }
     constructor(ctx, cfg, runner, stores, logger, live, pendingFile, 
     /** Room 注册表(可选;孤儿候选预标记的合并词表来源)。 */
-    roomRegistry) {
+    roomRegistry, 
+    /** 会话档位存储(可选):仅用于**持久排除**判据;缺席 = 不排除任何会话。 */
+    modes) {
         this.ctx = ctx;
         this.cfg = cfg;
         this.runner = runner;
         this.stores = stores;
         this.logger = logger;
         this.live = live;
+        this.modes = modes;
         this.pendingFile = pendingFile;
         this.roomRegistry = roomRegistry;
     }
@@ -106,7 +113,7 @@ export class RuminateController {
             }
             // 读取 pending 三桶(loadPending 负责解包 PendingFile 并校验条目)
             const { buckets } = await loadPending(this.pendingFile, this.logger);
-            this.sessions = groupSessions(buckets);
+            this.sessions = groupSessions(buckets, (sid) => this.modes?.isExcluded(sid) === true);
             this.cancelRequested = false;
             this.totalL1 = 0;
             // md 投射基线（task_2.8）：两条收尾路径（finalize / doLightRefresh）共用同一份起点，
@@ -186,6 +193,28 @@ export class RuminateController {
                 setImmediate(() => this.doEnqueue(index + 1));
             },
         });
+    }
+    /**
+     * 孤儿候选预标记(长尾治理):finalize 与轻量刷新两条收尾路径**必须都挂**。
+     *
+     * 为什么提到方法里:issue #58 根因 B —— 原先这段只内联在 finalize() 里,而日常
+     * pending 三桶长期为空,轻量刷新是唯一被走到的收尾路径,于是 annotate 永不执行,
+     * roomCandidates/roomReview 恒空、memory_room_review action=next 恒空。
+     *
+     * 为什么不加节流:selectPendingOrphans 在无孤儿时返回空数组 → 零 LLM 调用;
+     * 有孤儿时每轮最多 `limit`(40)条,本身就是有界的排空。额外定时器/时间戳只会
+     * 引入新的「什么时候该跑」判定,正是本 issue 的反面教训。
+     */
+    async annotateOrphans(stage) {
+        try {
+            const r = await annotateOrphanCandidates(this.ctx, this.cfg, { l1: this.stores.l1, logger: this.logger, registry: this.roomRegistry }, 40);
+            if (r.written > 0)
+                this.status.detail = `孤儿候选预标记 ${r.written} 条(待 agent 复查,工具 memory_room_review)`;
+            this.logger.info(`[memory] 孤儿候选预标记(${stage}):选中 ${r.selected},产候选 ${r.candidates},写 pending ${r.written}`);
+        }
+        catch (err) {
+            this.logger.warn(`[memory] 孤儿候选预标记失败(${stage},忽略): ${errDetail(err)}`);
+        }
     }
     /** 收尾:强制 L2 + L3。 */
     async finalize() {
@@ -292,14 +321,7 @@ export class RuminateController {
             // 孤儿候选预标记(长尾治理):无 Room 的活跃孤儿对照现有 Room 词表产出
             // 候选(roomReview='pending'),由 agent 用 memory_room_review 逐个复查;
             // 每轮至多 40 条,吞错不拖垮反刍。
-            try {
-                const r = await annotateOrphanCandidates(this.ctx, this.cfg, { l1: this.stores.l1, logger: this.logger, registry: this.roomRegistry }, 40);
-                if (r.written > 0)
-                    this.status.detail = `孤儿候选预标记 ${r.written} 条(待 agent 复查,工具 memory_room_review)`;
-            }
-            catch (err) {
-                this.logger.warn(`[memory] 孤儿候选预标记失败(忽略): ${errDetail(err)}`);
-            }
+            await this.annotateOrphans('反刍收尾');
             // md 投射收尾（task_2.8）：只导本轮新增/变更的记录；旁路，失败不影响本次产物。
             await this.projectMd('反刍收尾');
             this.status.phase = 'done';
@@ -437,6 +459,12 @@ export class RuminateController {
         if (this.stores.slots !== undefined) {
             await migrateLegacySlots(this.stores.slots, this.stores.l1, this.cfg.slots.migrateLegacy === true, this.logger);
         }
+        // 孤儿候选预标记(长尾治理):**两条收尾路径都必须挂**(issue #58 根因 B)。
+        // 原先只挂在 finalize(),而日常 pending 长期为空 → 本方法是唯一走到的收尾路径 →
+        // annotate 永不执行 → roomCandidates 恒空 → memory_room_review action=next 恒空。
+        // 不新增 step 计数:无孤儿时 selectPendingOrphans 返回空、零 LLM;有孤儿时每轮 ≤40,
+        // 天然有界(见 annotateOrphans 的实现注释),所以不必另设节流器。
+        await this.annotateOrphans('轻量刷新');
         // md 投射收尾（task_2.8）：与 finalize 同一动作的两个挂载点之一——历史教训是
         // `sessions.length === 0` 走本路径，只挂 finalize 等于没挂。
         await this.projectMd('轻量刷新');

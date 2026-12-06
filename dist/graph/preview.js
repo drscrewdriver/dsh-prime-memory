@@ -32,6 +32,32 @@ export function degreeMaps(nodes, edges) {
     }
     return { degree, causal };
 }
+/**
+ * 重要性榜（种子推荐与全图打样共用的**唯一真源**）：
+ * 打分 `score = degree + causal×GRAPH_PREVIEW_CAUSAL_WEIGHT`，同分裁决链
+ * `score↓→causal↓→sources↓→updatedAt 新先→id↑`——确定性落到 id 兜底，无随机/时间外源。
+ * 两处调用方必须走本函数，不得各抄一份比较器（漂移即判据不一致）。
+ */
+function rankByImportance(nodes, dm) {
+    return nodes
+        .map((n) => {
+        const causalDeg = dm.causal.get(n.id) ?? 0;
+        return { n, causalDeg, score: (dm.degree.get(n.id) ?? 0) + causalDeg * GRAPH_PREVIEW_CAUSAL_WEIGHT };
+    })
+        .sort((a, b) => {
+        if (a.score !== b.score)
+            return b.score - a.score;
+        if (a.causalDeg !== b.causalDeg)
+            return b.causalDeg - a.causalDeg;
+        const sa = a.n.sourceRecordIds.length;
+        const sb = b.n.sourceRecordIds.length;
+        if (sa !== sb)
+            return sb - sa;
+        if (a.n.updatedAt !== b.n.updatedAt)
+            return a.n.updatedAt < b.n.updatedAt ? 1 : -1;
+        return a.n.id < b.n.id ? -1 : 1;
+    });
+}
 /** 种子卡装配:邻居条目 + 因果优先排序 + 截断。 */
 function seedView(center, edges, byId, dm, neighborLimit) {
     const list = [];
@@ -110,26 +136,7 @@ export function buildGraphPreview(nodes, edges, opts = {}) {
             return { seeds: [], stats };
         return { seeds: [seedView(target, edges, byId, dm, neighborLimit)], stats };
     }
-    const scored = visNodes
-        .map((n) => ({
-        n,
-        score: (dm.degree.get(n.id) ?? 0) + (dm.causal.get(n.id) ?? 0) * GRAPH_PREVIEW_CAUSAL_WEIGHT,
-    }))
-        .sort((a, b) => {
-        if (a.score !== b.score)
-            return b.score - a.score;
-        const ca = dm.causal.get(a.n.id) ?? 0;
-        const cb = dm.causal.get(b.n.id) ?? 0;
-        if (ca !== cb)
-            return cb - ca;
-        const sa = a.n.sourceRecordIds.length;
-        const sb = b.n.sourceRecordIds.length;
-        if (sa !== sb)
-            return sb - sa;
-        if (a.n.updatedAt !== b.n.updatedAt)
-            return a.n.updatedAt < b.n.updatedAt ? 1 : -1;
-        return a.n.id < b.n.id ? -1 : 1;
-    });
+    const scored = rankByImportance(visNodes, dm);
     const picked = [];
     const covered = new Set();
     for (const { n, score } of scored) {
@@ -155,8 +162,11 @@ export function buildGraphPreview(nodes, edges, opts = {}) {
 }
 /**
  * 全图星图数据块（纯函数，不查库）：可见节点轻量投影 × active 边，
- * 双上限截断。**顺序纪律**：节点按入参序截断（调用方 loadGraph 的行序），
- * 悬挂边（端点之一被截掉/不可见）在截断前剔除——星图上不画悬空线。
+ * 双上限截断。**触顶即代表性打样**：沿用与种子榜同源的 `rankByImportance` 取 Top-K
+ * （行序砍尾会把陈旧叶节点留在图上，与权威判据不一致）。
+ * **顺序纪律**：采样只决定“选谁”不改“怎么排”——选出后按原 visibleNodes 行序还原再下发
+ * （客户端 seed-layout 星点坐标依赖入参序，用打分序会使同节点集出不同图）。
+ * 悬挂边（端点之一被剔/不可见）在截断前剔除——星图上不画悬空线。
  */
 export function buildFullView(nodes, edges, caps = {}) {
     const nodeCap = Math.max(1, Math.floor(caps.nodeCap ?? GRAPH_PREVIEW_FULL_NODES));
@@ -172,8 +182,12 @@ export function buildFullView(nodes, edges, caps = {}) {
         const a = caps.agingOf(n.id);
         return a == null || a >= GRAPH_AGING_CULL_FLOOR;
     });
-    const nodesTruncated = visibleNodes.length > nodeCap;
-    const drawn = visibleNodes.slice(0, nodeCap);
+    // 代表性打样：先打分排序取 Top-K，再按原行序还原输出集（确定性同 rankByImportance）。
+    const dm = degreeMaps(nodes, edges);
+    const ranked = rankByImportance(visibleNodes, dm);
+    const nodesTruncated = ranked.length > nodeCap;
+    const picked = new Set(ranked.slice(0, nodeCap).map((r) => r.n.id));
+    const drawn = visibleNodes.filter((n) => picked.has(n.id));
     const keep = new Set(drawn.map((n) => n.id));
     const outEdges = [];
     let edgesTruncated = false;

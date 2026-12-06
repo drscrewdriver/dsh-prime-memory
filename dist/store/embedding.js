@@ -116,7 +116,12 @@ export class RemoteEmbeddingService {
         const res = await fetch(`${base}/embeddings`, {
             method: 'POST',
             headers,
-            body: JSON.stringify({ model: this.opts.model, input }),
+            // #62:inputType 空值不发送——保持存量请求体逐字不变(零漂移)
+            body: JSON.stringify({
+                model: this.opts.model,
+                input,
+                ...(this.opts.inputType ? { input_type: this.opts.inputType } : {}),
+            }),
             signal: AbortSignal.timeout(timeoutMs),
         });
         if (!res.ok) {

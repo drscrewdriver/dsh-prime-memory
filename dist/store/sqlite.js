@@ -1471,6 +1471,117 @@ export class MemoryDb {
             return 0;
         }
     }
+    /**
+     * 既有 `workspace_id` 去重全集(排空)。issue #52 读侧双键与迁移映射的数据源：
+     * distinct 键数量级是「项目数」(几十)，每键一次 LRU 缓存的纯文件解析，成本可忽。
+     */
+    listDistinctWorkspaceIds() {
+        if (this.degraded)
+            return [];
+        try {
+            const rows = this.db.prepare("SELECT DISTINCT workspace_id AS ws FROM l1_records WHERE workspace_id IS NOT NULL AND workspace_id <> ''").all();
+            return rows.map((r) => r.ws).filter((s) => typeof s === 'string' && s !== '');
+        }
+        catch {
+            return [];
+        }
+    }
+    /** 按归属分组计数(迁移 dry-run 的「旧键→条数」映射表面)。失败返空对象。 */
+    countL1ByWorkspace() {
+        if (this.degraded)
+            return {};
+        try {
+            const rows = this.db.prepare("SELECT workspace_id AS ws, COUNT(*) AS n FROM l1_records WHERE workspace_id IS NOT NULL AND workspace_id <> '' GROUP BY workspace_id").all();
+            const out = {};
+            for (const r of rows)
+                if (typeof r.ws === 'string' && r.ws !== '')
+                    out[r.ws] = Number(r.n);
+            return out;
+        }
+        catch {
+            return {};
+        }
+    }
+    /** 按**旧键精确等值**取记录 id(分页;迁移写入用)。注意与 listL1 的可见范围过滤不同——这里要的是旧键名下的全部行。 */
+    listL1IdsByWorkspace(workspaceId, limit, offset = 0) {
+        if (this.degraded || !workspaceId || limit <= 0)
+            return [];
+        try {
+            const rows = this.db.prepare('SELECT record_id FROM l1_records WHERE workspace_id = ? ORDER BY record_id LIMIT ? OFFSET ?').all(workspaceId, limit, offset);
+            return rows.map((r) => r.record_id);
+        }
+        catch {
+            return [];
+        }
+    }
+    /** 读 `PRAGMA user_version`(spec §存量迁移:迁移前快照登记项)。失败返 0。 */
+    getUserVersion() {
+        if (this.degraded)
+            return 0;
+        try {
+            const row = this.db.prepare('PRAGMA user_version').get();
+            return Number(row?.user_version ?? 0);
+        }
+        catch {
+            return 0;
+        }
+    }
+    /**
+     * 工作区身份键迁移落库(issue #52 task_8)：改 `workspace_id` 并把旧值留到
+     * `metadata_json.migrated_from`。单事务批写——checklist「中途失败可回滚」
+     * 选**事务**路线(与 `setL1WorkspaceIds` 同款:一批一个 `withTransaction`,
+     * 抛错整轮回退)。**刻意不碰 `updated_time`**(快照哈希/衰减/排序三约束，
+     * 见 `setL1WorkspaceIds` 注释)；`l1_fts` 同列跟改(检索读的是 FTS 行那列)。
+     * 幂等：行已是目标键且带 migrated_from 时不重复写。
+     */
+    migrateL1WorkspaceIds(items) {
+        if (this.degraded || items.length === 0)
+            return 0;
+        try {
+            const getMeta = this.db.prepare('SELECT workspace_id, metadata_json FROM l1_records WHERE record_id = ?');
+            const upd = this.db.prepare('UPDATE l1_records SET workspace_id = ?, metadata_json = ? WHERE record_id = ?');
+            const ftsReady = this.stmtL1FtsInsert !== undefined;
+            const ftsUpd = ftsReady ? this.db.prepare('UPDATE l1_fts SET workspace_id = ? WHERE record_id = ?') : null;
+            return this.withTransaction(() => {
+                let changed = 0;
+                for (const it of items) {
+                    if (!it.id || !it.workspaceId || !it.migratedFrom)
+                        continue;
+                    const row = getMeta.get(it.id);
+                    if (row === undefined)
+                        continue; // 行不存在(已退场清理/并发删除):跳过不抛
+                    let meta = {};
+                    let parsedOk = false;
+                    if (typeof row.metadata_json === 'string' && row.metadata_json.trim()) {
+                        try {
+                            const p = JSON.parse(row.metadata_json);
+                            if (p && typeof p === 'object' && !Array.isArray(p)) {
+                                meta = p;
+                                parsedOk = true;
+                            }
+                        }
+                        catch {
+                            // 非法 JSON:重建为只带 migrated_from 的对象。旧原文本无法结构化保留，
+                            // 但归属迁移证据链不断(宁可重写元数据，不可丢迁移痕迹)。
+                        }
+                    }
+                    if (parsedOk && row.workspace_id === it.workspaceId && meta.migrated_from === it.migratedFrom)
+                        continue; // 幂等:重跑零写
+                    if (meta.migrated_from === undefined)
+                        meta.migrated_from = it.migratedFrom;
+                    if (Number(upd.run(it.workspaceId, JSON.stringify(meta), it.id).changes) === 0)
+                        continue;
+                    changed++;
+                    ftsUpd?.run(it.workspaceId, it.id);
+                }
+                return changed;
+            });
+        }
+        catch (err) {
+            this.logger?.warn(`${TAG} 工作区身份迁移写库失败(整批事务回退,${items.length} 条): ${err instanceof Error ? err.message : String(err)}`);
+            return 0;
+        }
+    }
     // ── L2 场景重聚类作业队列(治理 W3,T3.10)──────────────────────────────
     /**
      * 改一条记录的文件身份名（N1）。三态返回，**不碰 `updated_time`**：它在快照哈希
@@ -1977,9 +2088,18 @@ export class MemoryDb {
                 params.push(opts.family);
             }
             // §E 可见范围(缺省不过滤):global 记录 + 本工作区记录。与检索路径同一条判据。
+            // issue #52 双键:有别名时改 IN 列表;无别名(含空集)仍走原单键 SQL(零漂移)。
             if (opts.workspaceId) {
-                where.push("(scope = 'global' OR workspace_id = ?)");
-                params.push(opts.workspaceId);
+                const extra = (opts.workspaceAliases ?? []).filter((a) => typeof a === 'string' && a !== '' && a !== opts.workspaceId);
+                if (extra.length === 0) {
+                    where.push("(scope = 'global' OR workspace_id = ?)");
+                    params.push(opts.workspaceId);
+                }
+                else {
+                    const ids = [opts.workspaceId, ...extra];
+                    where.push(`(scope = 'global' OR workspace_id IN (${ids.map(() => '?').join(',')}))`);
+                    params.push(...ids);
+                }
             }
             if (opts.hall || (opts.halls && opts.halls.length > 0)) {
                 // Hall 存于 metadata_json,用 json_extract 过滤(表小,逐行代价可接受);
@@ -2185,8 +2305,36 @@ export class MemoryDb {
     // ============================
     // L1 检索
     // ============================
-    /** FTS5 BM25 检索(family / workspaceId 缺省不过滤)。失败返回空数组(调用方降级)。 */
-    searchL1Fts(query, limit, family, workspaceId) {
+    /** 双键(IN 列表)版 FTS 语句缓存(key=`族标志:占位数`)；仅在 aliases 非空时使用。 */
+    stmtL1FtsMultiCache = new Map();
+    /**
+     * issue #52 读侧双键的 SQL 分支:`workspace_id IN (新键, legacy…)`。
+     * SELECT 列集与 `stmtL1FtsSearch*` 逐字同构(两路行形状必须一致,否则出口映射飘)。
+     * 单键路径不走这里——零漂移由调用点的 `extra.length === 0` 分支构造性保证。
+     */
+    runL1FtsScopeMulti(ftsQuery, family, ws, ids, limit) {
+        const key = `${family ? 'f' : 'p'}:${ids.length}`;
+        let stmt = this.stmtL1FtsMultiCache.get(key);
+        if (stmt === undefined) {
+            stmt = this.db.prepare(`
+        SELECT record_id, content_original AS content, type, priority, scene_name, version,
+               timestamp_str, timestamp_start, timestamp_end, metadata_json, family, scope, workspace_id,
+               bm25(l1_fts) AS rank
+        FROM l1_fts
+        WHERE l1_fts MATCH ?${family ? ' AND family = ?' : ''} AND (? = '' OR scope = 'global' OR workspace_id IN (${ids.map(() => '?').join(',')}))
+        ORDER BY rank ASC
+        LIMIT ?
+      `);
+            this.stmtL1FtsMultiCache.set(key, stmt);
+        }
+        return family
+            ? stmt.all(ftsQuery, family, ws, ...ids, limit)
+            : stmt.all(ftsQuery, ws, ...ids, limit);
+    }
+    /** FTS5 BM25 检索(family / workspaceId 缺省不过滤)。失败返回空数组(调用方降级)。
+     * `aliases`(issue #52 读侧双键):与 workspaceId 同仓的 legacy cwd 键集;缺省/空 =
+     * 走原单键语句，既有路径逐字零漂移。 */
+    searchL1Fts(query, limit, family, workspaceId, aliases) {
         if (this.degraded || !this.ftsAvailable || limit <= 0)
             return [];
         const ftsQuery = buildFtsQuery(query);
@@ -2195,9 +2343,14 @@ export class MemoryDb {
         // 哨兵:'' = 不做可见范围过滤(与 SQL 里的 `? = ''` 分支对应)
         const ws = workspaceId ?? '';
         try {
-            const rows = (family
-                ? this.stmtL1FtsSearchFamily.all(ftsQuery, family, ws, ws, limit)
-                : this.stmtL1FtsSearch.all(ftsQuery, ws, ws, limit));
+            const extra = ws !== '' && aliases && aliases.length > 0
+                ? [...new Set(aliases)].filter((a) => typeof a === 'string' && a !== '' && a !== ws)
+                : [];
+            const rows = (extra.length === 0
+                ? (family
+                    ? this.stmtL1FtsSearchFamily.all(ftsQuery, family, ws, ws, limit)
+                    : this.stmtL1FtsSearch.all(ftsQuery, ws, ws, limit))
+                : this.runL1FtsScopeMulti(ftsQuery, family, ws, [ws, ...extra], limit));
             return rows.map((r) => ({
                 id: r.record_id,
                 content: r.content,
@@ -2217,8 +2370,9 @@ export class MemoryDb {
      * vec0 余弦 KNN 检索(score = 1 - cosine distance)。失败返回空数组。
      * family / workspaceId 过滤走**过度召回 + 回查过滤**(vec0 无法 WHERE)。
      * 放大倍数对两条轴**相乘**:两轴各自丢弃行,单独放大任一条都不够。
+     * `aliases`:issue #52 读侧双键,回查判据交给 `isScopeVisible` 第四参。
      */
-    searchL1Vector(embedding, topK, family, workspaceId) {
+    searchL1Vector(embedding, topK, family, workspaceId, aliases) {
         if (this.degraded || !this.stmtSearchL1Vec || topK <= 0)
             return [];
         try {
@@ -2234,7 +2388,7 @@ export class MemoryDb {
                     continue;
                 if (family && normFamily(meta.family, meta.type) !== family)
                     continue;
-                if (workspaceId && !isScopeVisible(meta.scope, meta.workspace_id, workspaceId))
+                if (workspaceId && !isScopeVisible(meta.scope, meta.workspace_id, workspaceId, aliases))
                     continue;
                 hits.push({
                     id: record_id,
