@@ -1,3 +1,14 @@
+## 0.31.2 (2026-12-06)
+
+**修复 #63：两个工具回执因「声明面 ↔ 返回形状」不一致被宿主整条拒收——`memory_room_admin` 的 merge/rename 分支缺三个键声明，`memory_ruminate` 的时间戳返回 `undefined`（非无损 JSON）。守卫同时扩到这两类漂移。**
+
+- **根因 1（声明缺键）**：`memory_room_admin` 的 `output.schema.properties` 只声明 `notice/rooms/slug/created` 四键且 `additionalProperties: false`，但 dryRun 预览分支返回 `affected`、实跑 merge/rename 返回 `applied` 与 `id` → 宿主报 `is not a declared property`，**数据已落库，只有回执丢失**。补三键声明，**不加 `required`**（各 action 返回键集不同，required 会让另一分支立刻变「缺必填」）。
+- **根因 2（非无损 JSON）**：`startedAt`/`finishedAt`/`error` 声明为 `{ type: 'string' }`，但 run 的四条早退/失败路径与 status 的未开始态返回 `undefined` → 宿主报 `value is not lossless JSON`。返回侧统一改 `null`（与 `pipeline/ruminate.ts` 的 `RuminateStatus` 契约 `number | null` 同语义），声明侧改 `oneOf: [{ type: 'string' }, { type: 'null' }]`（`type: ['string','null']` 不被 schema 子集接受：单节点只能是单个标量 type 或 oneOf）。
+- **守卫扩展**（`tests/tool-output-view-sync.test.ts`）：原守卫只咬「未声明键」（#23），#63 的第二根因正是从这条缝漏过——新增 `collectUndefinedPaths` 递归判据，对每个只读工具同时断言「键全声明」与「无 undefined」；`setup()` 注入最小 `roomRegistry` 与最小 `RuminateController` 假体，把 `room_admin` 的 `list`/`merge(dryRun)` 与 `ruminate` 的 run 五路径、status 两侧全部拉进覆盖（不注入时 `list` 走 `!roomRegistry` 早退、`status` 走 `!ruminate` 早退，早退只剩 notice，测不到真实键集）。
+- **红绿自证**：撤掉 room_admin 三键 → `merge` 用例 1 红；把 status 时间戳改回 `undefined` → status 用例 1 红；把 run 四处早退改回 `undefined` → 4 红；恢复后全绿。
+- **测试**：`npm run typecheck` 三配置 0 错；`npx vitest run` 256 文件通过 / 1 跳过，2695 用例通过 / 2 跳过，fail=0；本守卫文件 20 例。
+- **兼容性**：`engines.dsh` 区间不变；工具参数语义与返回键集合不变（只补齐声明、把 `undefined` 换成 `null`），消费者无需改动。
+
 ## 0.31.0 (2026-12-05)
 
 **修复 #62：语义检索的远程连接现在真的可配置（无需重启）；新增非对称检索 `input_type`。**

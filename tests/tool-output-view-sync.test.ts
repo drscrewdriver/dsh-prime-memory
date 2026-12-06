@@ -10,9 +10,14 @@
  * 本文件把该纪律换成机械判据：对读工具**真实执行一次**，把返回对象里所有键路径拿去
  * 对照它自己声明的 `output.schema`，多一个键就红。
  *
+ * 第二类判据（issue #63 补上）：**返回值必须是无损 JSON**。宿主对每个工具回执先过
+ * `value is not lossless JSON` 一关，`undefined` 在对象自有键、数组元素里都不是无损值
+ * ——#63 的 `startedAt: undefined` 就是从这条缝里漏过去的（键确实是声明的，值是废的）。
+ * 所以本文件同时咬两类漂移：未声明的键（#23）与 `undefined` 值（#63）。
+ *
  * 不测什么（诚实标注覆盖面边界）：
  * - 不校验值类型/枚举取值是否匹配（那是宿主侧的另一类拒绝，本仓另有 schema 编译用例）；
- *   本守卫只咬「未声明的多余键」这一种，也正是 #23 的形状。
+ *   本守卫咬「未声明的多余键」与「undefined 值」两种，不判断 string/number 是否写对。
  * - 只覆盖下表列出的读工具。写侧工具（memory_add/delete/update/import 等）会改库，
  *   不在只读守卫范围内；它们的 schema 漂移由各自的用例负责。
  * - 不穷举每个工具的每一条返回分支：种子库只保证「有数据」与「无数据」两种形态，
@@ -42,6 +47,8 @@ import type { LiveSettingsHandle } from '../src/settings.js';
 import type { MemoryLiveSettings } from '../src/contract.js';
 import type { MemoryConfig } from '../src/config.js';
 import type { MemoryLogger } from '../src/types.js';
+import type { RoomRegistryEntry, RoomRegistryStore } from '../src/store/rooms-registry.js';
+import type { RuminateController, RuminateStatus } from '../src/pipeline/ruminate.js';
 import type { ToolDefinition } from '@deepseek-ai/dsh-tools';
 
 let dir: string;
@@ -76,8 +83,62 @@ interface CapturedTool {
   execute: (args: Record<string, unknown>, exec?: { agent?: { id?: string } }) => Promise<unknown>;
 }
 
+/** 最小 Room 注册表假体：只要 `list()` 能给出真实条目，room_admin 的 list 分支就走真实返回。 */
+function fakeRoomRegistry(): RoomRegistryStore {
+  const stamp = new Date().toISOString();
+  const entries: RoomRegistryEntry[] = [
+    { slug: 'coffee', label: '咖啡', description: '手冲/豆子', source: 'pre-registered', status: 'active', createdAt: stamp, updatedAt: stamp },
+    { slug: 'infra', label: '基建', source: 'grown', status: 'active', createdAt: stamp, updatedAt: stamp },
+  ];
+  return {
+    list: () => entries,
+    listActive: () => entries.filter((e) => e.status === 'active'),
+    bySlug: (slug: string) => entries.find((e) => e.slug === slug),
+  } as unknown as RoomRegistryStore;
+}
+
+/**
+ * 最小反刍控制器假体：让 `memory_ruminate` 的 status/run 走到**真实返回分支**。
+ * 不注入它时两条路径都命中最前面的 `!ruminate` 早退——早退只有 notice，测不到
+ * `startedAt`/`finishedAt`/`error` 这三笔（#63 的现场恰在真实分支里）。
+ */
+function fakeRuminate(
+  mode: 'ok' | 'running' | 'fail',
+  overrides: Partial<RuminateStatus> = {},
+): RuminateController {
+  const base: RuminateStatus = {
+    running: false, phase: 'done', done: 2, total: 2, recordsBuilt: 3,
+    detail: null, relabel: null, sub: null, cancelRequested: false,
+    startedAt: Date.parse('2026-01-02T03:04:05.000Z'), finishedAt: null, error: null,
+    ...overrides,
+  };
+  return {
+    getStatus: () => base,
+    requestCancel: () => base,
+    start: async () => {
+      if (mode === 'running') {
+        // 真实控制器在并发 start 时抛这句话（工具侧据 msg 转「已在进行中」提示）
+        const err = new Error('反刍已在进行中');
+        (err as unknown as { phase?: string }).phase = 'distilling';
+        throw err;
+      }
+      if (mode === 'fail') throw new Error('即将失败的注入错误');
+      return base;
+    },
+  } as unknown as RuminateController;
+}
+
 /** 最小装配：只需读工具能跑通，故 stores 用真库、live 用手写对象。 */
-async function setup(opts: { conflictFreeze?: boolean } = {}) {
+async function setup(opts: {
+  conflictFreeze?: boolean;
+  memoryMutate?: boolean;
+  /** 注入反刍控制器；缺省不注入（=未装配早退分支）。 */
+  ruminate?: 'ok' | 'running' | 'fail';
+  /** 反刍状态覆盖（验证 startedAt 已开始/未开始、error 有值/无值两侧）。 */
+  ruminateStatus?: Partial<RuminateStatus>;
+  /** 关蒸馏开关，走 run 的「功能未开放」分支。 */
+  distillOff?: boolean;
+} = {}) {
   const dataDir = join(await tmp(), `vs-${Date.now()}-${Math.random().toString(36).slice(2)}`);
   const db = new MemoryDb(join(dataDir, 'memory.db'), 0);
   db.init();
@@ -110,13 +171,13 @@ async function setup(opts: { conflictFreeze?: boolean } = {}) {
   await persona.chat.write('# 用户画像');
 
   const live = {
-    enabled: true, capture: true, distill: true, recall: true,
+    enabled: true, capture: true, distill: opts.distillOff !== true, recall: true,
     reasoningEffort: '', distillProvider: '', distillModel: '', distillChain: [] as MemoryLiveSettings['distillChain'],
     distillBudgets: { extract: 0, dedup: 0, l2: 0, l3: 0, graph: 0 }, distillMaxInputChars: 0,
     distillLayerChains: { l1: [], l2: [], l3: [] } as MemoryLiveSettings['distillLayerChains'],
     distillMode: '', directBaseURL: '', directApiKey: '',
     embedRemoteBaseURL: '', embedRemoteApiKey: '', embedRemoteModel: '', embedRemoteDimensions: 0, embedRemoteInputType: '',
-    memoryMutate: false, skillsEnabled: false, toolSkills: true,
+    memoryMutate: opts.memoryMutate === true, skillsEnabled: false, toolSkills: true,
     conflictFreeze: opts.conflictFreeze === true,
   } as unknown as MemoryLiveSettings;
   const liveHandle: LiveSettingsHandle = { supported: true, get: () => live, update: async () => {} };
@@ -137,7 +198,11 @@ async function setup(opts: { conflictFreeze?: boolean } = {}) {
     skills: { enabled: false },
   } as unknown as MemoryConfig;
   const stores = { l1, l0, db, scenes, persona, slots: new SlotStore(dataDir) } as unknown as Parameters<typeof registerMemoryTools>[2];
-  registerMemoryTools(ctx, cfg, stores, noopLogger, modes, liveHandle);
+  registerMemoryTools(
+    ctx, cfg, stores, noopLogger, modes, liveHandle,
+    opts.ruminate ? fakeRuminate(opts.ruminate, opts.ruminateStatus) : undefined,
+    fakeRoomRegistry(),
+  );
 
   const byName = (name: string): CapturedTool => {
     const t = registered.find((x) => x.name === name);
@@ -219,6 +284,39 @@ function firstMatchingBranch(branches: SchemaNode[], key: string): SchemaNode | 
   return branches.find((b) => asObjectKeys(b.properties).includes(key))?.properties?.[key] as SchemaNode | undefined;
 }
 
+/* ------------------------------------------------------ undefined 值采集 */
+/**
+ * 收集返回值里所有 `undefined` 的位置（#63 那一类）。
+ *
+ * 为什么单列一条判据：`undefined` 是**已声明但不可用**的值——键在 `properties` 里，
+ * 类型校验却在标量位置拿到 undefined；对象自有键为 undefined 时宿主还会把它当子节点
+ * 送校验。两者都整工具拒收，但「未声明键」守卫一条都咬不到它（#63 就是这么漏的）。
+ * 数组里的洞（稀疏位）同样记一条：宿主对数组另有 `dense` 要求。
+ */
+function collectUndefinedPaths(value: unknown, path: string, out: string[], depth = 0): void {
+  if (value === undefined) {
+    out.push(path);
+    return;
+  }
+  if (depth > 6) return; // 与 collectUndeclared 同款防环余量
+  if (Array.isArray(value)) {
+    for (let i = 0; i < value.length; i++) {
+      collectUndefinedPaths(value[i], `${path}[${i}]`, out, depth + 1);
+    }
+    return;
+  }
+  if (value === null || typeof value !== 'object') return;
+  for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+    collectUndefinedPaths(child, `${path}.${key}`, out, depth + 1);
+  }
+}
+
+function undefinedPathsOf(value: unknown): string[] {
+  const out: string[] = [];
+  collectUndefinedPaths(value, '$', out);
+  return out;
+}
+
 /* ------------------------------------------------------------------ 用例 */
 
 describe('工具输出视图 ↔ 声明 schema 不得漂移（#23 同类面）', () => {
@@ -237,6 +335,7 @@ describe('工具输出视图 ↔ 声明 schema 不得漂移（#23 同类面）',
     expect(view.items[0]).toHaveProperty('winner_maturity');
     expect(view.items[0]).toHaveProperty('loser_maturity');
     expect(undeclared).toEqual([]);
+    expect(undefinedPathsOf(value)).toEqual([]);
   });
 
   it('同一视图多一个未声明键时守卫必须转红（自证有效性）', async () => {
@@ -251,7 +350,25 @@ describe('工具输出视图 ↔ 声明 schema 不得漂移（#23 同类面）',
     expect(undeclared).toContain('$.items[0].who_knows_what');
   });
 
-  const readOnly: Array<{ name: string; args: Record<string, unknown> }> = [
+  it('把已声明键置为 undefined 时守卫必须转红（#63 自证有效性）', async () => {
+    const { byName } = await setup({ conflictFreeze: true });
+    const tool = byName('memory_ruminate');
+    const value = (await tool.execute({ action: 'status' }, { agent: { id: 'auto-sess' } })) as Record<string, unknown>;
+    // 修复后这三个时间戳是 null；改回 undefined 就是 #63 的现场（键已声明、值不可用）
+    expect(undefinedPathsOf(value)).toEqual([]);
+    expect(undefinedPathsOf({ ...value, startedAt: undefined })).toEqual(['$.startedAt']);
+    // 数组元素位置同样要咬住（宿主对稀疏数组另有 dense 要求）
+    expect(undefinedPathsOf({ items: [undefined] })).toEqual(['$.items[0]']);
+  });
+
+  const readOnly: Array<{
+    name: string;
+    args: Record<string, unknown>;
+    /** 需要开高权限门才会走到真实分支（room_admin 的 merge/rename 前置门）。 */
+    memoryMutate?: boolean;
+    /** 前置自检：证明用例真的走到了目标分支，而不是早退提示。 */
+    selfCheck?: (value: unknown) => void;
+  }> = [
     { name: 'memory_conflicts', args: {} },
     { name: 'memory_conflicts_rejected', args: {} },
     { name: 'memory_receipts', args: { record_id: 'r1' } },
@@ -259,18 +376,105 @@ describe('工具输出视图 ↔ 声明 schema 不得漂移（#23 同类面）',
     { name: 'memory_search', args: { query: '咖啡' } },
     { name: 'memory_read_scene', args: { path: 'persona-chat.md' } },
     { name: 'memory_room_review', args: { action: 'next' } },
+    // room_admin 的只读分支：#63 根因 1 就住在 list 与 merge 的 dryRun 预览返回里。
+    //  - list：setup() 注入假注册表后才走到真实返回（否则 !roomRegistry 早退，只剩 notice）；
+    //  - merge：缺省 dryRun=true → mergeRoom 零写入，但工具侧先过 memoryMutate 门。
+    {
+      name: 'memory_room_admin',
+      args: { action: 'list' },
+      selfCheck: (value) => expect((value as { rooms?: unknown }).rooms).toBeTruthy(),
+    },
+    {
+      name: 'memory_room_admin',
+      args: { action: 'merge', from: 'coffee', to: 'infra' },
+      memoryMutate: true,
+      selfCheck: (value) => expect(value as object).toHaveProperty('affected'),
+    },
   ];
-  for (const { name, args } of readOnly) {
-    it(`${name} 的返回键全部落在声明内`, async () => {
-      const { byName } = await setup({ conflictFreeze: true });
+  for (const entry of readOnly) {
+    const { name, args } = entry;
+    it(`${name} 的返回键全部落在声明内且无 undefined`, async () => {
+      const { byName } = await setup({ conflictFreeze: true, memoryMutate: entry.memoryMutate === true });
       const tool = byName(name);
       expect(tool.output?.schema, `${name} 必须有 output.schema 声明`).toBeTruthy();
       const value = await tool.execute(args, { agent: { id: 'auto-sess' } });
+      entry.selfCheck?.(value);
       const undeclared: string[] = [];
       collectUndeclared(value, tool.output?.schema as SchemaNode, '$', undeclared);
       expect(undeclared, `${name} 返回了未声明的键`).toEqual([]);
+      expect(undefinedPathsOf(value), `${name} 返回了 undefined 值（宿主会报 not lossless JSON）`).toEqual([]);
     });
   }
+});
+
+describe('memory_ruminate 每条返回路径都是无损 JSON（#63 根因 2）', () => {
+  type SetupOpts = Parameters<typeof setup>[0];
+
+  /** 跑一次、断言「键全声明 + 无 undefined」，并把返回对象交回给用例做语义核对。 */
+  async function invoke(args: Record<string, unknown>, opts: SetupOpts): Promise<Record<string, unknown>> {
+    const { byName } = await setup(opts);
+    const tool = byName('memory_ruminate');
+    expect(tool.output?.schema, 'memory_ruminate 必须有 output.schema 声明').toBeTruthy();
+    const value = await tool.execute(args, { agent: { id: 'auto-sess' } });
+    const undeclared: string[] = [];
+    collectUndeclared(value, tool.output?.schema as SchemaNode, '$', undeclared);
+    expect(undeclared, 'memory_ruminate 返回了未声明的键').toEqual([]);
+    expect(undefinedPathsOf(value), 'memory_ruminate 返回了 undefined 值').toEqual([]);
+    return value as Record<string, unknown>;
+  }
+
+  // run 的五条路径：未装配 / 蒸馏关 / 正常启动 / 已在进行中 / 启动失败。
+  it('action=run —— 未装配控制器（早退）', async () => {
+    const value = await invoke({ action: 'run' }, {});
+    expect(value.notice).toBeTruthy();
+    expect(value.startedAt).toBeNull();
+  });
+
+  it('action=run —— 蒸馏开关关闭（早退）', async () => {
+    const value = await invoke({ action: 'run' }, { ruminate: 'ok', distillOff: true });
+    expect(value.notice).toBeTruthy();
+    expect(value.startedAt).toBeNull();
+  });
+
+  it('action=run —— 正常启动', async () => {
+    const value = await invoke({ action: 'run' }, { ruminate: 'ok' });
+    expect(value.running).toBe(false);
+    expect(typeof value.startedAt).toBe('string');
+  });
+
+  it('action=run —— 已在进行中', async () => {
+    const value = await invoke({ action: 'run' }, { ruminate: 'running' });
+    expect(value.notice).toContain('进行中');
+    expect(value.running).toBe(true);
+    expect(value.startedAt).toBeNull();
+  });
+
+  it('action=run —— 启动失败', async () => {
+    const value = await invoke({ action: 'run' }, { ruminate: 'fail' });
+    expect(value.phase).toBe('failed');
+    expect(value.startedAt).toBeNull();
+  });
+
+  // status 的真实分支（不是 !ruminate 早退）：三个时间戳/错误字段的两侧都取到。
+  it('action=status —— 未开始（三个字段全 null）', async () => {
+    const value = await invoke(
+      { action: 'status' },
+      { ruminate: 'ok', ruminateStatus: { startedAt: null, finishedAt: null, error: null } },
+    );
+    expect(value.startedAt).toBeNull();
+    expect(value.finishedAt).toBeNull();
+    expect(value.error).toBeNull();
+  });
+
+  it('action=status —— 已开始并带错误', async () => {
+    const value = await invoke(
+      { action: 'status' },
+      { ruminate: 'ok', ruminateStatus: { finishedAt: Date.parse('2026-01-02T04:05:06.000Z'), error: '蒸馏失败' } },
+    );
+    expect(typeof value.startedAt).toBe('string');
+    expect(typeof value.finishedAt).toBe('string');
+    expect(value.error).toBe('蒸馏失败');
+  });
 });
 
 describe('systemPrompt 注册面必须显式声明 interpolate（#24 同类面）', () => {
