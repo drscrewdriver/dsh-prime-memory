@@ -405,6 +405,25 @@ describe('工具输出视图 ↔ 声明 schema 不得漂移（#23 同类面）',
       expect(undefinedPathsOf(value), `${name} 返回了 undefined 值（宿主会报 not lossless JSON）`).toEqual([]);
     });
   }
+
+  // issue #64:`annotate` 分支新增 `noCandidate` 返回值。上面那条 readOnly 守卫只驱动
+  // `action=next`(annotate 会打真实 LLM,进不了守卫),所以这个键漏声明时**没有用例会咬**。
+  // 这里用纯 schema 断言补上:annotate 的四个返回键必须在 properties 里声明。
+  it('memory_room_review 的 annotate 返回键全部声明,noCandidate 为 number(issue #64)', async () => {
+    const { byName } = await setup({});
+    const schema = byName('memory_room_review').output?.schema as {
+      type: string;
+      properties: Record<string, { type?: string }>;
+      additionalProperties?: boolean;
+    };
+    expect(schema.type).toBe('object');
+    expect(schema.additionalProperties).toBe(false);
+    for (const key of ['notice', 'annotated', 'noCandidate', 'deferred']) {
+      expect(schema.properties[key], `noCandidate 等 annotate 返回键必须声明:${key}`).toBeTruthy();
+    }
+    expect(schema.properties.noCandidate.type).toBe('number');
+    expect(schema.properties.deferred.type).toBe('number');
+  });
 });
 
 describe('memory_ruminate 每条返回路径都是无损 JSON（#63 根因 2）', () => {

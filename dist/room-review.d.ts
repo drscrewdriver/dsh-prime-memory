@@ -16,7 +16,10 @@
  *     门控),或 skip 跳过。确认/跳过都是显式动作,预标记本身零行为面。
  *
  * 存储即 metadata 保留键(与 relabel 写 tags 同款 patchMetadata 合并纪律,
- * 写前重读):`roomCandidates` / `roomReview:'pending'|'confirmed'|'skipped'`。
+ * 写前重读):`roomCandidates` / `roomReview:'pending'|'confirmed'|'skipped'|'no-candidate'`。
+ * `no-candidate` = 模型判无法归类(返回 `[]`),落标终止重试;调用失败(`null`)不落标记、
+ * 下轮重试。记账写走 `patchMetadataQuiet`(不刷 `updated_time`),confirm 写 tags 仍走
+ * `patchMetadata`。
  * 两键不在 rooms 聚合(rooms 只读 $.tags)、不在快照哈希投影关注的治理列——
  * 与既有 metadata 键同层,无 schema 变更。
  */
@@ -25,7 +28,17 @@ import type { MemoryConfig } from './config.js';
 import type { MemoryLogger, MemoryRecord, RoomCount } from './types.js';
 export declare const ROOM_CANDIDATES_KEY = "roomCandidates";
 export declare const ROOM_REVIEW_KEY = "roomReview";
-export type RoomReviewState = 'pending' | 'confirmed' | 'skipped';
+/**
+ * 复查状态域（四种，语义互斥）：
+ *  - `pending`      — 已产候选、等 agent 逐个复查（唯一会重新进入标注器之外的状态入口）；
+ *  - `confirmed`    — agent 确认，tags 已写入（已进 Room，不再是孤儿）；
+ *  - `skipped`      — 人工跳过（明确不想归类，不再重试）；
+ *  - `no-candidate` — **模型判无法归类**（返回 `[]`）：落标终止重试，否则每轮都要重问一次
+ *                     同一个问题。与 `skipped` 分开是因为「模型说归不了」不等于「人已跳过」，
+ *                     面板/工具要能区分统计；词表长大后可用 `retryNoCandidate` 显式重跑。
+ * 调用失败（`null`）**不是**状态——瞬时失败不落任何标记，下轮自然重试。
+ */
+export type RoomReviewState = 'pending' | 'confirmed' | 'skipped' | 'no-candidate';
 /**
  * `listRooms()` 结果的 slug→计数索引（单点取数口径，名字沿用计划里的
  * `mergeRoomCatalog`：它要收的就是「注册表条目 × 自生长条目的合并词表」这一步的
@@ -53,6 +66,8 @@ export interface RoomReviewStore {
     };
     getByIds(ids: readonly string[]): MemoryRecord[];
     patchMetadata(id: string, metadata: Record<string, unknown>): boolean;
+    /** 纯记账写（review 状态/候选）：**不刷 `updated_time`**。confirm 写 tags 不用它。 */
+    patchMetadataQuiet(id: string, metadata: Record<string, unknown>): boolean;
     listRooms(): Array<{
         room: string;
         count: number;
@@ -136,11 +151,14 @@ export interface OrphanAnnotateOverrides {
         label?: string;
         description?: string;
     }>) => Promise<string[] | null>;
+    /** 手动重跑:`no-candidate` 也重新纳入(tool `action=annotate` 传 true)。默认 false。 */
+    retryNoCandidate?: boolean;
 }
 export declare function annotateOrphanCandidates(ctx: Context, cfg: MemoryConfig, io: OrphanAnnotateIO, limit?: number, overrides?: OrphanAnnotateOverrides): Promise<{
     selected: number;
     candidates: number;
     written: number;
+    noCandidate: number;
 }>;
 export interface MergeRoomResult {
     dryRun: boolean;

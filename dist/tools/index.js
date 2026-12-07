@@ -1800,6 +1800,7 @@ graphWrite) {
                     remaining: { type: 'number' },
                     confirmedTags: { type: 'string' },
                     annotated: { type: 'number' },
+                    noCandidate: { type: 'number' },
                     deferred: { type: 'number' },
                 },
                 additionalProperties: false,
@@ -1822,11 +1823,17 @@ graphWrite) {
                 };
             }
             if (action === 'annotate') {
-                const r = await annotateOrphanCandidates(ctx, cfg, { ...io, registry: roomRegistry }, 40);
+                // retryNoCandidate:手动重跑把「模型上次判无法归类」的记录也重新纳入——词表会长大,
+                // 不显式重跑的话 no-candidate 就是永久钉死(只能改库)。自动推进那条路径不传。
+                const r = await annotateOrphanCandidates(ctx, cfg, { ...io, registry: roomRegistry }, 40, {
+                    retryNoCandidate: true,
+                });
+                const noCandidateNote = r.noCandidate > 0 ? `,无候选(模型判无法归类)${r.noCandidate} 条` : '';
                 return {
-                    notice: `候选预标记完成:选中 ${r.selected} 条,产候选 ${r.candidates} 条,写 pending ${r.written} 条。用 action=next 逐个复查。`,
+                    notice: `候选预标记完成:选中 ${r.selected} 条,产候选 ${r.candidates} 条,写 pending ${r.written} 条${noCandidateNote}。用 action=next 逐个复查。`,
                     annotated: r.candidates,
-                    deferred: r.selected - r.written,
+                    noCandidate: r.noCandidate,
+                    deferred: r.selected - r.written - r.noCandidate,
                 };
             }
             if (action === 'confirm') {
