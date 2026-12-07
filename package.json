@@ -1,6 +1,6 @@
 {
   "name": "dsh-prime-memory",
-  "version": "0.31.2",
+  "version": "0.31.4",
   "publishConfig": {
     "registry": "https://registry.npmjs.org",
     "access": "public",
@@ -81,7 +81,9 @@
     "lint": "eslint src client/src scripts tests",
     "test": "vitest run",
     "wing-migrate": "npm run build && node scripts/wing-migrate.mjs",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "check:version": "node scripts/star-version.mjs --check",
+    "prebuild": "node scripts/star-version.mjs"
   },
   "engines": {
     "node": ">=22.16.0",
