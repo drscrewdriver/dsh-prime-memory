@@ -49,9 +49,9 @@ var __create = Object.create;
 		var __privateSet = (obj, member, value, setter) => (__accessCheck(obj, member, "write to private field"), setter ? setter.call(obj, value) : member.set(obj, value), value);
 		var __privateMethod = (obj, member, method) => (__accessCheck(obj, member, "access private method"), method);
 		
-		// node_modules/.pnpm/@antv+g6@5.1.1/node_modules/@antv/g6/dist/g6.min.js
+		// ../dsh-prime-memory/node_modules/.pnpm/@antv+g6@5.1.1/node_modules/@antv/g6/dist/g6.min.js
 		var require_g6_min = __commonJS({
-		  "node_modules/.pnpm/@antv+g6@5.1.1/node_modules/@antv/g6/dist/g6.min.js"(exports, module2) {
+		  "../dsh-prime-memory/node_modules/.pnpm/@antv+g6@5.1.1/node_modules/@antv/g6/dist/g6.min.js"(exports, module2) {
 		    !(function(t, e) {
 		      "object" == typeof exports && "undefined" != typeof module2 ? e(exports) : "function" == typeof define && define.amd ? define(["exports"], e) : e((t = "undefined" != typeof globalThis ? globalThis : t || self).G6 = {});
 		    })(exports, function(t) {
@@ -46818,7 +46818,9 @@ var __create = Object.create;
 		            const next = !untaggedOnly;
 		            setUntaggedOnly(next);
 		            if (next) setTagFilter("");
-		            const conds = { query: query.trim(), type: typeFilter, scene: sceneFilter, halls: hallFilter, tag: next ? "" : tagFilter, untagged: next, retired: retiredFilter };
+		            const retiredNext = next ? "active" : retiredFilter;
+		            if (next) setRetiredFilter("active");
+		            const conds = { query: query.trim(), type: typeFilter, scene: sceneFilter, halls: hallFilter, tag: next ? "" : tagFilter, untagged: next, retired: retiredNext };
 		            setLast(conds);
 		            fetchPage(conds, 0, false);
 		          },
@@ -49423,7 +49425,7 @@ var __create = Object.create;
 		  }
 		  return STAR_COPY.en;
 		}
-		var STAR_VERSION = "0.29.12";
+		var STAR_VERSION = "0.31.4";
 		var STAR_FOOT_COPY = {
 		  zh: { ask: "觉得好用？", star: "去 GitHub 点个 Star", issue: "反馈建议 / 提 issue", support: "我已支持" },
 		  en: { ask: "Finding it useful?", star: "Star on GitHub", issue: "Feedback / open an issue", support: "Supported, thanks" },

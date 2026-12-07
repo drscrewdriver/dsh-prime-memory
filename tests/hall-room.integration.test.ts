@@ -348,6 +348,37 @@ describe('Hall·Room 集成(HTTP 面全链 × 真实存储)', () => {
   });
 });
 
+/**
+ * issue #64:孤儿计数的**活跃口径**(HTTP 面全链)。
+ *
+ * 面板 chip 读 `untaggedL1Count()`(rooms-get.orphanCount),而孤儿 CSV 导出与标注器
+ * 走 `list({untagged:true, retired:false})` —— 两处必须是同一个数。修复前计数不带退场筛,
+ * live 库表现为 chip 2175 / 导出 1170(差 1005 条退场孤儿)。
+ *
+ * 独立夹具(不复用上方主 env):本组要造退场孤儿,不能污染主 env 的计数断言。
+ */
+describe('孤儿计数活跃口径(HTTP 面)', () => {
+  it('rooms-get.orphanCount == 孤儿导出 total;list-records 缺省口径含退场', async () => {
+    const c = await mkEnv();
+    await seed(c.l1, 'o-a', []);
+    await seed(c.l1, 'o-b', []);
+    await seed(c.l1, 'o-retired', [], {
+      metadata: {
+        tags: [],
+        dsh_superseded: { at: new Date(now).toISOString(), reason: 'manual' },
+      },
+    } as Partial<MemoryRecord>);
+
+    const g = (await c.call('dsh-memory/rooms-get', {})) as { orphanCount: number };
+    expect(g.orphanCount).toBe(2); // 退场孤儿不计数
+    const exp = (await c.call('dsh-memory/rooms-export', { kind: 'orphans' })) as { total: number };
+    expect(exp.total).toBe(2); // 与计数同批行
+    const lr = (await c.call('dsh-memory/list-records', { untagged: true })) as { total: number };
+    expect(lr.total).toBe(3); // 缺省 retired 不筛 = 全部,退场孤儿仍可见
+    c.db.close();
+  });
+});
+
 describe('Hall·Room 集成:额度与降级', () => {
   it('⑧ 大类 200 上限;小类不占大类额度;总量保险另算', async () => {
     const c = await mkEnv();

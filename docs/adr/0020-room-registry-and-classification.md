@@ -42,6 +42,13 @@ markMerged/renameSlug + recluster 入队(source='room-merge')。
   毫秒前刚拍的快照,不受影响。**快照恢复 = 回到快照时点的分类**(时间旅行由
   restore 语义声明)。
 - 孤儿候选/复查键(roomCandidates/roomReview)同属 metadata,同上。
+- **孤儿计数口径 = 活跃且无 tags**(`untaggedL1Count()`),与标注器选记录、待复查队列、
+  孤儿 CSV 导出(`list({untagged:true, retired:false})`)同一批行——面板 chip 与导出按钮
+  必须是同一个数。它与 `l1RoomCounts()` **不互补**:后者不过滤退场(某 Room 仅剩退场行
+  仍在目录),且一条多 tag 记录在每个 Room 各计一次,「Room 计数 + 孤儿数 = 全量」不成立。
+- `roomReview` 状态域:`pending`(待 agent 复查)/`confirmed`(已写 tags 进 Room)/
+  `skipped`(人工跳过)/`no-candidate`(模型判无法归类——落标终止重试,手动 annotate 传
+  `retryNoCandidate` 才重新纳入)。只有 `pending` 会重新进入标注器。
 
 ### 5b. 两级制额度(用户裁定,推翻「上限 200 一刀切」初版)
 slug 支持两级:`major` 或 `major/minor`(如 `dsh-plugin`、`dsh-plugin/merge`)。
