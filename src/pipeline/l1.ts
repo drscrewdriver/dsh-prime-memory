@@ -258,6 +258,10 @@ export function mergeAxes(
   // Room 待评审状态要跟着走，否则合并把“待评审”洗成“未标注”、下轮反刍重新入队。
   const cands = normTags([...asStrings(out.roomCandidates), ...list.flatMap((m) => asStrings(m.roomCandidates))], 6)
   if (cands.length > 0) out.roomCandidates = cands
+  // issue #64:有候选就不能停在 `no-candidate`（模型曾判无法归类，但合并从目标侧
+  // 又并进了候选）。否则会造出「有候选却永不复查」的记录——`no-candidate` 是终结态，
+  // 只有 `pending` 才会重新进入标注器/待复查队列。
+  if (cands.length > 0 && out.roomReview === 'no-candidate') out.roomReview = 'pending'
   if (out.roomReview === undefined) {
     const review = list.find((m) => typeof m.roomReview === 'string' && m.roomReview.length > 0)?.roomReview
     if (review !== undefined) out.roomReview = review

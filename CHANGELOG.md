@@ -1,3 +1,30 @@
+## 0.31.5 (unreleased)
+
+**修复 #64：孤儿计数改为活跃口径（面板 chip 2175 / 导出 1170 → 同一个数），并让标注器真正收敛——已产候选的记录不再被每轮重标、模型判「无法归类」不再无限重试、记账写不再刷新 `updated_time`。**
+
+- **计数根因**：`untaggedL1Count()` 只判「有没有 tags」，不带退场筛；而它下游四个消费者（标注器选记录 `room-review.ts:195`、待复查队列 `:274`、孤儿 CSV 导出 `stats.ts:1982`）全是 `list({untagged:true, retired:false})`。结果同一批记录三个数：面板 chip 2175、导出 CSV 1170、复查队列 1170。修复后计数复用 `retiredL1Sql()`（退场 marker 单源）加活跃筛，与列表口径恒等（live 库 2175 → 1170，差 1005 条退场孤儿）。`l1RoomCounts()` **有意不改**：live 库 247 个 Room 里 49 个只挂在退场行上，改活跃口径会让它们整条从目录消失。
+- **空转根因 1（不跳过 pending）**：`selectPendingOrphans` 只 `continue` 掉 `skipped`，已产候选待复查（`pending`）的记录每轮被重新标注一次 LLM + 一次写回，队列第二轮 `selected` 恒 > 0。改名 `selectAnnotatableOrphans`，跳过集合 `{skipped, pending, no-candidate}`；新增 `retryNoCandidate`（工具 `action=annotate` 传 `true`，手动重跑把模型判过「无法归类」的记录重新纳入——词表会长大）。
+- **空转根因 2（`[]` 与 `null` 混同）**：`if (!rooms || rooms.length === 0) continue;` 让「模型明确判无法归类」与「调用失败」都不落标记 → 下轮原样重试。live 库 1152 条 `roomReview` 为 `null` 的活跃孤儿正是这个形态。改三分支：`null`（失败）不落标记、允许重试；`[]` 落新状态 `roomReview:'no-candidate'` 终止重试；有候选落 `pending`。`RoomReviewState` 状态域补第四态 `'no-candidate'`。
+- **空转根因 3（记账写刷 `updated_time`）**：写回走 `patchL1Metadata`（`SET metadata_json = ?, updated_time = ?`），而 `updatedAt` 是 `canonicalRecords` 快照哈希字段、`agingWeightOf` 时效衰减输入、L1 列表排序键、`persona-leak` 增量巡检游标——纯记账把旧记忆「刷新鲜」是实打实的副作用。新增 `patchL1MetadataQuiet`（只写 `metadata_json`）+ `l1.patchMetadataQuiet` 门面，`annotateOrphanCandidates` 的 pending/no-candidate 写与 `skipReview` 改用 quiet 写；`confirmReview` 写 tags 仍是真实归属变更，保持 `patchMetadata` 原语义。
+- **合并继承**：`mergeAxes` 并集产出 `roomCandidates`、而自身状态是 `'no-candidate'` 时把状态提为 `'pending'`——否则合并会造出「有候选但永不复查」的死状态。
+- **工具面**：`memory_room_review` 输出 schema 补声明 `noCandidate`（`additionalProperties:false` 下漏声明会被宿主整条拒收；`action=annotate` 会打真实 LLM、进不了 `tool-output-view-sync` 只读守卫，故该键另加纯 schema 断言）；`deferred` 重算为 `selected - written - noCandidate`，notice 带上无候选条数。
+- **面板**：RecordsTab「无绑定 · N」chip 点开即切「仅活跃」（`setRetiredFilter('active')`），N = 列表 `total` 当场成立；不新增 i18n key。
+- **注释收口**：`l1.list` 的 untagged 分支与 `l1RoomCounts` docstring 不再宣称已被证伪的「Room 计数 + 孤儿数 = 全量」（多 tag 重复计 + 退场带 tag 只进 Room 侧，等式不成立）；ADR-0020 补孤儿计数口径与 `roomReview` 状态域。
+- **红绿自证**：注掉 `AND NOT (retiredL1Sql())` → `room-counts` 新例红（`expected 2 to be 1`）、`hall-room` 集成新例红（`expected 3 to be 2`）；撤掉 pending 跳过 → 「第二轮 0」红（`expected 1 to be +0`）；撤掉 `no-candidate` 落标 → 2 红（`expected undefined to be 'no-candidate'`）；quiet 写换回 `patchMetadata` → 2 红（`expected 1796… to be 100` / `to be 500`）。恢复后全绿。
+- **测试**：`room-counts` 6→7 例、`room-review` 13→17 例、`hall-room.integration` 14→15 例、`l1-merge-inherit` 13→14 例、`tool-output-view-sync` 20→21 例；新增 `describe('untaggedL1Count(孤儿计数活跃口径)')` 与标注器收敛四例（`[]`/`null`/`retryNoCandidate`/quiet 写）。
+- **兼容性**：`engines.dsh` 区间不变；`roomReview` 新增值 `'no-candidate'`（旧值语义不变，未知值一律按「未处理」放行）；`annotateOrphanCandidates` 返回值新增 `noCandidate` 键（纯追加）。未改版本号（bump 留给发版）。
+
+## 0.31.2 (2026-12-06)
+
+**修复 #63：两个工具回执因「声明面 ↔ 返回形状」不一致被宿主整条拒收——`memory_room_admin` 的 merge/rename 分支缺三个键声明，`memory_ruminate` 的时间戳返回 `undefined`（非无损 JSON）。守卫同时扩到这两类漂移。**
+
+- **根因 1（声明缺键）**：`memory_room_admin` 的 `output.schema.properties` 只声明 `notice/rooms/slug/created` 四键且 `additionalProperties: false`，但 dryRun 预览分支返回 `affected`、实跑 merge/rename 返回 `applied` 与 `id` → 宿主报 `is not a declared property`，**数据已落库，只有回执丢失**。补三键声明，**不加 `required`**（各 action 返回键集不同，required 会让另一分支立刻变「缺必填」）。
+- **根因 2（非无损 JSON）**：`startedAt`/`finishedAt`/`error` 声明为 `{ type: 'string' }`，但 run 的四条早退/失败路径与 status 的未开始态返回 `undefined` → 宿主报 `value is not lossless JSON`。返回侧统一改 `null`（与 `pipeline/ruminate.ts` 的 `RuminateStatus` 契约 `number | null` 同语义），声明侧改 `oneOf: [{ type: 'string' }, { type: 'null' }]`（`type: ['string','null']` 不被 schema 子集接受：单节点只能是单个标量 type 或 oneOf）。
+- **守卫扩展**（`tests/tool-output-view-sync.test.ts`）：原守卫只咬「未声明键」（#23），#63 的第二根因正是从这条缝漏过——新增 `collectUndefinedPaths` 递归判据，对每个只读工具同时断言「键全声明」与「无 undefined」；`setup()` 注入最小 `roomRegistry` 与最小 `RuminateController` 假体，把 `room_admin` 的 `list`/`merge(dryRun)` 与 `ruminate` 的 run 五路径、status 两侧全部拉进覆盖（不注入时 `list` 走 `!roomRegistry` 早退、`status` 走 `!ruminate` 早退，早退只剩 notice，测不到真实键集）。
+- **红绿自证**：撤掉 room_admin 三键 → `merge` 用例 1 红；把 status 时间戳改回 `undefined` → status 用例 1 红；把 run 四处早退改回 `undefined` → 4 红；恢复后全绿。
+- **测试**：`npm run typecheck` 三配置 0 错；`npx vitest run` 256 文件通过 / 1 跳过，2695 用例通过 / 2 跳过，fail=0；本守卫文件 20 例。
+- **兼容性**：`engines.dsh` 区间不变；工具参数语义与返回键集合不变（只补齐声明、把 `undefined` 换成 `null`），消费者无需改动。
+
 ## 0.31.0 (2026-12-05)
 
 **修复 #62：语义检索的远程连接现在真的可配置（无需重启）；新增非对称检索 `input_type`。**

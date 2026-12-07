@@ -457,6 +457,11 @@ export function registerMemoryTools(
             rooms: { type: 'string' },
             slug: { type: 'string' },
             created: { type: 'boolean' },
+            // 分支专用键:每个 action 只带自己的那几个(故一律不进 required——加 required 会让
+            // 另一分支立刻变「缺必填」)。dryRun 预览返 affected;实跑 merge/rename 返 applied + id。
+            affected: { type: 'number' },
+            applied: { type: 'number' },
+            id: { type: 'string' },
           },
           additionalProperties: false,
         },
@@ -1785,9 +1790,9 @@ export function registerMemoryTools(
     dispatch: (action: string) => Promise<any>;
   } = {
     run: async () => {
-        if (!ruminate) return { notice: RUMINATE_UNAVAIL_NOTICE, running: false, phase: 'idle', done: 0, total: 0, recordsBuilt: 0, startedAt: undefined };
+        if (!ruminate) return { notice: RUMINATE_UNAVAIL_NOTICE, running: false, phase: 'idle', done: 0, total: 0, recordsBuilt: 0, startedAt: null };
         const s = live.get();
-        if (!s.enabled || !s.distill) return { notice: RUMINATE_OFF_NOTICE, running: false, phase: 'idle', done: 0, total: 0, recordsBuilt: 0, startedAt: undefined };
+        if (!s.enabled || !s.distill) return { notice: RUMINATE_OFF_NOTICE, running: false, phase: 'idle', done: 0, total: 0, recordsBuilt: 0, startedAt: null };
         try {
           const result = await ruminate.start();
           return {
@@ -1796,12 +1801,12 @@ export function registerMemoryTools(
             done: result.done,
             total: result.total,
             recordsBuilt: result.recordsBuilt,
-            startedAt: result.startedAt ? new Date(result.startedAt).toISOString() : undefined,
+            startedAt: result.startedAt ? new Date(result.startedAt).toISOString() : null,
           };
         } catch (err) {
           const msg = err instanceof Error ? err.message : String(err);
-          if (msg.includes('已在进行中')) return { notice: RUMINATE_RUNNING_NOTICE, running: true, phase: (err as any).phase ?? 'distilling', done: 0, total: 0, recordsBuilt: 0, startedAt: undefined };
-          return { notice: `反刍启动失败: ${msg}`, running: false, phase: 'failed', done: 0, total: 0, recordsBuilt: 0, startedAt: undefined };
+          if (msg.includes('已在进行中')) return { notice: RUMINATE_RUNNING_NOTICE, running: true, phase: (err as any).phase ?? 'distilling', done: 0, total: 0, recordsBuilt: 0, startedAt: null };
+          return { notice: `反刍启动失败: ${msg}`, running: false, phase: 'failed', done: 0, total: 0, recordsBuilt: 0, startedAt: null };
         }    },
     cancel: async () => {
         if (!ruminate) return { notice: RUMINATE_UNAVAIL_NOTICE, phase: 'idle', running: false };
@@ -1817,7 +1822,7 @@ export function registerMemoryTools(
           return { notice: msg, phase: 'idle', running: false };
         }    },
     status: async () => {
-        if (!ruminate) return { notice: RUMINATE_UNAVAIL_NOTICE, running: false, phase: 'idle', done: 0, total: 0, recordsBuilt: 0, cancelRequested: false, startedAt: undefined, finishedAt: undefined, error: undefined };
+        if (!ruminate) return { notice: RUMINATE_UNAVAIL_NOTICE, running: false, phase: 'idle', done: 0, total: 0, recordsBuilt: 0, cancelRequested: false, startedAt: null, finishedAt: null, error: null };
         const result = ruminate.getStatus();
         return {
           running: result.running,
@@ -1826,9 +1831,9 @@ export function registerMemoryTools(
           total: result.total,
           recordsBuilt: result.recordsBuilt,
           cancelRequested: result.cancelRequested,
-          startedAt: result.startedAt ? new Date(result.startedAt).toISOString() : undefined,
-          finishedAt: result.finishedAt ? new Date(result.finishedAt).toISOString() : undefined,
-          error: result.error ?? undefined,
+          startedAt: result.startedAt ? new Date(result.startedAt).toISOString() : null,
+          finishedAt: result.finishedAt ? new Date(result.finishedAt).toISOString() : null,
+          error: result.error ?? null,
         };    },
     dispatch: async (action: string) => {
       if (action === 'cancel') return ruminateHandlers.cancel();
@@ -1856,12 +1861,14 @@ export function registerMemoryTools(
             done: { type: 'number' },
             total: { type: 'number' },
             recordsBuilt: { type: 'number' },
-            startedAt: { type: 'string' },
+            // 时间戳的真实类型是 `number | null`(contract.ts),这里呈现为 ISO 串或 null。
+            // 不能写 `type: ['string','null']`——schema 子集只收单个标量 type 或 oneOf。
+            startedAt: { oneOf: [{ type: 'string' }, { type: 'null' }] },
             notice: { type: 'string' },
             // cancel / status 两个 action 的附加键(status 全量,cancel 用 notice/phase/running)
             cancelRequested: { type: 'boolean' },
-            finishedAt: { type: 'string' },
-            error: { type: 'string' },
+            finishedAt: { oneOf: [{ type: 'string' }, { type: 'null' }] },
+            error: { oneOf: [{ type: 'string' }, { type: 'null' }] },
           },
           additionalProperties: false,
         },
@@ -1924,6 +1931,7 @@ export function registerMemoryTools(
             remaining: { type: 'number' },
             confirmedTags: { type: 'string' },
             annotated: { type: 'number' },
+            noCandidate: { type: 'number' },
             deferred: { type: 'number' },
           },
           additionalProperties: false,
@@ -1945,11 +1953,17 @@ export function registerMemoryTools(
           };
         }
         if (action === 'annotate') {
-          const r = await annotateOrphanCandidates(ctx, cfg, { ...io, registry: roomRegistry }, 40);
+          // retryNoCandidate:手动重跑把「模型上次判无法归类」的记录也重新纳入——词表会长大,
+          // 不显式重跑的话 no-candidate 就是永久钉死(只能改库)。自动推进那条路径不传。
+          const r = await annotateOrphanCandidates(ctx, cfg, { ...io, registry: roomRegistry }, 40, {
+            retryNoCandidate: true,
+          });
+          const noCandidateNote = r.noCandidate > 0 ? `,无候选(模型判无法归类)${r.noCandidate} 条` : '';
           return {
-            notice: `候选预标记完成:选中 ${r.selected} 条,产候选 ${r.candidates} 条,写 pending ${r.written} 条。用 action=next 逐个复查。`,
+            notice: `候选预标记完成:选中 ${r.selected} 条,产候选 ${r.candidates} 条,写 pending ${r.written} 条${noCandidateNote}。用 action=next 逐个复查。`,
             annotated: r.candidates,
-            deferred: r.selected - r.written,
+            noCandidate: r.noCandidate,
+            deferred: r.selected - r.written - r.noCandidate,
           };
         }
         if (action === 'confirm') {
@@ -1992,9 +2006,9 @@ export function registerMemoryTools(
             total: { type: 'number' },
             recordsBuilt: { type: 'number' },
             cancelRequested: { type: 'boolean' },
-            startedAt: { type: 'string' },
-            finishedAt: { type: 'string' },
-            error: { type: 'string' },
+            startedAt: { oneOf: [{ type: 'string' }, { type: 'null' }] },
+            finishedAt: { oneOf: [{ type: 'string' }, { type: 'null' }] },
+            error: { oneOf: [{ type: 'string' }, { type: 'null' }] },
             notice: { type: 'string' },
           },
           additionalProperties: false,
@@ -2353,9 +2367,11 @@ interface RuminateStatusView {
   total?: number;
   recordsBuilt?: number;
   cancelRequested?: boolean;
-  startedAt?: string;
-  finishedAt?: string;
-  error?: string;
+  // `null` 是合法形态（工具返回里未开始/未结束就是 null，不能再是 undefined——见 #63）；
+  // 下面四处真值判断对 null 与缺席走同一分支。
+  startedAt?: string | null;
+  finishedAt?: string | null;
+  error?: string | null;
   notice?: string;
 }
 

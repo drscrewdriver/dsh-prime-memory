@@ -95,8 +95,22 @@ export async function roomCandidateOne(ctx, cfg, logger, rec, roomCatalog) {
         return null;
     }
 }
-/** 活跃孤儿的选择器:untagged + 未退场,跳过已 skipped 的。 */
-function selectPendingOrphans(l1, limit) {
+/**
+ * 可标注孤儿的选择器:untagged + 未退场,跳过**已处理过**的记录。
+ *
+ * 跳过集合 `{skipped, pending, no-candidate}` —— issue #64 前只跳过 `skipped`,
+ * 于是「已产候选待复查(pending)」的记录每轮被重新标注一次并再次写回:一次多余的 LLM
+ * 调用 + 一次多余的写,队列永不收敛(第二轮 `selected` 恒 > 0)。
+ *
+ * `retryNoCandidate = true` 时把 `no-candidate` 重新纳入(`action=annotate` 的手动重跑;
+ * 词表会长大,不能把一条记录永久钉死在「模型那天没答上来」上)。`pending` / `skipped`
+ * 任何时候都不入选 —— 前者在等 agent 复查,后者是人明确不想归类。
+ *
+ * 扫描上限 2000:现库活跃孤儿量级在千条以下;跳过项变多时若某页全被跳过,
+ * 仍靠 `page.items.length < 200` 的终止条件前进,不会死循环。
+ */
+function selectAnnotatableOrphans(l1, limit, retryNoCandidate = false) {
+    const skip = new Set(retryNoCandidate ? ['skipped', 'pending'] : ['skipped', 'pending', 'no-candidate']);
     const out = [];
     const seen = new Set();
     for (let offset = 0; offset < 2000; offset += 200) {
@@ -105,7 +119,8 @@ function selectPendingOrphans(l1, limit) {
             if (seen.has(r.id))
                 continue;
             seen.add(r.id);
-            if (r.metadata?.[ROOM_REVIEW_KEY] === 'skipped')
+            const state = r.metadata?.[ROOM_REVIEW_KEY];
+            if (typeof state === 'string' && skip.has(state))
                 continue;
             out.push(r);
             if (out.length >= limit)
@@ -117,9 +132,9 @@ function selectPendingOrphans(l1, limit) {
     return out;
 }
 export async function annotateOrphanCandidates(ctx, cfg, io, limit = 40, overrides = {}) {
-    const selected = selectPendingOrphans(io.l1, limit);
+    const selected = selectAnnotatableOrphans(io.l1, limit, overrides.retryNoCandidate === true);
     if (selected.length === 0)
-        return { selected: 0, candidates: 0, written: 0 };
+        return { selected: 0, candidates: 0, written: 0, noCandidate: 0 };
     // 合并词表:注册表条目排前(附 description,对 LLM 归类价值最高),封顶 120;
     // 无注册表 = 纯自生长聚合(计数降序)。整批共享一张词表(一次 LLM 调用)。
     const grown = io.l1.listRooms();
@@ -140,23 +155,35 @@ export async function annotateOrphanCandidates(ctx, cfg, io, limit = 40, overrid
         ((rec) => roomCandidateOne(ctx, cfg, io.logger, rec, merged));
     let written = 0;
     let candidates = 0;
+    let noCandidate = 0;
     // 逐条串行:取一条 → 产候选 → 当场写 pending。不攒批、不合并。
+    // 三个分支必须分开(issue #64):`null` 是调用失败、`[]` 是模型判无法归类。
+    // 混为一谈(`if (!rooms || rooms.length === 0) continue;`)会让两者都不落标记,
+    // 队列每轮原样重试,live 库 1152 条 roomReview=null 的活跃孤儿就是这么攒出来的。
     for (const rec of selected) {
         const rooms = await annotate(rec, merged);
-        if (!rooms || rooms.length === 0)
-            continue;
-        candidates++;
+        if (rooms === null)
+            continue; // 调用失败:不落标记,下轮重试
         const fresh = io.l1.getByIds([rec.id])[0];
         if (!fresh)
             continue;
         const meta = { ...(fresh.metadata ?? {}) };
+        if (rooms.length === 0) {
+            // 判无法归类:落 no-candidate 终止重试(清掉可能残留的旧候选)
+            delete meta[ROOM_CANDIDATES_KEY];
+            meta[ROOM_REVIEW_KEY] = 'no-candidate';
+            if (io.l1.patchMetadataQuiet(rec.id, meta))
+                noCandidate++;
+            continue;
+        }
+        candidates++;
         meta[ROOM_CANDIDATES_KEY] = rooms;
         meta[ROOM_REVIEW_KEY] = 'pending';
-        if (io.l1.patchMetadata(rec.id, meta))
+        if (io.l1.patchMetadataQuiet(rec.id, meta))
             written++;
     }
-    io.logger.info(`[memory] 孤儿候选预标记:选中 ${selected.length},产候选 ${candidates},写 pending ${written} 条(待 agent 复查)`);
-    return { selected: selected.length, candidates, written };
+    io.logger.info(`[memory] 孤儿候选预标记:选中 ${selected.length},产候选 ${candidates},写 pending ${written} 条,判无法归类 ${noCandidate} 条(待 agent 复查)`);
+    return { selected: selected.length, candidates, written, noCandidate };
 }
 /** 待复查队列:pending 且有候选的活跃孤儿,按更新时间升序(最旧的先复查)。 */
 function pendingQueue(l1) {
@@ -317,5 +344,6 @@ export function skipReview(l1, id) {
     if (meta[ROOM_REVIEW_KEY] === 'confirmed')
         return false;
     meta[ROOM_REVIEW_KEY] = 'skipped';
-    return l1.patchMetadata(id, meta);
+    // 记账写:skip 不是归属变更,不刷 updated_time(见 `patchMetadataQuiet`)
+    return l1.patchMetadataQuiet(id, meta);
 }
