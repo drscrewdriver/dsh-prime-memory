@@ -84,7 +84,8 @@ import { buildRouteChain, resolveModelRoute, invalidateEffortCache } from './llm
 import { effectiveCfg } from './pipeline/runner.js';
 import { pendingPathFor } from './store/pending.js';
 import { initTokenCost, resetTokenCost } from './token-cost.js';
-import { initTraceStore } from './store/trace.js';
+import { getTraceStore, initTraceStore, resetTraceStore } from './store/trace.js';
+import { ShutdownSeq, TeardownChain } from './shutdown.js';
 import { registerPersonaAuditTimer } from './persona-audit-wiring.js';
 
 export const name = 'dsh-memory-plugin';
@@ -165,6 +166,23 @@ export async function apply(ctx: Context, config: MemoryConfig): Promise<void> {
   /** 插件停机标志:置位后不再发起后台 embeddings 调用(dispose 序最先设置)。 */
   let disposed = false;
 
+  /**
+   * 启动期资源释放链(#65)。
+   *
+   * apply 的可失败窗口很长(十余处 await + 工具注册),而释放登记只能发生在各自
+   * **创建点** —— 原来那段统一 effect 在 apply reject 时压根没登记过,cordis 回滚
+   * 自然撤不到它,于是后台 Worker 线程、嵌入管理器、外部驱动、定时器、db 连接一起
+   * 泄漏(宿主侧表现为 `ECONNRESET` / `EPIPE`)。顺序由 `ShutdownSeq` 显式给出,
+   * 不押在注册顺序或 cordis 的 LIFO 上,详见 src/shutdown.ts。
+   */
+  const teardowns = new TeardownChain();
+  // 最早注册 ⇒ cordis 回滚时最后执行:工具封印/定时器先撤,资源后拆。
+  // apply 中途 reject 时由这条兜底 drain —— 这是 #65 的修法支点,勿移到末尾。
+  ctx.effect(() => () => {
+    disposed = true;
+    return teardowns.drain((err) => logger.warn(`[memory] 停机释放项失败(继续后续项): ${errDetail(err)}`));
+  });
+
   // ── 会话档位存储(sessionId → auto/chat/work/off;默认档 = config.family) ──
   const modes = new SessionModeStore(dataDir, config.family, logger);
   if (storageOk) {
@@ -187,6 +205,7 @@ export async function apply(ctx: Context, config: MemoryConfig): Promise<void> {
     logger,
     proxy: config.embedding.proxy,
   });
+  teardowns.add(ShutdownSeq.downloader, () => downloader.dispose());
   const makeLocalService = makeLocalServiceFactory(
     installer,
     downloader,
@@ -220,9 +239,23 @@ export async function apply(ctx: Context, config: MemoryConfig): Promise<void> {
   const db = new MemoryDb(memoryDbPath, initial.dims, logger);
   initTokenCost(db, config.tokenCost.retentionDays);
   // §F 追踪(trace.enabled=false 时保持未初始化,埋点零副作用)
-  if (config.trace?.enabled) initTraceStore(dataDir, { retentionDays: config.trace.retentionDays });
-  // 插件卸载时关闭连接(WAL 落盘),注册一次即可
-  ctx.effect(() => () => db.close());
+  if (config.trace?.enabled) {
+    initTraceStore(dataDir, { retentionDays: config.trace.retentionDays });
+    // 追踪写链:先摘单例(不再收新事件)再排空挂起的写,否则停机时最后几行留在内存里。
+    teardowns.add(ShutdownSeq.trace, async () => {
+      const traceStore = getTraceStore();
+      resetTraceStore();
+      await traceStore?.flush();
+    });
+  }
+  // 关连接(WAL 落盘)+ 图读路缓存 + token 成本单例一并撤。
+  // 幂等由链的 drain 保证 —— 不押在 `db.close()` 上:它只把内层 close 包在 try 里,
+  // `l0Watermark.close()` / `extSync.close()` 是裸露的,二次调用会抛。
+  teardowns.add(ShutdownSeq.closeDb, () => {
+    db.close();
+    db.graphStore.close();
+    resetTokenCost();
+  });
 
   // ── dsh-tui 终端面：`/memory` ─────────────────────────────────────
   // TUI 不加载 11 个 tab（Graph/Records/Rooms/Scenes/Conflicts/…）→ 记忆库不可见。
@@ -231,6 +264,12 @@ export async function apply(ctx: Context, config: MemoryConfig): Promise<void> {
     inject?: (deps: string[], cb: (scope: Context) => void) => void
   }).inject?.(['commands'], (scope) => {
     let ro: DatabaseSync | null = null
+    // 子 fiber 销毁时关掉这条惰性打开的只读连接(#65 第二段):此前从没有关过,
+    // 每重载一次漏一个 sqlite 句柄 —— Windows 下还会一直锁着 -wal 文件。
+    ;(scope as unknown as { effect?: (execute: () => () => void) => unknown }).effect?.(() => () => {
+      try { ro?.close() } catch { /* 已关 */ }
+      ro = null
+    })
     const reader = (): DatabaseSync | null => {
       if (ro !== null) return ro
       try {
@@ -398,6 +437,8 @@ export async function apply(ctx: Context, config: MemoryConfig): Promise<void> {
     debug: (m: string) => logger.debug?.(scrubSecretsForLog(m)),
   };
   const extAssembly = await buildExtAssembly({ cfg: config, logger: extLogger, secretStore: extSecrets, syncModeOverride: syncGate.syncMode });
+  // 外部驱动:关 fetch / 终止子进程(registry.disposeAll);不碰 db,与主链拆除互不依赖。
+  teardowns.add(ShutdownSeq.ext, () => extAssembly.dispose());
 
   const stores = {
     usage: undefined as RecallUsageStore | undefined, // 装配于下方(依赖 dataDir 就绪)
@@ -629,6 +670,7 @@ export async function apply(ctx: Context, config: MemoryConfig): Promise<void> {
         })
       : undefined;
   embedManagerRef = embedManager;
+  teardowns.add(ShutdownSeq.embed, () => embedManager?.dispose());
 
   // 外部图提示桥(T3.6):三家外部图 → 投影 prompt 的关系线索(60s 缓存,不落库)
   const extGraphHints = makeExtGraphHints({
@@ -646,6 +688,8 @@ export async function apply(ctx: Context, config: MemoryConfig): Promise<void> {
     logger: extLogger,
   });
   const runner = new MemoryRunner(ctx, config, stores, logger, live, modes, extGraphHints);
+  // 登记先于 init:init 抛错时 runner 已经持有实例,fiber 别让它继续排任务。
+  teardowns.add(ShutdownSeq.stopRunner, () => runner.stop());
   await runner.init();
   // 档位切换同步(ADR-0003):切走按捕获档位落袋 / 切 off 挂起 / 切回清挂起
   modes.setModeChangeHandler((sessionId, oldMode, newMode) => runner.onModeChange(sessionId, oldMode, newMode));
@@ -678,6 +722,9 @@ export async function apply(ctx: Context, config: MemoryConfig): Promise<void> {
   // 后台记忆后端:优先 worker 线程隔离(后台批处理的同步 SQL 不再占主事件循环),
   // 起不来就退回进程内(功能不受影响,只留一条 warn)。
   let backend: MemoryBackend = new InProcMemoryBackend(stores.l1);
+  // 登记点必须在赋值给 `stores.backend` **之前**:worker 起来后若 apply 在后续
+  // await 里 reject,得有人 terminate 它 —— 闭包读最终值,未赋值时是 in-proc no-op。
+  teardowns.add(ShutdownSeq.backend, () => stores.backend?.dispose());
   if (storageOk && !db.isDegraded()) {
     backend = await createMemoryBackend(
       { dbPath: path.join(dataDir, 'memory.db'), dimensions: initial.dims, logger },
@@ -733,6 +780,10 @@ export async function apply(ctx: Context, config: MemoryConfig): Promise<void> {
       : undefined;
 
   let flushL0: (() => Promise<void>) | undefined;
+  // 捕获串行链的排队消息要先落盘,再拆它要写的 worker 与库(顺序由 seq 承载)。
+  teardowns.add(ShutdownSeq.flushCapture, async () => {
+    await flushL0?.();
+  });
   if (storageOk) {
     flushL0 = registerCapture(ctx, config, runner, db.l0Watermark, logger, live, modes);
   }
@@ -785,6 +836,10 @@ export async function apply(ctx: Context, config: MemoryConfig): Promise<void> {
   // 不拿 interval 空转,未来到票只能靠 one-shot 唤醒)。
   let extPumpQueued = false;
   let extWakeTimer: ReturnType<typeof setTimeout> | null = null;
+  // 定时器最先撤:到期回调会去碰已关的 ext 账本(driver 已 dispose)。闭包读最终值。
+  teardowns.add(ShutdownSeq.timers, () => {
+    if (extWakeTimer !== null) clearTimeout(extWakeTimer);
+  });
   const extWakeArm = (): void => {
     if (extWakeTimer !== null) clearTimeout(extWakeTimer);
     const due = stores.l1.ext.earliestPendingWake();
@@ -984,6 +1039,10 @@ export async function apply(ctx: Context, config: MemoryConfig): Promise<void> {
   // 首条消息若在预热完成前到达，turn→step 最多排队一个预算片（≤~16ms 级，改前 2.5–3.1s）；
   // warm 只填缓存，不改检索语义。
   let graphWarmupTimer: ReturnType<typeof setTimeout> | null = null;
+  // 图谱预热 timer:不留孤儿回调(到期后会去碰已关的 db/no-op,脏)——与 extWakeTimer 同范式。
+  teardowns.add(ShutdownSeq.timers, () => {
+    if (graphWarmupTimer !== null) clearTimeout(graphWarmupTimer);
+  });
   if (storageOk && config.recall.enabled && db.graphStore.ready) {
     graphWarmupTimer = setTimeout(() => {
       void (async () => {
@@ -1000,28 +1059,8 @@ export async function apply(ctx: Context, config: MemoryConfig): Promise<void> {
     graphWarmupTimer.unref?.();
   }
 
-  // 停机顺序:置停机标志(后台 embeddings 不再发起)→ 停蒸馏取新任务 →
-  // 冲刷 L0 串行链(排队消息先落盘)→ 关库。cordis disposer 为 LIFO 逐个 await,
-  // 本 effect 晚注册故先执行;apply 中途失败时由上方早注册的 db.close 兜底(双关安全)。
-  ctx.effect(() => () => {
-    disposed = true;
-    // 图谱预热延迟 timer:不留孤儿回调(到期后会去碰已关的 db/no-op,脏)——与 extWakeTimer 同范式。
-    if (graphWarmupTimer !== null) clearTimeout(graphWarmupTimer);
-    runner.stop();
-    embedManager?.dispose();
-    downloader.dispose();
-    // 后台记忆后端:worker 实现要 terminate 线程,否则宿主关不掉(process 挂住)。
-    // 必须在 db.close() **之前**——worker 还持有自己的连接。
-    void stores.backend?.dispose();
-    // 外部驱动:关 fetch/终止子进程(registry.disposeAll);不关 db,与主链拆除互不依赖。
-    void extAssembly.dispose();
-    // 推送泵重臂定时器:不留孤儿回调(到期后会去碰已关的 ext 账本,no-op 但脏)。
-    if (extWakeTimer !== null) clearTimeout(extWakeTimer);
-    return (async () => {
-      await flushL0?.();
-      db.close();
-      db.graphStore.close();
-      resetTokenCost();
-    })();
-  });
+  // 停机顺序不在这里:各资源的释放已在**创建点**登记进 `teardowns`,由 apply 顶部
+  // 那条最早注册的 effect 统一 drain(失败路径与正常路径共用同一段代码)。顺序语义:
+  // timers → stopRunner → embed → flushCapture → downloader → backend → ext → closeDb → trace。
+  // 别再往这里加统一 effect:它在 apply 中途失败时根本不会登记(#65)。
 }
