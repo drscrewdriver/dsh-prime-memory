@@ -1,5 +1,18 @@
 ## 0.31.5 (unreleased)
 
+**修复 #65：`apply()` 中途失败时，此前已创建的资源全部泄漏——后台 Worker 线程、本地嵌入管理器、模型下载队列、外部驱动、图谱预热/唤醒定时器、`memory.db` 连接；`commands` 子 fiber 惰性打开的只读连接同样从不关闭。**
+
+- **根因**：释放登记原本只存在于 `apply()` **末尾**那一段 `ctx.effect`。而失败窗口在它之前就有十余处 `await`（`roomRegistry.init()`、`memorySources.init()`、`skillStore.init()`、`recallUsage.init()` …）与工具注册；一旦中途 reject，那段末尾 effect 根本没有注册过，cordis 回滚自然也撤不到它 → 已起的 Worker 线程无人 `terminate`、嵌入子进程/远程连接与驱动不关、定时器变孤儿回调、`memory.db` 句柄泄漏（Windows 下还会锁住 `-wal`）。宿主侧观察到的是连接层 `ECONNRESET` / `EPIPE` 与「重启后进程仍挂住」。
+- **修法**：新增 `src/shutdown.ts`（`TeardownChain` + `ShutdownSeq`）。释放登记**下沉到各资源的创建点**，顺序由显式 `seq` 决定（不押在注册顺序或 cordis 的 LIFO 上）；`apply()` 顶部注册一条**最早**的兜底 `ctx.effect`：cordis 回滚按「后注册先执行」，最早注册的那条因此最后跑 —— 工具封印/定时器先撤，资源后拆。失败路径与正常停机路径共用同一段代码。
+- **顺序**（`ShutdownSeq`）：`timers → stopRunner → embed → flushCapture → downloader → backend → ext → closeDb → trace`。其中 `backend < closeDb` 是硬约束（Worker 持有自己的连接，不 `terminate` 宿主关不掉进程）；`flushCapture` 排在 `backend` 之前，补齐了原先「先 `void backend.dispose()` 再 `await flushL0()`」的竞态。
+- **幂等**：`drain()` memo 化同一个 promise，失败路径与正常路径各来一次也只执行一遍。**不把幂等押在 `db.close()` 上**——它只把内层 `close()` 包在 try 里，`l0Watermark.close()` / `extSync.close()` 是裸露的，二次关库会抛。
+- **副作用修正**：`disposed` 旗标改由兜底 effect 置位（原先只在末尾 effect 里置，失败路径上恒为 `false`，fire-and-forget 闭包会继续访问已关资源）。
+- **commands 只读连接**：`inject('commands')` 回调内补 `scope.effect` 释放，关掉惰性打开的只读 `DatabaseSync` 并把引用置空（#65 第二段）。
+- **trace 写链**：`trace.enabled` 时把「摘单例 → `TraceStore.flush()` 排队写入」登记进链尾，停机不再丢最后几行追踪。
+- **测试**：新增 `tests/shutdown-chain.test.ts`（链语义：seq 排序/幂等/单项抛错不阻断/异步 disposer 串行）与 `tests/apply-teardown.test.ts`（真实 cordis `Context` 证明「apply reject 会回滚已注册 effect」与「回滚后注册先执行」这两条支点；释放顺序回归；`src/index.ts` 源码级登记不变量——每个创建点 20 行内必须有对应 `teardowns.add`）。红绿自证：注掉 `sort` → 1 红；注释掉 `extAssembly` 登记 → 1 红；把 `backend` 序号改成 55 → 2 红。
+- **兼容性**：`engines.dsh` 区间不变；`apply` 签名、工具契约、配置键与默认值均不变；正常停机的对外行为只是「更彻底、顺序显式」。
+
+
 **修复 #64：孤儿计数改为活跃口径（面板 chip 2175 / 导出 1170 → 同一个数），并让标注器真正收敛——已产候选的记录不再被每轮重标、模型判「无法归类」不再无限重试、记账写不再刷新 `updated_time`。**
 
 - **计数根因**：`untaggedL1Count()` 只判「有没有 tags」，不带退场筛；而它下游四个消费者（标注器选记录 `room-review.ts:195`、待复查队列 `:274`、孤儿 CSV 导出 `stats.ts:1982`）全是 `list({untagged:true, retired:false})`。结果同一批记录三个数：面板 chip 2175、导出 CSV 1170、复查队列 1170。修复后计数复用 `retiredL1Sql()`（退场 marker 单源）加活跃筛，与列表口径恒等（live 库 2175 → 1170，差 1005 条退场孤儿）。`l1RoomCounts()` **有意不改**：live 库 247 个 Room 里 49 个只挂在退场行上，改活跃口径会让它们整条从目录消失。
