@@ -64,10 +64,16 @@ export function BudgetInputs(props: {
   const tb = data.timeoutBudget || { current: 0, fallback: 0, effective: 0 };
   const curTo = tb.current || 0;
   const effTo = tb.effective || tb.fallback || 0;
+  // 蒸馏采样温度：tempB.current 运行时覆盖（-1 = 跟随配置）/ tempB.fallback 静态 llm.temperature
+  const tempB = data.temperatureBudget || { current: -1, fallback: 0, effective: 0 };
+  const curTemp = tempB.current;
+  const effTemp = tempB.effective ?? tempB.fallback;
 
   /** 输入框显示值：草稿优先，否则现值（0 显示为空 = 跟随默认/配置）。 */
   const shown = (key: string): string => {
     if (draft && draft[key] !== undefined) return draft[key]!;
+    // 温度不走">0 才显示"：0 是合法的贪心温度，要原样显示；只有 -1（跟随）才留空
+    if (key === 'temperature') return curTemp >= 0 ? String(curTemp) : '';
     const c = key === 'input' ? curIn : key === 'timeout' ? curTo : cur[key] || 0;
     return c > 0 ? String(c) : '';
   };
@@ -83,6 +89,17 @@ export function BudgetInputs(props: {
     for (let i = 0; i < keys.length; i++) {
       const key = keys[i]!;
       const raw = (draft[key] !== undefined ? draft[key] : shown(key)).trim();
+      // 温度是唯一允许小数的键；留空 = -1（跟随静态配置），不是 0
+      if (key === 'temperature') {
+        const t = raw === '' ? -1 : Number(raw);
+        if (!Number.isFinite(t) || t < -1 || t > 2) {
+          onError(tr("蒸馏温度须为 0~2 的数值（留空 = 跟随配置；0 = 贪心解码）"));
+          setDraft(null);
+          return;
+        }
+        values[key] = t;
+        continue;
+      }
       const n = raw === '' ? 0 : Number(raw);
       const max = key === 'timeout' ? 600000 : key === 'input' ? 256000 : 1000000;
       const min = key === 'input' || key === 'timeout' ? (raw === '' ? 0 : 1000) : 0;
@@ -178,6 +195,23 @@ export function BudgetInputs(props: {
     );
   };
 
+  /** 蒸馏采样温度单键提交（distillTemperature；-1 = 跟随配置）。 */
+  const commitTemperature = () => {
+    commitPart(
+      ['temperature'],
+      (v) => ({ distillTemperature: v.temperature }),
+      (prev, v) => ({
+        ...prev,
+        settings: { ...prev.settings, distillTemperature: v.temperature! },
+        temperatureBudget: {
+          ...(prev.temperatureBudget || { current: -1, fallback: 0, effective: 0 }),
+          current: v.temperature!,
+          effective: v.temperature! >= 0 ? v.temperature! : tempB.fallback || 0,
+        },
+      }),
+    );
+  };
+
   /** keys 中是否有未提交差异（true 才触发 blur/Enter 提交）。 */
   const dirty = (keys: string[]) => {
     if (!draft) return false;
@@ -187,6 +221,7 @@ export function BudgetInputs(props: {
       const was =
         key === 'input' ? (curIn > 0 ? String(curIn) : '')
         : key === 'timeout' ? (curTo > 0 ? String(curTo) : '')
+        : key === 'temperature' ? (curTemp >= 0 ? String(curTemp) : '')
         : (cur[key] || 0) > 0 ? String(cur[key]) : '';
       if (want !== was) return true;
     }
@@ -201,15 +236,18 @@ export function BudgetInputs(props: {
     placeholder: number | undefined,
     onCommit: () => void,
   ) => {
+    // 温度是唯一的小数键：step 0.1，且允许输入框里出现小数点
+    const isTemp = key === 'temperature';
     return (
       <NInput
         key={key}
         type="number"
         min={0}
-        max={1000000}
+        max={isTemp ? 2 : 1000000}
+        step={isTemp ? 0.1 : 1}
         style={{ width }}
         title={title}
-        placeholder={String(placeholder || '')}
+        placeholder={String(placeholder ?? '')}
         value={shown(key)}
         disabled={disabled}
         onChange={(e: { target: { value: string } }) => {
@@ -307,6 +345,29 @@ export function BudgetInputs(props: {
                 commitTimeout,
               )}
               <span style={{ fontSize: 11, color: 'var(--dsh-mem-text-3)' }}>ms</span>
+            </div>
+          </div>
+        </div>
+      ) : null}
+      {showInput ? (
+        <div style={{ marginTop: 12 }}>
+          <div
+            style={S.switchLabel}
+            title={tr("蒸馏采样温度：留空 = 跟随配置（当前生效 ") + (effTemp ?? '?') + tr("）；0 = 贪心解码（同输入必同输出，结构化抽取推荐）；0.1~2 = 随机采样。退化端点上温度高了会输出重复坍缩文本，JSON 必解析失败——遇到蒸馏失败先把它设成 0 或留空")}
+          >
+            {tr("蒸馏温度")} </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 4 }}>
+            <div style={rowStyle}>
+              <span style={{ width: 68, flexShrink: 0, fontSize: 12, color: 'var(--dsh-mem-text-2)' }}>{tr("温度")}</span>
+              {inputBox(
+                'temperature',
+                tr("温度"),
+                tr("蒸馏采样温度（留空 = 跟随配置 ") + (tempB.fallback ?? '?') + tr("；0 = 贪心）"),
+                110,
+                tempB.fallback,
+                commitTemperature,
+              )}
+              <span style={{ fontSize: 11, color: 'var(--dsh-mem-text-3)' }}>0~2</span>
             </div>
           </div>
         </div>

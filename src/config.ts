@@ -652,6 +652,18 @@ export function liveSettingsSchema(): VolatileRef<MemoryLiveSettings> {
       graph: budget(),
     }).default({ extract: 0, dedup: 0, l2: 0, l3: 0, graph: 0 }),
     distillMaxInputChars: Schema.number().min(0).max(256_000).default(0),
+    /**
+     * 蒸馏采样温度运行时覆盖：`-1` = 跟随部署配置 `llm.temperature`（默认 0）；
+     * `0~2` = 覆盖。
+     *
+     * 为什么用 -1 而不是 0 当"跟随"哨兵：`0` 是合法温度（贪心解码），
+     * 拿它当哨兵就再也表达不出"我要 0"。同理不能写成可选键——schemastery
+     * 的可选键在设置表单里会退化成"空 = 未设置"，0 又被吃掉。
+     *
+     * 为什么必须可热更：退化端点上温度就是生死线——同一模型 0.3 输出满屏
+     * "照样照样照样"、JSON 解析必失败，0 输出正常 JSON。改这一格不该要求重启宿主。
+     */
+    distillTemperature: Schema.number().min(-1).max(2).default(-1),
     // R10 蒸馏超时运行时覆盖(ms):0 = 跟随静态 llm.timeoutMs;上限与部署 schema 同(600s)
     distillTimeoutMs: Schema.number().min(0).max(600_000).default(0),
     // 蒸馏通道运行时覆盖:'' = 跟随部署 config / 'host' = 复用宿主 / 'direct' = 原生直连
@@ -1124,7 +1136,11 @@ export const memorySchema: ConfigSchema = Schema.object({
     // 蒸馏思考档位:'' = 自动(按模型能力解析);显式值仅在该模型声明支持时发送。
     // 旧默认 'off' 在非 deepseek 模型上必炸(400/本地拒绝)
     reasoningEffort: Schema.union([...EFFORT_CHOICES]).default(''),
-    temperature: Schema.number().min(0).max(2).default(0.3),
+    // 蒸馏采样温度:默认 0(贪心)。理由是可复现性优先——蒸馏是结构化抽取任务
+    // (L1 抽记忆 / L2 归纳 / 去重裁决),要的是同样输入给同样 JSON,不是文采。
+    // 旧默认 0.3 在退化端点上会输出重复坍缩文本,JSON 解析必失败(实测日志
+    // "Unexpected token 'a'" / 满屏换行)。需要创意的场合在设置页调高即可。
+    temperature: Schema.number().min(0).max(2).default(0),
     // 单次调用输入闸门默认压到本地模型可参与区间(200k,可再降);上限 256k(<256 KiB)。
     // 旧 700k 为盲值、远超本地/免费路由窗口 → 大调用撞模型硬限。抽取/L2 分块另有 24k 硬顶，不受此影响。
     maxInputChars: Schema.number().min(1000).max(256_000).default(200_000),

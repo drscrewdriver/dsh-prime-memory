@@ -163,7 +163,10 @@ describe('routeOmitsTemperature (#54: codex 网关拒收 temperature)', () => {
 });
 
 describe('callRoute temperature assembly (#54)', () => {
-  // 假 Context:捕获 stream 入参,流回一个 block-end 文本即结束
+  // 假 Context:捕获 stream 入参,流回一个 block-end 文本即结束。
+  // 回包用真实蒸馏输出形状(JSON 数组)而不是 "ok":退化护栏上线后,任何 <8 有效字符
+  // 且非 JSON 的回包都会被判 too-short,占位串会掩盖被测的 temperature 装配。
+  const STUB_OUTPUT = '[{"content":"占位输出","type":"episodic"}]';
   function captureCtx() {
     const captured: Array<Record<string, unknown>> = [];
     const ctx = {
@@ -172,7 +175,7 @@ describe('callRoute temperature assembly (#54)', () => {
           captured.push(options);
           return {
             [Symbol.asyncIterator]: async function* () {
-              yield { type: 'block-end', block: { type: 'text', text: 'ok' } };
+              yield { type: 'block-end', block: { type: 'text', text: STUB_OUTPUT } };
               yield { type: 'finish', reason: { kind: 'end' } };
             },
           };
@@ -200,7 +203,7 @@ describe('callRoute temperature assembly (#54)', () => {
   it('codex 路由:stream options 里根本没有 temperature 键(不是 undefined)', async () => {
     const { ctx, captured } = captureCtx();
     const out = await callLLM(ctx, cfgFor('openai-codex'), { system: 's', user: 'u' });
-    expect(out).toBe('ok');
+    expect(out).toBe(STUB_OUTPUT);
     expect(captured).toHaveLength(1);
     expect('temperature' in captured[0]).toBe(false);
   });

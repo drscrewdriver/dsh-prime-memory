@@ -1471,4 +1471,11 @@ export const pt: Record<string, string> = {
   "wing 回填": "retroalimentação de wing",
   "お役に立っていますか？": "Está sendo útil para você?",
   "ご意見・不具合報告": "Feedback e relatórios de bugs",
+  "温度": "Temperatura",
+  "蒸馏温度": "Temperatura da destilação",
+  "蒸馏采样温度（留空 = 跟随配置": "Temperatura de amostragem da destilação (vazio = seguir configuração",
+  "；0 = 贪心）": "; 0 = ganancioso)",
+  "蒸馏温度须为 0~2 的数值（留空 = 跟随配置；0 = 贪心解码）": "A temperatura da destilação deve ser um número entre 0 e 2 (vazio = seguir configuração; 0 = decodificação gananciosa)",
+  "蒸馏采样温度：留空 = 跟随配置（当前生效": "Temperatura de amostragem da destilação: vazio = seguir configuração (efetiva agora",
+  "）；0 = 贪心解码（同输入必同输出，结构化抽取推荐）；0.1~2 = 随机采样。退化端点上温度高了会输出重复坍缩文本，JSON 必解析失败——遇到蒸馏失败先把它设成 0 或留空": "); 0 = decodificação gananciosa (mesma entrada sempre gera a mesma saída; recomendado para extração estruturada); 0.1~2 = amostragem aleatória. Em um endpoint degradado uma temperatura alta emite texto repetitivo colapsado e o parse de JSON sempre falha — se a destilação falhar sempre, defina como 0 ou deixe vazio",
 };

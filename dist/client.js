@@ -49,9 +49,9 @@ var __create = Object.create;
 		var __privateSet = (obj, member, value, setter) => (__accessCheck(obj, member, "write to private field"), setter ? setter.call(obj, value) : member.set(obj, value), value);
 		var __privateMethod = (obj, member, method) => (__accessCheck(obj, member, "access private method"), method);
 		
-		// ../dsh-prime-memory/node_modules/.pnpm/@antv+g6@5.1.1/node_modules/@antv/g6/dist/g6.min.js
+		// node_modules/@antv/g6/dist/g6.min.js
 		var require_g6_min = __commonJS({
-		  "../dsh-prime-memory/node_modules/.pnpm/@antv+g6@5.1.1/node_modules/@antv/g6/dist/g6.min.js"(exports, module2) {
+		  "node_modules/@antv/g6/dist/g6.min.js"(exports, module2) {
 		    !(function(t, e) {
 		      "object" == typeof exports && "undefined" != typeof module2 ? e(exports) : "function" == typeof define && define.amd ? define(["exports"], e) : e((t = "undefined" != typeof globalThis ? globalThis : t || self).G6 = {});
 		    })(exports, function(t) {
@@ -37406,7 +37406,14 @@ var __create = Object.create;
 		  "type（9 家之一）": "type (one of the 9 services)",
 		  "wing 回填": "wing backfill",
 		  "お役に立っていますか？": "Is it being useful to you?",
-		  "ご意見・不具合報告": "Feedback / bug reports"
+		  "ご意見・不具合報告": "Feedback / bug reports",
+		  "温度": "Temperature",
+		  "蒸馏温度": "Distillation temperature",
+		  "蒸馏采样温度（留空 = 跟随配置": "Distillation sampling temperature (empty = follow config",
+		  "；0 = 贪心）": "; 0 = greedy)",
+		  "蒸馏温度须为 0~2 的数值（留空 = 跟随配置；0 = 贪心解码）": "Distillation temperature must be a number between 0 and 2 (empty = follow config; 0 = greedy decoding)",
+		  "蒸馏采样温度：留空 = 跟随配置（当前生效": "Distillation sampling temperature: empty = follow config (currently effective",
+		  "）；0 = 贪心解码（同输入必同输出，结构化抽取推荐）；0.1~2 = 随机采样。退化端点上温度高了会输出重复坍缩文本，JSON 必解析失败——遇到蒸馏失败先把它设成 0 或留空": "); 0 = greedy decoding (same input always yields the same output; recommended for structured extraction); 0.1~2 = random sampling. On a degraded endpoint a high temperature emits repetitive collapsed text and JSON parsing always fails — if distillation keeps failing, set this to 0 or leave it empty"
 		};
 		
 		// client/src/locales/pt.ts
@@ -38881,7 +38888,14 @@ var __create = Object.create;
 		  "type（9 家之一）": "type (um dos 9 serviços)",
 		  "wing 回填": "retroalimentação de wing",
 		  "お役に立っていますか？": "Está sendo útil para você?",
-		  "ご意見・不具合報告": "Feedback e relatórios de bugs"
+		  "ご意見・不具合報告": "Feedback e relatórios de bugs",
+		  "温度": "Temperatura",
+		  "蒸馏温度": "Temperatura da destilação",
+		  "蒸馏采样温度（留空 = 跟随配置": "Temperatura de amostragem da destilação (vazio = seguir configuração",
+		  "；0 = 贪心）": "; 0 = ganancioso)",
+		  "蒸馏温度须为 0~2 的数值（留空 = 跟随配置；0 = 贪心解码）": "A temperatura da destilação deve ser um número entre 0 e 2 (vazio = seguir configuração; 0 = decodificação gananciosa)",
+		  "蒸馏采样温度：留空 = 跟随配置（当前生效": "Temperatura de amostragem da destilação: vazio = seguir configuração (efetiva agora",
+		  "）；0 = 贪心解码（同输入必同输出，结构化抽取推荐）；0.1~2 = 随机采样。退化端点上温度高了会输出重复坍缩文本，JSON 必解析失败——遇到蒸馏失败先把它设成 0 或留空": "); 0 = decodificação gananciosa (mesma entrada sempre gera a mesma saída; recomendado para extração estruturada); 0.1~2 = amostragem aleatória. Em um endpoint degradado uma temperatura alta emite texto repetitivo colapsado e o parse de JSON sempre falha — se a destilação falhar sempre, defina como 0 ou deixe vazio"
 		};
 		
 		// client/src/locales/ru.ts
@@ -40356,7 +40370,14 @@ var __create = Object.create;
 		  "type（9 家之一）": "type (один из 9 сервисов)",
 		  "wing 回填": "Заполнение wing",
 		  "お役に立っていますか？": "Приносится пользу?",
-		  "ご意見・不具合報告": "Отзывы и сообщения об ошибках"
+		  "ご意見・不具合報告": "Отзывы и сообщения об ошибках",
+		  "温度": "Температура",
+		  "蒸馏温度": "Температура дистилляции",
+		  "蒸馏采样温度（留空 = 跟随配置": "Температура сэмплинга дистилляции (пусто = следовать конфигурации",
+		  "；0 = 贪心）": "; 0 = жадный выбор)",
+		  "蒸馏温度须为 0~2 的数值（留空 = 跟随配置；0 = 贪心解码）": "Температура дистилляции должна быть числом от 0 до 2 (пусто = следовать конфигурации; 0 = жадное декодирование)",
+		  "蒸馏采样温度：留空 = 跟随配置（当前生效": "Температура сэмплинга дистилляции: пусто = следовать конфигурации (сейчас действует",
+		  "）；0 = 贪心解码（同输入必同输出，结构化抽取推荐）；0.1~2 = 随机采样。退化端点上温度高了会输出重复坍缩文本，JSON 必解析失败——遇到蒸馏失败先把它设成 0 或留空": "); 0 = жадное декодирование (одинаковый вход всегда даёт одинаковый выход; рекомендуется для структурного извлечения); 0.1~2 = случайная выборка. На деградировавшей конечной точке высокая температура выдаёт повторяющийся «схлопнутый» текст, и разбор JSON всегда падает — если дистилляция постоянно падает, поставьте 0 или оставьте пустым"
 		};
 		
 		// client/src/i18n.ts
@@ -43635,8 +43656,12 @@ var __create = Object.create;
 		  const tb = data.timeoutBudget || { current: 0, fallback: 0, effective: 0 };
 		  const curTo = tb.current || 0;
 		  const effTo = tb.effective || tb.fallback || 0;
+		  const tempB = data.temperatureBudget || { current: -1, fallback: 0, effective: 0 };
+		  const curTemp = tempB.current;
+		  const effTemp = tempB.effective ?? tempB.fallback;
 		  const shown = (key) => {
 		    if (draft && draft[key] !== void 0) return draft[key];
+		    if (key === "temperature") return curTemp >= 0 ? String(curTemp) : "";
 		    const c = key === "input" ? curIn : key === "timeout" ? curTo : cur[key] || 0;
 		    return c > 0 ? String(c) : "";
 		  };
@@ -43646,6 +43671,16 @@ var __create = Object.create;
 		    for (let i = 0; i < keys.length; i++) {
 		      const key = keys[i];
 		      const raw = (draft[key] !== void 0 ? draft[key] : shown(key)).trim();
+		      if (key === "temperature") {
+		        const t = raw === "" ? -1 : Number(raw);
+		        if (!Number.isFinite(t) || t < -1 || t > 2) {
+		          onError(tr("蒸馏温度须为 0~2 的数值（留空 = 跟随配置；0 = 贪心解码）"));
+		          setDraft(null);
+		          return;
+		        }
+		        values[key] = t;
+		        continue;
+		      }
 		      const n = raw === "" ? 0 : Number(raw);
 		      const max = key === "timeout" ? 6e5 : key === "input" ? 256e3 : 1e6;
 		      const min = key === "input" || key === "timeout" ? raw === "" ? 0 : 1e3 : 0;
@@ -43727,26 +43762,43 @@ var __create = Object.create;
 		      })
 		    );
 		  };
+		  const commitTemperature = () => {
+		    commitPart(
+		      ["temperature"],
+		      (v) => ({ distillTemperature: v.temperature }),
+		      (prev, v) => ({
+		        ...prev,
+		        settings: { ...prev.settings, distillTemperature: v.temperature },
+		        temperatureBudget: {
+		          ...prev.temperatureBudget || { current: -1, fallback: 0, effective: 0 },
+		          current: v.temperature,
+		          effective: v.temperature >= 0 ? v.temperature : tempB.fallback || 0
+		        }
+		      })
+		    );
+		  };
 		  const dirty = (keys) => {
 		    if (!draft) return false;
 		    for (let i = 0; i < keys.length; i++) {
 		      const key = keys[i];
 		      const want = (draft[key] !== void 0 ? draft[key] : "").trim();
-		      const was = key === "input" ? curIn > 0 ? String(curIn) : "" : key === "timeout" ? curTo > 0 ? String(curTo) : "" : (cur[key] || 0) > 0 ? String(cur[key]) : "";
+		      const was = key === "input" ? curIn > 0 ? String(curIn) : "" : key === "timeout" ? curTo > 0 ? String(curTo) : "" : key === "temperature" ? curTemp >= 0 ? String(curTemp) : "" : (cur[key] || 0) > 0 ? String(cur[key]) : "";
 		      if (want !== was) return true;
 		    }
 		    return false;
 		  };
 		  const inputBox = (key, _label, title, width, placeholder, onCommit) => {
+		    const isTemp = key === "temperature";
 		    return /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
 		      NInput,
 		      {
 		        type: "number",
 		        min: 0,
-		        max: 1e6,
+		        max: isTemp ? 2 : 1e6,
+		        step: isTemp ? 0.1 : 1,
 		        style: { width },
 		        title,
-		        placeholder: String(placeholder || ""),
+		        placeholder: String(placeholder ?? ""),
 		        value: shown(key),
 		        disabled,
 		        onChange: (e) => {
@@ -43844,6 +43896,31 @@ var __create = Object.create;
 		          commitTimeout
 		        ),
 		        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { style: { fontSize: 11, color: "var(--dsh-mem-text-3)" }, children: "ms" })
+		      ] }) })
+		    ] }) : null,
+		    showInput ? /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { style: { marginTop: 12 }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
+		        "div",
+		        {
+		          style: S.switchLabel,
+		          title: tr("蒸馏采样温度：留空 = 跟随配置（当前生效 ") + (effTemp ?? "?") + tr("）；0 = 贪心解码（同输入必同输出，结构化抽取推荐）；0.1~2 = 随机采样。退化端点上温度高了会输出重复坍缩文本，JSON 必解析失败——遇到蒸馏失败先把它设成 0 或留空"),
+		          children: [
+		            tr("蒸馏温度"),
+		            " "
+		          ]
+		        }
+		      ),
+		      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { style: { display: "flex", flexDirection: "column", gap: 6, marginTop: 4 }, children: /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { style: rowStyle, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { style: { width: 68, flexShrink: 0, fontSize: 12, color: "var(--dsh-mem-text-2)" }, children: tr("温度") }),
+		        inputBox(
+		          "temperature",
+		          tr("温度"),
+		          tr("蒸馏采样温度（留空 = 跟随配置 ") + (tempB.fallback ?? "?") + tr("；0 = 贪心）"),
+		          110,
+		          tempB.fallback,
+		          commitTemperature
+		        ),
+		        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { style: { fontSize: 11, color: "var(--dsh-mem-text-3)" }, children: "0~2" })
 		      ] }) })
 		    ] }) : null
 		  ] });
@@ -49425,7 +49502,7 @@ var __create = Object.create;
 		  }
 		  return STAR_COPY.en;
 		}
-		var STAR_VERSION = "0.31.4";
+		var STAR_VERSION = "0.31.5";
 		var STAR_FOOT_COPY = {
 		  zh: { ask: "觉得好用？", star: "去 GitHub 点个 Star", issue: "反馈建议 / 提 issue", support: "我已支持" },
 		  en: { ask: "Finding it useful?", star: "Star on GitHub", issue: "Feedback / open an issue", support: "Supported, thanks" },
