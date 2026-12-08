@@ -110,6 +110,8 @@ export async function apply(ctx, config) {
     logger = fileLogger;
     // webServer/tools 等注入服务重启会让 Cordis 重跑 apply:不登记逆的话,
     // 每跑一次就多留一个 beforeExit 监听器 + 一个 500ms 定时器(issue #51)。
+    // 返回 close() 的 promise:它是异步落盘链的链尾,不 await 的话卸载后
+    // 最后几行仍在写队列里(CI 上偶发 "close 后读不到 memory.log")。
     ctx.effect(() => () => fileLogger.close());
     // 供应商拓扑变化(增删/改配置)→ 思考档位能力缓存失效,下次调用重新探询
     ctx.on('llm/adapters-updated', () => invalidateEffortCache());
