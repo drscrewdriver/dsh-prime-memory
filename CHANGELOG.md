@@ -1,3 +1,13 @@
+## 0.31.6 (unreleased)
+
+**修复归档搬运跨卷失败：快照目录与工作区投射文件不在同一个卷时，`rename` 的 `EXDEV` 不再把整批投射文件记成搬运失败，退化为 `copyFile` + `unlink`。**
+
+- **根因**：`src/store/memory-md-archive.ts` 的 `moveProjectionFiles` 用 `rename` 把投射文件搬进快照目录。快照目录在 `dataDir`（`~/.dsh/memory/snapshots/`）下，投射文件在用户工作区（`<workspace>/.agents/memory/`）——Windows 上常常就是两个盘符。`rename` 跨卷直接 `EXDEV`，被外层 catch 记成 `failed` 并 warn「库已删，文件留在原地」（实测一次清理：`moved: 343, failed: 2860`）。库删得没错，但归档目录里没有文件，现场还留一堆孤儿。
+- **修复**：`rename` 命中 `EXDEV` 时退到 `copyFile` + `unlink(源)`，仍计 `moved`；`copyFile` 自己失败时先删掉可能写了一半的目标文件，再把错误抛给外层统一计 `failed`。其它 errno 行为不变，仍然「失败只 warn、不回滚删除」。
+- **红绿自证**：注掉 `EXDEV` 回退分支 → `EXDEV 时复制并删源` 一例红（`moved=0, failed=1`）；恢复 → 全绿。
+- **测试**：新增 `tests/memory-md-archive-exdev.test.ts`（3 例：EXDEV 回退成功、非 EXDEV 仍计 failed 且源不动、复制失败清理半截文件）；`tests/memory-md-archive.test.ts` 8 例不回归。
+- **兼容性**：只改搬运实现，不改归档目录结构、`manifest.json` 与 `retired.md` 格式；版本号未动。
+
 ## 0.31.5 (2026-12-08)
 
 **蒸馏温度默认改为 0 并做成可热更设置项（`distillTemperature`），同时给蒸馏输出加退化护栏：坍缩文本不再静默进 `JSON.parse`，先以 temperature 0 重发一次，仍退化如实失败并换路由。**

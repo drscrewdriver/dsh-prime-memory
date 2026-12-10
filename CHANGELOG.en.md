@@ -1,3 +1,13 @@
+## 0.31.6 (unreleased)
+
+**Fix archive moves across volumes: when the snapshot directory and the workspace projection files live on different volumes, an `EXDEV` from `rename` no longer records the whole batch as failed — it falls back to `copyFile` + `unlink`.**
+
+- **Root cause**: `moveProjectionFiles` in `src/store/memory-md-archive.ts` moved projection files into the snapshot directory with `rename`. The snapshot directory lives under `dataDir` (`~/.dsh/memory/snapshots/`) while projection files live in the user workspace (`<workspace>/.agents/memory/`) — on Windows these are routinely two different drive letters. `rename` across volumes fails with `EXDEV`, which the outer catch recorded as `failed` plus a `file left in place` warning (one real cleanup reported `moved: 343, failed: 2860`). The DB delete was correct; the archive directory just ended up empty and the files were left orphaned.
+- **Fix**: on `EXDEV`, fall back to `copyFile` + `unlink(source)` and still count it as `moved`. If `copyFile` itself fails, remove the possibly half-written target first, then rethrow so the outer layer counts it `failed`. Other errnos behave exactly as before — failures still only warn and never roll back the delete.
+- **Red/green proof**: commenting out the `EXDEV` fallback turns `EXDEV copies and deletes the source` red (`moved=0, failed=1`); restoring it turns everything green.
+- **Tests**: new `tests/memory-md-archive-exdev.test.ts` (3 cases: EXDEV fallback succeeds, non-EXDEV still counts failed and leaves the source alone, a failed copy cleans up the half-written target); the 8 existing `tests/memory-md-archive.test.ts` cases still pass.
+- **Compatibility**: move implementation only — no change to the archive layout, `manifest.json` or `retired.md` format; version number untouched.
+
 ## 0.31.5 (unreleased)
 
 **Fixes #65: when `apply()` failed mid-way, every resource created before the failure leaked — the background Worker thread, the local embedding manager, the model download queue, external drivers, the graph-warmup/wake timers and the `memory.db` connection. The lazy read-only connection inside the `commands` sub-fiber was never closed either.**
