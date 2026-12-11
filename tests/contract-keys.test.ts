@@ -43,6 +43,8 @@ const MEMORY_LIVE_SETTINGS_KEYS = [
   'distillChain',
   'distillBudgets',
   'distillMaxInputChars',
+  // 蒸馏采样温度运行时覆盖（-1 = 跟随；0 是合法的贪心温度，不能当"未设置"）
+  'distillTemperature',
   'distillLayerChains',
   'distillMode',
   'directBaseURL',
@@ -254,7 +256,8 @@ describe('memory live settings key registry', () => {
     // 25 → 29:T4.2 后补外部同步运行时开关四键（档位 + 推/拉/hard-delete 三热阀）
     // 29 → 30:ext-to-l1-import 补污染隔离闸（默认开）
     // 30 → 31:#62 补远程嵌入 input_type 覆盖键
-    expect(MEMORY_LIVE_SETTINGS_KEYS.length).toBe(31);
+    // 31 → 32:蒸馏采样温度运行时覆盖 distillTemperature（-1 = 跟随；0 是合法贪心值）
+    expect(MEMORY_LIVE_SETTINGS_KEYS.length).toBe(32);
     for (const k of ['embedRemoteBaseURL', 'embedRemoteApiKey', 'embedRemoteModel', 'embedRemoteDimensions', 'embedRemoteInputType', 'memoryMutate']) {
       expect(MEMORY_LIVE_SETTINGS_KEYS).toContain(k);
     }

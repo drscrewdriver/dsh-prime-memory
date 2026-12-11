@@ -95,6 +95,10 @@ export interface MemoryLiveSettings {
     /** 输入预算运行时覆盖(字符,≈token):单次蒸馏调用的输入上限,L1 按此分块、
      *  超限截断;0 = 跟随静态配置 llm.maxInputChars。 */
     distillMaxInputChars: number;
+    /** 蒸馏采样温度运行时覆盖：`-1` = 跟随静态配置 `llm.temperature`；`0~2` = 覆盖。
+     *  哨兵用 -1 而非 0：`0` 是合法温度（贪心解码），拿它当"未设置"就再也表达不出"我要 0"。
+     *  退化端点上这是生死线（0.3 输出坍缩成重复文本、JSON 必解析失败，0 正常）。 */
+    distillTemperature: number;
     /** R10 蒸馏调用超时运行时覆盖(ms)：0 = 跟随静态配置 llm.timeoutMs；>0 = 覆盖。
      *  治"慢但未被网关掐"的路由需更大超时窗（注：供应商网关侧固定掐断抬此值无效，须换路由）。 */
     distillTimeoutMs: number;
@@ -923,6 +927,12 @@ export interface SettingsGetResponse {
         fallback: number;
         effective: number;
     };
+    /** 蒸馏采样温度：current 运行时覆盖(-1=跟随) / fallback 静态 llm.temperature / effective 生效值。 */
+    temperatureBudget: {
+        current: number;
+        fallback: number;
+        effective: number;
+    };
     /**
      * #37 持久化对照诊断:运行时 live 值 vs profile patch 值的关系。
      * `match` 两层一致;`drift` 不一致(detail 列出漂移键);`unavailable` 宿主不供
@@ -964,6 +974,8 @@ export interface SettingsSetRequest {
         graph: number;
     };
     distillMaxInputChars?: number;
+    /** 蒸馏采样温度运行时覆盖：-1 = 跟随配置；0~2 = 覆盖（0 是贪心，合法值）。 */
+    distillTemperature?: number;
     /** R10 蒸馏超时运行时覆盖(ms)：0 = 跟随配置。 */
     distillTimeoutMs?: number;
     /** md 投射/后缀收敛的单次动作护栏覆盖:0 = 跟随部署 `cfg.memExport.maxRecords`。 */

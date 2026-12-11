@@ -106,6 +106,26 @@ export interface DistillRoute {
 }
 /** 该 provider 的路线不接受 temperature 请求字段(codex 官方端点报 Unsupported parameter: temperature)。 */
 export declare function routeOmitsTemperature(provider: string): boolean;
+export declare const DEGENERATE_REPEAT_PERIOD_MAX = 8;
+export declare const DEGENERATE_REPEAT_MIN_COVERED = 24;
+export declare const DEGENERATE_MIN_NON_WHITESPACE_RATIO = 0.3;
+export declare const DEGENERATE_MIN_EFFECTIVE_CHARS = 8;
+export interface DegenerateVerdict {
+    degenerate: boolean;
+    /** 命中判据;未命中为空串。 */
+    reason: '' | 'repeat' | 'whitespace' | 'too-short';
+    /** 判据数值(日志/错误里带出,便于区分"端点坏了"与"prompt 太长")。 */
+    detail: string;
+}
+/** 判据主体:返回命中判据与实测数值,供错误与审计引用。 */
+export declare function describeDegenerate(text: string): DegenerateVerdict;
+/** 布尔视图(调用点/单测的常用形态)。 */
+export declare function isDegenerate(text: string): boolean;
+/** 退化输出:结构性故障(不是网络/路由故障),由调用方决定是否换采样重发。 */
+export declare class DegenerateOutputError extends Error {
+    readonly verdict: DegenerateVerdict;
+    constructor(provider: string, model: string, verdict: DegenerateVerdict, first?: DegenerateVerdict);
+}
 /**
  * 组装蒸馏路由链(纯决策,决策表缝):主路由在前、回退条目按配置顺序在后。
  * provider/model 缺失的条目剔除;与主路由或先前条目完全相同(provider+model)的

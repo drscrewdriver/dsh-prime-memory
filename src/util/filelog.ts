@@ -26,8 +26,16 @@ export function errDetail(err: unknown): string {
   return String(err);
 }
 
-/** 文件日志句柄:在 MemoryLogger 之上多一个 close(),供 apply 用 ctx.effect 登记释放(issue #51)。 */
-export type FileLogHandle = MemoryLogger & { close: () => void };
+/**
+ * 文件日志句柄:在 MemoryLogger 之上多一个 close(),供 apply 用 ctx.effect 登记释放(issue #51)。
+ *
+ * `close()` 返回 Promise 而不是 void:落盘走的是串行 `flushing` 链(`appendFile`),
+ * 同步返回时最后一批行**还在链上没落地**。调用方(宿主卸载/测试)若不等,紧接着
+ * 读 memory.log 就会 ENOENT——CI 上慢机尤其明显(实测 `tests/util.test.ts` 的
+ * `close() flushes buffered lines` 偶发红,本地连跑 5 次全绿,典型竞态)。
+ * 改成返回链尾 promise,谁需要"关完就一定能读到"就 await 它。
+ */
+export type FileLogHandle = MemoryLogger & { close: () => Promise<void> };
 
 export function withFileLog(dataDir: string, logger: MemoryLogger): FileLogHandle {
   const logPath = join(dataDir, 'memory.log');
@@ -104,11 +112,15 @@ export function withFileLog(dataDir: string, logger: MemoryLogger): FileLogHandl
     /**
      * 释放本实例持有的全局资源:Cordis 卸载/重跑 apply 时调用,幂等。
      * 收尾再 flushNow 一次,让卸载前缓冲的几行仍落进 memory.log。
+     *
+     * 返回的 promise 在**本批行真正 append 完成**后才 resolve(含此前排队的写),
+     * 因此调用方 await 之后立刻读文件一定能读到。幂等:重复调用返回同一个链尾。
      */
-    close: () => {
+    close: (): Promise<void> => {
       clearInterval(timer);
       process.off('beforeExit', onBeforeExit);
       flushNow();
+      return flushing;
     },
     debug: (m) => logger.debug?.(m),
     info: (m) => {

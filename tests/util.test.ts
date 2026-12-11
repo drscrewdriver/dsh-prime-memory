@@ -160,9 +160,24 @@ describe('filelog', () => {
     try {
       const logger = withFileLog(closeDir, { info: () => {}, warn: () => {}, error: () => {} });
       logger.info('bye-file');
-      logger.close();
-      await new Promise((r) => setTimeout(r, 50));
+      // close() 返回落盘链尾:await 它之后必须立刻可读,不得靠 sleep 对齐。
+      // (旧实现同步返回,测试用 `await 50ms` 兜,CI 慢机偶发 ENOENT。)
+      await logger.close();
       expect(await readFile(join(closeDir, 'memory.log'), 'utf-8')).toContain('[info] bye-file');
+    } finally {
+      await rm(closeDir, { recursive: true, force: true });
+    }
+  });
+
+  it('close() is idempotent and resolves to the same drained state', async () => {
+    const closeDir = await mkdtemp(join(tmpdir(), 'dsh-filelog-close2-'));
+    try {
+      const logger = withFileLog(closeDir, { info: () => {}, warn: () => {}, error: () => {} });
+      logger.info('first');
+      await logger.close();
+      // 二次 close 不抛,且仍能读到已落盘内容
+      await logger.close();
+      expect(await readFile(join(closeDir, 'memory.log'), 'utf-8')).toContain('[info] first');
     } finally {
       await rm(closeDir, { recursive: true, force: true });
     }

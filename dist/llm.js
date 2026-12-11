@@ -93,6 +93,106 @@ export function pickSecondary(cfg, inputChars) {
 export function routeOmitsTemperature(provider) {
     return provider === 'openai-codex';
 }
+// ── 退化护栏(R3):蒸馏输出质量判据 ─────────────────────────────────────────
+// 空输出已在调用点按路由失败处理;但"有内容但坍缩"以前会原样进 JSON.parse,
+// 解析失败 → 整块蒸馏报废 → 同一批消息每轮重投(实测 memory.log:
+// `Unexpected token 'a', "ault\n\n\n..."`、满屏换行、单块 120288ms 空转)。
+// 判据是纯函数、零依赖,只作用于蒸馏通道,不碰主对话。
+//
+// 三条判据(任一命中即退化,见 findings F5;按下列顺序判定):
+// 1. 非空白字符占比 < 30%:满屏换行/空行。
+// 2. 串联重复:某周期 p∈[1,8] 的重复连续覆盖 ≥24 字符。3-gram 连续重复 8 次
+//    正好是 24 字符,故本条是"3-gram ≥8 次"的推广——「照样照样…」「样样样…」
+//    这类 1/2 周期坍缩,周期相同的 3-gram 并非**相邻**重复,只数 3-gram 会漏。
+// 3. 有效(非空白)字符 < 8:截断输出(如 "compro")。
+export const DEGENERATE_REPEAT_PERIOD_MAX = 8;
+export const DEGENERATE_REPEAT_MIN_COVERED = 24;
+export const DEGENERATE_MIN_NON_WHITESPACE_RATIO = 0.3;
+export const DEGENERATE_MIN_EFFECTIVE_CHARS = 8;
+/** 最短合法 JSON 不算"截断":下游要的是可解析输出,`{}` / `[]` 这类值应放行。 */
+function isJsonText(text) {
+    const t = text.trim();
+    if (t.length < 2)
+        return false;
+    const head = t[0];
+    if (head !== '{' && head !== '[' && head !== '"')
+        return false;
+    try {
+        JSON.parse(t);
+        return true;
+    }
+    catch {
+        return false;
+    }
+}
+/** 判据主体:返回命中判据与实测数值,供错误与审计引用。 */
+export function describeDegenerate(text) {
+    const total = text.length;
+    if (total === 0)
+        return { degenerate: true, reason: 'too-short', detail: '输出 0 字符' };
+    let nonWs = 0;
+    for (let i = 0; i < total; i++) {
+        const c = text.charCodeAt(i);
+        if (c !== 32 && c !== 9 && c !== 10 && c !== 13 && c !== 11 && c !== 12)
+            nonWs++;
+    }
+    // 1) 空白占比(满屏换行)。先于重复判据:连续换行本身也是 p=1 的串联重复,
+    //    先判空白才能把"端点只吐换行"与"词句坍缩"在审计里分开。
+    const ratio = nonWs / total;
+    if (ratio < DEGENERATE_MIN_NON_WHITESPACE_RATIO) {
+        return {
+            degenerate: true,
+            reason: 'whitespace',
+            detail: `非空白占比 ${Math.round(ratio * 1000) / 10}%(阈值 30%)`,
+        };
+    }
+    // 2) 串联重复(短周期坍缩)
+    let worst = { period: 0, covered: 0 };
+    const maxPeriod = Math.min(DEGENERATE_REPEAT_PERIOD_MAX, Math.floor(total / 2));
+    for (let p = 1; p <= maxPeriod; p++) {
+        let run = 0;
+        for (let i = p; i < total; i++) {
+            if (text.charCodeAt(i) === text.charCodeAt(i - p)) {
+                run++;
+                if (run + p >= DEGENERATE_REPEAT_MIN_COVERED && run + p > worst.covered) {
+                    // 只认「内容坍缩」：重复单元里至少有一个字母/数字（含 CJK）。
+                    // Markdown 表格分隔行（|---|×8）与长分隔线是格式，不是退化。
+                    if (/[\p{L}\p{N}]/u.test(text.slice(i - p + 1, i + 1)))
+                        worst = { period: p, covered: run + p };
+                }
+            }
+            else {
+                run = 0;
+            }
+        }
+    }
+    if (worst.covered > 0) {
+        return {
+            degenerate: true,
+            reason: 'repeat',
+            detail: `周期 ${worst.period} 连续重复覆盖 ${worst.covered} 字符(阈值 ${DEGENERATE_REPEAT_MIN_COVERED})`,
+        };
+    }
+    // 3) 截断输出。能解析的 JSON 不算截断(下游解析器只要求可解析;`{}` / `[]` 放行)。
+    if (nonWs < DEGENERATE_MIN_EFFECTIVE_CHARS && !isJsonText(text)) {
+        return { degenerate: true, reason: 'too-short', detail: `有效字符 ${nonWs}(阈值 ${DEGENERATE_MIN_EFFECTIVE_CHARS})` };
+    }
+    return { degenerate: false, reason: '', detail: '' };
+}
+/** 布尔视图(调用点/单测的常用形态)。 */
+export function isDegenerate(text) {
+    return describeDegenerate(text).degenerate;
+}
+/** 退化输出:结构性故障(不是网络/路由故障),由调用方决定是否换采样重发。 */
+export class DegenerateOutputError extends Error {
+    verdict;
+    constructor(provider, model, verdict, first) {
+        super(`llm degenerate output: ${provider}/${model} ${verdict.reason}(${verdict.detail})` +
+            (first ? `;降级重试(temperature 0)后仍退化(首轮 ${first.reason}:${first.detail})` : ''));
+        this.name = 'DegenerateOutputError';
+        this.verdict = verdict;
+    }
+}
 /**
  * 组装蒸馏路由链(纯决策,决策表缝):主路由在前、回退条目按配置顺序在后。
  * provider/model 缺失的条目剔除;与主路由或先前条目完全相同(provider+model)的
@@ -362,6 +462,18 @@ async function callDirect(cfg, opts) {
         opts.logger?.warn(`[memory] direct 压缩空输出(${base}/${model},输出 tokens=${outputTokens})`);
         throw new Error(`direct empty output: ${base}/${model} 端点返回 0 字符`);
     }
+    const verdict = describeDegenerate(out);
+    if (verdict.degenerate) {
+        const effTemperature = opts.temperature ?? cfg.llm.temperature;
+        const canRetry = !routeOmitsTemperature(cfg.llm.provider) && effTemperature !== 0;
+        opts.logger?.warn(`[memory] direct 压缩输出退化 ${base}/${model}(${verdict.reason}:${verdict.detail}),输出 ${out.length} 字符` +
+            (canRetry ? ' → 以 temperature 0 重发一次' : ' → 无安全采样可换'));
+        if (!canRetry)
+            throw new DegenerateOutputError(cfg.llm.provider || 'direct', model, verdict);
+        const retried = await callDirect(cfg, { ...opts, temperature: 0 });
+        opts.logger?.warn(`[memory] 退化重试后成功 ${base}/${model}:temperature 0 输出 ${retried.length} 字符(首轮判据 ${verdict.reason}:${verdict.detail})`);
+        return retried;
+    }
     if (layer)
         recordDistillCall(layer, user.length, outputTokens, reasoningTokens, false);
     if (layer)
@@ -432,8 +544,8 @@ export async function callLLM(ctx, cfg, opts) {
     }
     throw lastErr;
 }
-/** 单路由一次尝试(callLLM 循环体;每路由新建超时信号 = 各享全额 timeoutMs)。 */
-async function callRoute(ctx, cfg, opts, route) {
+/** 单路由一次派发(不含退化判据;每路由新建超时信号 = 各享全额 timeoutMs)。 */
+async function streamRouteOnce(ctx, cfg, opts, route, temperatureOverride = undefined) {
     const { provider, model } = route;
     const signal = opts.signal ?? AbortSignal.timeout(cfg.llm.timeoutMs);
     // 档位按模型能力决策(跨供应商 effort 兼容):不支持的档位不传 + 告警一次,
@@ -465,7 +577,9 @@ async function callRoute(ctx, cfg, opts, route) {
         system: opts.system,
         messages: [createUserMessage({ content: [{ type: 'text', text: user }], source: { kind: 'user' } })],
         // codex 路由完全省略 temperature 键(#54:该网关拒收该字段,传了必 400)
-        ...(routeOmitsTemperature(provider) ? {} : { temperature: opts.temperature ?? cfg.llm.temperature }),
+        ...(routeOmitsTemperature(provider)
+            ? {}
+            : { temperature: temperatureOverride ?? opts.temperature ?? cfg.llm.temperature }),
         maxTokens,
         // 档位只在能力决策给出非空值时传;空串不传(跟随模型默认)
         ...(effort.effort ? { reasoningEffort: ReasoningEffortId(effort.effort) } : {}),
@@ -545,6 +659,34 @@ async function callRoute(ctx, cfg, opts, route) {
         recordCostCall(provider, model, opts.layer, user.length, outputTokens, reasoningTokens);
     opts.logger?.info(`[memory] LLM 调用 ${provider}/${model}:输入 ${user.length} 字符 → 输出 ${out.length} 字符(${((Date.now() - startedAt) / 1000).toFixed(1)}s,finish=${finishKind || '无'})`);
     return out;
+}
+/**
+ * 单路由一次尝试(callLLM 循环体):派发 + 退化护栏。
+ *
+ * 退化降级链的先后(R3):**先同路由换采样,再换路由**。首轮命中退化判据时以
+ * temperature 0 重发一次(退化是确定性故障,重试只做一次,不做指数退避);
+ * 仍退化则抛 DegenerateOutputError 交给 callLLM 的路由回退链。首轮已是 0
+ * 或该 provider 拒收 temperature 字段时没有可换的采样,直接抛错。
+ */
+async function callRoute(ctx, cfg, opts, route) {
+    const firstTemperature = opts.temperature ?? cfg.llm.temperature;
+    const out = await streamRouteOnce(ctx, cfg, opts, route);
+    const verdict = describeDegenerate(out);
+    if (!verdict.degenerate)
+        return out;
+    const canRetry = !routeOmitsTemperature(route.provider) && firstTemperature !== 0;
+    opts.logger?.warn(`[memory] 蒸馏输出退化 ${route.provider}/${route.model}(${verdict.reason}:${verdict.detail}),输出 ${out.length} 字符` +
+        (canRetry ? ' → 以 temperature 0 重发一次' : ' → 无安全采样可换'));
+    if (!canRetry)
+        throw new DegenerateOutputError(route.provider, route.model, verdict);
+    const retried = await streamRouteOnce(ctx, cfg, opts, route, 0);
+    const second = describeDegenerate(retried);
+    if (!second.degenerate) {
+        opts.logger?.warn(`[memory] 退化重试后成功 ${route.provider}/${route.model}:temperature 0 输出 ${retried.length} 字符` +
+            `(首轮判据 ${verdict.reason}:${verdict.detail})`);
+        return retried;
+    }
+    throw new DegenerateOutputError(route.provider, route.model, second, verdict);
 }
 /** 带诊断日志的 parseJson:解析失败时记录原始输出摘录(模型输出异常排查的关键信息);修复/救援命中时 warn 一行。 */
 export function parseJsonLogged(raw, what, logger) {
