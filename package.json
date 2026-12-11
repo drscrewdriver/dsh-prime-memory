@@ -1,6 +1,6 @@
 {
   "name": "dsh-prime-memory",
-  "version": "0.31.4",
+  "version": "0.32.0",
   "publishConfig": {
     "registry": "https://registry.npmjs.org",
     "access": "public",
@@ -105,7 +105,7 @@
   "dependencies": {
     "@deepseek-ai/schemastery": "^3.18.4",
     "@node-rs/jieba": "^2.0.2",
-    "dsh-reference-session-collector": ">=0.2.5 <0.3.0",
+    "dsh-reference-session-collector": ">=0.2.13 <0.3.0",
     "sqlite-vec": "^0.1.7-alpha.2",
     "undici": "^7.29.0"
   },

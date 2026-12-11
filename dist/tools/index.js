@@ -19,6 +19,11 @@ import { migrateWorkspaceIdentity } from '../pipeline/workspace-identity-migrate
 import { DOWNGRADE_TARGET, familyOf, isKnownType, typeEnumSep } from '../memory-types.js';
 import { graphFeatureOn } from '../graph/gate.js';
 import { drscRoleOf } from '../clients/drsc.js';
+/**
+ * conversation_search 允许的角色段类型。下推给 collector 做类型过滤（先过滤后 LIMIT），
+ * 与 drscRoleOf 的映射表同源：这里多一项就等于多一个能映射成 role 的 kind。
+ */
+const MESSAGE_KINDS = ['user/message', 'assistant/message'];
 import { RECEIPTS_QUERY_LIMIT_MAX, dimensionOf, toReceiptView, buildReceipts, newRunId } from '../store/receipts.js';
 import { persistReceiptsSafely } from '../store/receipts.js';
 import { classifyValidity, isExitedState, passesValidityGate, stampValidity, stateOfRecord, stripValidity, validToSourceOf } from '../store/validity.js';
@@ -628,12 +633,28 @@ graphWrite) {
                 return { items: [], notice: '历史对话检索不可用:DRSC collector 未装配(本地 L0 检索已退役,无回退)。' };
             }
             try {
-                const hits = await drsc.search(args.query, limit);
+                // 超采样：collector 的平铺臂在 SQL 里就 LIMIT 了，且它按 rank 排的 top-N
+                // 常被 tool/call、tool/result 占满（实测 'git'/'npm' 的 top-100 里消息命中为 0）。
+                // 先多取再过滤，避免「砍齐后一条不剩」。100 是 collector 侧 limit 的硬钳上限。
+                // 阶段二:类型过滤下推给 collector(先过滤后 LIMIT 才修得干净)。
+                // 超采样与双口径 notice 保留作旧 collector 的兜底——旧版会忽略未知参数。
+                const hits = await drsc.search(args.query, Math.min(limit * 5, 100), MESSAGE_KINDS);
+                const kept = hits
+                    .map((h) => ({ h, role: drscRoleOf(h.kind) }))
+                    .filter((e) => e.role !== undefined)
+                    .slice(0, limit);
+                if (kept.length === 0 && hits.length > 0) {
+                    // 与「库里没有」分清：命中全被类型过滤丢弃时，模型必须知道这是
+                    // 「有内容但都是工具段」，否则会得出「历史上没聊过」的错误结论。
+                    // 措辞写「候选窗口内」而非「全部」：hits 是截断过的 top-N，窗口外可能还有消息段。
+                    return {
+                        items: [],
+                        notice: `历史对话有 ${hits.length} 条命中，但候选窗口内全是工具段(tool/call、tool/result)，已按角色过滤;` +
+                            '换更具体的查询词(如带上对话里的原话)重试。',
+                    };
+                }
                 return {
-                    items: hits
-                        .map((h) => ({ h, role: drscRoleOf(h.kind) }))
-                        .filter((e) => e.role !== undefined)
-                        .map(({ h, role }) => ({
+                    items: kept.map(({ h, role }) => ({
                         session_id: h.session_id,
                         role,
                         content: h.snippet,

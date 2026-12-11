@@ -260,9 +260,14 @@ export class DrscClient {
             })),
         };
     }
-    /** 原史检索:`op=search&q=<query>&limit=N&redact=1` → 脱敏 snippet 命中。 */
-    async search(query, limit) {
-        const body = await this.getJson(`?op=search&q=${encodeURIComponent(query)}&limit=${Math.max(1, Math.floor(limit))}&redact=1`);
+    /**
+     * 原史检索:`op=search&q=<query>&limit=N&redact=1` → 脱敏 snippet 命中。
+     * `kinds` 可选:给了才拼 `&kinds=a,b`,缺省不拼(既有 URL 逐字断言零改动)。
+     * 类型过滤下推到 collector 的 LIMIT 之前,才是「先过滤后截断」的正确顺序。
+     */
+    async search(query, limit, kinds) {
+        const kindsQuery = kinds === undefined || kinds.length === 0 ? '' : `&kinds=${encodeURIComponent(kinds.join(','))}`;
+        const body = await this.getJson(`?op=search&q=${encodeURIComponent(query)}&limit=${Math.max(1, Math.floor(limit))}&redact=1${kindsQuery}`);
         const hits = Array.isArray(body['hits']) ? body['hits'] : [];
         return hits.map((h) => ({
             session_id: String(h['session_id'] ?? ''),

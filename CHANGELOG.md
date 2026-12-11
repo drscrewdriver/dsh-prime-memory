@@ -1,3 +1,29 @@
+## 0.32.0 (2026-12-12)
+
+**修复 #71（收尾）：把 `conversation_search` 的类型过滤下推到 collector 的 `LIMIT` 之前——0.31.6 的超采样只能缓解，`git`/`npm`/`pnpm-lock.yaml` 在 top-100 里消息命中仍为 0。**
+
+- **collector 0.2.13**：平铺臂 `search()` 新增可选 `kinds`。缺省**不过滤**（平铺臂被 CCI 共用，改默认即回归）；给了 kinds 才在 `WHERE ... MATCH ?` 之后、`ORDER BY rank LIMIT ?` 之前拼 `AND s.kind IN (?,...)`，即「先过滤后截断」的正确顺序。路由层 `kinds` 解析与分组臂同口径（逗号分隔 / trim / 过滤空串）。
+- **prime-memory 侧**：`DrscClient.search(query, limit, kinds?)` 可选第三参数，**缺省不拼** `&kinds=`（既有逐字 URL 断言零改动）；`drsc-inproc` 的 `op=search` 分支解析 `kinds` 并透传（空串=键缺席）；`conversation_search` 传 `MESSAGE_KINDS = ['user/message','assistant/message']`。
+- **旧 collector 兜底**：0.31.6 的超采样与双口径 notice **保留**。旧版忽略未知的 `kinds` 参数，行为退化为 0.31.6（不再静默空结果）。
+- **真实库实测**（`projection.db`，33 万段，`limit=5`）：下推前 5 条查询全 BROKEN；下推后 **broken=0 / ok=5**（`pnpm-lock.yaml`、`git`、`npm`、`better-sqlite3 gyp ERR`、`projection.db WAL` 各返回 5 条消息）。
+- **断言**：collector `tests/surface.spec.ts`（kinds 下推只留消息段；缺省不传与改前逐条相同）+ `tests/route.spec.ts`（`?op=search&kinds=...` 只出指定类型，缺省仍命中）；prime-memory `tests/drsc-client.test.ts`（kinds 可选、空数组等同缺省）、`tests/drsc-inproc.test.ts`（kinds 透传 / 空串缺席）、`tests/tools.test.ts`（超采样用例断言 URL 带 kinds）。
+- **红绿自证**：删掉 SQL 里的 `${kindsClause}` → collector 2 例红（2 failed / 50 passed）；恢复 → 52 passed。
+- **依赖地板**：`dsh-reference-session-collector` `>=0.2.5 <0.3.0` → `>=0.2.13 <0.3.0`（kinds 是正确性依赖，非纯优化）。
+- **兼容性**：`engines.dsh` 区间不变；`conversation_search` 的 `parameters` / `output.schema` / `limit` 钳位 / `redact=1` 逐字不变。
+
+## 0.31.6 (2026-12-12)
+
+**修复 #71：`conversation_search` 先截断后过滤 → 常见技术词查询静默返回空结果。改为「超采样 + 双口径空结果」，并把「有命中但全是工具段」与「库里真没有」彻底分开。**
+
+- **根因**：collector 平铺臂在 SQL 里就 `ORDER BY rank LIMIT ?` 截断，按 BM25 排的 top-N 常被 `tool/call`、`tool/result` 占满；prime-memory 再按 role 过滤，砍齐后一条不剩。真实库实测（`~/.dsh-reference-session-collector/projection.db`，33 万段）：`limit=5` 下 `pnpm-lock.yaml`/`git`/`npm`/`better-sqlite3 gyp ERR`/`projection.db WAL` **5 条全部 BROKEN**（消息级命中 12~14 559 条，返回 0 条）。
+- **超采样**：`drsc.search(query, Math.min(limit * 5, 100))`。100 是 collector 侧 `limit` 的硬钳上限。真实库实测：`better-sqlite3 gyp ERR`、`projection.db WAL` 恢复召回；`git`/`npm`/`pnpm-lock.yaml` 的 top-100 里消息命中仍为 0，**超采样只能缓解，修不干净**（完整修复见 0.32.0 的 collector kinds 下推）。
+- **双口径空结果**（模型必须能区分两件不同的事）：`hits.length === 0` 不加 notice，走既有 `(没有找到相关对话)`；`hits.length > 0` 但过滤后为空时返回 notice「历史对话有 N 条命中，但候选窗口内全是工具段(tool/call、tool/result)，已按角色过滤;换更具体的查询词(如带上对话里的原话)重试。」措辞写**候选窗口内**而非「全部」——`hits` 是被截断过的 top-N，窗口外可能仍有消息段。
+- **契约零改动**：`parameters` / `output.schema` / `limit` 1..20 钳位 / `redact=1` 全部不变；`DrscClient.search` 签名与 URL 不动，`tests/drsc-client.test.ts` 的逐字 URL 断言零改动。
+- **断言**（`tests/tools.test.ts`，新增 3 例）：超采样（`limit=3` 时请求 URL 带 `limit=15`、过滤后只留 3 条）；双口径·命中被过滤光（`items: []` + notice 含「3 条命中」「全是工具段」）；双口径·真无命中（`notice === undefined`）。
+- **红绿自证**：把超采样改回 `limit` → 超采样用例红（1 failed / 21 passed）；恢复 → 全绿。删掉 notice 分支 → 双口径用例红（1 failed / 21 passed）；恢复 → 全绿（22 passed）。
+- **复现脚本**：`.scratch/repro-71.mjs`（不入库），读真实库跑「段级 top-N 的 kind 分布 + 消息级命中数」，支持 `OVERSAMPLE=1` / `KINDS=...` 两种口径对照。
+- **兼容性**：`engines.dsh` 区间不变；旧 collector 下行为与改前一致（只是多取了候选）。
+
 ## 0.31.5 (unreleased)
 
 **修复 #65：`apply()` 中途失败时，此前已创建的资源全部泄漏——后台 Worker 线程、本地嵌入管理器、模型下载队列、外部驱动、图谱预热/唤醒定时器、`memory.db` 连接；`commands` 子 fiber 惰性打开的只读连接同样从不关闭。**

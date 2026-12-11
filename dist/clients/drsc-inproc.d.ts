@@ -27,6 +27,7 @@ export interface CollectorReadModule {
         session?: string;
         limit?: number;
         redact?: boolean;
+        kinds?: readonly string[];
     }) => Record<string, unknown>;
     sessionDetail: (ctx: unknown, sessionId: string, opts?: {
         turn?: string;

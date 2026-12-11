@@ -12,6 +12,30 @@
 - **Tests**: new `tests/shutdown-chain.test.ts` (chain semantics: seq ordering, idempotency, a throwing item does not stop later items, async disposers are awaited in order) and `tests/apply-teardown.test.ts` (a real cordis `Context` proves the two premises "apply rejection rolls back registered effects" and "rollback runs in reverse registration order"; shutdown-order regression; a source-level registration invariant over `src/index.ts` — each creation point must have a matching `teardowns.add` within 20 lines). Red/green self-proof: commenting out `sort` → 1 red; commenting out the `extAssembly` registration → 1 red; setting `backend`'s seq to 55 → 2 red.
 - **Compatibility**: the `engines.dsh` range is unchanged; the `apply` signature, tool contracts, config keys and defaults are unchanged; normal shutdown only becomes more thorough and explicitly ordered.
 
+## 0.32.0 (2026-12-12)
+
+**Fixes #71 (final): the `conversation_search` kind filter is now pushed down before the collector's `LIMIT`. The 0.31.6 oversampling only mitigated the bug — `git` / `npm` / `pnpm-lock.yaml` still had zero message hits in the top 100.**
+
+- **collector 0.2.13**: the flat arm's `search()` takes an optional `kinds`. It defaults to **no filtering** (the flat arm is shared with CCI; changing the default is a regression); when supplied, `AND s.kind IN (?,...)` is inserted after `WHERE ... MATCH ?` and before `ORDER BY rank LIMIT ?` — filter first, truncate second. The route parses `kinds` exactly like the grouped arm (comma split / trim / drop empties).
+- **prime-memory**: `DrscClient.search(query, limit, kinds?)` omits `&kinds=` when absent, so the verbatim URL assertions are unchanged; `drsc-inproc`'s `op=search` branch parses and forwards `kinds` (empty means the key is absent); `conversation_search` passes `MESSAGE_KINDS = ['user/message','assistant/message']`.
+- **Old-collector fallback**: 0.31.6's oversampling and two-outcome notice are kept. An older collector ignores the unknown `kinds` parameter and degrades to the 0.31.6 behaviour (never silently empty).
+- **Measured on the real DB** (331k segments, `limit=5`): all five queries were BROKEN before the pushdown and **broken=0 / ok=5** after it.
+- **Assertions**: collector `tests/surface.spec.ts` (kinds keeps only message segments; omitting it is byte-identical to before) and `tests/route.spec.ts`; prime-memory `tests/drsc-client.test.ts`, `tests/drsc-inproc.test.ts` and `tests/tools.test.ts`.
+- **Red/green self-proof**: removing `${kindsClause}` from the SQL turns 2 collector cases red (2 failed / 50 passed); restoring it gives 52 passed.
+- **Dependency floor**: `dsh-reference-session-collector` `>=0.2.5 <0.3.0` → `>=0.2.13 <0.3.0`.
+- **Compatibility**: the `engines.dsh` range, the tool parameters, `output.schema`, the `limit` clamp and `redact=1` are unchanged.
+
+## 0.31.6 (2026-12-12)
+
+**Fixes #71: `conversation_search` truncated before filtering, so common technical-term queries silently returned nothing. Now it oversamples and distinguishes two different empty outcomes.**
+
+- **Root cause**: the collector's flat arm already truncates in SQL (`ORDER BY rank LIMIT ?`), and the BM25 top-N is usually saturated by `tool/call` / `tool/result`; prime-memory then filters by role, leaving nothing. Measured against the real projection DB (331k segments): at `limit=5` all five of `pnpm-lock.yaml` / `git` / `npm` / `better-sqlite3 gyp ERR` / `projection.db WAL` were BROKEN (12–14,559 message-level hits, 0 returned).
+- **Oversampling**: `drsc.search(query, Math.min(limit * 5, 100))`; 100 is the collector's hard clamp. Measured: `better-sqlite3 gyp ERR` and `projection.db WAL` recover, while `git` / `npm` / `pnpm-lock.yaml` still have zero message hits in the top 100 — oversampling only mitigates; the full fix is the collector kinds pushdown in 0.32.0.
+- **Two-outcome empty result**: `hits.length === 0` adds no notice and keeps the existing `(没有找到相关对话)`; when hits exist but all were filtered out, a notice reports "N hits, but the candidate window is all tool segments". The wording says *candidate window*, not "all", because `hits` is a truncated top-N.
+- **No contract change**: `parameters`, `output.schema`, the `limit` 1..20 clamp and `redact=1` are untouched; `DrscClient.search` keeps its signature and URL, so the verbatim URL assertions in `tests/drsc-client.test.ts` are unchanged.
+- **Assertions** (3 new cases in `tests/tools.test.ts`): oversampling (`limit=3` requests `limit=15`, keeps 3); filtered-out hits (`items: []` plus a notice); genuine no-match (`notice === undefined`).
+- **Red/green self-proof**: reverting the oversampling turns 1 case red (1 failed / 21 passed); removing the notice branch turns 1 case red; both green again afterwards (22 passed).
+
 ## 0.31.2 (2026-12-06)
 
 **Fixes #63: two tool receipts were rejected wholesale because their declared output schema disagreed with the values actually returned — `memory_room_admin` declared no keys for its merge/rename branches, and `memory_ruminate` returned `undefined` timestamps (not lossless JSON). The guard now covers both drift classes.**
