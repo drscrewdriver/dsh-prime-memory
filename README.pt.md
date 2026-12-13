@@ -65,7 +65,7 @@
 > ramificações (`register` → ponte `installSection` → degradação sempre ligada); veja a
 > entrada 0.11.0 do [CHANGELOG.md](./CHANGELOG.md). O `dsh.plugin.json` declara
 > `engines.dsh` e todos os peers `@deepseek-ai/dsh-*` como o mesmo
-> **intervalo limitado** `>=0.1.0-rc.2 <0.3.0-0` (piso = início da linha 0.1.0; o teto
+> **intervalo limitado** `>=0.1.0-rc.2 <0.4.0-0` (piso = início da linha 0.1.0; o teto
 > com `-0` impede entrar na próxima linha de host não validada).
 
 ## Início rápido
