@@ -156,12 +156,14 @@ describe('annotateOrphanCandidates(候选预标记)', () => {
     const meta1 = (db.getL1ByIds(['r1'])[0].metadata ?? {}) as Record<string, unknown>;
     expect(meta1[ROOM_CANDIDATES_KEY]).toEqual(['git-commits']);
     expect(meta1[ROOM_REVIEW_KEY]).toBe('pending');
-    // r2 标 skipped 后重跑:不再选中
+    // r2 标 skipped 后重跑:r2 不再选中;**r1 已 pending 也不再重标**(issue #64 ——
+    // 旧实现只跳过 skipped,已产候选的记录每轮被重新标注一次并再次写回,队列永不收敛)
     skipReview(l1, 'r2');
     const r2 = await annotateOrphanCandidates({} as never, cfg, io(l1), 40, {
       annotator: async (_rec, _cat) => ['gpu-vram'],
     });
-    expect(r2.selected).toBe(1);
+    expect(r2.selected).toBe(0);
+    expect(r2.written).toBe(0);
   });
 
   it('零孤儿零动作', async () => {
@@ -169,7 +171,7 @@ describe('annotateOrphanCandidates(候选预标记)', () => {
     const r = await annotateOrphanCandidates({} as never, cfg, io(l1), 40, {
       annotator: async () => [],
     });
-    expect(r).toEqual({ selected: 0, candidates: 0, written: 0 });
+    expect(r).toEqual({ selected: 0, candidates: 0, written: 0, noCandidate: 0 });
   });
 
   // issue #27：以下两例钉的是**合并词表的计数来源**。上方两个用例都注入自己的
@@ -219,6 +221,99 @@ describe('annotateOrphanCandidates(候选预标记)', () => {
     ]);
     expect(m.get('a')).toBe(3);
     expect(m.get('nope') ?? 0).toBe(0);
+  });
+});
+
+/**
+ * issue #64:标注器收敛(点 3/4)。
+ *
+ * 修复前 `if (!rooms || rooms.length === 0) continue;` 把「模型判无法归类(`[]`)」与
+ * 「调用失败(`null`)」混为一谈:两者都不落标记 → 下轮原样重试,live 库 1152 条
+ * `roomReview` 为 null 的活跃孤儿正是这个形态。同时记账写走 `patchMetadata` 连带把
+ * `updated_time` 刷成 now,把旧记忆「刷新鲜」。
+ *
+ * 本组钉死:①`[]` → `no-candidate` 且不写候选、下轮不再选中;②`null` → 零标记、下轮仍选中;
+ * ③`retryNoCandidate:true` 重新纳入;④记账写不动 `updatedAt`。
+ */
+describe('annotateOrphanCandidates(收敛与记账写)', () => {
+  it('[] → roomReview=no-candidate、不写候选、updatedAt 不变、下轮不再选中', async () => {
+    const { l1, db } = await mkL1();
+    seedRecord(db, 'n1', { updatedAt: 100, createdAt: 100 });
+    const r = await annotateOrphanCandidates({} as never, cfg, io(l1), 40, {
+      annotator: async () => [],
+    });
+    expect(r.selected).toBe(1);
+    expect(r.candidates).toBe(0);
+    expect(r.noCandidate).toBe(1);
+    const after = db.getL1ByIds(['n1'])[0];
+    const meta = (after.metadata ?? {}) as Record<string, unknown>;
+    expect(meta[ROOM_REVIEW_KEY]).toBe('no-candidate');
+    expect(meta[ROOM_CANDIDATES_KEY]).toBeUndefined();
+    // 纯记账写不得刷新 updated_time(它是 aging/排序/快照哈希/巡检游标的输入)
+    expect(after.updatedAt).toBe(100);
+    // 下轮:no-candidate 默认不入选(否则「判无法归类」等于每轮都重问一次)
+    let called = 0;
+    const r2 = await annotateOrphanCandidates({} as never, cfg, io(l1), 40, {
+      annotator: async () => {
+        called++;
+        return ['git-commits'];
+      },
+    });
+    expect(called).toBe(0);
+    expect(r2.selected).toBe(0);
+  });
+
+  it('null(调用失败)→ 零标记、下轮仍选中重试', async () => {
+    const { l1, db } = await mkL1();
+    seedRecord(db, 'n2', { updatedAt: 100, createdAt: 100 });
+    const r = await annotateOrphanCandidates({} as never, cfg, io(l1), 40, {
+      annotator: async () => null,
+    });
+    expect(r.selected).toBe(1);
+    expect(r.written).toBe(0);
+    expect(r.noCandidate).toBe(0);
+    const after = db.getL1ByIds(['n2'])[0];
+    const meta = (after.metadata ?? {}) as Record<string, unknown>;
+    // 失败是瞬时的:不落任何标记,否则一条「只是这次没答上」的记录被永久放弃
+    expect(meta[ROOM_REVIEW_KEY]).toBeUndefined();
+    expect(meta[ROOM_CANDIDATES_KEY]).toBeUndefined();
+    expect(after.updatedAt).toBe(100);
+    // 下轮仍被选中(重试)
+    const r2 = await annotateOrphanCandidates({} as never, cfg, io(l1), 40, {
+      annotator: async () => ['git-commits'],
+    });
+    expect(r2.selected).toBe(1);
+    expect(r2.written).toBe(1);
+  });
+
+  it('retryNoCandidate:true 把 no-candidate 重新纳入(词表会长大,不能永久钉死)', async () => {
+    const { l1, db } = await mkL1();
+    seedRecord(db, 'n3', { updatedAt: 100, createdAt: 100 });
+    await annotateOrphanCandidates({} as never, cfg, io(l1), 40, {
+      annotator: async () => [],
+    });
+    expect(((db.getL1ByIds(['n3'])[0].metadata ?? {}) as Record<string, unknown>)[ROOM_REVIEW_KEY]).toBe(
+      'no-candidate',
+    );
+    const r = await annotateOrphanCandidates({} as never, cfg, io(l1), 40, {
+      retryNoCandidate: true,
+      annotator: async () => ['git-commits'],
+    });
+    expect(r.selected).toBe(1);
+    expect(r.written).toBe(1);
+    expect(((db.getL1ByIds(['n3'])[0].metadata ?? {}) as Record<string, unknown>)[ROOM_REVIEW_KEY]).toBe('pending');
+  });
+
+  it('写 pending 同样不刷 updatedAt', async () => {
+    const { l1, db } = await mkL1();
+    seedRecord(db, 'p1', { updatedAt: 500, createdAt: 500 });
+    const r = await annotateOrphanCandidates({} as never, cfg, io(l1), 40, {
+      annotator: async () => ['git-commits'],
+    });
+    expect(r.written).toBe(1);
+    const after = db.getL1ByIds(['p1'])[0];
+    expect(after.updatedAt).toBe(500);
+    expect(((after.metadata ?? {}) as Record<string, unknown>)[ROOM_REVIEW_KEY]).toBe('pending');
   });
 });
 

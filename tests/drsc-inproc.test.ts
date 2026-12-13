@@ -100,6 +100,20 @@ describe('callCollectorRead 参数映射（与旧 HTTP 语义等价）', () => {
     expect('limit' in opts).toBe(false);
   });
 
+  it('search：kinds 从查询串翻成 opts（逗号分隔/trim/过滤空串，空串即缺席）', async () => {
+    const { mod, calls } = fakeModule();
+    await callCollectorRead('?op=search&q=abc&limit=5&redact=1&kinds=' + encodeURIComponent('user/message, assistant/message'), loaderOf(mod));
+    const [, opts] = calls.find((c) => c.fn === 'search')!.args as [string, Record<string, unknown>];
+    expect(opts['kinds']).toEqual(['user/message', 'assistant/message']);
+
+    calls.length = 0;
+    resetCollectorReadState();
+    await callCollectorRead('?op=search&q=abc&redact=1&kinds=', loaderOf(mod));
+    const [, opts2] = calls.find((c) => c.fn === 'search')!.args as [string, Record<string, unknown>];
+    // 空串=缺席：键整个不出现，避免对端把空 kinds 当成「过滤到零类型」
+    expect('kinds' in opts2).toBe(false);
+  });
+
   it('未知 op 显式抛错（与 collector 路由的 unknown op 口径一致）', async () => {
     const { mod } = fakeModule();
     await expect(callCollectorRead('?op=bogus', loaderOf(mod))).rejects.toThrow(/\u672a\u77e5 op/u);

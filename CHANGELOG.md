@@ -1,3 +1,95 @@
+## 0.32.0 (2026-12-12)
+
+**修复 #71（收尾）：把 `conversation_search` 的类型过滤下推到 collector 的 `LIMIT` 之前——0.31.6 的超采样只能缓解，`git`/`npm`/`pnpm-lock.yaml` 在 top-100 里消息命中仍为 0。**
+
+- **collector 0.2.13**：平铺臂 `search()` 新增可选 `kinds`。缺省**不过滤**（平铺臂被 CCI 共用，改默认即回归）；给了 kinds 才在 `WHERE ... MATCH ?` 之后、`ORDER BY rank LIMIT ?` 之前拼 `AND s.kind IN (?,...)`，即「先过滤后截断」的正确顺序。路由层 `kinds` 解析与分组臂同口径（逗号分隔 / trim / 过滤空串）。
+- **prime-memory 侧**：`DrscClient.search(query, limit, kinds?)` 可选第三参数，**缺省不拼** `&kinds=`（既有逐字 URL 断言零改动）；`drsc-inproc` 的 `op=search` 分支解析 `kinds` 并透传（空串=键缺席）；`conversation_search` 传 `MESSAGE_KINDS = ['user/message','assistant/message']`。
+- **旧 collector 兜底**：0.31.6 的超采样与双口径 notice **保留**。旧版忽略未知的 `kinds` 参数，行为退化为 0.31.6（不再静默空结果）。
+- **真实库实测**（`projection.db`，33 万段，`limit=5`）：下推前 5 条查询全 BROKEN；下推后 **broken=0 / ok=5**（`pnpm-lock.yaml`、`git`、`npm`、`better-sqlite3 gyp ERR`、`projection.db WAL` 各返回 5 条消息）。
+- **断言**：collector `tests/surface.spec.ts`（kinds 下推只留消息段；缺省不传与改前逐条相同）+ `tests/route.spec.ts`（`?op=search&kinds=...` 只出指定类型，缺省仍命中）；prime-memory `tests/drsc-client.test.ts`（kinds 可选、空数组等同缺省）、`tests/drsc-inproc.test.ts`（kinds 透传 / 空串缺席）、`tests/tools.test.ts`（超采样用例断言 URL 带 kinds）。
+- **红绿自证**：删掉 SQL 里的 `${kindsClause}` → collector 2 例红（2 failed / 50 passed）；恢复 → 52 passed。
+- **依赖地板**：`dsh-reference-session-collector` `>=0.2.5 <0.3.0` → `>=0.2.13 <0.3.0`（kinds 是正确性依赖，非纯优化）。
+- **兼容性**：`engines.dsh` 区间不变；`conversation_search` 的 `parameters` / `output.schema` / `limit` 钳位 / `redact=1` 逐字不变。
+
+## 0.31.6 (2026-12-12)
+
+**修复 #71：`conversation_search` 先截断后过滤 → 常见技术词查询静默返回空结果。改为「超采样 + 双口径空结果」，并把「有命中但全是工具段」与「库里真没有」彻底分开。**
+
+- **根因**：collector 平铺臂在 SQL 里就 `ORDER BY rank LIMIT ?` 截断，按 BM25 排的 top-N 常被 `tool/call`、`tool/result` 占满；prime-memory 再按 role 过滤，砍齐后一条不剩。真实库实测（`~/.dsh-reference-session-collector/projection.db`，33 万段）：`limit=5` 下 `pnpm-lock.yaml`/`git`/`npm`/`better-sqlite3 gyp ERR`/`projection.db WAL` **5 条全部 BROKEN**（消息级命中 12~14 559 条，返回 0 条）。
+- **超采样**：`drsc.search(query, Math.min(limit * 5, 100))`。100 是 collector 侧 `limit` 的硬钳上限。真实库实测：`better-sqlite3 gyp ERR`、`projection.db WAL` 恢复召回；`git`/`npm`/`pnpm-lock.yaml` 的 top-100 里消息命中仍为 0，**超采样只能缓解，修不干净**（完整修复见 0.32.0 的 collector kinds 下推）。
+- **双口径空结果**（模型必须能区分两件不同的事）：`hits.length === 0` 不加 notice，走既有 `(没有找到相关对话)`；`hits.length > 0` 但过滤后为空时返回 notice「历史对话有 N 条命中，但候选窗口内全是工具段(tool/call、tool/result)，已按角色过滤;换更具体的查询词(如带上对话里的原话)重试。」措辞写**候选窗口内**而非「全部」——`hits` 是被截断过的 top-N，窗口外可能仍有消息段。
+- **契约零改动**：`parameters` / `output.schema` / `limit` 1..20 钳位 / `redact=1` 全部不变；`DrscClient.search` 签名与 URL 不动，`tests/drsc-client.test.ts` 的逐字 URL 断言零改动。
+- **断言**（`tests/tools.test.ts`，新增 3 例）：超采样（`limit=3` 时请求 URL 带 `limit=15`、过滤后只留 3 条）；双口径·命中被过滤光（`items: []` + notice 含「3 条命中」「全是工具段」）；双口径·真无命中（`notice === undefined`）。
+- **红绿自证**：把超采样改回 `limit` → 超采样用例红（1 failed / 21 passed）；恢复 → 全绿。删掉 notice 分支 → 双口径用例红（1 failed / 21 passed）；恢复 → 全绿（22 passed）。
+- **复现脚本**：`.scratch/repro-71.mjs`（不入库），读真实库跑「段级 top-N 的 kind 分布 + 消息级命中数」，支持 `OVERSAMPLE=1` / `KINDS=...` 两种口径对照。
+- **兼容性**：`engines.dsh` 区间不变；旧 collector 下行为与改前一致（只是多取了候选）。
+
+## 0.31.5 (2026-12-08)
+
+**蒸馏温度默认改为 0 并做成可热更设置项（`distillTemperature`），同时给蒸馏输出加退化护栏：坍缩文本不再静默进 `JSON.parse`，先以 temperature 0 重发一次，仍退化如实失败并换路由。**
+
+> 本版三件事合并发布：#65 启动期资源释放链、蒸馏温度治理（0.31.3 内容）、退化护栏（0.31.4 内容）。
+> 原先这两条在 prerelease 线上曾被记为 0.31.3 / 0.31.4，但**从未发布到 npm**——npm 上的 `0.31.4` 只含 #64，
+> 其 CHANGELOG 也把 #64 记在 `0.31.5 (unreleased)` 名下。此处的版本归属以**实际发布内容**为准，不再沿用旧编号。
+
+### 蒸馏温度（原 0.31.3）
+
+- **根因**：蒸馏是结构化抽取（L1 抽记忆 / L2 归纳 / 去重裁决），要的是「同样输入给同样 JSON」。旧静态默认 `llm.temperature = 0.3` 在 NVFP4 + 投机解码的本地端点上会退化成重复坍缩输出（实测日志 `Unexpected token 'a', "ault\n\n\n..."` 与满屏换行），L1 抽取块全失败、20 条消息反复重投。同一端点 `temperature: 0` 输出正常。
+- **静态默认**：`llm.temperature` 默认 `0.3` → `0`（贪心）。需要创意的场合在设置页调高即可。
+- **新 live 键** `distillTemperature`（`-1` = 跟随静态配置，`0~2` = 覆盖）。哨兵用 `-1` 而不是 `0`：`0` 是合法的贪心温度，拿它当「未设置」就再也表达不出「我要 0」。贯通链：config schema → contract 的 live 视图与 `SettingsSetRequest` → `resolveSettings` 归一（非数值回落 `-1`、越界钳到 `[-1,2]`、**不走 `num()`**，因为它会把小数压平、把负数归零）→ `settings-set` 写入门 → `effectiveCfg` 注入 → `stats` 的 `temperatureBudget` 回显 → 面板 `BudgetInputs` 新增「蒸馏温度」输入框（`step=0.1`，留空 = 跟随）。
+- **`0` 的四处陷阱逐一堵死**：`effectiveCfg` 的早退守卫用 `tempOv === null` 而非 `!tempOv`（否则 `tempOv=0` 被当成「没配」，整个函数提前返回、覆盖静默丢弃）；注入判据用 `>= 0` 而非 `> 0`；面板显示用 `>= 0` 而非 `> 0`；`dirty()` 同款。
+- **断言**（`tests/distill-temperature.test.ts`，12 例）：静态默认 0、`-1` 读回、`0`/`0.3` 读回、非数值回落、越界钳位、`effectiveCfg` 在 `live=0` 时注入 0、只配温度也走到注入分支。红绿自证：把早退守卫改回 `!tempOv` → 2 红；恢复 → 全绿。
+- **i18n**：新增 7 个 key 入 `keys.json` + en/ru/pt。
+
+### 退化护栏（原 0.31.4）
+
+- **根因**：0.31.3 只把**空输出**按路由失败处理；**有内容但坍缩**（重复文本、满屏换行、截断残片）原样进 `JSON.parse` → `L1 抽取块失败` → 20 条消息留待重投，下轮同样失败。空输出有诊断，坍缩没有。
+- **判据**（`src/llm.ts`：`describeDegenerate`/`isDegenerate`，纯函数零依赖）：① 非空白字符占比 < 30%（满屏换行）；② 周期 1~8、连续覆盖 ≥24 字符的串联重复（重复单元须含字母/数字：`|---|` 这类表格分隔行是格式，不判退化）；③ 有效字符 < 8 且**不是合法 JSON**（`{}`/`[]` 这类最短可解析输出放行，不误伤）。
+- **降级链**：`callRoute` 首轮命中 → 以 `temperature: 0` **重发一次**（退化是确定性故障，不做指数退避）；仍退化抛 `DegenerateOutputError`（错误文本带判据数值）→ 交给既有 `llm.fallbacks` 路由降级。**先同路由换采样，再换路由**。首轮已是 0、或 codex 路由（网关拒收 temperature）时无采样可换，直接抛错。direct 通道同款。
+- **可观测**：首轮退化、重试成功、无采样可换三种路径都写 `[memory]` 审计日志；重试成功措辞明确为「退化重试后成功」，不静默掩盖端点问题。
+- **断言**（`tests/llm-degenerate.test.ts`，13 例）：判据 9 例 + 通道层 4 例。红绿自证：注掉 `callRoute` 的 `describeDegenerate` 分支 → 4 红；恢复 → 全绿。
+
+### 启动期资源释放（#65）
+
+**修复 #65：`apply()` 中途失败时，此前已创建的资源全部泄漏——后台 Worker 线程、本地嵌入管理器、模型下载队列、外部驱动、图谱预热/唤醒定时器、`memory.db` 连接；`commands` 子 fiber 惰性打开的只读连接同样从不关闭。**
+
+- **根因**：释放登记原本只存在于 `apply()` **末尾**那一段 `ctx.effect`。而失败窗口在它之前就有十余处 `await`（`roomRegistry.init()`、`memorySources.init()`、`skillStore.init()`、`recallUsage.init()` …）与工具注册；一旦中途 reject，那段末尾 effect 根本没有注册过，cordis 回滚自然也撤不到它 → 已起的 Worker 线程无人 `terminate`、嵌入子进程/远程连接与驱动不关、定时器变孤儿回调、`memory.db` 句柄泄漏（Windows 下还会锁住 `-wal`）。宿主侧观察到的是连接层 `ECONNRESET` / `EPIPE` 与「重启后进程仍挂住」。
+- **修法**：新增 `src/shutdown.ts`（`TeardownChain` + `ShutdownSeq`）。释放登记**下沉到各资源的创建点**，顺序由显式 `seq` 决定（不押在注册顺序或 cordis 的 LIFO 上）；`apply()` 顶部注册一条**最早**的兜底 `ctx.effect`：cordis 回滚按「后注册先执行」，最早注册的那条因此最后跑 —— 工具封印/定时器先撤，资源后拆。失败路径与正常停机路径共用同一段代码。
+- **顺序**（`ShutdownSeq`）：`timers → stopRunner → embed → flushCapture → downloader → backend → ext → closeDb → trace`。其中 `backend < closeDb` 是硬约束（Worker 持有自己的连接，不 `terminate` 宿主关不掉进程）；`flushCapture` 排在 `backend` 之前，补齐了原先「先 `void backend.dispose()` 再 `await flushL0()`」的竞态。
+- **幂等**：`drain()` memo 化同一个 promise，失败路径与正常路径各来一次也只执行一遍。**不把幂等押在 `db.close()` 上**——它只把内层 `close()` 包在 try 里，`l0Watermark.close()` / `extSync.close()` 是裸露的，二次关库会抛。
+- **副作用修正**：`disposed` 旗标改由兜底 effect 置位（原先只在末尾 effect 里置，失败路径上恒为 `false`，fire-and-forget 闭包会继续访问已关资源）。
+- **commands 只读连接**：`inject('commands')` 回调内补 `scope.effect` 释放，关掉惰性打开的只读 `DatabaseSync` 并把引用置空（#65 第二段）。
+- **trace 写链**：`trace.enabled` 时把「摘单例 → `TraceStore.flush()` 排队写入」登记进链尾，停机不再丢最后几行追踪。
+- **测试**：新增 `tests/shutdown-chain.test.ts`（链语义：seq 排序/幂等/单项抛错不阻断/异步 disposer 串行）与 `tests/apply-teardown.test.ts`（真实 cordis `Context` 证明「apply reject 会回滚已注册 effect」与「回滚后注册先执行」这两条支点；释放顺序回归；`src/index.ts` 源码级登记不变量——每个创建点 20 行内必须有对应 `teardowns.add`）。红绿自证：注掉 `sort` → 1 红；注释掉 `extAssembly` 登记 → 1 红；把 `backend` 序号改成 55 → 2 红。
+- **兼容性**：`engines.dsh` 区间不变；`apply` 签名、工具契约、配置键与默认值均不变；正常停机的对外行为只是「更彻底、顺序显式」。
+
+## 0.31.4 (2026-12-07)
+
+**修复 #64：孤儿计数改为活跃口径（面板 chip 2175 / 导出 1170 → 同一个数），并让标注器真正收敛——已产候选的记录不再被每轮重标、模型判「无法归类」不再无限重试、记账写不再刷新 `updated_time`。**
+
+- **计数根因**：`untaggedL1Count()` 只判「有没有 tags」，不带退场筛；而它下游四个消费者（标注器选记录 `room-review.ts:195`、待复查队列 `:274`、孤儿 CSV 导出 `stats.ts:1982`）全是 `list({untagged:true, retired:false})`。结果同一批记录三个数：面板 chip 2175、导出 CSV 1170、复查队列 1170。修复后计数复用 `retiredL1Sql()`（退场 marker 单源）加活跃筛，与列表口径恒等（live 库 2175 → 1170，差 1005 条退场孤儿）。`l1RoomCounts()` **有意不改**：live 库 247 个 Room 里 49 个只挂在退场行上，改活跃口径会让它们整条从目录消失。
+- **空转根因 1（不跳过 pending）**：`selectPendingOrphans` 只 `continue` 掉 `skipped`，已产候选待复查（`pending`）的记录每轮被重新标注一次 LLM + 一次写回，队列第二轮 `selected` 恒 > 0。改名 `selectAnnotatableOrphans`，跳过集合 `{skipped, pending, no-candidate}`；新增 `retryNoCandidate`（工具 `action=annotate` 传 `true`，手动重跑把模型判过「无法归类」的记录重新纳入——词表会长大）。
+- **空转根因 2（`[]` 与 `null` 混同）**：`if (!rooms || rooms.length === 0) continue;` 让「模型明确判无法归类」与「调用失败」都不落标记 → 下轮原样重试。live 库 1152 条 `roomReview` 为 `null` 的活跃孤儿正是这个形态。改三分支：`null`（失败）不落标记、允许重试；`[]` 落新状态 `roomReview:'no-candidate'` 终止重试；有候选落 `pending`。`RoomReviewState` 状态域补第四态 `'no-candidate'`。
+- **空转根因 3（记账写刷 `updated_time`）**：写回走 `patchL1Metadata`（`SET metadata_json = ?, updated_time = ?`），而 `updatedAt` 是 `canonicalRecords` 快照哈希字段、`agingWeightOf` 时效衰减输入、L1 列表排序键、`persona-leak` 增量巡检游标——纯记账把旧记忆「刷新鲜」是实打实的副作用。新增 `patchL1MetadataQuiet`（只写 `metadata_json`）+ `l1.patchMetadataQuiet` 门面，`annotateOrphanCandidates` 的 pending/no-candidate 写与 `skipReview` 改用 quiet 写；`confirmReview` 写 tags 仍是真实归属变更，保持 `patchMetadata` 原语义。
+- **合并继承**：`mergeAxes` 并集产出 `roomCandidates`、而自身状态是 `'no-candidate'` 时把状态提为 `'pending'`——否则合并会造出「有候选但永不复查」的死状态。
+- **工具面**：`memory_room_review` 输出 schema 补声明 `noCandidate`（`additionalProperties:false` 下漏声明会被宿主整条拒收；`action=annotate` 会打真实 LLM、进不了 `tool-output-view-sync` 只读守卫，故该键另加纯 schema 断言）；`deferred` 重算为 `selected - written - noCandidate`，notice 带上无候选条数。
+- **面板**：RecordsTab「无绑定 · N」chip 点开即切「仅活跃」（`setRetiredFilter('active')`），N = 列表 `total` 当场成立；不新增 i18n key。
+- **注释收口**：`l1.list` 的 untagged 分支与 `l1RoomCounts` docstring 不再宣称已被证伪的「Room 计数 + 孤儿数 = 全量」（多 tag 重复计 + 退场带 tag 只进 Room 侧，等式不成立）；ADR-0020 补孤儿计数口径与 `roomReview` 状态域。
+- **红绿自证**：注掉 `AND NOT (retiredL1Sql())` → `room-counts` 新例红（`expected 2 to be 1`）、`hall-room` 集成新例红（`expected 3 to be 2`）；撤掉 pending 跳过 → 「第二轮 0」红（`expected 1 to be +0`）；撤掉 `no-candidate` 落标 → 2 红（`expected undefined to be 'no-candidate'`）；quiet 写换回 `patchMetadata` → 2 红（`expected 1796… to be 100` / `to be 500`）。恢复后全绿。
+- **测试**：`room-counts` 6→7 例、`room-review` 13→17 例、`hall-room.integration` 14→15 例、`l1-merge-inherit` 13→14 例、`tool-output-view-sync` 20→21 例；新增 `describe('untaggedL1Count(孤儿计数活跃口径)')` 与标注器收敛四例（`[]`/`null`/`retryNoCandidate`/quiet 写）。
+- **兼容性**：`engines.dsh` 区间不变；`roomReview` 新增值 `'no-candidate'`（旧值语义不变，未知值一律按「未处理」放行）；`annotateOrphanCandidates` 返回值新增 `noCandidate` 键（纯追加）。未改版本号（bump 留给发版）。
+
+## 0.31.2 (2026-12-06)
+
+**修复 #63：两个工具回执因「声明面 ↔ 返回形状」不一致被宿主整条拒收——`memory_room_admin` 的 merge/rename 分支缺三个键声明，`memory_ruminate` 的时间戳返回 `undefined`（非无损 JSON）。守卫同时扩到这两类漂移。**
+
+- **根因 1（声明缺键）**：`memory_room_admin` 的 `output.schema.properties` 只声明 `notice/rooms/slug/created` 四键且 `additionalProperties: false`，但 dryRun 预览分支返回 `affected`、实跑 merge/rename 返回 `applied` 与 `id` → 宿主报 `is not a declared property`，**数据已落库，只有回执丢失**。补三键声明，**不加 `required`**（各 action 返回键集不同，required 会让另一分支立刻变「缺必填」）。
+- **根因 2（非无损 JSON）**：`startedAt`/`finishedAt`/`error` 声明为 `{ type: 'string' }`，但 run 的四条早退/失败路径与 status 的未开始态返回 `undefined` → 宿主报 `value is not lossless JSON`。返回侧统一改 `null`（与 `pipeline/ruminate.ts` 的 `RuminateStatus` 契约 `number | null` 同语义），声明侧改 `oneOf: [{ type: 'string' }, { type: 'null' }]`（`type: ['string','null']` 不被 schema 子集接受：单节点只能是单个标量 type 或 oneOf）。
+- **守卫扩展**（`tests/tool-output-view-sync.test.ts`）：原守卫只咬「未声明键」（#23），#63 的第二根因正是从这条缝漏过——新增 `collectUndefinedPaths` 递归判据，对每个只读工具同时断言「键全声明」与「无 undefined」；`setup()` 注入最小 `roomRegistry` 与最小 `RuminateController` 假体，把 `room_admin` 的 `list`/`merge(dryRun)` 与 `ruminate` 的 run 五路径、status 两侧全部拉进覆盖（不注入时 `list` 走 `!roomRegistry` 早退、`status` 走 `!ruminate` 早退，早退只剩 notice，测不到真实键集）。
+- **红绿自证**：撤掉 room_admin 三键 → `merge` 用例 1 红；把 status 时间戳改回 `undefined` → status 用例 1 红；把 run 四处早退改回 `undefined` → 4 红；恢复后全绿。
+- **测试**：`npm run typecheck` 三配置 0 错；`npx vitest run` 256 文件通过 / 1 跳过，2695 用例通过 / 2 跳过，fail=0；本守卫文件 20 例。
+- **兼容性**：`engines.dsh` 区间不变；工具参数语义与返回键集合不变（只补齐声明、把 `undefined` 换成 `null`），消费者无需改动。
+
 ## 0.31.0 (2026-12-05)
 
 **修复 #62：语义检索的远程连接现在真的可配置（无需重启）；新增非对称检索 `input_type`。**

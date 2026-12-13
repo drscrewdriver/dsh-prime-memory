@@ -8,7 +8,7 @@
 
 [English](README.en.md) · [最新发行版](https://github.com/drscrewdriver/dsh-prime-memory/releases/latest) · [反馈问题](https://github.com/drscrewdriver/dsh-prime-memory/issues) · [Português](README.pt.md)
 <p align="center" dir="auto">
-  <a href="https://dshfind.com/zh/plugins/drscrewdriver/dsh-prime-memory?ref=badge" rel="nofollow"><img src="https://raw.githubusercontent.com/drscrewdriver/dsh-prime-memory/f3e4aa83231be912c72adb15271bfe6b3330dc8e/assets/dshfind-card.svg" alt="dshfind - dsh-prime-memory" data-canonical-src="https://dshfind.com/api/badge/drscrewdriver/dsh-prime-memory" style="max-width: 100%;"></a>
+  <a href="https://dshfind.com/zh/plugins/drscrewdriver/dsh-prime-memory?ref=badge" rel="nofollow"><img src="https://raw.githubusercontent.com/drscrewdriver/dsh-prime-memory/HEAD/assets/dshfind-card.svg" alt="dshfind - dsh-prime-memory" data-canonical-src="https://dshfind.com/api/badge/drscrewdriver/dsh-prime-memory" style="max-width: 100%;"></a>
 </p>
 
 [![npm version](https://img.shields.io/npm/v/dsh-prime-memory?color=6f83ff\&style=flat-square\&label=npm)](https://www.npmjs.com/package/dsh-prime-memory)
@@ -71,7 +71,7 @@ alt="DeepSeek Harness hero 横幅：对话自动分层蒸馏成记忆，模型�
 
 > 兼容机制：settings 注册走运行时三分支（`register` → `installSection` 桥接 → 恒开降级），
 > 详见 [CHANGELOG.md](./CHANGELOG.md) 的 0.11.0 条目。`dsh.plugin.json` 声明
-> `engines.dsh` 与全部 `@deepseek-ai/dsh-*` peer 同串为**有界区间** `>=0.1.0-rc.2 <0.3.0-0`（下限＝0.1.0 线起点；上限带 `-0`，避免放进未验证的下一条宿主线）。
+> `engines.dsh` 与全部 `@deepseek-ai/dsh-*` peer 同串为**有界区间** `>=0.1.0-rc.2 <0.4.0-0`（下限＝0.1.0 线起点；上限带 `-0`，避免放进未验证的下一条宿主线）。
 
 ## 快速开始
 

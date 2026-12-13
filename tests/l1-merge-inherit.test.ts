@@ -127,8 +127,24 @@ describe('mergeAxes：并集与单值轴', () => {
     expect(own.metadata.roomReview).toBe('reviewed');
   });
 
-  it('两侧都没有这些键时**不无中生有**（不写空键，记录形状与改动前一致）', () => {
-    const { metadata, notes } = mergeAxes({ origin: 'x' }, [{}, undefined]);
+  it('self 是 no-candidate 且并集产出候选 → 状态提为 pending（否则永不复查）', () => {
+    // issue #64:`no-candidate` 是终结态(不再入选标注器)。若合并从目标侧并进了
+    // 候选却仍留着 no-candidate,这条记录「有候选但永不复查」——死状态。
+    const { metadata } = mergeAxes(
+      { roomReview: 'no-candidate' },
+      [{ roomCandidates: ['npm-publish'] }],
+    );
+    expect(metadata.roomCandidates).toContain('npm-publish');
+    expect(metadata.roomReview).toBe('pending');
+    // 反向:没有并进候选时保持 no-candidate(不无中生有地把终结态洗成 pending)
+    const stayed = mergeAxes({ roomReview: 'no-candidate' }, [{}]);
+    expect(stayed.metadata.roomReview).toBe('no-candidate');
+    // confirmed/skipped 也不该被并集顺手改写(它们不是"待复查"态)
+    const confirmed = mergeAxes({ roomReview: 'confirmed' }, [{ roomCandidates: ['x'] }]);
+    expect(confirmed.metadata.roomReview).toBe('confirmed');
+  });
+
+  it('两侧都没有这些键时**不无中生有**（不写空键，记录形状与改动前一致）', () => {    const { metadata, notes } = mergeAxes({ origin: 'x' }, [{}, undefined]);
     expect(metadata).toEqual({ origin: 'x' });
     expect(notes).toEqual([]);
   });

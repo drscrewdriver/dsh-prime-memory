@@ -626,5 +626,68 @@ describe('conversation_search 读切(DRSC redact 臂)', () => {
     expect(res.notice).toContain('DRSC collector 未装配');
     stores.db.close();
   });
+
+  it('超采样:limit=3 时向 collector 请求 limit=15,过滤后只留 limit 条消息', async () => {
+    const stores = await setupStores();
+    const h = harness();
+    // 工具段排在前面（真实库里就是这样：rank 靠前的全是 tool/call、tool/result）
+    const toolHits = Array.from({ length: 10 }, (_, i) => ({
+      session_id: 's-t', seq: i, kind: 'tool/result', rank: -(i + 1), snippet: '工具噪声', time: 1000 + i, on_surface: 1, turn: 1,
+    }));
+    const msgHits = [
+      { session_id: 's-a', seq: 1, kind: 'user/message', rank: -11, snippet: '用户提到 pnpm-lock.yaml…', time: 2001, on_surface: 1, turn: 2 },
+      { session_id: 's-b', seq: 2, kind: 'assistant/message', rank: -12, snippet: '助手分析 pnpm-lock.yaml…', time: 2002, on_surface: 1, turn: 2 },
+    ];
+    const { impl, url } = mockFetchFor({ ok: true, query: 'pnpm-lock.yaml', hits: [...toolHits, ...msgHits] });
+    const { DrscClient } = await import('../src/clients/drsc.js');
+    registerMemoryTools(h.ctx, h.cfg, { ...stores, drsc: new DrscClient({ fetchImpl: impl }) } as never, noopLogger, h.modes, h.liveHandle);
+    const search = h.registered.find((t) => t.name === 'conversation_search')!;
+    const res = (await search.execute({ query: 'pnpm-lock.yaml', limit: 3 }, {})) as {
+      items: Array<{ session_id: string; role: string }>;
+      notice?: string;
+    };
+    expect(url()).toContain('limit=15'); // 3 × 5 超采样
+    // 阶段二：类型过滤下推（先过滤后 LIMIT），旧 collector 忽略该参数即降级到阶段一
+    expect(url()).toContain(`kinds=${encodeURIComponent('user/message,assistant/message')}`);
+    expect(res.notice).toBeUndefined();
+    expect(res.items).toHaveLength(2);
+    expect(res.items.map((i) => i.role)).toEqual(['user', 'assistant']);
+    stores.db.close();
+  });
+
+  it('双口径·命中被过滤光 → 返回 notice 说明候选窗口内全是工具段', async () => {
+    const stores = await setupStores();
+    const h = harness();
+    const { impl } = mockFetchFor({
+      ok: true,
+      query: 'git',
+      hits: [
+        { session_id: 's-t', seq: 1, kind: 'tool/call', rank: -1, snippet: 'git status', time: 1, on_surface: 1, turn: 1 },
+        { session_id: 's-t', seq: 2, kind: 'tool/result', rank: -2, snippet: 'On branch main', time: 2, on_surface: 1, turn: 1 },
+        { session_id: 's-t', seq: 3, kind: 'tool/result', rank: -3, snippet: 'nothing to commit', time: 3, on_surface: 1, turn: 1 },
+      ],
+    });
+    const { DrscClient } = await import('../src/clients/drsc.js');
+    registerMemoryTools(h.ctx, h.cfg, { ...stores, drsc: new DrscClient({ fetchImpl: impl }) } as never, noopLogger, h.modes, h.liveHandle);
+    const search = h.registered.find((t) => t.name === 'conversation_search')!;
+    const res = (await search.execute({ query: 'git', limit: 5 }, {})) as { items: unknown[]; notice?: string };
+    expect(res.items).toEqual([]);
+    expect(res.notice).toContain('3 条命中');
+    expect(res.notice).toContain('全是工具段');
+    stores.db.close();
+  });
+
+  it('双口径·真无命中 → 不加 notice,走「没有找到相关对话」', async () => {
+    const stores = await setupStores();
+    const h = harness();
+    const { impl } = mockFetchFor({ ok: true, query: '不存在的东西', hits: [] });
+    const { DrscClient } = await import('../src/clients/drsc.js');
+    registerMemoryTools(h.ctx, h.cfg, { ...stores, drsc: new DrscClient({ fetchImpl: impl }) } as never, noopLogger, h.modes, h.liveHandle);
+    const search = h.registered.find((t) => t.name === 'conversation_search')!;
+    const res = (await search.execute({ query: '不存在的东西' }, {})) as { items: unknown[]; notice?: string };
+    expect(res.items).toEqual([]);
+    expect(res.notice).toBeUndefined();
+    stores.db.close();
+  });
 });
 });

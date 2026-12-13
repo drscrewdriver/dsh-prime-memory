@@ -177,6 +177,11 @@ export function effectiveCfg(cfg: MemoryConfig, live?: LiveSettingsHandle): Memo
   const maxInput = s && s.distillMaxInputChars > 0 ? s.distillMaxInputChars : null;
   // R10 蒸馏超时运行时覆盖：>0 才注入 llm.timeoutMs，否则跟随静态配置
   const timeoutOv = s && s.distillTimeoutMs > 0 ? s.distillTimeoutMs : null;
+  // 蒸馏采样温度运行时覆盖：-1（哨兵）= 跟随静态 llm.temperature，否则注入。
+  // 判据必须是 >= 0 而不是 > 0——0 是贪心解码，是这个旋钮最常用的取值。
+  const tempOv = s && typeof s.distillTemperature === 'number' && s.distillTemperature >= 0
+    ? s.distillTemperature
+    : null;
   // 旧档位键的全局接管(含给静态回退条目盖章):仅非链模式保留(旧存量值兼容)
   const fallbacksTakeover = !chainMode && eff && cfg.llm?.fallbacks?.length
     ? cfg.llm.fallbacks.map((f) => ({ ...f, reasoningEffort: eff }))
@@ -254,7 +259,9 @@ export function effectiveCfg(cfg: MemoryConfig, live?: LiveSettingsHandle): Memo
   // 不动 maxRecords/timeBudgetMs/callTimeoutMs——那三个仍属部署护栏，要改得改 YAML。
   const bf = s?.backfillConcurrency ?? 0;
   const backfillOverride = bf > 0 ? { backfill: { ...(cfg.backfill ?? {}), concurrency: bf } } : null;
-  if (!override && !budgets && !maxInput && !fallbacksTakeover && !chainEffort && !chainFallbacks && !effortInject && !layerChains && !hasChannel && !embedOverride && !cfOverride && !memExportOverride && !backfillOverride && !kwOverride && !rdOverride && !mdsOverride && !mpOverride && !vtOverride && !grOverride) return cfg;
+  // 早退守卫必须用 `tempOv === null` 而不是 `!tempOv`：tempOv 为 0 是合法值
+  // （贪心解码），truthiness 判据会把它当成"没配"，正是本特性要防的那类静默丢失。
+  if (!override && !budgets && !maxInput && tempOv === null && !fallbacksTakeover && !chainEffort && !chainFallbacks && !effortInject && !layerChains && !hasChannel && !embedOverride && !cfOverride && !memExportOverride && !backfillOverride && !kwOverride && !rdOverride && !mdsOverride && !mpOverride && !vtOverride && !grOverride) return cfg;
   return {
     ...cfg,
     ...(embedOverride ?? {}),
@@ -273,6 +280,7 @@ export function effectiveCfg(cfg: MemoryConfig, live?: LiveSettingsHandle): Memo
       ...(override ?? {}),
       ...(budgets ? { budgets } : {}),
       ...(maxInput ? { maxInputChars: maxInput } : {}),
+      ...(tempOv !== null ? { temperature: tempOv } : {}),
       ...(timeoutOv ? { timeoutMs: timeoutOv } : {}),
       ...(fallbacksTakeover ? { fallbacks: fallbacksTakeover } : {}),
       ...(chainEffort ? { primaryEffort: chainEffort } : {}),

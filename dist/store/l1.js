@@ -245,6 +245,17 @@ export class L1Store {
         return this.db.patchL1Metadata(id, metadata);
     }
     /**
+     * 只写 metadata_json 且**不刷 `updated_time`**（纯记账写：review 状态/候选）。
+     *
+     * 与 `patchMetadata` 的分工：后者动 `updated_time`（tags/room/relabel 这类真实归属
+     * 变更必须动——它进快照哈希、进 aging、进列表排序）。记账写（`roomReview` /
+     * `roomCandidates` / skip 标记）不是归属变更，动它就是顺手把旧记忆“刷新鲜”。
+     * **不得**用它写 tags/content。
+     */
+    patchMetadataQuiet(id, metadata) {
+        return this.db.patchL1MetadataQuiet(id, metadata);
+    }
+    /**
      * 写 metadata_json + 顺带重索引 `l1_fts`（关键词回填专用）。
      * 与 `patchMetadata` 的区分：后者只改主表（适合 tags/room/relabel 这类不进 fts 的元数据）；
      * 本方法额外重跑该行的 fts 插入，让新写的 `dsh_keywords` 立刻进 BM25 关键词轴。

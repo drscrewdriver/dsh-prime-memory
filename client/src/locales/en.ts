@@ -1471,4 +1471,11 @@ export const en: Record<string, string> = {
   "wing 回填": "wing backfill",
   "お役に立っていますか？": "Is it being useful to you?",
   "ご意見・不具合報告": "Feedback / bug reports",
+  "温度": "Temperature",
+  "蒸馏温度": "Distillation temperature",
+  "蒸馏采样温度（留空 = 跟随配置": "Distillation sampling temperature (empty = follow config",
+  "；0 = 贪心）": "; 0 = greedy)",
+  "蒸馏温度须为 0~2 的数值（留空 = 跟随配置；0 = 贪心解码）": "Distillation temperature must be a number between 0 and 2 (empty = follow config; 0 = greedy decoding)",
+  "蒸馏采样温度：留空 = 跟随配置（当前生效": "Distillation sampling temperature: empty = follow config (currently effective",
+  "）；0 = 贪心解码（同输入必同输出，结构化抽取推荐）；0.1~2 = 随机采样。退化端点上温度高了会输出重复坍缩文本，JSON 必解析失败——遇到蒸馏失败先把它设成 0 或留空": "); 0 = greedy decoding (same input always yields the same output; recommended for structured extraction); 0.1~2 = random sampling. On a degraded endpoint a high temperature emits repetitive collapsed text and JSON parsing always fails — if distillation keeps failing, set this to 0 or leave it empty",
 };

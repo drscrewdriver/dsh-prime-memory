@@ -97,11 +97,15 @@ export function withFileLog(dataDir, logger) {
         /**
          * 释放本实例持有的全局资源:Cordis 卸载/重跑 apply 时调用,幂等。
          * 收尾再 flushNow 一次,让卸载前缓冲的几行仍落进 memory.log。
+         *
+         * 返回的 promise 在**本批行真正 append 完成**后才 resolve(含此前排队的写),
+         * 因此调用方 await 之后立刻读文件一定能读到。幂等:重复调用返回同一个链尾。
          */
         close: () => {
             clearInterval(timer);
             process.off('beforeExit', onBeforeExit);
             flushNow();
+            return flushing;
         },
         debug: (m) => logger.debug?.(m),
         info: (m) => {

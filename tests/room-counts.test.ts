@@ -12,6 +12,7 @@ import { MemoryDb } from '../src/store/sqlite.js';
 import { L1Store } from '../src/store/l1.js';
 import { NoopEmbeddingService } from '../src/store/embedding.js';
 import { isTag, normTags } from '../src/metadata-validators.js';
+import type { MemoryRecord } from '../src/types.js';
 
 let dir: string;
 async function tmp(): Promise<string> {
@@ -102,5 +103,36 @@ describe('l1RoomCounts(Room 分类聚合)', () => {
     expect(l1.listRooms()).toHaveLength(1); // 仍在 TTL 内 → 命中缓存
     l1.invalidateRooms();
     expect(l1.listRooms()).toHaveLength(2); // 失效后重算 → 自生长生效
+  });
+});
+
+/**
+ * issue #64:孤儿计数的**活跃口径**。
+ *
+ * `untaggedL1Count()` 曾只判「无 tags」不带退场筛,而它下游的四个消费者
+ * (annotate 选记录 / 待复查队列 / 孤儿 CSV 导出)全是
+ * `list({untagged:true, retired:false})` —— 面板 chip 与导出按钮因此长期显示
+ * 两个不同的数(live 库 2175 vs 1170)。本套件把「同一个数」钉成直接断言:
+ * 计数与列表口径恒等,退场孤儿不计数。
+ */
+describe('untaggedL1Count(孤儿计数活跃口径)', () => {
+  it('只数活跃孤儿;退场孤儿不计数,但仍在「全部」口径里', async () => {
+    const { l1, db } = await mkL1();
+    const rec = (id: string, metadata: Record<string, unknown>): MemoryRecord =>
+      ({ id, content: 'x', type: 'work_fact', ...base, metadata } as MemoryRecord);
+    db.upsertL1(rec('o-active', {}));
+    db.upsertL1(rec('o-retired', { dsh_superseded: { at: new Date(now).toISOString(), reason: 'manual' } }));
+    db.upsertL1(rec('g-tagged', { tags: ['alpha'] }));
+
+    // 计数 == 下游列表口径(同一批行)
+    expect(l1.untaggedL1Count()).toBe(1);
+    expect(l1.list({ untagged: true, retired: false, limit: 50, offset: 0 }).total).toBe(1);
+    expect(l1.list({ untagged: true, retired: false, limit: 50, offset: 0 }).items.map((r) => r.id)).toEqual([
+      'o-active',
+    ]);
+    // 不带退场筛的旧口径仍是 2(退场孤儿仍在库里,只是不该被计数)
+    expect(l1.list({ untagged: true, limit: 50, offset: 0 }).total).toBe(2);
+    // 退场判定是 marker 单源:退场孤儿 1 条
+    expect(db.retiredL1Count()).toBe(1);
   });
 });

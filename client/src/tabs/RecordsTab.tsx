@@ -370,7 +370,12 @@ export function RecordsTab(props: { rpc: RpcFn }) {
             const next = !untaggedOnly;
             setUntaggedOnly(next);
             if (next) setTagFilter('');
-            const conds = { query: query.trim(), type: typeFilter, scene: sceneFilter, halls: hallFilter, tag: next ? '' : tagFilter, untagged: next, retired: retiredFilter };
+            // issue #64:chip 上的 N 是 `orphanCount` = **活跃**孤儿数(`untaggedL1Count()`),
+            // 而列表缺省「全部」会把退场孤儿也算进来 → 点开后 total 与 chip 对不上。
+            // 点开即切「仅活跃」,让 N = 列表 total 当场成立。
+            const retiredNext = next ? 'active' : retiredFilter;
+            if (next) setRetiredFilter('active');
+            const conds = { query: query.trim(), type: typeFilter, scene: sceneFilter, halls: hallFilter, tag: next ? '' : tagFilter, untagged: next, retired: retiredNext };
             setLast(conds);
             fetchPage(conds, 0, false);
           }}

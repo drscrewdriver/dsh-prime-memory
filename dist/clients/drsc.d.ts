@@ -133,6 +133,10 @@ export declare class DrscClient {
         total: number;
         rows: DrscSessionSummary[];
     }>;
-    /** 原史检索:`op=search&q=<query>&limit=N&redact=1` → 脱敏 snippet 命中。 */
-    search(query: string, limit: number): Promise<DrscSearchHit[]>;
+    /**
+     * 原史检索:`op=search&q=<query>&limit=N&redact=1` → 脱敏 snippet 命中。
+     * `kinds` 可选:给了才拼 `&kinds=a,b`,缺省不拼(既有 URL 逐字断言零改动)。
+     * 类型过滤下推到 collector 的 LIMIT 之前,才是「先过滤后截断」的正确顺序。
+     */
+    search(query: string, limit: number, kinds?: readonly string[]): Promise<DrscSearchHit[]>;
 }

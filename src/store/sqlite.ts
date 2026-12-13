@@ -1874,6 +1874,32 @@ export class MemoryDb {
   }
 
   /**
+   * 只写 `metadata_json`，**刻意不碰 `updated_time`**（纯记账写：review 状态/候选）。
+   *
+   * 为什么不碰 `updated_time`（与 `setL1WorkspaceIds` 同一组硬约束）：
+   * ① 它在 `canonicalRecords` 的哈希字段表里——动了就是“静默改写”，会让改动前建的快照
+   *    永久 verify 不通过；
+   * ② 它是时效衰减（`agingWeightOf`）与 L1 列表排序的输入，纯记账顺手把旧记忆“刷新鲜”
+   *    是实打实的副作用；
+   * ③ `persona-leak` 增量巡检按 `updated_time` 做游标——边扫边刷会让扫描窗口漂移，
+   *    旧记录永远进不了巡检。
+   *
+   * 边界：只服务 review 记账写（`roomReview` / `roomCandidates` / skip 标记）。
+   * **不得**用来写 tags / content —— 那两类是真实归属/内容变更，必须走 `patchL1Metadata`
+   * 保留 `updated_time` 语义（同一先例：`setL1WorkspaceIds`、`renameL1`、`patchRepoKey`）。
+   */
+  patchL1MetadataQuiet(id: string, metadata: Record<string, unknown>): boolean {
+    if (this.degraded) return false;
+    try {
+      const r = this.db.prepare('UPDATE l1_records SET metadata_json = ? WHERE record_id = ?').run(JSON.stringify(metadata), id);
+      return Number(r.changes) > 0;
+    } catch (err) {
+      this.logger?.warn(`${TAG} patchL1MetadataQuiet 失败(id=${id}): ${err instanceof Error ? err.message : String(err)}`);
+      return false;
+    }
+  }
+
+  /**
    * 更新 metadata_json 后**顺带重索引该行的 `l1_fts`**（关键词回填专用）。
    *
    * `patchL1Metadata` 本身不碰 fts——多数写回点（tags / room / relabel）不需要、也不想付这个代价；
@@ -2357,7 +2383,10 @@ export class MemoryDb {
         params.push(opts.tag);
       } else if (opts.untagged) {
         // 孤儿记忆:没有任何 Room(tags 数组缺失/为空/字段非法)。与 room 计数同一
-        // json_valid 守卫口径;与 l1RoomCounts() 计数互补(rooms 计数 + 孤儿数 = 全量)。
+        // json_valid 守卫口径。孤儿 = **活跃**且无 tags(退场筛由下方 retired 分支叠加,
+        // 与 `untaggedL1Count()` 同口径);它与 `l1RoomCounts()` **不是**互补关系——
+        // 后者含退场行、且一条多 tag 记录在每个 Room 各计一次,「Room 计数 + 孤儿数 = 全量」
+        // 从来不成立(多 tag 重复计 + 退场带 tag 只进 Room 侧)。
         where.push(
           `NOT EXISTS (SELECT 1 FROM json_each(CASE WHEN json_valid(metadata_json) THEN metadata_json ELSE '{}' END, '$.tags'))`,
         );
@@ -2477,6 +2506,11 @@ export class MemoryDb {
    * **口径与 `wingL1Counts()` 一致(不过滤 retired)**:两者常在同一面板相邻展示,
    * 口径不一会出现互相矛盾的数字。
    *
+   * 不过滤 retired 是**有意保留**的(不是待修的遗漏):live 库 247 个 Room 里有 49 个
+   * 只挂在退场行上,改成活跃口径会让这 49 个 Room 整条从目录里消失——它们是"目录里有、
+   * 但暂时没有活跃记录"的真实状态。与 `untaggedL1Count()`(活跃孤儿)**不互补**:
+   * 退场带 tag 的行只进这里,多 tag 行在这里重复计。
+   *
    * `json_valid` 守卫:单行 metadata 损坏时 `json_each` 会抛「malformed JSON」并连带
    * 整条聚合失败——宁可跳过该行,也不能让整个 Room 列表空掉。
    *
@@ -2503,14 +2537,26 @@ export class MemoryDb {
     }
   }
 
-  /** 孤儿记忆计数:没有任何 Room(tags 为空/缺失)的记录条数(含已退场,与 l1RoomCounts 同口径)。 */
+  /**
+   * 孤儿记忆计数:**活跃**且没有任何 Room(tags 为空/缺失)的记录条数。
+   *
+   * 与 `l1.list({ untagged: true, retired: false })` 同口径(annotate 选记录 / 待复查队列 /
+   * 孤儿 CSV 导出都走那个列表)——面板 chip 与导出按钮必须是**同一个数**,否则同一批记录
+   * 会出现两个数字(live 库曾 2175 vs 1170,差 1005 条退场孤儿)。
+   *
+   * 退场判据复用 `retiredL1Sql()`(marker 单源),不另写 `valid_to IS NULL`。
+   *
+   * 与 `l1RoomCounts()` **不是**互补口径:后者不过滤退场(某 Room 只挂在退场行上也仍计数),
+   * 且一条多 tag 记录在每个 Room 各计一次 —— 「Room 计数 + 孤儿数 = 全量」不成立。
+   */
   untaggedL1Count(): number {
     if (this.degraded) return 0;
     try {
       const row = this.db
         .prepare(
           `SELECT COUNT(*) AS n FROM l1_records r
-           WHERE NOT EXISTS (SELECT 1 FROM json_each(CASE WHEN json_valid(r.metadata_json) THEN r.metadata_json ELSE '{}' END, '$.tags'))`,
+           WHERE NOT EXISTS (SELECT 1 FROM json_each(CASE WHEN json_valid(r.metadata_json) THEN r.metadata_json ELSE '{}' END, '$.tags'))
+             AND NOT (${retiredL1Sql()})`,
         )
         .get() as { n: number | bigint };
       return Number(row?.n ?? 0);

@@ -2171,6 +2171,7 @@ export async function handleEndpoint(endpoint: string, payload: unknown, deps: E
           toolGraphAdmin: false, toolLegacy: false,
           reasoningEffort: '', distillProvider: '', distillModel: '', distillChain: [],
           distillBudgets: { extract: 0, dedup: 0, l2: 0, l3: 0, graph: 0 }, distillMaxInputChars: 0,
+          distillTemperature: -1,
           distillTimeoutMs: 0,
           distillLayerChains: { l1: [], l2: [], l3: [] },
           distillMode: '', directBaseURL: '', directApiKey: '',
@@ -2228,6 +2229,14 @@ export async function handleEndpoint(endpoint: string, payload: unknown, deps: E
           current: s?.distillTimeoutMs ?? 0,
           fallback: cfg.llm.timeoutMs,
           effective: s && s.distillTimeoutMs > 0 ? s.distillTimeoutMs : cfg.llm.timeoutMs,
+        },
+        // 蒸馏采样温度：current 是运行时覆盖(-1 = 跟随配置)，fallback 是静态 llm.temperature
+        temperatureBudget: {
+          current: s?.distillTemperature ?? -1,
+          fallback: cfg.llm.temperature,
+          effective: s && typeof s.distillTemperature === 'number' && s.distillTemperature >= 0
+            ? s.distillTemperature
+            : cfg.llm.temperature,
         },
       };
       // #37 诊断:运行时 live 值 vs 持久化 patch 值并列对照。重启后开关回落的最短
@@ -2380,6 +2389,14 @@ export async function handleEndpoint(endpoint: string, payload: unknown, deps: E
           throw new Error('distillMaxInputChars 须为 0 或 1000~256000 的整数(0 = 跟随配置)');
         }
         clean.distillMaxInputChars = n;
+      }
+      // 蒸馏采样温度：-1 = 跟随静态配置；0~2（含 0 = 贪心，小数合法）
+      if (patch.distillTemperature !== undefined) {
+        const n = Number(patch.distillTemperature);
+        if (!Number.isFinite(n) || n < -1 || n > 2) {
+          throw new Error('distillTemperature 须为 -1 或 0~2 的数值(-1 = 跟随配置,0 = 贪心解码)');
+        }
+        clean.distillTemperature = n;
       }
       // R10 蒸馏超时(ms)：0 = 跟随静态配置；正值 1000~600000（与 live schema 同上限）
       if (patch.distillTimeoutMs !== undefined) {

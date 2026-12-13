@@ -258,6 +258,20 @@ describe('DrscClient(wire 契约,mock fetch)', () => {
     expect(hits[0].snippet).toContain('吉他');
   });
 
+  it('search:kinds 可选——给了才拼 &kinds=a,b,缺省不拼(既有 URL 断言不变)', async () => {
+    const { impl, calls } = mockFetch(() => jsonResponse({ ok: true, query: 'q', match: 'q', hits: [] }));
+    const client = new DrscClient({ fetchImpl: impl });
+    await client.search('q', 2);
+    expect(calls[0].url).toBe(`http://127.0.0.1:8080${DRSC_API_PATH}?op=search&q=q&limit=2&redact=1`);
+    await client.search('q', 2, ['user/message', 'assistant/message']);
+    expect(calls[1].url).toBe(
+      `http://127.0.0.1:8080${DRSC_API_PATH}?op=search&q=q&limit=2&redact=1&kinds=user%2Fmessage%2Cassistant%2Fmessage`,
+    );
+    // 空数组等同缺省：不拼（避免 `&kinds=` 这种空参数被对端解析成「过滤到零类型」）
+    await client.search('q', 2, []);
+    expect(calls[2].url).toBe(`http://127.0.0.1:8080${DRSC_API_PATH}?op=search&q=q&limit=2&redact=1`);
+  });
+
   it('缺席/超时/非 2xx/ok=false 一律 DrscClientError(显式报错,无本地回退)', async () => {
     const offline = new DrscClient({
       fetchImpl: (async () => {

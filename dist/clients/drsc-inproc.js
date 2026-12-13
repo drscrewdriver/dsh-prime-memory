@@ -116,12 +116,15 @@ export async function callCollectorRead(query, load = defaultLoader) {
     const redact = p.get('redact') !== null && p.get('redact') !== '0';
     if (op === 'search') {
         const limit = positiveInt(p.get('limit'));
+        // kinds 与 collector 路由同口径（逗号分隔 / trim / 过滤空串）；空串=缺席=不过滤。
+        const kinds = (p.get('kinds') ?? '').split(',').map(k => k.trim()).filter(Boolean);
         return {
             ok: true,
             ...mod.search(READ_SURFACE, p.get('q') ?? '', {
                 // 非法/缺省时整个键缺席，而不是传 `limit: undefined` —— `'limit' in opts`
                 // 与 `opts.limit === undefined` 不是一回事，对端可能按前者走钳位分支。
                 ...(limit === undefined ? {} : { limit }),
+                ...(kinds.length === 0 ? {} : { kinds }),
                 redact,
             }),
         };
