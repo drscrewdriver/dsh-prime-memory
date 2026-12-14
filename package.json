@@ -34,6 +34,7 @@
     ]
   },
   "files": [
+    "bdd",
     "dist",
     "assets",
     "locale",
