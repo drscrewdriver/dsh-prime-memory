@@ -80,6 +80,8 @@
     "build:smoke": "tsc src/smoke.ts --outDir dist-smoke --module nodenext --moduleResolution nodenext --target es2022 --strict --skipLibCheck --esModuleInterop",
     "lint": "eslint src client/src scripts tests",
     "test": "vitest run",
+    "bdd:gen": "node scripts/gen-bdd-shadow.mjs --all",
+    "bdd:check": "node scripts/gen-bdd-shadow.mjs --check",
     "wing-migrate": "npm run build && node scripts/wing-migrate.mjs",
     "prepack": "npm run build",
     "check:version": "node scripts/star-version.mjs --check",
