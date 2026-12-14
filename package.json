@@ -82,6 +82,7 @@
     "test": "vitest run",
     "bdd:gen": "node scripts/gen-bdd-shadow.mjs --all",
     "bdd:check": "node scripts/gen-bdd-shadow.mjs --check",
+    "test:shadow": "node scripts/test-shadow.mjs --check",
     "wing-migrate": "npm run build && node scripts/wing-migrate.mjs",
     "prepack": "npm run build",
     "check:version": "node scripts/star-version.mjs --check",
