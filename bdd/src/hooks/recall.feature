@@ -4,8 +4,8 @@
 # @bdd-anchor: OwnInjectionFacts
 # @bdd-anchor: ownInjectionFromEvent
 # @bdd-anchor: readSessionEvents
-# @bdd-anchor: buildRecallQuery
-# @bdd-hash: e7c0f34d7c48
+# @bdd-anchor: DEFAULT_RECALL_SOURCES
+# @bdd-hash: 030fa25de971
 
 Feature: hooks/recall
   作为本仓维护者
@@ -14,7 +14,7 @@ Feature: hooks/recall
 
   Scenario: 【现状】hooks/recall 的导出面与锚点一致
     Given 源码文件 "src/hooks/recall.ts" 存在于当前工作树
-    And 其导出面包含 `isOwnRecallSource`、`InjectionEventLike`、`OwnInjectionFacts`、`ownInjectionFromEvent`、`readSessionEvents`、`buildRecallQuery`
+    And 其导出面包含 `isOwnRecallSource`、`InjectionEventLike`、`OwnInjectionFacts`、`ownInjectionFromEvent`、`readSessionEvents`、`DEFAULT_RECALL_SOURCES`
     When 运行本仓门禁测试（含 bdd-anchors 核对）
     Then 镜像 bdd/src/hooks/recall.feature 的锚点与源码导出一一对应
 

@@ -1,3 +1,10 @@
+## Unreleased
+
+- **新增 `recall.sources`**：自动召回的触发来源改为可配置的 `source.kind` 白名单，缺省 `['user']`，与改前行为一致。追加 `dsh-superagent` 后，dsh-superagent 投递给 orchestrator/worker 的消息（`source.kind='dsh-superagent'`）也会触发召回；此前这些 Session 只写入记忆、从不召回。
+- 只改召回，L0 捕获仍只收 `user`，外部投递内容不会被当成用户输入沉淀进画像。
+- `plugin:memory`（本插件自己的注入帧）恒被忽略，防止注入自激；空数组回落到缺省值，关闭召回仍用 `recall.enabled`。
+- 断言：`tests/recall-sources.test.ts`。
+
 ## 0.38.0 (2026-12-29)
 
 - **#97 会话来源准入（子代理/automation 默认不进入捕获与蒸馏）**：新增 `capture.sources` 配置面——`subagent: 'exclude'`（默认）在 `agent/created`、启动 `agents.list()` 与 `session/event` 兜底入口把带 `origin:'subagent'` 或 `delegationDepth>0` 的会话写入持久 `excluded:true`（不缓冲、不写水位、不 enqueue；`resume` 对账与 `rebuild`/`ruminate` 共用既有 `isExcluded` 闸门）。`subagent: 'inherit'` 沿 `session.header.parentSession` 上溯到最近显式档位/排除的祖先（共享 `src/store/session-mode-owner.ts` 的 `resolveModeOwner`，recall/tools/capture 同源），祖先 `off`/excluded 不捕获，否则用 owner 档位且水位/排队仍记实际子会话 id。`excludeAgentPresets`（默认 `[]`）按 `SessionHeader.agentPreset` 名单排除自动化/headless 会话，优先于 `inherit`；用户 fork（`parentSession`+`isSeeded`）不误判为子代理；缺 header fail-open，不猜测无稳定标记的自动化来源。新增 `tests/session-source-policy.test.ts`、`tests/session-mode-owner.test.ts`、`tests/capture-source-policy.test.ts`（29 例）。README/README.en 配置表、来源策略与历史 DRSC/L2/L3 残留清理说明及 `cordis.patch.yml` 注释同步；历史记录不自动删除，需显式 `excluded:true` 后按既有退场/清理路径处理。
