@@ -1,3 +1,10 @@
+## 0.34.0-rc.22 — 2026-12-15
+
+tests/client-gap-graph-log.test.ts covers the graph and log gaps in the client/src tree; no source or public contract changes.
+
+- Adds the graph and log gap assertions.
+- No source or public contract changes.
+
 ## 0.34.0-rc.21 — 2026-12-15
 
 tests/client-gap-connect-cost-distill.test.ts covers the connect, cost and distill gaps in the client/src tree; no source or public contract changes.
