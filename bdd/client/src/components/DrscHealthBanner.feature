@@ -1,6 +1,6 @@
 # @bdd-source: client/src/components/DrscHealthBanner.tsx
 # @bdd-anchor: DrscHealthBanner
-# @bdd-hash: 6eebb42122ef
+# @bdd-hash: 83b52b76af2e
 
 Feature: components/DrscHealthBanner
   作为本仓维护者

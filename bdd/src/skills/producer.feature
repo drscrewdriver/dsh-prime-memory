@@ -5,7 +5,7 @@
 # @bdd-anchor: SkillProducer
 # @bdd-anchor: SkillProducerDeps
 # @bdd-anchor: createSkillProducer
-# @bdd-hash: b361dff45b2c
+# @bdd-hash: 449fa568d217
 
 Feature: skills/producer
   作为本仓维护者

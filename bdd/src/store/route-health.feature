@@ -3,7 +3,7 @@
 # @bdd-anchor: ROUTE_HEALTH_STALE_MS
 # @bdd-anchor: routeHealthPathFor
 # @bdd-anchor: RouteHealthStore
-# @bdd-hash: d62e8356c35b
+# @bdd-hash: cc4b2841cbef
 
 Feature: store/route-health
   作为本仓维护者

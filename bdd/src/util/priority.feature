@@ -4,7 +4,7 @@
 # @bdd-anchor: PRIORITY_MAX
 # @bdd-anchor: clampPriority
 # @bdd-anchor: isDirtyPriority
-# @bdd-hash: 849d38268546
+# @bdd-hash: 8139e4a2af92
 
 Feature: util/priority
   作为本仓维护者

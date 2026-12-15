@@ -5,7 +5,7 @@
 # @bdd-anchor: RECORD_LINKS_SOURCE_PREVIEW
 # @bdd-anchor: RecordLinkEntity
 # @bdd-anchor: RecordLinkNeighbor
-# @bdd-hash: 486b286c92ae
+# @bdd-hash: 944edb2aae10
 
 Feature: graph/record-links
   作为本仓维护者

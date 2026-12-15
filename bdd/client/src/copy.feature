@@ -4,7 +4,7 @@
 # @bdd-anchor: GRAPH_BUDGET_LABEL
 # @bdd-anchor: graphEnableHint
 # @bdd-anchor: graphSwitchDesc
-# @bdd-hash: 007e3489c082
+# @bdd-hash: 6eb69013d5c6
 
 Feature: copy
   作为本仓维护者

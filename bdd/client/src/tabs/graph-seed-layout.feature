@@ -3,7 +3,7 @@
 # @bdd-anchor: SeedPoint
 # @bdd-anchor: worldRadius
 # @bdd-anchor: seedPositions
-# @bdd-hash: c79c8917b7f4
+# @bdd-hash: 98b32663f9a8
 
 Feature: tabs/graph-seed-layout
   作为本仓维护者

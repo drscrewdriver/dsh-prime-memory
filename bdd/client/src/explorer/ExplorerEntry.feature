@@ -1,7 +1,7 @@
 # @bdd-source: client/src/explorer/ExplorerEntry.tsx
 # @bdd-anchor: ExplorerIcon
 # @bdd-anchor: ExplorerFooterEntry
-# @bdd-hash: 12191903da3d
+# @bdd-hash: ecaf47c2db25
 
 Feature: explorer/ExplorerEntry
   作为本仓维护者

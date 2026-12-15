@@ -5,7 +5,7 @@
 # @bdd-anchor: DIST_MIN
 # @bdd-anchor: DIST_MAX
 # @bdd-anchor: PITCH_LIMIT
-# @bdd-hash: d45527afb413
+# @bdd-hash: 8c11c955fadd
 
 Feature: explorer/projection
   作为本仓维护者

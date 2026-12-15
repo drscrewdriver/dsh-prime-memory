@@ -5,7 +5,7 @@
 # @bdd-anchor: isDescriptiveName
 # @bdd-anchor: classifyNameKind
 # @bdd-anchor: splitQualified
-# @bdd-hash: d972e959a207
+# @bdd-hash: 7c35f4096e86
 
 Feature: graph/entity-identity
   作为本仓维护者

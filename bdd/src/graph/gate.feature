@@ -1,6 +1,6 @@
 # @bdd-source: src/graph/gate.ts
 # @bdd-anchor: graphFeatureOn
-# @bdd-hash: 0834ded251d2
+# @bdd-hash: b07e277cb3b0
 
 Feature: graph/gate
   作为本仓维护者

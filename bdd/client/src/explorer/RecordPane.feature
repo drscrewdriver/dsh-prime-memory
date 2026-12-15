@@ -1,6 +1,6 @@
 # @bdd-source: client/src/explorer/RecordPane.tsx
 # @bdd-anchor: RecordPane
-# @bdd-hash: ef123e84f5e9
+# @bdd-hash: 11cb4146cc0d
 
 Feature: explorer/RecordPane
   作为本仓维护者

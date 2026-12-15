@@ -1,7 +1,7 @@
 # @bdd-source: src/clients/web-server-origin.ts
 # @bdd-anchor: WebServerOriginFace
 # @bdd-anchor: readWebServerOrigin
-# @bdd-hash: 8c9c73f5afd9
+# @bdd-hash: f1098300c43c
 
 Feature: clients/web-server-origin
   作为本仓维护者

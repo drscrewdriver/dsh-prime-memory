@@ -1,6 +1,6 @@
 # @bdd-source: client/src/explorer/LinkPane.tsx
 # @bdd-anchor: LinkPane
-# @bdd-hash: e8daef0d4fa4
+# @bdd-hash: 921d4f6b135e
 
 Feature: explorer/LinkPane
   作为本仓维护者

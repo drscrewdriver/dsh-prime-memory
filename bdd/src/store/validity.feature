@@ -5,7 +5,7 @@
 # @bdd-anchor: ValidityInfo
 # @bdd-anchor: withValidity
 # @bdd-anchor: readValidity
-# @bdd-hash: ea8254278ce8
+# @bdd-hash: fd91a109c525
 
 Feature: store/validity
   作为本仓维护者

@@ -5,7 +5,7 @@
 # @bdd-anchor: cosineMaybe
 # @bdd-anchor: clusterExact
 # @bdd-anchor: clusterByVector
-# @bdd-hash: dc5aeaff297f
+# @bdd-hash: 3d8fad241d08
 
 Feature: pipeline/intra-dedupe
   作为本仓维护者

@@ -1,6 +1,6 @@
 # @bdd-source: client/src/explorer/entry-state.ts
 # @bdd-anchor: explorerEntryState
-# @bdd-hash: cf1db6cfb50f
+# @bdd-hash: 67011513a4f1
 
 Feature: explorer/entry-state
   作为本仓维护者

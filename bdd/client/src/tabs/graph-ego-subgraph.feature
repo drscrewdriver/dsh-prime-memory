@@ -5,7 +5,7 @@
 # @bdd-anchor: egoSubgraph
 # @bdd-anchor: canGrow
 # @bdd-anchor: EGO_NAME_CLIP
-# @bdd-hash: 5873679b7cab
+# @bdd-hash: a47d271e7e1c
 
 Feature: tabs/graph-ego-subgraph
   作为本仓维护者

@@ -1,6 +1,6 @@
 # @bdd-source: client/src/explorer/ExplorerPage.tsx
 # @bdd-anchor: ExplorerPage
-# @bdd-hash: d275240325e3
+# @bdd-hash: 3cf7232117cc
 
 Feature: explorer/ExplorerPage
   作为本仓维护者
