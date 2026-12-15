@@ -1,3 +1,9 @@
+## 0.34.0-rc.28 — 2026-12-15
+
+package.json files adds the bdd directory so the generated shadow mirrors ship in the published tarball alongside dist, locale and the docs.
+
+- package.json files gains "bdd" so npm pack includes the generated shadow mirrors.
+
 ## 0.34.0-rc.27 — 2026-12-15
 
 scripts/test-shadow.mjs, scripts/test-shadow.allow.json and package.json land: test-shadow requires every srcRoots file to be referenced by tests, and bdd:gen / bdd:check / test:shadow join the npm scripts.
