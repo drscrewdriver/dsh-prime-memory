@@ -174,6 +174,37 @@ export function readSessionEvents(session: {
   return undefined;
 }
 
+/** 自动召回的缺省触发来源:只认真人输入。 */
+export const DEFAULT_RECALL_SOURCES: readonly string[] = ['user'];
+/** 本插件注入消息的 source.kind。 */
+const MEMORY_INJECTION_SOURCE = 'plugin:memory';
+
+/**
+ * 规整 recall.sources:去空白、去重;缺省或空数组回落到 ['user']。
+ * 空数组不当"全部关闭"——关召回用 recall.enabled,避免一个空列表无声地停掉注入。
+ */
+export function normalizeRecallSources(sources: readonly unknown[] | undefined): ReadonlySet<string> {
+  const out = new Set<string>();
+  for (const s of sources ?? []) {
+    if (typeof s !== 'string') continue;
+    const t = s.trim();
+    // 本插件自己的注入帧(plugin:memory)永不触发召回:否则每次注入都会再触发一次注入
+    if (t && t !== MEMORY_INJECTION_SOURCE) out.add(t);
+  }
+  return out.size > 0 ? out : new Set(DEFAULT_RECALL_SOURCES);
+}
+
+/** 本步新消息里是否有来源命中触发集合的消息(决定本步是否做自动召回)。 */
+export function hasRecallTrigger(
+  messages: readonly unknown[],
+  sources: ReadonlySet<string>,
+): boolean {
+  return messages.some((m) => {
+    const kind = (m as { source?: { kind?: unknown } } | null)?.source?.kind;
+    return typeof kind === 'string' && sources.has(kind);
+  });
+}
+
 export function buildRecallQuery(
   messages: Array<{ content: unknown }>,
   tailMessages = RECALL_QUERY_TAIL_MESSAGES,
@@ -453,6 +484,7 @@ export function registerRecall(
   // ── 1. pre-step 消息侧注入:记忆先行于每一条新的用户输入(ADR-0001) ──
   // prepend 注册 + 先 next() 再改写:不劫持其他监听器(dsh-time-context 官方范式)。
   if (cfg.recall.enabled) {
+    const recallSources = normalizeRecallSources(cfg.recall.sources);
     ctx.on(
       'agent/pre-step',
       async (payload, next) => {
@@ -472,11 +504,9 @@ export function registerRecall(
           const mode = modes.get(ownerId);
           // 三级读闸:主闸 → off 档(完全隐身)→ 注入开关(会话覆盖 ?? 全局)
           if (!s.enabled || mode === 'off' || !modes.resolvedRecall(ownerId, s.recall)) return decision;
-          // 只在有新的用户来源消息的步骤注入(轮首 claim 或 steering 插话);纯工具步透传
-          const hasNewUserMessage = decision.messages.some(
-            (m) => (m as { source?: { kind?: string } }).source?.kind === 'user',
-          );
-          if (!hasNewUserMessage) return decision;
+          // 只在有新的触发来源消息的步骤注入(轮首 claim 或 steering 插话);纯工具步透传。
+          // 触发来源缺省只认 'user';recall.sources 可追加如 'dsh-superagent'。
+          if (!hasRecallTrigger(decision.messages, recallSources)) return decision;
           // §E 消费增强标记:压缩后下一轮跳过去重压制(预算/档位/门控照常),
           // 画像 TTL 失效立即重注入,占用账本归零。消费即清(一次性)。
           const sessionKey = String(

@@ -1,3 +1,10 @@
+## Unreleased
+
+- **新增 `recall.sources`**：自动召回的触发来源改为可配置的 `source.kind` 白名单，缺省 `['user']`，与改前行为一致。追加 `dsh-superagent` 后，dsh-superagent 投递给 orchestrator/worker 的消息（`source.kind='dsh-superagent'`）也会触发召回；此前这些 Session 只写入记忆、从不召回。
+- 只改召回，L0 捕获仍只收 `user`，外部投递内容不会被当成用户输入沉淀进画像。
+- `plugin:memory`（本插件自己的注入帧）恒被忽略，防止注入自激；空数组回落到缺省值，关闭召回仍用 `recall.enabled`。
+- 断言：`tests/recall-sources.test.ts`。
+
 ## 0.32.2 — 2026-12-13
 
 - 重新发版：0.32.1 因 staged 版本占位（E409）无法发布，改用 0.32.2 继续。

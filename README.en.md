@@ -328,6 +328,7 @@ the bundle layer appends and causes `duplicate loader entry id` startup failure)
 | `recall.strategy` | `hybrid` | Retrieval strategy: `keyword` / `embedding` / `hybrid` |
 | `recall.scoreThreshold` | `0.3` | Recall score threshold (below is not injected; applies to keyword/embedding only, not pre-fusion hybrid; tool path unfiltered) |
 | `recall.decayHalfLifeDays` | `30` | Freshness-decay half-life for recall ranking (days, 0=off): ranking applies `relevance × max(0.5, 0.5^(days since last update / half-life))` — among similarly relevant candidates the fresh one wins (slots rotate), and an old memory loses at most half its ranking score (floor keeps long-lived facts afloat) |
+| `recall.sources` | `[user]` | Message sources (`source.kind` allowlist) that trigger auto-recall. Default recalls only on human input; add `dsh-superagent` so tickets and thread messages delivered by dsh-superagent also trigger recall. Affects recall only: L0 capture still accepts `user` only. `plugin:memory` is always ignored; an empty list means the default. ⚠️ Delivered content is not fully trusted, so only enable this when the receiving Sessions may see your memories. |
 | `embedding.enabled` | `false` | Vector retrieval switch; off = pure FTS |
 | `embedding.baseUrl` | empty | OpenAI-compatible /embeddings endpoint (e.g. `https://api.siliconflow.cn/v1`) |
 | `embedding.apiKey` | empty | API key |
