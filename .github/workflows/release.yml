@@ -79,7 +79,30 @@ jobs:
           echo "PKG_NAME=$(node -p "require('./package.json').name")" >> "$GITHUB_ENV"
           echo "通道=$CHANNEL 版本=$P tag=$TAG"
 
-      # ② 依赖安装：本仓 ci.yml 用 npm ci（package-lock.json 是权威锁；
+      # ①.5 tag 落点断言：tag 必须指向本版本的发布提交（subject = chore(release): <ver>），
+      # 否则在安装依赖之前失败 —— 防止把非发布提交发到 npm（npm 不可覆盖）。
+      - name: tag 落点断言
+        run: |
+          set -euo pipefail
+          if ! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            echo "::notice::非 tag 发布（分支触发），跳过 tag 落点断言"
+            exit 0
+          fi
+          V="${TAG#v}"
+          TP=$(git show "$TAG":package.json | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).version")
+          [ "$TP" = "$V" ] || { echo "::error::tag $TAG 内 package.json $TP != $V"; exit 1; }
+          # annotated tag 的 `git show -s` 打的是 tag 对象正文，必须跟到提交
+          SUBJ=$(git log -1 --format=%s "$TAG")
+          V="$V" SUBJ="$SUBJ" node -e '
+            const v = process.env.V, s = process.env.SUBJ;
+            const esc = v.replace(/[.*+?^\${}()|[\]\\]/g, "\\$&");
+            if (!new RegExp("^chore\\(release\\):\\s*" + esc + "(?![\\w.+-])").test(s)) {
+              console.error("::error::tag " + process.env.TAG + " 的提交不是发布提交: " + s);
+              process.exit(1);
+            }
+            console.log("tag 落点 ok: " + s);
+          '
+
       #    pnpm-lock.yaml 是工具链遗留，不能优先走它）
       - name: 安装依赖
         run: |
