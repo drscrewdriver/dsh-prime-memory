@@ -1,3 +1,10 @@
+## 0.34.0-rc.1 — 2026-12-15
+
+The first 43 generated shadow mirrors of batch 1/6 land under bdd/ (client/src/LlmNotice.tsx through client/src/tabs/ConnectTab.tsx); each mirror is regenerated from its source to confirm a clean diff.
+
+- Batch 1 covers 43 source/mirror pairs (client/src/LlmNotice.tsx … client/src/tabs/ConnectTab.tsx); manifest counts stay complete at 259 from rc.0.
+- Mirrors are generated from LF source bytes so a checkout hashes identically on Windows and Linux; bdd:check stays unwired until rc.27.
+
 ## 0.34.0-rc.0 — 2026-12-15
 
 The zero-dependency Gherkin shadow generator and the 259-entry source manifest land; the 259 mirror files arrive in rc.1-rc.6 and bdd:check stays unwired until the full tree and shadow gate are in place.
