@@ -168,7 +168,7 @@ function contentTypeName(src) {
   return (root ? stem.slice(root[0].length) : stem);
 }
 
-function render(src, _manifest) {
+function render(src) {
   const srcPath = join(ROOT, src);
   if (!existsSync(srcPath)) throw new Error('missing source: ' + src);
   const text = readFileSync(srcPath, 'utf8');
@@ -280,7 +280,7 @@ for (const entry of targets) {
     continue;
   }
   const target = join(ROOT, entry.mirror);
-  const rendered = render(entry.src, manifest);
+  const rendered = render(entry.src);
   const current = existsSync(target) ? readFileSync(target, 'utf8') : null;
   if (current === rendered.content) {
     unchanged += 1;
