@@ -83,7 +83,10 @@
     "wing-migrate": "npm run build && node scripts/wing-migrate.mjs",
     "prepack": "npm run build",
     "check:version": "node scripts/star-version.mjs --check",
-    "prebuild": "node scripts/star-version.mjs"
+    "prebuild": "node scripts/star-version.mjs",
+    "bdd:gen": "node scripts/gen-bdd-shadow.mjs --all",
+    "bdd:check": "node scripts/gen-bdd-shadow.mjs --check",
+    "test:shadow": "node scripts/test-shadow.mjs --check"
   },
   "engines": {
     "node": ">=22.16.0",
