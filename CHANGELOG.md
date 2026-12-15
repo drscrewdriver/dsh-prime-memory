@@ -1,3 +1,10 @@
+## 0.34.0-rc.19 — 2026-12-15
+
+tests/client-gap-panel-pill.test.ts covers the pill and panel client cluster, and scripts/test-shadow.allow.json returns to empty because the styles table is now referenced by tests.
+
+- Adds the pill and panel cluster assertions.
+- scripts/test-shadow.allow.json is empty: client/src/styles.ts is referenced by the new tests.
+
 ## 0.34.0-rc.18 — 2026-12-15
 
 tests/client-gap-meter.test.ts covers the meter client cluster in the client/src tree; no source or public contract changes.
