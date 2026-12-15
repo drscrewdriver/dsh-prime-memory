@@ -1,3 +1,10 @@
+## 0.34.0-rc.11 — 2026-12-15
+
+tests/cost-ledger.test.ts covers the cost ledger aggregation and scripts/gen-bdd-shadow.mjs drops the unused manifest parameter from render(); generated mirrors stay byte-identical.
+
+- Adds cost ledger aggregation assertions.
+- gen-bdd-shadow render() takes only the src path; mirror output does not change.
+
 ## 0.34.0-rc.10 — 2026-12-15
 
 tests/vec-utils.test.ts covers the vector encoding helpers in src/util/vec-utils.ts for the graph and memory store gap; no source or public contract changes.
