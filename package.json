@@ -1,6 +1,6 @@
 {
   "name": "dsh-prime-memory",
-  "version": "0.34.0-rc.9",
+  "version": "0.34.0-rc.10",
   "publishConfig": {
     "registry": "https://registry.npmjs.org",
     "access": "public",

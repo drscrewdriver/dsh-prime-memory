@@ -1,3 +1,10 @@
+## 0.34.0-rc.10 — 2026-12-15
+
+tests/vec-utils.test.ts covers the vector encoding helpers in src/util/vec-utils.ts for the graph and memory store gap; no source or public contract changes.
+
+- Adds assertions for the vec encoding helpers.
+- No source or public contract changes.
+
 ## 0.34.0-rc.9 — 2026-12-15
 
 tests/l0-watermark.test.ts is rewritten around L0WatermarkStore to cover monotonic watermarks, baseline materialisation equivalence, restart persistence and OR IGNORE semantics.
