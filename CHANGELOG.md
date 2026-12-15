@@ -1,3 +1,10 @@
+## 0.34.0-rc.14 — 2026-12-15
+
+tests/settle-shadow.test.ts covers the settle reconcile outcomes in the server cluster; no source or public contract changes.
+
+- Adds settle reconcile outcome assertions.
+- No source or public contract changes.
+
 ## 0.34.0-rc.13 — 2026-12-15
 
 tests/persona-audit-wiring.test.ts covers the persona audit wiring in the server cluster; no source or public contract changes.
