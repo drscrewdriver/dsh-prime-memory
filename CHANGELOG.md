@@ -1,3 +1,10 @@
+## 0.34.0-rc.30 — 2026-12-15
+
+scripts/verify-catalog.mjs retries the catalog mirror on 5xx responses and falls back to the official hub so the release gate does not fail on a transient mirror outage.
+
+- verify-catalog retries mirror 5xx responses and falls back to the official hub before failing.
+- No source or public contract changes.
+
 ## 0.34.0-rc.29 — 2026-12-15
 
 gen-bdd-shadow and bdd-anchors normalise CRLF before hashing so a checkout hashes identically on Windows and Linux; all 259 mirrors were already generated from LF bytes, so their hashes and bytes do not change.
