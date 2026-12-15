@@ -1,3 +1,10 @@
+## 0.34.0-rc.24 — 2026-12-15
+
+tests/client-gap-rooms-records.test.ts covers the rooms and records gaps in the client/src tree; no source or public contract changes.
+
+- Adds the rooms and records gap assertions.
+- No source or public contract changes.
+
 ## 0.34.0-rc.23 — 2026-12-15
 
 tests/client-gap-ops-panels.test.ts covers the ops panels gaps in the client/src tree; no source or public contract changes.
