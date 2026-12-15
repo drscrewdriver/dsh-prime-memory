@@ -1,3 +1,10 @@
+## 0.34.0-rc.8 — 2026-12-15
+
+tests/json-repair.test.ts covers the tolerant LLM JSON chain (parseJsonTolerant, preprocessLLMJson, salvageTopLevelElements) in src/util/json-repair.ts; no source or public contract changes.
+
+- Targeted assertions for the tolerant JSON repair chain in src/util/json-repair.ts.
+- No source or public contract changes.
+
 ## 0.34.0-rc.7 — 2026-12-15
 
 tests/bdd-anchors.test.ts adds four assertions tying the manifest and the 259 shadow mirrors to the real sources: 1:1 manifest, header and hash validity, source existence and no orphan features.
