@@ -1,3 +1,10 @@
+## 0.34.0-rc.7 — 2026-12-15
+
+tests/bdd-anchors.test.ts adds four assertions tying the manifest and the 259 shadow mirrors to the real sources: 1:1 manifest, header and hash validity, source existence and no orphan features.
+
+- ASSERT-1 manifest equals the srcRoots scan; ASSERT-2 verifies each @bdd-hash against the normalized source (STAR_VERSION pinned).
+- ASSERT-3 checks @bdd-source points at a real file and ASSERT-4 rejects orphan .feature files under bdd/.
+
 ## 0.34.0-rc.6 — 2026-12-15
 
 The last 44 generated shadow mirrors of batch 6/6 land under bdd/ (src/store/retire-journal.ts through src/workspace.ts); each mirror is regenerated from its source to confirm a clean diff.
