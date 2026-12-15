@@ -1,3 +1,10 @@
+## 0.34.0-rc.9 — 2026-12-15
+
+tests/l0-watermark.test.ts is rewritten around L0WatermarkStore to cover monotonic watermarks, baseline materialisation equivalence, restart persistence and OR IGNORE semantics.
+
+- Rewrites the L0 watermark suite on L0WatermarkStore with an in-memory DatabaseSync fixture.
+- No source or public contract changes.
+
 ## 0.34.0-rc.8 — 2026-12-15
 
 tests/json-repair.test.ts covers the tolerant LLM JSON chain (parseJsonTolerant, preprocessLLMJson, salvageTopLevelElements) in src/util/json-repair.ts; no source or public contract changes.
