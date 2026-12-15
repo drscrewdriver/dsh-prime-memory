@@ -1,3 +1,10 @@
+## 0.34.0-rc.15 — 2026-12-15
+
+package.json and package-lock.json add react, react-dom and jsdom as devDependencies so the client gap tests can render components under jsdom.
+
+- devDependencies gain jsdom ^29.1.1, react ^19.3.1 and react-dom ^19.3.1; package-lock.json is refreshed to match.
+- Runtime dependencies, engines.dsh and peer ranges do not change.
+
 ## 0.34.0-rc.14 — 2026-12-15
 
 tests/settle-shadow.test.ts covers the settle reconcile outcomes in the server cluster; no source or public contract changes.
