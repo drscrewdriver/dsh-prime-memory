@@ -1,3 +1,10 @@
+## 0.33.0-rc.1 — 2026-12-15
+
+- **BDD 影子镜像与 TDD 补测**：259 个 `src/` + `client/src/` 源文件生成 Gherkin 影子镜像并进 `bdd/`（`files` 含 bdd），HTTP 运行时改成 vitest 顶层 import（修嵌套 inspect 崩溃）；`bdd:gen` / `bdd:check` / `test:shadow` 入 `package.json`。
+- 新增 `tests/bdd-anchors.test.ts` 四条锚点断言；`allow.json` 只允许 `client/src/styles.ts`；新增服务端簇 A（7 文件）与客户端簇 B–F（explorer / pill-meter-panel / tabs 四组 / ui-guide）补测。
+- catalog 镜像 5xx 时重试并回退官方 hub（`verify-catalog`）。
+- 宿主上界保持 `engines.dsh` 与全部 `@deepseek-ai/dsh-*` peer 为 `>=0.1.0-rc.2 <0.4.0-0`。
+
 ## 0.32.2 — 2026-12-13
 
 - 重新发版：0.32.1 因 staged 版本占位（E409）无法发布，改用 0.32.2 继续。
