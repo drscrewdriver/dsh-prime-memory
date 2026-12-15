@@ -1,3 +1,10 @@
+## 0.34.0-rc.17 — 2026-12-15
+
+tests/client-gap-explorer.test.ts covers the six explorer client files (ExplorerEntry, ExplorerPage, LinkPane, RecordPane, Scene3D, entry-state) using the shared jsdom render helper.
+
+- Adds the explorer cluster suite for the six client/src/explorer modules.
+- No source or public contract changes.
+
 ## 0.34.0-rc.16 — 2026-12-15
 
 tests/lib/render-dom.ts adds the shared jsdom render helper used by the client gap suites; it bootstraps DOM globals and mounts TSX components for assertions.
