@@ -1,3 +1,10 @@
+## 0.34.0-rc.20 — 2026-12-15
+
+tests/client-gap-archive-backfill.test.ts covers the archive/backfill gaps in the client/src tree; no source or public contract changes.
+
+- Adds the archive/backfill gap assertions.
+- No source or public contract changes.
+
 ## 0.34.0-rc.19 — 2026-12-15
 
 tests/client-gap-panel-pill.test.ts covers the pill and panel client cluster, and scripts/test-shadow.allow.json returns to empty because the styles table is now referenced by tests.
