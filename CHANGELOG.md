@@ -1,3 +1,11 @@
+## 0.34.0-rc.0 — 2026-12-15
+
+The zero-dependency Gherkin shadow generator and the 259-entry source manifest land; the 259 mirror files arrive in rc.1-rc.6 and bdd:check stays unwired until the full tree and shadow gate are in place.
+
+- scripts/gen-bdd-shadow.mjs derives @bdd-source / @bdd-anchor / @bdd-hash headers and two present-state scenarios from each src/ and client/src/ source.
+- scripts/bdd-shadow.json lists all 259 source/mirror pairs with expect.files=259, expect.mirrors=259 and expect.anchors=1048.
+- bdd:check stays unwired in package.json until rc.27 because --check demands manifest and srcRoots 1:1 while mirrors are still arriving.
+
 ## 0.32.2 — 2026-12-13
 
 - 重新发版：0.32.1 因 staged 版本占位（E409）无法发布，改用 0.32.2 继续。
