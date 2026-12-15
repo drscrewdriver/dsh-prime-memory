@@ -1,3 +1,10 @@
+## 0.34.0-rc.27 — 2026-12-15
+
+scripts/test-shadow.mjs, scripts/test-shadow.allow.json and package.json land: test-shadow requires every srcRoots file to be referenced by tests, and bdd:gen / bdd:check / test:shadow join the npm scripts.
+
+- scripts/test-shadow.mjs fails when a srcRoots source has no test reference; the allow list ships empty.
+- package.json gains bdd:gen, bdd:check and test:shadow just as the 259 mirrors and every gap suite are in place.
+
 ## 0.34.0-rc.26 — 2026-12-15
 
 tests/client-gap-ui-guide.test.ts covers the ui and guide gaps in the client/src tree; no source or public contract changes.
