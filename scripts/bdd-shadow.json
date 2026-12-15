@@ -1,0 +1,1058 @@
+{
+  "$schema": "bdd-shadow/1",
+  "repo": "dsh-prime-memory",
+  "srcRoots": [
+    "src",
+    "client/src"
+  ],
+  "extensions": [
+    ".ts",
+    ".tsx",
+    ".js",
+    ".mjs",
+    ".cjs"
+  ],
+  "expect": {
+    "files": 259,
+    "mirrors": 259,
+    "anchors": 1048
+  },
+  "mirrors": [
+    {
+      "src": "client/src/LlmNotice.tsx",
+      "mirror": "bdd/client/src/LlmNotice.feature"
+    },
+    {
+      "src": "client/src/components/DrscHealthBanner.tsx",
+      "mirror": "bdd/client/src/components/DrscHealthBanner.feature"
+    },
+    {
+      "src": "client/src/copy.ts",
+      "mirror": "bdd/client/src/copy.feature"
+    },
+    {
+      "src": "client/src/dimensions.ts",
+      "mirror": "bdd/client/src/dimensions.feature"
+    },
+    {
+      "src": "client/src/entry.tsx",
+      "mirror": "bdd/client/src/entry.feature"
+    },
+    {
+      "src": "client/src/env.ts",
+      "mirror": "bdd/client/src/env.feature"
+    },
+    {
+      "src": "client/src/explorer/ExplorerEntry.tsx",
+      "mirror": "bdd/client/src/explorer/ExplorerEntry.feature"
+    },
+    {
+      "src": "client/src/explorer/ExplorerPage.tsx",
+      "mirror": "bdd/client/src/explorer/ExplorerPage.feature"
+    },
+    {
+      "src": "client/src/explorer/LinkPane.tsx",
+      "mirror": "bdd/client/src/explorer/LinkPane.feature"
+    },
+    {
+      "src": "client/src/explorer/RecordPane.tsx",
+      "mirror": "bdd/client/src/explorer/RecordPane.feature"
+    },
+    {
+      "src": "client/src/explorer/Scene3D.tsx",
+      "mirror": "bdd/client/src/explorer/Scene3D.feature"
+    },
+    {
+      "src": "client/src/explorer/entry-state.ts",
+      "mirror": "bdd/client/src/explorer/entry-state.feature"
+    },
+    {
+      "src": "client/src/explorer/hall-palette.ts",
+      "mirror": "bdd/client/src/explorer/hall-palette.feature"
+    },
+    {
+      "src": "client/src/explorer/intent.ts",
+      "mirror": "bdd/client/src/explorer/intent.feature"
+    },
+    {
+      "src": "client/src/explorer/projection.ts",
+      "mirror": "bdd/client/src/explorer/projection.feature"
+    },
+    {
+      "src": "client/src/format.ts",
+      "mirror": "bdd/client/src/format.feature"
+    },
+    {
+      "src": "client/src/guide-steps.ts",
+      "mirror": "bdd/client/src/guide-steps.feature"
+    },
+    {
+      "src": "client/src/guide.tsx",
+      "mirror": "bdd/client/src/guide.feature"
+    },
+    {
+      "src": "client/src/i18n-core.ts",
+      "mirror": "bdd/client/src/i18n-core.feature"
+    },
+    {
+      "src": "client/src/i18n-react.ts",
+      "mirror": "bdd/client/src/i18n-react.feature"
+    },
+    {
+      "src": "client/src/i18n.ts",
+      "mirror": "bdd/client/src/i18n.feature"
+    },
+    {
+      "src": "client/src/locales/en.ts",
+      "mirror": "bdd/client/src/locales/en.feature"
+    },
+    {
+      "src": "client/src/locales/pt.ts",
+      "mirror": "bdd/client/src/locales/pt.feature"
+    },
+    {
+      "src": "client/src/locales/ru.ts",
+      "mirror": "bdd/client/src/locales/ru.feature"
+    },
+    {
+      "src": "client/src/meter/occupancy-indicator.ts",
+      "mirror": "bdd/client/src/meter/occupancy-indicator.feature"
+    },
+    {
+      "src": "client/src/meter/panel-section.ts",
+      "mirror": "bdd/client/src/meter/panel-section.feature"
+    },
+    {
+      "src": "client/src/panel.tsx",
+      "mirror": "bdd/client/src/panel.feature"
+    },
+    {
+      "src": "client/src/pill/MemoryModePill.tsx",
+      "mirror": "bdd/client/src/pill/MemoryModePill.feature"
+    },
+    {
+      "src": "client/src/pill/SessionInfoArea.tsx",
+      "mirror": "bdd/client/src/pill/SessionInfoArea.feature"
+    },
+    {
+      "src": "client/src/pill/SessionRecalledArea.tsx",
+      "mirror": "bdd/client/src/pill/SessionRecalledArea.feature"
+    },
+    {
+      "src": "client/src/pill/WingWheel.tsx",
+      "mirror": "bdd/client/src/pill/WingWheel.feature"
+    },
+    {
+      "src": "client/src/pill/modes.ts",
+      "mirror": "bdd/client/src/pill/modes.feature"
+    },
+    {
+      "src": "client/src/rpc.ts",
+      "mirror": "bdd/client/src/rpc.feature"
+    },
+    {
+      "src": "client/src/sidebar-icon.ts",
+      "mirror": "bdd/client/src/sidebar-icon.feature"
+    },
+    {
+      "src": "client/src/skin.ts",
+      "mirror": "bdd/client/src/skin.feature"
+    },
+    {
+      "src": "client/src/star-row-copy.ts",
+      "mirror": "bdd/client/src/star-row-copy.feature"
+    },
+    {
+      "src": "client/src/styles.ts",
+      "mirror": "bdd/client/src/styles.feature"
+    },
+    {
+      "src": "client/src/tabs/ArchiveSection.tsx",
+      "mirror": "bdd/client/src/tabs/ArchiveSection.feature"
+    },
+    {
+      "src": "client/src/tabs/BackfillSection.tsx",
+      "mirror": "bdd/client/src/tabs/BackfillSection.feature"
+    },
+    {
+      "src": "client/src/tabs/BudgetInputs.tsx",
+      "mirror": "bdd/client/src/tabs/BudgetInputs.feature"
+    },
+    {
+      "src": "client/src/tabs/ChannelEditor.tsx",
+      "mirror": "bdd/client/src/tabs/ChannelEditor.feature"
+    },
+    {
+      "src": "client/src/tabs/ConflictsTab.tsx",
+      "mirror": "bdd/client/src/tabs/ConflictsTab.feature"
+    },
+    {
+      "src": "client/src/tabs/ConnectTab.tsx",
+      "mirror": "bdd/client/src/tabs/ConnectTab.feature"
+    },
+    {
+      "src": "client/src/tabs/CostTab.tsx",
+      "mirror": "bdd/client/src/tabs/CostTab.feature"
+    },
+    {
+      "src": "client/src/tabs/DistillSettings.tsx",
+      "mirror": "bdd/client/src/tabs/DistillSettings.feature"
+    },
+    {
+      "src": "client/src/tabs/EmbeddingSection.tsx",
+      "mirror": "bdd/client/src/tabs/EmbeddingSection.feature"
+    },
+    {
+      "src": "client/src/tabs/ExtMemoryTab.tsx",
+      "mirror": "bdd/client/src/tabs/ExtMemoryTab.feature"
+    },
+    {
+      "src": "client/src/tabs/GraphCanvas.tsx",
+      "mirror": "bdd/client/src/tabs/GraphCanvas.feature"
+    },
+    {
+      "src": "client/src/tabs/GraphTab.tsx",
+      "mirror": "bdd/client/src/tabs/GraphTab.feature"
+    },
+    {
+      "src": "client/src/tabs/LogTab.tsx",
+      "mirror": "bdd/client/src/tabs/LogTab.feature"
+    },
+    {
+      "src": "client/src/tabs/OverviewTab.tsx",
+      "mirror": "bdd/client/src/tabs/OverviewTab.feature"
+    },
+    {
+      "src": "client/src/tabs/PersonaTab.tsx",
+      "mirror": "bdd/client/src/tabs/PersonaTab.feature"
+    },
+    {
+      "src": "client/src/tabs/RebuildPanel.tsx",
+      "mirror": "bdd/client/src/tabs/RebuildPanel.feature"
+    },
+    {
+      "src": "client/src/tabs/RecordsTab.tsx",
+      "mirror": "bdd/client/src/tabs/RecordsTab.feature"
+    },
+    {
+      "src": "client/src/tabs/RoomTab.tsx",
+      "mirror": "bdd/client/src/tabs/RoomTab.feature"
+    },
+    {
+      "src": "client/src/tabs/RoomsTab.tsx",
+      "mirror": "bdd/client/src/tabs/RoomsTab.feature"
+    },
+    {
+      "src": "client/src/tabs/RouteChainEditor.tsx",
+      "mirror": "bdd/client/src/tabs/RouteChainEditor.feature"
+    },
+    {
+      "src": "client/src/tabs/RuminatePanel.tsx",
+      "mirror": "bdd/client/src/tabs/RuminatePanel.feature"
+    },
+    {
+      "src": "client/src/tabs/ScenesTab.tsx",
+      "mirror": "bdd/client/src/tabs/ScenesTab.feature"
+    },
+    {
+      "src": "client/src/tabs/SkillsTab.tsx",
+      "mirror": "bdd/client/src/tabs/SkillsTab.feature"
+    },
+    {
+      "src": "client/src/tabs/conflicts-view.ts",
+      "mirror": "bdd/client/src/tabs/conflicts-view.feature"
+    },
+    {
+      "src": "client/src/tabs/ext-driver-ui.ts",
+      "mirror": "bdd/client/src/tabs/ext-driver-ui.feature"
+    },
+    {
+      "src": "client/src/tabs/graph-canvas-data.ts",
+      "mirror": "bdd/client/src/tabs/graph-canvas-data.feature"
+    },
+    {
+      "src": "client/src/tabs/graph-ego-subgraph.ts",
+      "mirror": "bdd/client/src/tabs/graph-ego-subgraph.feature"
+    },
+    {
+      "src": "client/src/tabs/graph-seed-layout.ts",
+      "mirror": "bdd/client/src/tabs/graph-seed-layout.feature"
+    },
+    {
+      "src": "client/src/theme.ts",
+      "mirror": "bdd/client/src/theme.feature"
+    },
+    {
+      "src": "client/src/ui/MarkdownBody.tsx",
+      "mirror": "bdd/client/src/ui/MarkdownBody.feature"
+    },
+    {
+      "src": "client/src/ui/NSel.tsx",
+      "mirror": "bdd/client/src/ui/NSel.feature"
+    },
+    {
+      "src": "client/src/ui/controls.tsx",
+      "mirror": "bdd/client/src/ui/controls.feature"
+    },
+    {
+      "src": "client/src/ui/primitives.tsx",
+      "mirror": "bdd/client/src/ui/primitives.feature"
+    },
+    {
+      "src": "src/audit/persona-leak.ts",
+      "mirror": "bdd/src/audit/persona-leak.feature"
+    },
+    {
+      "src": "src/audit/persona-retire.ts",
+      "mirror": "bdd/src/audit/persona-retire.feature"
+    },
+    {
+      "src": "src/audit/persona-scrub.ts",
+      "mirror": "bdd/src/audit/persona-scrub.feature"
+    },
+    {
+      "src": "src/audit/persona-terms.ts",
+      "mirror": "bdd/src/audit/persona-terms.feature"
+    },
+    {
+      "src": "src/audit/sanitize-persona.ts",
+      "mirror": "bdd/src/audit/sanitize-persona.feature"
+    },
+    {
+      "src": "src/bench-control.ts",
+      "mirror": "bdd/src/bench-control.feature"
+    },
+    {
+      "src": "src/clients/drsc-inproc.ts",
+      "mirror": "bdd/src/clients/drsc-inproc.feature"
+    },
+    {
+      "src": "src/clients/drsc.ts",
+      "mirror": "bdd/src/clients/drsc.feature"
+    },
+    {
+      "src": "src/clients/web-server-origin.ts",
+      "mirror": "bdd/src/clients/web-server-origin.feature"
+    },
+    {
+      "src": "src/cognitive-hall.ts",
+      "mirror": "bdd/src/cognitive-hall.feature"
+    },
+    {
+      "src": "src/config.ts",
+      "mirror": "bdd/src/config.feature"
+    },
+    {
+      "src": "src/conflict-service.ts",
+      "mirror": "bdd/src/conflict-service.feature"
+    },
+    {
+      "src": "src/contract.ts",
+      "mirror": "bdd/src/contract.feature"
+    },
+    {
+      "src": "src/domain-gate.ts",
+      "mirror": "bdd/src/domain-gate.feature"
+    },
+    {
+      "src": "src/drs-anchor-backfill.ts",
+      "mirror": "bdd/src/drs-anchor-backfill.feature"
+    },
+    {
+      "src": "src/ext-memory/assembly.ts",
+      "mirror": "bdd/src/ext-memory/assembly.feature"
+    },
+    {
+      "src": "src/ext-memory/config-arm.ts",
+      "mirror": "bdd/src/ext-memory/config-arm.feature"
+    },
+    {
+      "src": "src/ext-memory/driver-config.ts",
+      "mirror": "bdd/src/ext-memory/driver-config.feature"
+    },
+    {
+      "src": "src/ext-memory/driver-overlay.ts",
+      "mirror": "bdd/src/ext-memory/driver-overlay.feature"
+    },
+    {
+      "src": "src/ext-memory/drivers/http-drivers.ts",
+      "mirror": "bdd/src/ext-memory/drivers/http-drivers.feature"
+    },
+    {
+      "src": "src/ext-memory/drivers/local-drivers.ts",
+      "mirror": "bdd/src/ext-memory/drivers/local-drivers.feature"
+    },
+    {
+      "src": "src/ext-memory/factory.ts",
+      "mirror": "bdd/src/ext-memory/factory.feature"
+    },
+    {
+      "src": "src/ext-memory/graph-bridge.ts",
+      "mirror": "bdd/src/ext-memory/graph-bridge.feature"
+    },
+    {
+      "src": "src/ext-memory/http.ts",
+      "mirror": "bdd/src/ext-memory/http.feature"
+    },
+    {
+      "src": "src/ext-memory/importer.ts",
+      "mirror": "bdd/src/ext-memory/importer.feature"
+    },
+    {
+      "src": "src/ext-memory/lane.ts",
+      "mirror": "bdd/src/ext-memory/lane.feature"
+    },
+    {
+      "src": "src/ext-memory/proc.ts",
+      "mirror": "bdd/src/ext-memory/proc.feature"
+    },
+    {
+      "src": "src/ext-memory/puller.ts",
+      "mirror": "bdd/src/ext-memory/puller.feature"
+    },
+    {
+      "src": "src/ext-memory/pusher.ts",
+      "mirror": "bdd/src/ext-memory/pusher.feature"
+    },
+    {
+      "src": "src/ext-memory/reconciler.ts",
+      "mirror": "bdd/src/ext-memory/reconciler.feature"
+    },
+    {
+      "src": "src/ext-memory/redact-gate.ts",
+      "mirror": "bdd/src/ext-memory/redact-gate.feature"
+    },
+    {
+      "src": "src/ext-memory/registry.ts",
+      "mirror": "bdd/src/ext-memory/registry.feature"
+    },
+    {
+      "src": "src/ext-memory/schema.ts",
+      "mirror": "bdd/src/ext-memory/schema.feature"
+    },
+    {
+      "src": "src/ext-memory/secrets.ts",
+      "mirror": "bdd/src/ext-memory/secrets.feature"
+    },
+    {
+      "src": "src/ext-memory/types.ts",
+      "mirror": "bdd/src/ext-memory/types.feature"
+    },
+    {
+      "src": "src/ext-memory/util.ts",
+      "mirror": "bdd/src/ext-memory/util.feature"
+    },
+    {
+      "src": "src/graph/apply.ts",
+      "mirror": "bdd/src/graph/apply.feature"
+    },
+    {
+      "src": "src/graph/constraints.ts",
+      "mirror": "bdd/src/graph/constraints.feature"
+    },
+    {
+      "src": "src/graph/entity-identity.ts",
+      "mirror": "bdd/src/graph/entity-identity.feature"
+    },
+    {
+      "src": "src/graph/gate.ts",
+      "mirror": "bdd/src/graph/gate.feature"
+    },
+    {
+      "src": "src/graph/preview.ts",
+      "mirror": "bdd/src/graph/preview.feature"
+    },
+    {
+      "src": "src/graph/record-links.ts",
+      "mirror": "bdd/src/graph/record-links.feature"
+    },
+    {
+      "src": "src/graph/search.ts",
+      "mirror": "bdd/src/graph/search.feature"
+    },
+    {
+      "src": "src/graph/select.ts",
+      "mirror": "bdd/src/graph/select.feature"
+    },
+    {
+      "src": "src/graph/sweep.ts",
+      "mirror": "bdd/src/graph/sweep.feature"
+    },
+    {
+      "src": "src/graph/types.ts",
+      "mirror": "bdd/src/graph/types.feature"
+    },
+    {
+      "src": "src/hooks/capture-recovery.ts",
+      "mirror": "bdd/src/hooks/capture-recovery.feature"
+    },
+    {
+      "src": "src/hooks/capture.ts",
+      "mirror": "bdd/src/hooks/capture.feature"
+    },
+    {
+      "src": "src/hooks/obsolete-notice.ts",
+      "mirror": "bdd/src/hooks/obsolete-notice.feature"
+    },
+    {
+      "src": "src/hooks/recall-ack.ts",
+      "mirror": "bdd/src/hooks/recall-ack.feature"
+    },
+    {
+      "src": "src/hooks/recall.ts",
+      "mirror": "bdd/src/hooks/recall.feature"
+    },
+    {
+      "src": "src/hooks/skill-recall.ts",
+      "mirror": "bdd/src/hooks/skill-recall.feature"
+    },
+    {
+      "src": "src/hooks/slot-recall.ts",
+      "mirror": "bdd/src/hooks/slot-recall.feature"
+    },
+    {
+      "src": "src/hooks/turn-inject-gate.ts",
+      "mirror": "bdd/src/hooks/turn-inject-gate.feature"
+    },
+    {
+      "src": "src/index.ts",
+      "mirror": "bdd/src/index.feature"
+    },
+    {
+      "src": "src/keyword-backfill.ts",
+      "mirror": "bdd/src/keyword-backfill.feature"
+    },
+    {
+      "src": "src/llm-usage.ts",
+      "mirror": "bdd/src/llm-usage.feature"
+    },
+    {
+      "src": "src/llm.ts",
+      "mirror": "bdd/src/llm.feature"
+    },
+    {
+      "src": "src/memory-types.ts",
+      "mirror": "bdd/src/memory-types.feature"
+    },
+    {
+      "src": "src/memport/format.ts",
+      "mirror": "bdd/src/memport/format.feature"
+    },
+    {
+      "src": "src/memport/prefilter.ts",
+      "mirror": "bdd/src/memport/prefilter.feature"
+    },
+    {
+      "src": "src/memport/scan.ts",
+      "mirror": "bdd/src/memport/scan.feature"
+    },
+    {
+      "src": "src/metadata-validators.ts",
+      "mirror": "bdd/src/metadata-validators.feature"
+    },
+    {
+      "src": "src/persona-audit-wiring.ts",
+      "mirror": "bdd/src/persona-audit-wiring.feature"
+    },
+    {
+      "src": "src/pipeline/anchors.ts",
+      "mirror": "bdd/src/pipeline/anchors.feature"
+    },
+    {
+      "src": "src/pipeline/fact-source.ts",
+      "mirror": "bdd/src/pipeline/fact-source.feature"
+    },
+    {
+      "src": "src/pipeline/graph.ts",
+      "mirror": "bdd/src/pipeline/graph.feature"
+    },
+    {
+      "src": "src/pipeline/intra-dedupe.ts",
+      "mirror": "bdd/src/pipeline/intra-dedupe.feature"
+    },
+    {
+      "src": "src/pipeline/l1.ts",
+      "mirror": "bdd/src/pipeline/l1.feature"
+    },
+    {
+      "src": "src/pipeline/l2.ts",
+      "mirror": "bdd/src/pipeline/l2.feature"
+    },
+    {
+      "src": "src/pipeline/l3.ts",
+      "mirror": "bdd/src/pipeline/l3.feature"
+    },
+    {
+      "src": "src/pipeline/md-sync.ts",
+      "mirror": "bdd/src/pipeline/md-sync.feature"
+    },
+    {
+      "src": "src/pipeline/rebuild-preserve.ts",
+      "mirror": "bdd/src/pipeline/rebuild-preserve.feature"
+    },
+    {
+      "src": "src/pipeline/rebuild.ts",
+      "mirror": "bdd/src/pipeline/rebuild.feature"
+    },
+    {
+      "src": "src/pipeline/recluster.ts",
+      "mirror": "bdd/src/pipeline/recluster.feature"
+    },
+    {
+      "src": "src/pipeline/reconcile-run.ts",
+      "mirror": "bdd/src/pipeline/reconcile-run.feature"
+    },
+    {
+      "src": "src/pipeline/reconcile.ts",
+      "mirror": "bdd/src/pipeline/reconcile.feature"
+    },
+    {
+      "src": "src/pipeline/relabel.ts",
+      "mirror": "bdd/src/pipeline/relabel.feature"
+    },
+    {
+      "src": "src/pipeline/ruminate.ts",
+      "mirror": "bdd/src/pipeline/ruminate.feature"
+    },
+    {
+      "src": "src/pipeline/runner.ts",
+      "mirror": "bdd/src/pipeline/runner.feature"
+    },
+    {
+      "src": "src/pipeline/slot-migrate.ts",
+      "mirror": "bdd/src/pipeline/slot-migrate.feature"
+    },
+    {
+      "src": "src/pipeline/tri-side.ts",
+      "mirror": "bdd/src/pipeline/tri-side.feature"
+    },
+    {
+      "src": "src/pipeline/trigger.ts",
+      "mirror": "bdd/src/pipeline/trigger.feature"
+    },
+    {
+      "src": "src/pipeline/workspace-identity-migrate.ts",
+      "mirror": "bdd/src/pipeline/workspace-identity-migrate.feature"
+    },
+    {
+      "src": "src/pipeline/workspace-relink.ts",
+      "mirror": "bdd/src/pipeline/workspace-relink.feature"
+    },
+    {
+      "src": "src/projection/recall.ts",
+      "mirror": "bdd/src/projection/recall.feature"
+    },
+    {
+      "src": "src/projection/slots.ts",
+      "mirror": "bdd/src/projection/slots.feature"
+    },
+    {
+      "src": "src/prompts/boundary.ts",
+      "mirror": "bdd/src/prompts/boundary.feature"
+    },
+    {
+      "src": "src/prompts/examples.ts",
+      "mirror": "bdd/src/prompts/examples.feature"
+    },
+    {
+      "src": "src/prompts/graph-projection.ts",
+      "mirror": "bdd/src/prompts/graph-projection.feature"
+    },
+    {
+      "src": "src/prompts/l1-dedup.ts",
+      "mirror": "bdd/src/prompts/l1-dedup.feature"
+    },
+    {
+      "src": "src/prompts/l1-extraction.ts",
+      "mirror": "bdd/src/prompts/l1-extraction.feature"
+    },
+    {
+      "src": "src/prompts/persona.ts",
+      "mirror": "bdd/src/prompts/persona.feature"
+    },
+    {
+      "src": "src/prompts/scene.ts",
+      "mirror": "bdd/src/prompts/scene.feature"
+    },
+    {
+      "src": "src/redistill-backfill.ts",
+      "mirror": "bdd/src/redistill-backfill.feature"
+    },
+    {
+      "src": "src/repo-identity.ts",
+      "mirror": "bdd/src/repo-identity.feature"
+    },
+    {
+      "src": "src/repo-scope.ts",
+      "mirror": "bdd/src/repo-scope.feature"
+    },
+    {
+      "src": "src/room-review.ts",
+      "mirror": "bdd/src/room-review.feature"
+    },
+    {
+      "src": "src/settings.ts",
+      "mirror": "bdd/src/settings.feature"
+    },
+    {
+      "src": "src/shutdown.ts",
+      "mirror": "bdd/src/shutdown.feature"
+    },
+    {
+      "src": "src/skills/crystallize.ts",
+      "mirror": "bdd/src/skills/crystallize.feature"
+    },
+    {
+      "src": "src/skills/producer.ts",
+      "mirror": "bdd/src/skills/producer.feature"
+    },
+    {
+      "src": "src/smoke.ts",
+      "mirror": "bdd/src/smoke.feature"
+    },
+    {
+      "src": "src/stats.ts",
+      "mirror": "bdd/src/stats.feature"
+    },
+    {
+      "src": "src/store/bm25.ts",
+      "mirror": "bdd/src/store/bm25.feature"
+    },
+    {
+      "src": "src/store/boot-mode.ts",
+      "mirror": "bdd/src/store/boot-mode.feature"
+    },
+    {
+      "src": "src/store/conflicts.ts",
+      "mirror": "bdd/src/store/conflicts.feature"
+    },
+    {
+      "src": "src/store/cost-ledger.ts",
+      "mirror": "bdd/src/store/cost-ledger.feature"
+    },
+    {
+      "src": "src/store/digest.ts",
+      "mirror": "bdd/src/store/digest.feature"
+    },
+    {
+      "src": "src/store/download-queue.ts",
+      "mirror": "bdd/src/store/download-queue.feature"
+    },
+    {
+      "src": "src/store/embedding-source.ts",
+      "mirror": "bdd/src/store/embedding-source.feature"
+    },
+    {
+      "src": "src/store/embedding.ts",
+      "mirror": "bdd/src/store/embedding.feature"
+    },
+    {
+      "src": "src/store/evidence-source.ts",
+      "mirror": "bdd/src/store/evidence-source.feature"
+    },
+    {
+      "src": "src/store/file-versions.ts",
+      "mirror": "bdd/src/store/file-versions.feature"
+    },
+    {
+      "src": "src/store/governance.ts",
+      "mirror": "bdd/src/store/governance.feature"
+    },
+    {
+      "src": "src/store/graph-store.ts",
+      "mirror": "bdd/src/store/graph-store.feature"
+    },
+    {
+      "src": "src/store/l0-watermark.ts",
+      "mirror": "bdd/src/store/l0-watermark.feature"
+    },
+    {
+      "src": "src/store/l0.ts",
+      "mirror": "bdd/src/store/l0.feature"
+    },
+    {
+      "src": "src/store/l1-snapshot.ts",
+      "mirror": "bdd/src/store/l1-snapshot.feature"
+    },
+    {
+      "src": "src/store/l1.ts",
+      "mirror": "bdd/src/store/l1.feature"
+    },
+    {
+      "src": "src/store/local-embedding.ts",
+      "mirror": "bdd/src/store/local-embedding.feature"
+    },
+    {
+      "src": "src/store/memory-backend-worker.ts",
+      "mirror": "bdd/src/store/memory-backend-worker.feature"
+    },
+    {
+      "src": "src/store/memory-backend.ts",
+      "mirror": "bdd/src/store/memory-backend.feature"
+    },
+    {
+      "src": "src/store/memory-md-archive.ts",
+      "mirror": "bdd/src/store/memory-md-archive.feature"
+    },
+    {
+      "src": "src/store/memory-md-disable.ts",
+      "mirror": "bdd/src/store/memory-md-disable.feature"
+    },
+    {
+      "src": "src/store/memory-md-export.ts",
+      "mirror": "bdd/src/store/memory-md-export.feature"
+    },
+    {
+      "src": "src/store/memory-md-ledger.ts",
+      "mirror": "bdd/src/store/memory-md-ledger.feature"
+    },
+    {
+      "src": "src/store/memory-md-orphan.ts",
+      "mirror": "bdd/src/store/memory-md-orphan.feature"
+    },
+    {
+      "src": "src/store/memory-md-parse.ts",
+      "mirror": "bdd/src/store/memory-md-parse.feature"
+    },
+    {
+      "src": "src/store/memory-md-run.ts",
+      "mirror": "bdd/src/store/memory-md-run.feature"
+    },
+    {
+      "src": "src/store/memory-md-skeleton.ts",
+      "mirror": "bdd/src/store/memory-md-skeleton.feature"
+    },
+    {
+      "src": "src/store/memory-md-sync.ts",
+      "mirror": "bdd/src/store/memory-md-sync.feature"
+    },
+    {
+      "src": "src/store/memory-md-types.ts",
+      "mirror": "bdd/src/store/memory-md-types.feature"
+    },
+    {
+      "src": "src/store/memory-md.ts",
+      "mirror": "bdd/src/store/memory-md.feature"
+    },
+    {
+      "src": "src/store/memory-sources.ts",
+      "mirror": "bdd/src/store/memory-sources.feature"
+    },
+    {
+      "src": "src/store/memory-worker.ts",
+      "mirror": "bdd/src/store/memory-worker.feature"
+    },
+    {
+      "src": "src/store/model-catalog.ts",
+      "mirror": "bdd/src/store/model-catalog.feature"
+    },
+    {
+      "src": "src/store/obsolete-notices.ts",
+      "mirror": "bdd/src/store/obsolete-notices.feature"
+    },
+    {
+      "src": "src/store/occupancy.ts",
+      "mirror": "bdd/src/store/occupancy.feature"
+    },
+    {
+      "src": "src/store/pending.ts",
+      "mirror": "bdd/src/store/pending.feature"
+    },
+    {
+      "src": "src/store/persona.ts",
+      "mirror": "bdd/src/store/persona.feature"
+    },
+    {
+      "src": "src/store/recall-dedupe.ts",
+      "mirror": "bdd/src/store/recall-dedupe.feature"
+    },
+    {
+      "src": "src/store/recall-feedback.ts",
+      "mirror": "bdd/src/store/recall-feedback.feature"
+    },
+    {
+      "src": "src/store/recall-usage.ts",
+      "mirror": "bdd/src/store/recall-usage.feature"
+    },
+    {
+      "src": "src/store/receipts.ts",
+      "mirror": "bdd/src/store/receipts.feature"
+    },
+    {
+      "src": "src/store/retire-journal.ts",
+      "mirror": "bdd/src/store/retire-journal.feature"
+    },
+    {
+      "src": "src/store/rooms-registry.ts",
+      "mirror": "bdd/src/store/rooms-registry.feature"
+    },
+    {
+      "src": "src/store/route-health.ts",
+      "mirror": "bdd/src/store/route-health.feature"
+    },
+    {
+      "src": "src/store/runtime-installer.ts",
+      "mirror": "bdd/src/store/runtime-installer.feature"
+    },
+    {
+      "src": "src/store/scenes.ts",
+      "mirror": "bdd/src/store/scenes.feature"
+    },
+    {
+      "src": "src/store/search-utils.ts",
+      "mirror": "bdd/src/store/search-utils.feature"
+    },
+    {
+      "src": "src/store/session-modes.ts",
+      "mirror": "bdd/src/store/session-modes.feature"
+    },
+    {
+      "src": "src/store/session-recalled.ts",
+      "mirror": "bdd/src/store/session-recalled.feature"
+    },
+    {
+      "src": "src/store/skill-store.ts",
+      "mirror": "bdd/src/store/skill-store.feature"
+    },
+    {
+      "src": "src/store/slots.ts",
+      "mirror": "bdd/src/store/slots.feature"
+    },
+    {
+      "src": "src/store/sqlite.ts",
+      "mirror": "bdd/src/store/sqlite.feature"
+    },
+    {
+      "src": "src/store/state.ts",
+      "mirror": "bdd/src/store/state.feature"
+    },
+    {
+      "src": "src/store/supersede.ts",
+      "mirror": "bdd/src/store/supersede.feature"
+    },
+    {
+      "src": "src/store/trace.ts",
+      "mirror": "bdd/src/store/trace.feature"
+    },
+    {
+      "src": "src/store/validity.ts",
+      "mirror": "bdd/src/store/validity.feature"
+    },
+    {
+      "src": "src/store/vec-utils.ts",
+      "mirror": "bdd/src/store/vec-utils.feature"
+    },
+    {
+      "src": "src/token-cost.ts",
+      "mirror": "bdd/src/token-cost.feature"
+    },
+    {
+      "src": "src/tools/index.ts",
+      "mirror": "bdd/src/tools/index.feature"
+    },
+    {
+      "src": "src/tools/skills.ts",
+      "mirror": "bdd/src/tools/skills.feature"
+    },
+    {
+      "src": "src/tools/slots.ts",
+      "mirror": "bdd/src/tools/slots.feature"
+    },
+    {
+      "src": "src/trusted-hosts.ts",
+      "mirror": "bdd/src/trusted-hosts.feature"
+    },
+    {
+      "src": "src/tui-command.ts",
+      "mirror": "bdd/src/tui-command.feature"
+    },
+    {
+      "src": "src/types.ts",
+      "mirror": "bdd/src/types.feature"
+    },
+    {
+      "src": "src/util/context-occupancy.ts",
+      "mirror": "bdd/src/util/context-occupancy.feature"
+    },
+    {
+      "src": "src/util/filelog.ts",
+      "mirror": "bdd/src/util/filelog.feature"
+    },
+    {
+      "src": "src/util/io.ts",
+      "mirror": "bdd/src/util/io.feature"
+    },
+    {
+      "src": "src/util/json-repair.ts",
+      "mirror": "bdd/src/util/json-repair.feature"
+    },
+    {
+      "src": "src/util/lock.ts",
+      "mirror": "bdd/src/util/lock.feature"
+    },
+    {
+      "src": "src/util/maturity.ts",
+      "mirror": "bdd/src/util/maturity.feature"
+    },
+    {
+      "src": "src/util/md-name.ts",
+      "mirror": "bdd/src/util/md-name.feature"
+    },
+    {
+      "src": "src/util/md-normalize.ts",
+      "mirror": "bdd/src/util/md-normalize.feature"
+    },
+    {
+      "src": "src/util/path-guard.ts",
+      "mirror": "bdd/src/util/path-guard.feature"
+    },
+    {
+      "src": "src/util/priority.ts",
+      "mirror": "bdd/src/util/priority.feature"
+    },
+    {
+      "src": "src/util/recall-budget.ts",
+      "mirror": "bdd/src/util/recall-budget.feature"
+    },
+    {
+      "src": "src/util/redact.ts",
+      "mirror": "bdd/src/util/redact.feature"
+    },
+    {
+      "src": "src/util/sanitize.ts",
+      "mirror": "bdd/src/util/sanitize.feature"
+    },
+    {
+      "src": "src/util/text.ts",
+      "mirror": "bdd/src/util/text.feature"
+    },
+    {
+      "src": "src/util/tokenizer.ts",
+      "mirror": "bdd/src/util/tokenizer.feature"
+    },
+    {
+      "src": "src/util/yield.ts",
+      "mirror": "bdd/src/util/yield.feature"
+    },
+    {
+      "src": "src/validity-backfill.ts",
+      "mirror": "bdd/src/validity-backfill.feature"
+    },
+    {
+      "src": "src/wing-backfill.ts",
+      "mirror": "bdd/src/wing-backfill.feature"
+    },
+    {
+      "src": "src/wing-migrate.ts",
+      "mirror": "bdd/src/wing-migrate.feature"
+    },
+    {
+      "src": "src/workspace-route.ts",
+      "mirror": "bdd/src/workspace-route.feature"
+    },
+    {
+      "src": "src/workspace.ts",
+      "mirror": "bdd/src/workspace.feature"
+    }
+  ]
+}
