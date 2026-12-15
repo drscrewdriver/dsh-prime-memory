@@ -1,3 +1,10 @@
+## 0.34.0-rc.18 — 2026-12-15
+
+tests/client-gap-meter.test.ts covers the meter client cluster in the client/src tree; no source or public contract changes.
+
+- Adds the meter cluster assertions.
+- No source or public contract changes.
+
 ## 0.34.0-rc.17 — 2026-12-15
 
 tests/client-gap-explorer.test.ts covers the six explorer client files (ExplorerEntry, ExplorerPage, LinkPane, RecordPane, Scene3D, entry-state) using the shared jsdom render helper.
