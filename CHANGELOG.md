@@ -1,3 +1,10 @@
+## 0.34.0-rc.16 — 2026-12-15
+
+tests/lib/render-dom.ts adds the shared jsdom render helper used by the client gap suites; it bootstraps DOM globals and mounts TSX components for assertions.
+
+- Adds tests/lib/render-dom.ts, the shared render helper for the client gap tests.
+- No source or public contract changes.
+
 ## 0.34.0-rc.15 — 2026-12-15
 
 package.json and package-lock.json add react, react-dom and jsdom as devDependencies so the client gap tests can render components under jsdom.
