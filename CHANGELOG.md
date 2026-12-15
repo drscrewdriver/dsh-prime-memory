@@ -1,3 +1,11 @@
+## 0.34.0 — 2026-12-15
+
+0.34.0 promotes the 0.34.0-rc ladder: 259 BDD shadow mirrors, the anchor gate, server and client TDD gap tests, the shadow reference gate, bdd packaging and the catalog retry/fallback. engines.dsh and peer ranges stay >=0.1.0-rc.2 <0.4.0-0.
+
+- 259 generated shadow mirrors, bdd-anchors and the test-shadow reference gate are wired and green.
+- Client render deps (react, react-dom, jsdom), bdd packaging, CRLF-stable hashes and the catalog retry/fallback ship together.
+- Tool contracts and engines.dsh / peer ranges are unchanged.
+
 ## 0.34.0-rc.30 — 2026-12-15
 
 scripts/verify-catalog.mjs retries the catalog mirror on 5xx responses and falls back to the official hub so the release gate does not fail on a transient mirror outage.
