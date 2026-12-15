@@ -1,3 +1,10 @@
+## 0.34.0-rc.13 — 2026-12-15
+
+tests/persona-audit-wiring.test.ts covers the persona audit wiring in the server cluster; no source or public contract changes.
+
+- Adds persona audit wiring assertions.
+- No source or public contract changes.
+
 ## 0.34.0-rc.12 — 2026-12-15
 
 tests/memory-md-types.test.ts covers the markdown report type contract of the memory export path in the server cluster; no source or public contract changes.
