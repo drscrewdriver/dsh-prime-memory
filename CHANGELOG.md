@@ -1,3 +1,7 @@
+## 0.33.0 — 2026-12-15
+
+> 预发布 `0.33.0-rc.1` 同内容转正式（release CI 绿）。宿主上界保持 `engines.dsh` 与全部 `@deepseek-ai/dsh-*` peer 为 `>=0.1.0-rc.2 <0.4.0-0`。
+
 ## 0.33.0-rc.1 — 2026-12-15
 
 - **BDD 影子镜像与 TDD 补测**：259 个 `src/` + `client/src/` 源文件生成 Gherkin 影子镜像并进 `bdd/`（`files` 含 bdd），HTTP 运行时改成 vitest 顶层 import（修嵌套 inspect 崩溃）；`bdd:gen` / `bdd:check` / `test:shadow` 入 `package.json`。
