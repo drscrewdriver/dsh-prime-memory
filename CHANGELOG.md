@@ -1,3 +1,10 @@
+## 0.34.0-rc.29 — 2026-12-15
+
+gen-bdd-shadow and bdd-anchors normalise CRLF before hashing so a checkout hashes identically on Windows and Linux; all 259 mirrors were already generated from LF bytes, so their hashes and bytes do not change.
+
+- scripts/gen-bdd-shadow.mjs and tests/bdd-anchors.test.ts strip CRLF before computing @bdd-hash.
+- All 259 mirrors were generated from LF source bytes, so mirror bytes stay identical and hashes are stable across checkouts.
+
 ## 0.34.0-rc.28 — 2026-12-15
 
 package.json files adds the bdd directory so the generated shadow mirrors ship in the published tarball alongside dist, locale and the docs.
