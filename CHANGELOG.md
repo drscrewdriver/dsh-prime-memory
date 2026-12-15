@@ -1,3 +1,10 @@
+## 0.34.0-rc.4 — 2026-12-15
+
+The 43 generated shadow mirrors of batch 4/6 land under bdd/ (src/memport/format.ts through src/skills/producer.ts); each mirror is regenerated from its source to confirm a clean diff.
+
+- Batch 4 covers 43 source/mirror pairs (src/memport/format.ts … src/skills/producer.ts); manifest counts stay complete at 259 from rc.0.
+- Mirrors are generated from LF source bytes so a checkout hashes identically on Windows and Linux; bdd:check stays unwired until rc.27.
+
 ## 0.34.0-rc.3 — 2026-12-15
 
 The 43 generated shadow mirrors of batch 3/6 land under bdd/ (src/ext-memory/config-arm.ts through src/memory-types.ts); each mirror is regenerated from its source to confirm a clean diff.
