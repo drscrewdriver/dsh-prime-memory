@@ -1,3 +1,10 @@
+## 0.34.0-rc.12 — 2026-12-15
+
+tests/memory-md-types.test.ts covers the markdown report type contract of the memory export path in the server cluster; no source or public contract changes.
+
+- Adds the memory markdown type contract assertions.
+- No source or public contract changes.
+
 ## 0.34.0-rc.11 — 2026-12-15
 
 tests/cost-ledger.test.ts covers the cost ledger aggregation and scripts/gen-bdd-shadow.mjs drops the unused manifest parameter from render(); generated mirrors stay byte-identical.
