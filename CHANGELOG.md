@@ -1,3 +1,10 @@
+## 0.34.0-rc.25 — 2026-12-15
+
+tests/client-gap-tabs-catalog.test.ts covers the tabs catalog gaps in the client/src tree; no source or public contract changes.
+
+- Adds the tabs catalog gap assertions.
+- No source or public contract changes.
+
 ## 0.34.0-rc.24 — 2026-12-15
 
 tests/client-gap-rooms-records.test.ts covers the rooms and records gaps in the client/src tree; no source or public contract changes.
