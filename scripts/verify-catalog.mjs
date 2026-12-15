@@ -37,17 +37,33 @@ if (proxy) {
   }
 }
 
-const get = async (url) => {
+const hosts = [mirror, 'https://huggingface.co'].filter((h, i, a) => a.indexOf(h) === i);
+const fetchFrom = async (url) => {
   const res = await undiciFetch(url, ...(agent ? [{ dispatcher: agent }] : []));
   if (!res.ok) throw new Error(`HTTP ${res.status} ${url}`);
   return Buffer.from(await res.arrayBuffer());
+};
+// 镜像偶发 502/503 时先原 host 重试一次，再回退官方源；两处都失败才判失配。
+const get = async (path) => {
+  let lastErr;
+  for (const host of hosts) {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        return await fetchFrom(host + path);
+      } catch (err) {
+        lastErr = err;
+        if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
+    }
+  }
+  throw lastErr;
 };
 
 let failures = 0;
 for (const entry of MODEL_CATALOG) {
   let tree;
   try {
-    tree = JSON.parse((await get(`${mirror}/api/models/${entry.repo}/tree/main?recursive=true&revision=${entry.revision}`)).toString());
+    tree = JSON.parse((await get(`/api/models/${entry.repo}/tree/main?recursive=true&revision=${entry.revision}`)).toString());
   } catch (err) {
     console.error(`✗ ${entry.id}: tree API 拉取失败(${err.message})——repo/revision 可疑`);
     failures++;
@@ -75,7 +91,7 @@ for (const entry of MODEL_CATALOG) {
         failures++;
       }
     } else if (remote.size < 3_000_000) {
-      const buf = await get(`${mirror}/${entry.repo}/resolve/${entry.revision}/${f.path}`);
+      const buf = await get(`/${entry.repo}/resolve/${entry.revision}/${f.path}`);
       const sha = createHash('sha256').update(buf).digest('hex');
       if (sha === f.sha256) {
         console.log(`✓ ${entry.id}/${f.path}(下载实测)`);
