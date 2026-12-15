@@ -1,3 +1,10 @@
+## 0.34.0-rc.23 — 2026-12-15
+
+tests/client-gap-ops-panels.test.ts covers the ops panels gaps in the client/src tree; no source or public contract changes.
+
+- Adds the ops panels gap assertions.
+- No source or public contract changes.
+
 ## 0.34.0-rc.22 — 2026-12-15
 
 tests/client-gap-graph-log.test.ts covers the graph and log gaps in the client/src tree; no source or public contract changes.
