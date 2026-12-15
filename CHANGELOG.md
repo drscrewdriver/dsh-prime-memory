@@ -1,3 +1,10 @@
+## 0.34.0-rc.26 — 2026-12-15
+
+tests/client-gap-ui-guide.test.ts covers the ui and guide gaps in the client/src tree; no source or public contract changes.
+
+- Adds the ui and guide gap assertions.
+- No source or public contract changes.
+
 ## 0.34.0-rc.25 — 2026-12-15
 
 tests/client-gap-tabs-catalog.test.ts covers the tabs catalog gaps in the client/src tree; no source or public contract changes.
