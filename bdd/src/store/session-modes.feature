@@ -2,7 +2,7 @@
 # @bdd-anchor: isMemoryMode
 # @bdd-anchor: isWingCorner
 # @bdd-anchor: SessionModeStore
-# @bdd-hash: e33b12295385
+# @bdd-hash: 8ff4f203d240
 
 Feature: store/session-modes
   作为本仓维护者

@@ -6,14 +6,29 @@ import type { Context } from '@deepseek-ai/cordis';
 import type { MemoryConfig } from '../config.js';
 import { callLLM, resolveLayerTokens } from '../llm.js';
 import { buildPersonaPrompt } from '../prompts/persona.js';
+import {
+  detectMessageLanguage,
+  isOutputLanguage,
+  majorityOutputLanguage,
+  type OutputLanguage,
+} from '../language.js';
 import type { PersonaStore } from '../store/persona.js';
 import type { SceneStore } from '../store/scenes.js';
 import type { MemoryState } from '../store/state.js';
-import type { MemoryFamily, MemoryLogger } from '../types.js';
+import type { MemoryFamily, MemoryLogger, MemoryRecord } from '../types.js';
 
 export interface PersonaResult {
   generated: boolean;
   reason: string;
+}
+
+export interface PersonaRunOptions {
+  /** 本轮新写入的 L1 记录（用它们的输出语言戳投票）。 */
+  newMemories?: readonly MemoryRecord[];
+  /** 会话粘住值；直接注入时优先于 outputLangOf。 */
+  sticky?: OutputLanguage;
+  /** 按 sessionId 读取会话粘住值。 */
+  outputLangOf?: (sessionId: string) => OutputLanguage | undefined;
 }
 
 export async function runPersona(
@@ -26,6 +41,8 @@ export async function runPersona(
   family: MemoryFamily,
   /** 任务8:触发本轮蒸馏的会话 id(可选,来自 runner 的 runTurn 作用域)。无值不传。 */
   sessionId?: string,
+  /** 输出语言信号：本轮新记忆戳 / 会话粘住值。 */
+  options?: PersonaRunOptions,
 ): Promise<PersonaResult> {
   if (!cfg.l3.enabled) return { generated: false, reason: 'l3 disabled' };
 
@@ -58,9 +75,29 @@ export async function runPersona(
   }
 
   const changedContents: string[] = [];
+  const changedRaw: string[] = [];
   for (const s of changed) {
     const content = await scenes.read(s.path);
-    if (content) changedContents.push(`### 场景: ${s.path}\n\`\`\`markdown\n${content}\n\`\`\``);
+    if (content) {
+      changedContents.push(`### 场景: ${s.path}\n\`\`\`markdown\n${content}\n\`\`\``);
+      changedRaw.push(content);
+    }
+  }
+
+  // 语言优先级：显式 → 本轮新记忆/变化场景的语言信号多数 → sessionId 粘住 → zh。
+  const explicit = cfg.language?.output;
+  let lang: OutputLanguage;
+  if (explicit !== 'auto' && isOutputLanguage(explicit)) {
+    lang = explicit;
+  } else {
+    const stamps = (options?.newMemories ?? []).map((m) => m.metadata?.dsh_output_lang);
+    const sceneLangs = changedRaw.map((content) => detectMessageLanguage(content));
+    // 新记忆戳是强信号；没有新记忆戳时才看变化场景的语言信号。
+    const majority = majorityOutputLanguage(stamps) ?? majorityOutputLanguage(sceneLangs);
+    const sticky =
+      options?.sticky ??
+      (sessionId !== undefined && sessionId !== '' ? options?.outputLangOf?.(sessionId) : undefined);
+    lang = majority ?? (isOutputLanguage(sticky) ? sticky : 'zh');
   }
 
   const { systemPrompt, userPrompt } = buildPersonaPrompt({
@@ -73,6 +110,7 @@ export async function runPersona(
     changedScenesContent: changedContents.join('\n\n'),
     existingPersona,
     triggerInfo: reason,
+    lang,
   });
 
   const raw = await callLLM(ctx, cfg, {

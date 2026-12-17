@@ -146,7 +146,9 @@ describe('task_23 开关确实接进了管线（端到端）', () => {
     const title = (DEFAULTS.naming as { enabled?: boolean } | undefined)?.enabled === true;
     const system = await runOnce(false, 'off');
     expect(system).not.toMatch(CONFLICT_ACTION_DEF);
-    expect(system).toBe(getConflictDetectionSystemPrompt('work', { conflictFreeze: false, title }));
+    // runExtraction 在 auto 无信号时解析为 zh，并把该目标语言传给 prompt builder。
+    // 这里钉的是 conflictFreeze 自己的零漂移：与同名开关、同一 lang 的纯函数输出一致。
+    expect(system).toBe(getConflictDetectionSystemPrompt('work', { conflictFreeze: false, title, lang: 'zh' }));
     if (title) expect(system).toContain('merged_title');
     else expect(system).toBe(WORK_CONFLICT_DETECTION_SYSTEM_PROMPT);
   });

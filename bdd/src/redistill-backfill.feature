@@ -5,7 +5,7 @@
 # @bdd-anchor: RedistillBackfillState
 # @bdd-anchor: cancelRedistillBackfill
 # @bdd-anchor: redistillBackfillState
-# @bdd-hash: e686655a36cf
+# @bdd-hash: d8d259561e49
 
 Feature: redistill-backfill
   作为本仓维护者

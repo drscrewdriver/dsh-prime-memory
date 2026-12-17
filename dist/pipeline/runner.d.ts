@@ -24,6 +24,7 @@ import type { SceneStore } from '../store/scenes.js';
 import type { StateStore } from '../store/state.js';
 import type { ConversationMessage, ExtractMode, MemoryFamily, MemoryLogger } from '../types.js';
 import type { FamilyStates } from './l1.js';
+import { type OutputLanguage } from '../language.js';
 import type { RouteHealthStore } from '../store/route-health.js';
 import type { SkillProducer } from '../skills/producer.js';
 export interface MemoryStores {
@@ -125,6 +126,8 @@ export declare class MemoryRunner {
     modes?: {
         get(sessionId: string): string;
         isExcluded?(sessionId: string): boolean;
+        outputLangOf?(sessionId: string): OutputLanguage | undefined;
+        setOutputLang?(sessionId: string, lang: OutputLanguage): void;
     } | undefined, 
     /** 外部图提示缝(计划 T3.6;缺席 = 外部图不参与投影,零行为差)。 */
     extGraphHints?: (() => Promise<string[]>) | undefined);

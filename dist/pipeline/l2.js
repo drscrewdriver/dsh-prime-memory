@@ -1,4 +1,5 @@
 import { callLLM, parseJsonLogged, resolveLayerTokens } from '../llm.js';
+import { layerLanguage } from '../language.js';
 import { buildScenePrompt, formatSceneSummaries } from '../prompts/scene.js';
 import { Bm25Index } from '../store/bm25.js';
 import { chunkByCharBudget, MAX_SCENE_CHUNK_CHARS } from './l1.js';
@@ -8,6 +9,7 @@ export async function runSceneConsolidation(ctx, cfg, scenes, newMemories, logge
         return { changed: 0 };
     }
     const summaries = await scenes.list();
+    const lang = layerLanguage(cfg, newMemories);
     // 任务8:LLM 调用的会话归属提示(取新记忆里第一条携带的 sessionId;无值则不传)。
     const sessionIdHint = newMemories
         .map((m) => m.sessionId)
@@ -46,6 +48,7 @@ export async function runSceneConsolidation(ctx, cfg, scenes, newMemories, logge
             existingSceneFiles: summaries.map((s) => s.path),
             maxScenes: cfg.l2.maxScenes,
             family,
+            lang,
         });
         try {
             const raw = await callLLM(ctx, cfg, {

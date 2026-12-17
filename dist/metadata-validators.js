@@ -11,6 +11,7 @@
  */
 import { WING_CATALOG, WING_FALLBACK } from './types.js';
 import { isCognitiveHall, COG_HALL_METADATA_KEY } from './cognitive-hall.js';
+import { isOutputLanguage } from './language.js';
 /** Wing 词表(8 域 + general 兜底):与 relabel 机械校验、提示词候选集同源。 */
 const WING_ID_SET = new Set([
     ...WING_CATALOG.map((w) => w.id),
@@ -94,6 +95,11 @@ export function normUsageScenario(v, max = 3) {
 }
 /** 关键词检索轴的磁盘保留键（喂 `l1_fts.keywords` 列，读取侧见 `sqlite.ftsKeywordText`）。 */
 export const KEYWORDS_METADATA_KEY = 'dsh_keywords';
+/** 蒸馏产物输出语言的记录戳；读取时非法值一律丢弃。 */
+export const OUTPUT_LANG_METADATA_KEY = 'dsh_output_lang';
+export function normalizeOutputLang(v) {
+    return isOutputLanguage(v) ? v : undefined;
+}
 /** 单个关键词最大字符数：按“词”太主观，用字符上限兜住整句泄漏（CJK 复合术语通常 ≤12）。 */
 const KEYWORD_MAX_CHARS = 24;
 /**

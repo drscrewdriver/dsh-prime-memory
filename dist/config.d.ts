@@ -13,6 +13,7 @@ export interface VolatileRef<T> {
 import type { LayerRouteKey, MemoryLiveSettings, StaticFallbackEntry } from './contract.js';
 import type { ExtractMode, ScopeMode, WorkspaceIdentityMode } from './types.js';
 import type { WorkspaceRoute } from './workspace-route.js';
+import { type OutputLanguageSetting } from './language.js';
 /**
  * 蒸馏思考档位全词汇表(唯一事实源):'' = 自动(模型默认档 → high),
  * 其余为各适配器通用档位词汇(deepseek 认 'off',OpenAI 系是 'none')。
@@ -331,6 +332,10 @@ export interface MemoryConfig {
     /** 使用场景（G1）：抽取时产出“何时该浮现”数组落 metadata.dsh_usage_scenario。默认关，关时抽取产物逐字不变。 */
     usageScenario: {
         enabled: boolean;
+    };
+    /** 蒸馏输出语言：auto 跟随用户主语言；显式十语锁定，优先级高于一切自动信号。 */
+    language: {
+        output: OutputLanguageSetting;
     };
     /**
      * 人格泄露审计（persona-leak-guardrails 模块 B）：定期扫 L1/L0/画像 md，

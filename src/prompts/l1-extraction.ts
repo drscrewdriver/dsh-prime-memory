@@ -7,9 +7,11 @@
  */
 
 import type { ConversationMessage, ExtractMode } from '../types.js';
+import type { OutputLanguage } from '../language.js';
 import { HOST_MEMORY_TYPES, MEMORY_TYPE_LABELS, typesOfFamily, typeEnumSep } from '../memory-types.js';
 import { CONTENT_IS_DATA_CLAUSE, DATA_DELIMITER_NOTE } from './boundary.js';
 import { EXTRACTION_FEW_SHOT } from './examples.js';
+import { applyOutputLanguage } from './output-language.js';
 
 // 词表枚举串由单一真源渲染（pm-name-distill task_1.6）：手抄枚举与写入白名单
 // 漂移过一次——prompt 让模型能选的类与 `memory_add` 肯收的类分头演化过。
@@ -483,14 +485,14 @@ metadata 字段说明：
 
 export function getExtractMemoriesSystemPrompt(
   mode: ExtractMode,
-  opts?: { usageScenario?: boolean; narrative?: boolean; title?: boolean; fewShot?: boolean },
+  opts?: { usageScenario?: boolean; narrative?: boolean; title?: boolean; fewShot?: boolean; lang?: OutputLanguage },
 ): string {
   const base =
     mode === 'auto' ? EXTRACT_ALL_MEMORIES_SYSTEM_PROMPT
       : mode === 'work' ? EXTRACT_WORK_MEMORIES_SYSTEM_PROMPT
         : EXTRACT_MEMORIES_SYSTEM_PROMPT;
   // off（默认）返回与今逐字一致的常量；on 才追加指令段（零漂移，off 是 on 前缀）。
-  let out = base;
+  let out = opts?.lang === undefined ? base : applyOutputLanguage(base, opts.lang);
   if (opts?.narrative) out += NARRATIVE_CLAUSE;
   if (opts?.usageScenario) out += USAGE_SCENARIO_CLAUSE;
   // 名称蒸馏（Phase 3）：跟上面两个开关同一形状——**不改那三个 schema 常量本体**。
@@ -542,8 +544,10 @@ export function formatExtractionPrompt(params: {
   previousSceneName?: string;
   /** 启用的 Wing id 列表（非空才要求 LLM 给每条记忆打 metadata.hall；空 = 关闭该功能）。 */
   halls?: string[];
+  /** 输出语言；缺省时 prompt 与旧版逐字一致。 */
+  lang?: OutputLanguage;
 }): string {
-  const { newMessages, backgroundMessages = [], previousSceneName = '无', halls = [] } = params;
+  const { newMessages, backgroundMessages = [], previousSceneName = '无', halls = [], lang } = params;
 
   const bgText =
     backgroundMessages.length > 0
@@ -571,7 +575,7 @@ export function formatExtractionPrompt(params: {
         }`
       : '';
 
-  return `**输出语言**：根据下方"待提取的新消息"中 user 发言的主导语言书写 \`scene_name\` 和 memory \`content\`。
+  const prompt = `**输出语言**：根据下方"待提取的新消息"中 user 发言的主导语言书写 \`scene_name\` 和 memory \`content\`。
 
 【上一个情境】：${previousSceneName}
 
@@ -584,4 +588,5 @@ ${bgText}
 【待提取的新消息】（务必结合 timestamp 推算时间，只从这里提取记忆！）：
 ${DATA_DELIMITER_NOTE}
 ${newText}${wingText}`;
+  return applyOutputLanguage(prompt, lang);
 }

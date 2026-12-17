@@ -5,7 +5,7 @@
 # @bdd-anchor: normTags
 # @bdd-anchor: isCognitiveHall
 # @bdd-anchor: COGNITIVE_HALLS
-# @bdd-hash: 01315fe4065c
+# @bdd-hash: 2350b251fb3d
 
 Feature: metadata-validators
   作为本仓维护者

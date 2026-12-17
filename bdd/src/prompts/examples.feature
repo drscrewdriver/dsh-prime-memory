@@ -5,7 +5,7 @@
 # @bdd-anchor: renderGoodExample
 # @bdd-anchor: EXTRACTION_FEW_SHOT
 # @bdd-anchor: SKELETON_ELEMENTS
-# @bdd-hash: fcf3da2f7e28
+# @bdd-hash: dd52cc4810ab
 
 Feature: prompts/examples
   作为本仓维护者

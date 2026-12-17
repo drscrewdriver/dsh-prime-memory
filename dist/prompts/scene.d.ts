@@ -5,6 +5,7 @@
  * prompt 内容直接决定蒸馏质量,是已发布行为的一部分,不属于可自由重写文本。
  */
 import type { MemoryFamily, SceneSummary } from '../types.js';
+import { type OutputLanguage } from '../language.js';
 export interface ScenePromptParams {
     memoriesJson: string;
     sceneSummaries: string;
@@ -13,7 +14,14 @@ export interface ScenePromptParams {
     existingSceneFiles: string[];
     maxScenes: number;
     family: MemoryFamily;
+    /** 输出语言；缺省时 prompt 与旧版逐字一致。 */
+    lang?: OutputLanguage;
 }
+/** L2 个人场景的四段标题骨架；其余八语先用英文骨架并要求译写标题。 */
+export declare const SCENE_HEADINGS: {
+    readonly zh: readonly ["用户核心特征", "用户偏好", "隐含信号", "核心叙事"];
+    readonly en: readonly ["User Core Traits", "User Preferences", "Implicit Signals", "Core Narrative"];
+};
 export interface ScenePromptResult {
     systemPrompt: string;
     userPrompt: string;

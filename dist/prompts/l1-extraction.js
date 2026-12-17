@@ -8,6 +8,7 @@
 import { HOST_MEMORY_TYPES, MEMORY_TYPE_LABELS, typesOfFamily, typeEnumSep } from '../memory-types.js';
 import { CONTENT_IS_DATA_CLAUSE, DATA_DELIMITER_NOTE } from './boundary.js';
 import { EXTRACTION_FEW_SHOT } from './examples.js';
+import { applyOutputLanguage } from './output-language.js';
 // 词表枚举串由单一真源渲染（pm-name-distill task_1.6）：手抄枚举与写入白名单
 // 漂移过一次——prompt 让模型能选的类与 `memory_add` 肯收的类分头演化过。
 const TYPE_ENUM_WORK = typeEnumSep('|', 'work');
@@ -479,7 +480,7 @@ export function getExtractMemoriesSystemPrompt(mode, opts) {
         : mode === 'work' ? EXTRACT_WORK_MEMORIES_SYSTEM_PROMPT
             : EXTRACT_MEMORIES_SYSTEM_PROMPT;
     // off（默认）返回与今逐字一致的常量；on 才追加指令段（零漂移，off 是 on 前缀）。
-    let out = base;
+    let out = opts?.lang === undefined ? base : applyOutputLanguage(base, opts.lang);
     if (opts?.narrative)
         out += NARRATIVE_CLAUSE;
     if (opts?.usageScenario)
@@ -526,7 +527,7 @@ const USAGE_SCENARIO_CLAUSE = `
  * 格式化 L1 抽取用户 prompt。
  */
 export function formatExtractionPrompt(params) {
-    const { newMessages, backgroundMessages = [], previousSceneName = '无', halls = [] } = params;
+    const { newMessages, backgroundMessages = [], previousSceneName = '无', halls = [], lang } = params;
     const bgText = backgroundMessages.length > 0
         ? backgroundMessages
             .map((m) => `[${m.id}] [${m.role}] [${new Date(m.timestamp).toISOString()}]: ${m.content}`)
@@ -546,7 +547,7 @@ export function formatExtractionPrompt(params) {
             ? '内容横跨多个角或确实无法归入任何角时，选 general（这是唯一的跨域兜底，不要硬塞进某个具体的角）。'
             : '跨域内容也必须从上述角中选一个最贴切的。'}`
         : '';
-    return `**输出语言**：根据下方"待提取的新消息"中 user 发言的主导语言书写 \`scene_name\` 和 memory \`content\`。
+    const prompt = `**输出语言**：根据下方"待提取的新消息"中 user 发言的主导语言书写 \`scene_name\` 和 memory \`content\`。
 
 【上一个情境】：${previousSceneName}
 
@@ -559,4 +560,5 @@ ${bgText}
 【待提取的新消息】（务必结合 timestamp 推算时间，只从这里提取记忆！）：
 ${DATA_DELIMITER_NOTE}
 ${newText}${wingText}`;
+    return applyOutputLanguage(prompt, lang);
 }

@@ -17,6 +17,8 @@
       #     enabled: true            #   §F 追踪：recall/distill 事件按天 JSONL
       #     retentionDays: 14        #     事件保留天数（0 = 永久）
       #     captureContent: false    #     true 才存 query 原文（默认只存 chars+sha）
+      #   language:
+      #     output: auto             #   蒸馏输出语言：auto | zh | en | ja | ko | de | es | fr | it | pt | ru
       #   llm:
       #     provider: ''             #   蒸馏模型路由（默认跟随当前默认模型）
       #     model: ''

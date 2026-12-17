@@ -1,4 +1,5 @@
 import type { GraphConcept, GraphEdge, GraphNode, GraphRecordStatus } from '../graph/types.js';
+import type { OutputLanguage } from '../language.js';
 import type { MemoryRecord } from '../types.js';
 /** 单条记忆在 prompt 中的字符上限(8 条/批 × 2000 字 ≈ 1.6 万字,远低于输入预算)。 */
 export declare const GRAPH_RECORD_TEXT_LIMIT = 2000;
@@ -67,7 +68,7 @@ export declare const GRAPH_PROJECTION_EXAMPLE: {
     }[];
 };
 /** 系统提示(约束常量内插;类型/关系词/上限与校验器同源)。 */
-export declare function getGraphProjectionSystemPrompt(): string;
+export declare function getGraphProjectionSystemPrompt(lang?: OutputLanguage): string;
 /** 上下文节点序列化(仅 active facts,有界;superseded/disputed 历史不进 prompt)。 */
 export declare function serializeNodeForPrompt(node: GraphNode): string;
 /** 概念序列化(仅 active facts,与节点同预算;prompt 合并对照用)。 */
@@ -79,6 +80,8 @@ export declare function buildGraphProjectionPrompt(inputs: {
     edges: readonly GraphEdge[];
     /** 已有概念(合并对照;调用方可按新鲜度/top-N 控制规模,缺省 = 空)。 */
     concepts?: readonly GraphConcept[];
+    /** 输出语言；缺省时 prompt 与旧版逐字一致。 */
+    lang?: OutputLanguage;
 }): string;
 /** 生命周期词汇(节点状态中文标注,prompt/工具复用)。 */
 export declare const GRAPH_STATUS_LABELS: Record<GraphRecordStatus, string>;

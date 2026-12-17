@@ -293,6 +293,8 @@ the bundle layer appends and causes `duplicate loader entry id` startup failure)
     llm:                     # static distillation route (both fields set = deployment pin,
       provider: ''           # which outranks the settings-page route chain; when empty the route
       model: ''              # follows the route-chain primary row in the settings page or the default model)
+    language:                # distilled output language (static config; reload to apply)
+      output: auto           # auto | zh | en | ja | ko | de | es | fr | it | pt | ru
 ```
 
 | Field | Default | Description |
@@ -306,6 +308,7 @@ the bundle layer appends and causes `duplicate loader entry id` startup failure)
 | `trace.enabled` | `true` | Structured trace: recall/distill events as daily JSONL under `<dataDir>/trace/`; switch sources in the Log tab |
 | `trace.retentionDays` | `14` | Trace retention in days (`0` = forever) |
 | `trace.captureContent` | `false` | `true` stores recall query text (default: length + sha256 only) |
+| `language.output` | `auto` | Distilled output language: `auto` follows the user's main language (strip code/commands/paths/identifiers, vote per session, accept at ≥0.6, sticky so weak signals do not flip it, fall back to `zh`); or explicitly lock `zh` / `en` / `ja` / `ko` / `de` / `es` / `fr` / `it` / `pt` / `ru`. Existing memories are not migrated on upgrade |
 | `extract.enabled` | `true` | L1 extraction |
 | `extract.minMessages` | `6` | Steady-state trigger threshold: run L1 extraction once a session accumulates N new messages. The effective threshold ramps up 1→2→4→…→N (first turn yields memories immediately, then batches to save calls) |
 | `extract.idleSeconds` | `300` | Idle flush: distill a session's pending slice after N seconds of silence (catches "user left before reaching the threshold"); `0` disables |

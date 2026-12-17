@@ -13,9 +13,9 @@
     ".cjs"
   ],
   "expect": {
-    "files": 259,
-    "mirrors": 259,
-    "anchors": 1048
+    "files": 261,
+    "mirrors": 261,
+    "anchors": 1059
   },
   "mirrors": [
     {
@@ -523,6 +523,10 @@
       "mirror": "bdd/src/keyword-backfill.feature"
     },
     {
+      "src": "src/language.ts",
+      "mirror": "bdd/src/language.feature"
+    },
+    {
       "src": "src/llm-usage.ts",
       "mirror": "bdd/src/llm-usage.feature"
     },
@@ -665,6 +669,10 @@
     {
       "src": "src/prompts/l1-extraction.ts",
       "mirror": "bdd/src/prompts/l1-extraction.feature"
+    },
+    {
+      "src": "src/prompts/output-language.ts",
+      "mirror": "bdd/src/prompts/output-language.feature"
     },
     {
       "src": "src/prompts/persona.ts",

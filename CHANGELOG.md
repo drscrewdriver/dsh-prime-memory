@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#76 输出语言**：新增 `language.output`（默认 `auto`），L1 抽取/去重、L2 场景、L3 画像与图谱自由文本统一按目标语言产出；`auto` 跟随用户主语言（剥离代码/命令/路径/标识符后按会话投票，≥0.6 才采纳，会话粘住，弱信号不翻转，无信号回落中文）；可显式锁定十语。升级不自动迁移存量记忆。
+
 ## 0.34.0 — 2026-12-15
 
 0.34.0 promotes the 0.34.0-rc ladder: 259 BDD shadow mirrors, the anchor gate, server and client TDD gap tests, the shadow reference gate, bdd packaging and the catalog retry/fallback. engines.dsh and peer ranges stay >=0.1.0-rc.2 <0.4.0-0.
@@ -3396,4 +3400,3 @@ text-delta/reasoning chunk 事件。长回复轮次（长文本 + 推理 + 联�
 - 真源 `STAR:EXTENDED` 段单源维护，A/L 档副本由 sync 整段剥除，已发布 A/L 仓零 diff。
 - 文案 10 语按 `documentElement.lang` 前缀自选，不依赖宿主 locale 服务；样式只走 `--dsw-alias-*` 令牌与 `currentColor`，零硬色。
 - 契约测试改写：旧断言「点 ★ 只收话术」本身把缺陷锁成了契约，改为「★ 打开仓库页且不写 dismissed / × 才隐藏」。
-

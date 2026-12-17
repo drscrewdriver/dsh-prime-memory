@@ -1,4 +1,5 @@
 import { callLLM, parseJsonLogged, resolveLayerTokens } from '../llm.js';
+import { layerLanguage } from '../language.js';
 import { GRAPH_PROMPT_CONCEPTS_CAP, buildGraphProjectionPrompt, getGraphProjectionSystemPrompt, } from '../prompts/graph-projection.js';
 import { normalizeEntityName } from '../graph/apply.js';
 import { tokenize } from '../util/text.js';
@@ -191,12 +192,13 @@ externalHints) {
             .sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1))
             .slice(0, GRAPH_PROMPT_CONCEPTS_CAP);
         const hints = externalHints === undefined ? [] : await externalHints().catch(() => []);
-        const basePrompt = buildGraphProjectionPrompt({ records, nodes: ctxNodes, edges: ctxEdges, concepts: ctxConcepts });
+        const lang = layerLanguage(cfg, records);
+        const basePrompt = buildGraphProjectionPrompt({ records, nodes: ctxNodes, edges: ctxEdges, concepts: ctxConcepts, lang });
         const userPrompt = hints.length === 0
             ? basePrompt
             : `${basePrompt}\n\n## 外部图谱参考(其他记忆服务;只作关系线索,节点/边仍须由本地记录支撑)\n${hints.join('\n')}`;
         const raw = await callLLM(ctx, cfg, {
-            system: getGraphProjectionSystemPrompt(),
+            system: getGraphProjectionSystemPrompt(lang),
             user: userPrompt,
             maxTokens: resolveLayerTokens(cfg, 'graph'),
             layer: 'graph',

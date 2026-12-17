@@ -12,7 +12,8 @@ import { callLLM, parseJsonLogged, resolveLayerTokens, resolveModelRoute } from 
 import { buildReceipts, newRunId, persistReceiptsSafely } from '../store/receipts.js';
 import { buildConflictPair, conflictRejectId, DEFER_MAX, normalizeClaimKey, normalizeConflictType, occupiesConflictQuota, pendingHardTotal, validateConflictPair, } from '../store/conflicts.js';
 import { formatExtractionPrompt, getExtractMemoriesSystemPrompt } from '../prompts/l1-extraction.js';
-import { normTags, normUsageScenario, readCognitiveHall, readWing } from '../metadata-validators.js';
+import { normTags, normUsageScenario, normalizeOutputLang, OUTPUT_LANG_METADATA_KEY, readCognitiveHall, readWing, } from '../metadata-validators.js';
+import { isOutputLanguage, resolveOutputLanguage } from '../language.js';
 import { acceptTitle } from '../util/md-name.js';
 import { clampPriority } from '../util/priority.js';
 import { formatBatchConflictPrompt, getConflictDetectionSystemPrompt } from '../prompts/l1-dedup.js';
@@ -115,6 +116,20 @@ function withUsageScenario(meta) {
     delete out.usageScenario;
     return out;
 }
+function withOutputLanguage(meta, lang) {
+    const out = { ...(meta ?? {}) };
+    if (lang !== undefined) {
+        out[OUTPUT_LANG_METADATA_KEY] = lang;
+    }
+    else {
+        const normalized = normalizeOutputLang(out[OUTPUT_LANG_METADATA_KEY]);
+        if (normalized === undefined)
+            delete out[OUTPUT_LANG_METADATA_KEY];
+        else
+            out[OUTPUT_LANG_METADATA_KEY] = normalized;
+    }
+    return Object.keys(out).length > 0 ? out : undefined;
+}
 /** 把“可能是数组的 metadata 值”读成字符串数组（不是数组就当空，不猜）。 */
 function asStrings(v) {
     return Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x.length > 0) : [];
@@ -187,6 +202,17 @@ export function mergeAxes(self, targets) {
         if (seen.size === 1)
             out.cogHall = [...seen][0];
     }
+    // 输出语言戳跟随合并结果：新记忆侧有效则保留；缺失/非法时从旧记录继承有效戳。
+    const selfLang = normalizeOutputLang(out[OUTPUT_LANG_METADATA_KEY]);
+    if (selfLang !== undefined) {
+        out[OUTPUT_LANG_METADATA_KEY] = selfLang;
+    }
+    else {
+        delete out[OUTPUT_LANG_METADATA_KEY];
+        const inherited = list.map((m) => normalizeOutputLang(m[OUTPUT_LANG_METADATA_KEY])).find((v) => v !== undefined);
+        if (inherited !== undefined)
+            out[OUTPUT_LANG_METADATA_KEY] = inherited;
+    }
     return { metadata: out, notes };
 }
 /**
@@ -214,7 +240,7 @@ export function toStoreRecord(m, now, ts, anchorMap) {
         source_message_ids: m.source_message_ids ?? [],
         // R7:锚点与 source_message_ids 同源解析;解析不到就**不写键**(不是空数组),
         // 使无锚点记录与改动前的 metadata 逐字一致。
-        metadata: withSourceAnchors(withUsageScenario(m.metadata), anchorMap === undefined ? undefined : resolveSourceAnchors(m.source_message_ids, anchorMap)),
+        metadata: withSourceAnchors(withOutputLanguage(withUsageScenario(m.metadata), m.outputLang), anchorMap === undefined ? undefined : resolveSourceAnchors(m.source_message_ids, anchorMap)),
         family: m.family,
         scope: m.scope,
         workspaceId: m.workspaceId,
@@ -283,13 +309,20 @@ anchorMap,
  */
 mergeRekey, 
 /** R9 路由健康学习（可选）：读已学到的跑通块长收紧 perChunk，成功块回记。未传=不启用。 */
-routeHealth) {
+routeHealth, 
+/** 本轮输出语言（runner 解析）；未传时由 pending + background 的 user 消息解析。 */
+outputLang) {
     if (!cfg.extract.enabled)
         return { stored: 0, skipped: true, sceneName: chainHead(states, mode), newRecords: [] };
     // 触发阈值(渐进爬坡 + 按会话切片计数)由 runner 判定(trigger.ts);
     // 此处不再重复 gate——重建轮 force 与 warmup 早期轮次都会传入小于稳态值的切片。
     // 纯档强制族 = 档位族;auto 档抽取后的记录族按 type 前缀判定
     const forcedFamily = mode === 'auto' ? undefined : mode;
+    const resolvedLang = outputLang !== undefined && isOutputLanguage(outputLang)
+        ? outputLang
+        : resolveOutputLanguage(cfg, {
+            userMessages: [...pending, ...background].filter((m) => m.role === 'user'),
+        });
     // §E 归属模式(归一:非法/缺省值 → global,ADR-0008 条 4)
     const scopeMode = normScope(cfg.scope);
     // 候选池过滤值**只在 workspace 模式生效**——判断收在这一处,调用方无需自己判。
@@ -388,6 +421,7 @@ routeHealth) {
             backgroundMessages: backgroundMsgs,
             previousSceneName: lastScene || '无',
             halls,
+            lang: resolvedLang,
         });
         let scenes;
         try {
@@ -399,6 +433,7 @@ routeHealth) {
                     // 分开开关才能 A/B）。关着时这份 opts 产出的提示与改动前逐字相同。
                     title: cfg.naming?.enabled === true,
                     fewShot: cfg.naming?.enabled === true && cfg.naming.fewShot === true,
+                    lang: resolvedLang,
                 }),
                 user: userPrompt,
                 maxTokens: resolveLayerTokens(cfg, 'extract'),
@@ -473,6 +508,8 @@ routeHealth) {
                     repoKeyName: repoScope.repoKey,
                     repoKeyOwner: '',
                     applicability: normApplicability(m.applicability),
+                    outputLang: resolvedLang,
+                    metadata: { ...(m.metadata ?? {}), [OUTPUT_LANG_METADATA_KEY]: resolvedLang },
                 });
             }
         }
@@ -524,9 +561,14 @@ routeHealth) {
     for (const [bi, batch] of dedupBatches.entries()) {
         const batchPrompt = formatBatchConflictPrompt(batch, {
             conflictFreeze: cfg.conflictFreeze.enabled,
+            lang: resolvedLang,
         });
         const batchRaw = await callLLM(ctx, cfg, {
-            system: getConflictDetectionSystemPrompt(mode, { conflictFreeze: cfg.conflictFreeze.enabled, title: cfg.naming?.enabled === true }),
+            system: getConflictDetectionSystemPrompt(mode, {
+                conflictFreeze: cfg.conflictFreeze.enabled,
+                title: cfg.naming?.enabled === true,
+                lang: resolvedLang,
+            }),
             user: batchPrompt,
             maxTokens: resolveLayerTokens(cfg, 'dedup'),
             layer: 'l1-dedup',

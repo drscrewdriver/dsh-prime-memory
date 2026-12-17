@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#76 Output language**: new `language.output` (default `auto`) makes L1 extraction/dedup, L2 scenes, L3 persona and graph free text share one target language. `auto` follows the user's main language (code/commands/paths/identifiers stripped; per-session voting at ≥0.6; sticky so weak signals do not flip it; fallback to Chinese), or lock one of ten languages explicitly. Existing memories are not migrated automatically.
+
 ## 0.31.5 (unreleased)
 
 **Fixes #65: when `apply()` failed mid-way, every resource created before the failure leaked — the background Worker thread, the local embedding manager, the model download queue, external drivers, the graph-warmup/wake timers and the `memory.db` connection. The lazy read-only connection inside the `commands` sub-fiber was never closed either.**

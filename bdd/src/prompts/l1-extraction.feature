@@ -4,7 +4,7 @@
 # @bdd-anchor: EXTRACT_ALL_MEMORIES_SYSTEM_PROMPT
 # @bdd-anchor: getExtractMemoriesSystemPrompt
 # @bdd-anchor: formatExtractionPrompt
-# @bdd-hash: 0e4f4942c6d0
+# @bdd-hash: 8adf00bf919e
 
 Feature: prompts/l1-extraction
   作为本仓维护者

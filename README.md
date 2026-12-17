@@ -338,6 +338,8 @@ ONNX 量化 **CPU 推理**——无需 API Key，数据不出本机）。本地�
     llm:                     # 蒸馏模型静态路由（双字段齐 = 部署 pin，优先于设置页路由链；
       provider: ''           # 留空则跟随设置页路由链主路由或当前默认模型）
       model: ''
+    language:                # 蒸馏输出语言（静态配置，重载后生效）
+      output: auto           # auto | zh | en | ja | ko | de | es | fr | it | pt | ru
 ```
 
 | 字段                           | 默认                      | 说明                                                                                                                                                                                                                                                                                                                               |
@@ -351,6 +353,7 @@ ONNX 量化 **CPU 推理**——无需 API Key，数据不出本机）。本地�
 | `trace.enabled`              | `true`                  | 结构化追踪：召回/蒸馏事件按天 JSONL（`<dataDir>/trace/`），设置页"日志"Tab 可切换查看                                                                                                                                                                                                                                                              |
 | `trace.retentionDays`        | `14`                    | 追踪事件保留天数（`0` 永久）                                                                                                                                                                                                                                                                                                              |
 | `trace.captureContent`       | `false`                 | `true` 才存召回 query 原文（默认只存长度 + sha256）                                                                                                                                                                                                                                                                                          |
+| `language.output`            | `auto`                  | 蒸馏产物输出语言：`auto` 跟随用户主语言（剥离代码/命令/路径/标识符后按会话投票，≥0.6 才采纳；会话粘住，弱信号不翻转；无信号回落 `zh`）；也可显式锁定 `zh` / `en` / `ja` / `ko` / `de` / `es` / `fr` / `it` / `pt` / `ru`。升级不自动迁移存量记忆 |
 | `extract.enabled`            | `true`                  | L1 抽取                                                                                                                                                                                                                                                                                                                            |
 | `extract.minMessages`        | `6`                     | 稳态触发阈值：单会话攒够 N 条新消息跑一次 L1 抽取。起步阶段生效阈值从 1 翻倍爬坡到此值（首轮即出记忆，随后自动攒批省调用）                                                                                                                                                                                                                                                               |
 | `extract.idleSeconds`        | `300`                   | 闲置兜底：会话静默 N 秒后把未蒸馏切片落袋（接住"没攒够阈值用户就离开"）；`0` 关闭                                                                                                                                                                                                                                                                                    |
