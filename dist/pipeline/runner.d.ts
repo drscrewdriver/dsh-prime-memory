@@ -265,6 +265,8 @@ export declare class MemoryRunner {
      *  非重建轮持久化前按桶截断到上限:重建取消后的大桶不至于在后续每次
      *  蒸馏尝试时反复整量序列化落盘(多 MB 级 IO);重建轮豁免维持。 */
     private persistPending;
+    /** 脏标消费时收集某族全部活跃记录（与重建收尾的 leftovers 同语义，分页防一次大查询）。 */
+    private collectActiveFamilyRecords;
     private runTurn;
     /**
      * 蒸馏背景窗(T8.4 读切,task_19):DRSC 会话尾窗(redact 臂)→ ConversationMessage。

@@ -1,6 +1,7 @@
 ## [Unreleased]
 
 - **#76 Output language**: new `language.output` (default `auto`) makes L1 extraction/dedup, L2 scenes, L3 persona and graph free text share one target language. `auto` follows the user's main language (code/commands/paths/identifiers stripped; per-session voting at ≥0.6; sticky so weak signals do not flip it; fallback to Chinese), or lock one of ten languages explicitly. Existing memories are not migrated automatically.
+- **#76 Existing-memory language re-distillation (second slice)**: new `memory_redistill_language` tool (`mutate` group). Default is a read-only preview for `{target}` returning `total` and `byLang` (current effective language stamps; missing = `zh`). Only `confirm:true` starts the single-flight background job (writes require `memoryMutate`), bounded by `backfill.maxRecords` / `timeBudgetMs`; poll `{status:true}` for `phase/done/total/detail` and abort with `{cancel:true}`. It changes natural language only: facts, code, identifiers, paths and numbers must pass a fidelity gate, successful writes re-embed/re-index and stamp `dsh_output_lang=target`, failures keep the original. Committed records dirty their family's L2/L3; the regular pipeline refreshes them in the target language on the next turn even without new messages. Upgrading never rewrites existing memories automatically.
 
 ## 0.31.5 (unreleased)
 

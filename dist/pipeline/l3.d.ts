@@ -20,6 +20,10 @@ export interface PersonaRunOptions {
     sticky?: OutputLanguage;
     /** 按 sessionId 读取会话粘住值。 */
     outputLangOf?: (sessionId: string) => OutputLanguage | undefined;
+    /** 存量语言重蒸馏标脏：绕过阈值强制刷新画像。 */
+    force?: boolean;
+    /** 标脏携带的目标语言（优先于记录/场景投票，但显式配置语言仍最优先）。 */
+    forceLang?: OutputLanguage;
 }
 export declare function runPersona(ctx: Context, cfg: MemoryConfig, scenes: SceneStore, persona: PersonaStore, state: MemoryState, logger: MemoryLogger, family: MemoryFamily, 
 /** 任务8:触发本轮蒸馏的会话 id(可选,来自 runner 的 runTurn 作用域)。无值不传。 */

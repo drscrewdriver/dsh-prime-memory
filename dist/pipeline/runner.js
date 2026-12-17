@@ -754,6 +754,18 @@ export class MemoryRunner {
             this.logger.warn(`[memory] 未蒸馏缓冲落盘失败: ${errDetail(err)}`);
         }
     }
+    /** 脏标消费时收集某族全部活跃记录（与重建收尾的 leftovers 同语义，分页防一次大查询）。 */
+    collectActiveFamilyRecords(family) {
+        const out = [];
+        const PAGE = 200;
+        for (let offset = 0;; offset += PAGE) {
+            const { items } = this.stores.l1.list({ family, retired: false, limit: PAGE, offset });
+            out.push(...items);
+            if (items.length < PAGE)
+                break;
+        }
+        return out;
+    }
     async runTurn(sessionId, messages, mode, opts) {
         const turnStart = Date.now();
         this.logger.info(`[memory] 蒸馏管线开始(session=${sessionId},mode=${mode},本轮 ${messages.length} 条消息,待重试 ${this.pendingCount} 条)`);
@@ -797,16 +809,29 @@ export class MemoryRunner {
         // ── L2/L3:按记录族各自判定与执行 ──
         if (cfg.l2.enabled && distillOn) {
             for (const family of ['chat', 'work']) {
-                const familyRecords = newRecords.filter((r) => (r.family ?? 'chat') === family);
+                const fstate = this.states[family];
+                const dirtyL2 = fstate.l2Dirty === true;
+                const dirtyLang = fstate.dirtyLanguage;
+                let familyRecords = newRecords.filter((r) => (r.family ?? 'chat') === family);
+                if (dirtyL2) {
+                    // 存量语言重蒸馏不改 createdAt/计数；脏标必须带全量活跃记录走一轮常规 L2，
+                    // 否则「本轮没有新抽取」会让场景永远停在旧语言。
+                    const active = this.collectActiveFamilyRecords(family);
+                    if (active.length > 0)
+                        familyRecords = active;
+                    else if (familyRecords.length === 0)
+                        fstate.l2Dirty = false;
+                }
                 if (familyRecords.length === 0)
                     continue;
-                const fstate = this.states[family];
-                if (fstate.newMemoriesSinceL2 >= cfg.l2.minNewMemories) {
+                if (dirtyL2 || fstate.newMemoriesSinceL2 >= cfg.l2.minNewMemories) {
                     try {
                         const t = Date.now();
-                        const result = await runSceneConsolidation(this.ctx, cfg, this.stores.scenes[family], familyRecords, this.logger, family);
+                        const result = await runSceneConsolidation(this.ctx, cfg, this.stores.scenes[family], familyRecords, this.logger, family, dirtyL2 ? dirtyLang : undefined);
                         fstate.lastL2At = Date.now();
                         fstate.newMemoriesSinceL2 = 0;
+                        if (dirtyL2)
+                            fstate.l2Dirty = false;
                         if (result.personaRequestedReason)
                             fstate.personaRequestedReason = result.personaRequestedReason;
                         this.logger.info(`[memory] L2 阶段完成(family=${family},${Date.now() - t}ms)`);
@@ -862,11 +887,17 @@ export class MemoryRunner {
             for (const family of ['chat', 'work']) {
                 const tL3 = Date.now();
                 const familyRecords = newRecords.filter((r) => (r.family ?? 'chat') === family);
+                const fstate = this.states[family];
+                const dirtyL3 = fstate.l3Dirty === true;
                 try {
-                    await runPersona(this.ctx, cfg, this.stores.scenes[family], this.stores.persona[family], this.states[family], this.logger, family, sessionId, {
+                    const result = await runPersona(this.ctx, cfg, this.stores.scenes[family], this.stores.persona[family], fstate, this.logger, family, sessionId, {
                         newMemories: familyRecords,
                         outputLangOf: (sid) => this.modes?.outputLangOf?.(sid),
+                        ...(dirtyL3 ? { force: true, forceLang: fstate.dirtyLanguage } : {}),
                     });
+                    if (dirtyL3 && (result.generated || result.reason === 'no changed scenes')) {
+                        fstate.l3Dirty = false;
+                    }
                     // §F 追踪:L3 run 级事件
                     trace({ kind: 'distill_run', ts: Date.now(), layer: 'l3', sessionId, inputChars: 0, durationMs: Date.now() - tL3, ok: true });
                 }

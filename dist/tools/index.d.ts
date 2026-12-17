@@ -11,6 +11,7 @@ import type { SceneStore } from '../store/scenes.js';
 import type { SessionModeStore } from '../store/session-modes.js';
 import type { MemoryFamily, MemoryLogger } from '../types.js';
 import type { RoomRegistryStore } from '../store/rooms-registry.js';
+import type { StateStore } from '../store/state.js';
 /**
  * 封印登记面:把某个工具组的延迟注册交给 {@link registerMemoryTools} 的封印机制。
  * 组名见 `toolSealed` 的 switch;登记后是否真正注册由当前封印状态决定,
@@ -58,6 +59,8 @@ export declare function registerMemoryTools(ctx: Context, cfg: MemoryConfig, sto
     feedback?: {
         lastOf(id: string): number | undefined;
     };
+    /** 常规管线状态（可选；缺省时语言重蒸馏仍可执行，只是不写 L2/L3 脏标）。 */
+    state?: StateStore;
 }, logger: MemoryLogger, modes: SessionModeStore, live: LiveSettingsHandle, 
 /** 反刍控制器(可选:未装配时 ruminate 工具返回未启用提示)。 */
 ruminate?: RuminateController, 

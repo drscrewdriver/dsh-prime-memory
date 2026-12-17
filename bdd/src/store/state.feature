@@ -2,7 +2,7 @@
 # @bdd-anchor: MemoryState
 # @bdd-anchor: defaultState
 # @bdd-anchor: StateStore
-# @bdd-hash: 853d084dc1ac
+# @bdd-hash: 28cd559d587d
 
 Feature: store/state
   作为本仓维护者

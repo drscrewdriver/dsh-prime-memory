@@ -14,6 +14,9 @@ options) {
     if (state.personaRequestedReason) {
         reason = `主动请求: ${state.personaRequestedReason}`;
     }
+    else if (options?.force === true) {
+        reason = '存量语言重蒸馏标脏: 按目标语言刷新画像';
+    }
     else if (!state.hasPersona || !existingPersona) {
         reason = '冷启动/恢复:首次生成或画像缺失';
     }
@@ -26,12 +29,14 @@ options) {
     }
     // ── 收集变化场景(自上次蒸馏以来 updated 变化 / 首次则全部) ──
     const all = await scenes.list();
-    const changed = state.hasPersona
+    let changed = state.hasPersona
         ? all.filter((s) => {
             const t = Date.parse(s.updated);
             return !Number.isNaN(t) && t > state.lastL3At;
         })
         : all;
+    if (options?.force === true && changed.length === 0)
+        changed = all;
     if (changed.length === 0 && state.hasPersona) {
         logger.debug?.('[memory] L3 触发但无变化场景,跳过');
         return { generated: false, reason: 'no changed scenes' };
@@ -50,6 +55,9 @@ options) {
     let lang;
     if (explicit !== 'auto' && isOutputLanguage(explicit)) {
         lang = explicit;
+    }
+    else if (isOutputLanguage(options?.forceLang)) {
+        lang = options.forceLang;
     }
     else {
         const stamps = (options?.newMemories ?? []).map((m) => m.metadata?.dsh_output_lang);
@@ -90,6 +98,7 @@ options) {
     state.lastL3At = Date.now();
     state.memoriesSinceL3 = 0;
     state.personaRequestedReason = undefined;
+    state.l3Dirty = false;
     logger.info(`[memory] L3 画像蒸馏完成(family=${family},${reason}):${body.length} 字符,场景 ${changed.length}/${all.length} 个`);
     return { generated: true, reason };
 }

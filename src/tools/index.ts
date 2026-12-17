@@ -61,10 +61,43 @@ import { applyGovernanceWeights } from '../store/governance.js';
 import { resolveRepoScope } from '../repo-scope.js';
 import { GRAPH_STATUS_LABELS } from '../prompts/graph-projection.js';
 import { redactSecrets } from '../util/redact.js';
+import { isOutputLanguage, OUTPUT_LANGUAGES, OUTPUT_LANGUAGE_NAMES } from '../language.js';
+import {
+  cancelLanguageRedistill,
+  languageRedistillState,
+  scanLanguageRedistill,
+  startLanguageRedistill,
+  type LanguageCounts,
+  type LanguageRedistillState,
+} from '../redistill-language.js';
+import type { StateStore } from '../store/state.js';
 
 const OFF_NOTICE = '本会话的记忆档位为"关闭":该会话对记忆系统完全隐身,不读取也不写入记忆。';
 const WRITE_ONLY_NOTICE = '本会话为只写模式:记忆照常沉淀,但不读取。';
 const GLOBAL_OFF_NOTICE = '记忆注入已全局停用:本会话不读取记忆(沉淀照常)。';
+
+/** 工具 dry-run 的只读进度视图：不改变后台任务 state，只带目标/条数/语言分布。 */
+function languagePreviewState(
+  target: LanguageRedistillState['target'],
+  total: number,
+  byLang: LanguageCounts,
+): LanguageRedistillState {
+  return {
+    running: false,
+    phase: 'idle',
+    target,
+    done: 0,
+    total,
+    detail: '只读预览（未启动任务、未写盘）',
+    updated: 0,
+    skipped: 0,
+    failed: 0,
+    deferred: 0,
+    byLang: { ...byLang },
+    startedAt: null,
+    finishedAt: null,
+  };
+}
 
 /** §C 一次性告警标记:手动写入路径的脱敏失败只提示一次(不阻断写入)。 */
 let manualRedactWarnedOnce = false;
@@ -139,6 +172,8 @@ export function registerMemoryTools(
     graph?: GraphStore;
     /** 人工打分面(可选)：冲突视图的成熟度旁注与面板同一口径。 */
     feedback?: { lastOf(id: string): number | undefined };
+    /** 常规管线状态（可选；缺省时语言重蒸馏仍可执行，只是不写 L2/L3 脏标）。 */
+    state?: StateStore;
   },
   logger: MemoryLogger,
   modes: SessionModeStore,
@@ -651,6 +686,153 @@ export function registerMemoryTools(
         } catch (err) {
           return { notice: `迁移失败: ${err instanceof Error ? err.message : String(err)}`, mappings: [], migrated: 0 };
         }
+      },
+    }),
+  ));
+
+  // ── memory_redistill_language（#76 第二刀：存量记忆按目标语言重新整理，默认只读预览） ──
+  // 显式动作：缺省 dry-run 只报待办条数与语言分布；confirm:true 才启动后台单飞任务。
+  // 写回需高权限 memoryMutate（与其它写面同规）；长任务进度用 status:true 轮询。
+  const languageCountsSchema = {
+    type: 'object' as const,
+    properties: Object.fromEntries(
+      OUTPUT_LANGUAGES.map((lang) => [lang, { type: 'number' as const }]),
+    ) as Record<string, { type: 'number' }>,
+    additionalProperties: false as const,
+  };
+  const languageView = (
+    s: LanguageRedistillState,
+    extra: { dryRun: boolean; started: boolean; notice: string },
+  ) => ({
+    target: s.target ?? '',
+    dryRun: extra.dryRun,
+    started: extra.started,
+    running: s.running,
+    phase: s.phase,
+    done: s.done,
+    total: s.total,
+    updated: s.updated,
+    skipped: s.skipped,
+    failed: s.failed,
+    deferred: s.deferred,
+    detail: s.detail,
+    notice: extra.notice,
+    byLang: s.byLang,
+  });
+  const languageCountsSummary = (byLang: Record<string, number>): string =>
+    OUTPUT_LANGUAGES.filter((lang) => (byLang[lang] ?? 0) > 0)
+      .map((lang) => `${lang}=${byLang[lang] ?? 0}`)
+      .join(', ');
+  reg('mutate', () => ctx.tools.register(
+    defineTool({
+      name: 'memory_redistill_language',
+      description:
+        '把存量 L1 记忆重新整理为目标语言（只换自然语言，事实/标识符/路径/数字原样保留；写回盖 dsh_output_lang 并标脏 L2/L3）。' +
+        '入参 target 为 zh|en|ja|ko|de|es|fr|it|pt|ru。缺省是只读预览：返回待重整条数与 byLang 分布，不写盘；' +
+        '正式执行必须同时传 confirm=true（写操作需高权限 memoryMutate；建议先预览再确认）。执行是后台单飞、有界任务，' +
+        '返回 phase/done/total/detail；用 status=true 轮询进度，cancel=true 请求中止。已有任务在跑时不会重复启动。',
+      parameters: {
+        target: { type: 'string', description: '目标语言：zh | en | ja | ko | de | es | fr | it | pt | ru（status/cancel 时可省略）' },
+        dryRun: { type: 'boolean', description: '只读预览（缺省）；confirm=true 且未显式 dryRun=true 时才实际写回' },
+        confirm: { type: 'boolean', description: '显式确认执行写回；缺省/false 一律只读预览' },
+        status: { type: 'boolean', description: '只读查询当前/最近一次语言重蒸馏任务进度，不启动新任务' },
+        cancel: { type: 'boolean', description: '请求中止在途语言重蒸馏任务（只读，不启动）' },
+      },
+      output: {
+        schema: {
+          type: 'object',
+          properties: {
+            target: { type: 'string', description: '任务目标语言；预览/未启动时可能为空' },
+            dryRun: { type: 'boolean' },
+            started: { type: 'boolean' },
+            running: { type: 'boolean' },
+            phase: { type: 'string', description: 'idle | scanning | running | done | cancelled | failed | blocked' },
+            done: { type: 'number', description: '本次运行已完成条数' },
+            total: { type: 'number', description: '本次运行进度分母；dry-run 为待重整总条数' },
+            updated: { type: 'number', description: '成功写回条数' },
+            skipped: { type: 'number', description: '质量闸未过/无需处理条数' },
+            failed: { type: 'number', description: '单条失败条数' },
+            deferred: { type: 'number', description: '超出本轮上限或预算、留待下次的条数' },
+            detail: { type: 'string' },
+            notice: { type: 'string' },
+            byLang: { ...languageCountsSchema, description: '待重整记录按当前有效语言的分布' },
+          },
+          additionalProperties: false,
+        },
+        render: (_args, value) => [
+          { type: 'text', text: value.notice || value.detail || JSON.stringify(value) },
+        ],
+      },
+      execute: async (args) => {
+        const arg = args as Record<string, unknown>;
+        if (arg.cancel === true) {
+          const s = cancelLanguageRedistill();
+          return languageView(s, {
+            dryRun: true,
+            started: false,
+            notice: s.running ? '已请求中止语言重蒸馏任务；进度请用 status=true 查询。' : '当前没有正在运行的语言重蒸馏任务。',
+          });
+        }
+        if (arg.status === true) {
+          const s = languageRedistillState();
+          return languageView(s, {
+            dryRun: true,
+            started: false,
+            notice: `${s.running ? '语言重蒸馏运行中' : '语言重蒸馏当前空闲'}${s.target ? `（目标 ${s.target}）` : ''}：${s.detail || '尚无任务记录。'}`,
+          });
+        }
+        const rawTarget = typeof arg.target === 'string' ? arg.target.trim() : '';
+        if (!isOutputLanguage(rawTarget)) {
+          return languageView(languageRedistillState(), {
+            dryRun: true,
+            started: false,
+            notice: `需要合法目标语言 target（${OUTPUT_LANGUAGES.join('/')}）；未启动任务。`,
+          });
+        }
+        const target = rawTarget;
+        const wantsWrite = arg.confirm === true && arg.dryRun !== true;
+        if (!wantsWrite) {
+          const plan = scanLanguageRedistill(stores.l1, target);
+          const preview = languagePreviewState(target, plan.total, plan.byLang);
+          return languageView(preview, {
+            dryRun: true,
+            started: false,
+            notice:
+              `[只读预览] 目标 ${target}（${OUTPUT_LANGUAGE_NAMES[target]}）：待重整 ${plan.total} 条` +
+              (plan.total > 0 ? `（${languageCountsSummary(plan.byLang)}）` : '，已是目标语言或库为空') +
+              '。未写盘；确认执行请传 confirm=true（建议先看预览）。',
+          });
+        }
+        if (live.get().memoryMutate !== true) {
+          return languageView(languageRedistillState(), {
+            dryRun: false,
+            started: false,
+            notice: '执行语言重蒸馏写回需要高权限模式（memoryMutate=true）；本次未写盘，未启动任务。',
+          });
+        }
+        const st = stores.state;
+        const r = startLanguageRedistill(
+          {
+            ctx,
+            cfg,
+            l1: stores.l1,
+            logger,
+            onCommitted: async (record) => {
+              if (!st) return;
+              const family = record.family ?? familyOf(record.type);
+              const fs = st.forFamily(family);
+              fs.l2Dirty = true;
+              fs.l3Dirty = true;
+              fs.dirtyLanguage = target;
+              await st.save();
+            },
+          },
+          target,
+        );
+        const notice = r.started
+          ? `已启动语言重蒸馏（目标 ${target}）：本次 ${r.state.total} 条，留待下次 ${r.state.deferred} 条。用 status=true 轮询进度。`
+          : `已有语言重蒸馏任务在运行（目标 ${r.state.target ?? '未知'}）；本次未重复启动，不叠加。`;
+        return languageView(r.state, { dryRun: false, started: r.started, notice });
       },
     }),
   ));

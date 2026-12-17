@@ -13,9 +13,9 @@
     ".cjs"
   ],
   "expect": {
-    "files": 261,
-    "mirrors": 261,
-    "anchors": 1059
+    "files": 262,
+    "mirrors": 262,
+    "anchors": 1065
   },
   "mirrors": [
     {
@@ -685,6 +685,10 @@
     {
       "src": "src/redistill-backfill.ts",
       "mirror": "bdd/src/redistill-backfill.feature"
+    },
+    {
+      "src": "src/redistill-language.ts",
+      "mirror": "bdd/src/redistill-language.feature"
     },
     {
       "src": "src/repo-identity.ts",

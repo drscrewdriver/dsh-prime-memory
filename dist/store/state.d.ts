@@ -1,4 +1,5 @@
 import type { MemoryFamily, MemoryLogger } from '../types.js';
+import type { OutputLanguage } from '../language.js';
 export interface MemoryState {
     /** 上次 L1 抽取时间(epoch ms)。 */
     lastExtractAt: number;
@@ -18,6 +19,14 @@ export interface MemoryState {
     hasPersona: boolean;
     /** L2 输出请求的 L3 更新原因([PERSONA_UPDATE_REQUEST])。 */
     personaRequestedReason?: string;
+    /**
+     * 存量语言重蒸馏写回后的脏标：强制下一次常规管线重跑该族 L2 / L3，
+     * 不受 minNewMemories / interval 阈值限制。成功消费后清除；失败保留待重试。
+     */
+    l2Dirty?: boolean;
+    l3Dirty?: boolean;
+    /** 触发脏标的目标语言（L2/L3 据此产出目标语言，不依赖配置为显式语言）。 */
+    dirtyLanguage?: OutputLanguage;
 }
 export declare function defaultState(): MemoryState;
 export declare class StateStore {
