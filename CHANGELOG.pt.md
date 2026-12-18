@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.35.2 — 2026-12-19
 
 - **#85 falso alarme do índice vetorial**: o estado do índice vetorial não usa mais `embedded=-1` para significar tanto "sqlite-vec indisponível / armazenamento degradado" quanto "runtime não pronto / tabelas vetoriais ainda não criadas". `MemoryDb.vectorCapability()` adiciona os campos somente leitura `vecLoaded` / `vecTablesReady` / `degraded`, e `vectors` de `embedding-state-get` os traz atualizados a cada instantâneo. O painel adiciona `vectorIndexState` com cinco estados (`ok` / `installing` / `pending` / `unavailable` / `legacy`): durante a instalação do runtime mostra o estado de instalação e "o índice vetorial será criado e as memórias re-embedadas automaticamente ao terminar" em vez do erro sqlite-vec; se carregado mas sem tabelas mostra "índice vetorial ainda não criado"; apenas um armazenamento realmente `degraded` ou falha de carregamento do sqlite-vec mostra o erro original. Hosts antigos sem os novos campos voltam a `embedded>=0`; `embedded=-1` permanece por compatibilidade.
 

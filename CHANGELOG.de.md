@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.35.2 — 2026-12-19
 
 - **#85 Falschmeldung beim Vektorindex**: Der Vektorindex-Zustand nutzt `embedded=-1` nicht mehr gleichzeitig für „sqlite-vec nicht verfügbar / Speicher degradiert“ und „Runtime nicht bereit / Vektortabellen noch nicht angelegt“. `MemoryDb.vectorCapability()` liefert die schreibgeschützten Felder `vecLoaded` / `vecTablesReady` / `degraded`, die `embedding-state-get` bei jedem Snapshot frisch in `vectors` mitführt. Das Panel kennt fünf Zustände über `vectorIndexState` (`ok` / `installing` / `pending` / `unavailable` / `legacy`): Während der Runtime-Installation wird der Installationszustand mit „Der Vektorindex wird nach Abschluss automatisch angelegt und Erinnerungen neu eingebettet“ angezeigt statt der sqlite-vec-Fehlermeldung; sind die Tabellen noch nicht angelegt, erscheint „Vektorindex noch nicht angelegt“; nur ein wirklich `degraded` Speicher oder ein sqlite-vec-Ladefehler zeigt den ursprünglichen Fehler. Alte Hosts ohne die neuen Felder fallen auf `embedded>=0` zurück; `embedded=-1` bleibt kompatibel.
 

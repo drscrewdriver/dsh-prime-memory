@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.35.2 — 2026-12-19
 
 - **#85 falso allarme dell'indice vettoriale**: lo stato dell'indice vettoriale non usa più `embedded=-1` per indicare sia «sqlite-vec non disponibile / archivio degradato» sia «runtime non pronto / tabelle vettoriali non ancora create». `MemoryDb.vectorCapability()` aggiunge i campi di sola lettura `vecLoaded` / `vecTablesReady` / `degraded`, e `vectors` di `embedding-state-get` li riporta aggiornati a ogni snapshot. Il pannello aggiunge `vectorIndexState` a cinque stati (`ok` / `installing` / `pending` / `unavailable` / `legacy`): durante l'installazione del runtime mostra lo stato di installazione e «l'indice vettoriale sarà creato e i ricordi re-embedded automaticamente al termine» invece dell'errore sqlite-vec; se caricato ma le tabelle mancano mostra «indice vettoriale non ancora creato»; solo un archivio davvero `degraded` o un errore di caricamento sqlite-vec mostra l'errore originale. Gli host vecchi senza i nuovi campi ricadono su `embedded>=0`; `embedded=-1` resta per compatibilità.
 
