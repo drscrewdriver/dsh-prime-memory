@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.35.1 (2026-12-19)
 
 - **#77 sub-path RPC 404**: the client `makeRpc` no longer calls the site-root absolute `/dsh-memory/rpc/<method>`. It resolves endpoints against `document.baseURI` (trailing-slash directories, the directory of `index.html`, and dot-less directories without a trailing slash; falls back to the root-relative path without `document`). Root deployments are unchanged; sub-path deployments such as `/app/Harness/dsh/` now call under the same prefix.
 

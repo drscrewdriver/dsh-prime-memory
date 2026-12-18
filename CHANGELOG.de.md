@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.35.1 — 2026-12-19
 
 - **#77 RPC-404 in Unterpfaden**: Der Client `makeRpc` ruft nicht mehr den absoluten Wurzelpfad `/dsh-memory/rpc/<method>` auf, sondern löst Endpunkte relativ zu `document.baseURI` auf (Verzeichnisse mit abschließendem Schrägstrich, das Verzeichnis von `index.html` und Verzeichnisse ohne abschließenden Schrägstrich; ohne `document` Rückfall auf den wurzelrelativen Pfad). Wurzel-Deployments bleiben unverändert; Unterpfad-Deployments wie `/app/Harness/dsh/` rufen unter demselben Präfix auf.
 

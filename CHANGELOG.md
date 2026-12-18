@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.35.1 — 2026-12-19
 
 - **#77 子路径部署 RPC 404**：客户端 `makeRpc` 不再请求站点根绝对路径 `/dsh-memory/rpc/<method>`，改为以 `document.baseURI` 为基准解析端点（尾斜杠目录、`index.html` 取目录、无尾斜杠目录补斜杠；无 `document` 回退根相对路径）。根路径部署行为不变，子路径部署（如 `/app/Harness/dsh/`）请求落在同一前缀下。
 

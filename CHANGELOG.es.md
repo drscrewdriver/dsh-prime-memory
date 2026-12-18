@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.35.1 — 2026-12-19
 
 - **#77 RPC 404 en subrutas**: el cliente `makeRpc` ya no llama a la ruta absoluta de raíz `/dsh-memory/rpc/<method>`; resuelve los extremos respecto a `document.baseURI` (directorios con barra final, el directorio de `index.html` y directorios sin barra final; sin `document`, vuelve a la ruta relativa a la raíz). Los despliegues en raíz no cambian; los despliegues en subruta como `/app/Harness/dsh/` llaman bajo el mismo prefijo.
 

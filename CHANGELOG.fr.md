@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.35.1 — 2026-12-19
 
 - **#77 RPC 404 en sous-chemin** : le client `makeRpc` n'appelle plus le chemin absolu racine `/dsh-memory/rpc/<method>` ; il résout les points de terminaison par rapport à `document.baseURI` (répertoires avec barre oblique finale, répertoire de `index.html`, répertoires sans barre finale ; sans `document`, repli sur le chemin relatif à la racine). Les déploiements à la racine sont inchangés ; les déploiements en sous-chemin comme `/app/Harness/dsh/` appellent sous le même préfixe.
 
