@@ -14,6 +14,11 @@
 Este arquivo registra as mudanças notáveis do dsh-prime-memory (chamado dsh-memory-plugin antes da 0.5.0). O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e os números de versão obedecem ao [versionamento semântico](https://semver.org/).
 
+## 0.35.0 — 2026-12-19
+
+- **#76 Idioma de saída**: o novo `language.output` (padrão `auto`) unifica o idioma de destino da extração/deduplicação L1, das cenas L2, da persona L3 e do texto livre do grafo. `auto` segue o idioma principal do usuário (código, comandos, caminhos e identificadores são removidos; votação por sessão com ≥0,6; estável para que sinais fracos não o façam mudar; fallback para chinês) ou é fixado explicitamente em um dos dez idiomas. Memórias existentes não são migradas automaticamente.
+- **#76 Redestilação de idioma das memórias existentes (segunda parte)**: nova ferramenta `memory_redistill_language` (grupo `mutate`). Por padrão é uma prévia somente leitura para `{target}` que retorna `total` e `byLang` (marcas de idioma efetivas; ausente = `zh`). Somente `confirm:true` inicia o trabalho em segundo plano de execução única (escritas exigem `memoryMutate`), limitado por `backfill.maxRecords`/`timeBudgetMs`; `{status:true}` retorna `phase/done/total/detail` e `{cancel:true}` cancela. Só muda a linguagem natural: fatos, código, identificadores, caminhos e números precisam passar por um portão de fidelidade; escritas bem-sucedidas são re-embedadas/reindexadas e marcadas com `dsh_output_lang=target`, falhas mantêm o original. Registros escritos sujam L2/L3 de sua família; o pipeline regular os atualiza no idioma de destino na próxima rodada, mesmo sem novas mensagens. A atualização nunca reescreve automaticamente memórias existentes.
+
 ## 0.26.65
 
 - Reenvio do 0.26.64: o npm staged-publish remanescente (`409 Cannot publish over previously staged version`, idem npm/cli#9889) impediu o 0.26.64 de sair; o código é exatamente o do 0.26.64.

@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.35.0 — 2026-12-19
 
 - **#76 输出语言**：新增 `language.output`（默认 `auto`），L1 抽取/去重、L2 场景、L3 画像与图谱自由文本统一按目标语言产出；`auto` 跟随用户主语言（剥离代码/命令/路径/标识符后按会话投票，≥0.6 才采纳，会话粘住，弱信号不翻转，无信号回落中文）；可显式锁定十语。升级不自动迁移存量记忆。
 - **#76 存量记忆语言重蒸馏（第二刀）**：新增 `memory_redistill_language` 工具（mutate 组）：缺省只读预览 `{target}`，返回待重整 `total` 与按当前语言戳分布的 `byLang`（无戳按 `zh`）；`confirm:true` 才启动后台单飞任务写回（写回需 `memoryMutate`），逐条按 `backfill.maxRecords`/`timeBudgetMs` 有界，`status:true` 轮询 `phase/done/total/detail`、`cancel:true` 中止。只换自然语言，事实/代码/标识符/路径/数字经保真闸门校验，成功写回盖 `dsh_output_lang=target` 并重嵌/重索引，未过闸门留原文；写回把对应族 L2/L3 标脏，由常规管线在下一轮按目标语言刷新（无新消息也触发），升级本身不自动改写存量。
