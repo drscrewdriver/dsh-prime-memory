@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#77 RPC 404 em subcaminho**: o cliente `makeRpc` não chama mais o caminho absoluto da raiz `/dsh-memory/rpc/<method>`; resolve os endpoints em relação a `document.baseURI` (diretórios com barra final, o diretório de `index.html` e diretórios sem barra final; sem `document`, volta ao caminho relativo à raiz). Implantações na raiz não mudam; implantações em subcaminho como `/app/Harness/dsh/` chamam sob o mesmo prefixo.
+
 # Registro de mudanças (Changelog em português)
 
 - [更新日志(中文)](./CHANGELOG.md)

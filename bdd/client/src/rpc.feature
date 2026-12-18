@@ -4,7 +4,7 @@
 # @bdd-anchor: makeRpc
 # @bdd-anchor: RpcLoose
 # @bdd-anchor: asLoose
-# @bdd-hash: de17004bd71d
+# @bdd-hash: 3ea6f9cfb95e
 
 Feature: rpc
   作为本仓维护者

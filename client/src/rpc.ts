@@ -30,11 +30,44 @@ function shortMethod(endpoint: string): string {
   return endpoint.startsWith('dsh-memory/') ? endpoint.slice('dsh-memory/'.length) : endpoint;
 }
 
+/**
+ * 把 document.baseURI 归一化为可作相对 URL 基准的目录地址。
+ * - 以 `/` 结尾：已经是目录，原样使用；
+ * - 最后一段含 `.`：视为文件（如 index.html），取其所在目录；
+ * - 否则视为无尾斜杠目录（如 `/app/Harness/dsh`），补 `/`。
+ */
+function normalizeBase(baseURI: string): string {
+  const url = new URL(baseURI);
+  let pathname = url.pathname;
+  if (!pathname.endsWith('/')) {
+    const lastSegment = pathname.slice(pathname.lastIndexOf('/') + 1);
+    pathname = lastSegment.includes('.')
+      ? pathname.slice(0, pathname.lastIndexOf('/') + 1)
+      : `${pathname}/`;
+  }
+  return `${url.origin}${pathname}`;
+}
+
+/**
+ * RPC 端点地址：相对 document.baseURI 解析，使面板挂在子路径
+ * （如 `/app/Harness/dsh/`）时请求落在同一前缀下。根路径部署结果不变。
+ * 无 document（SSR/测试）回退到站点根相对路径。
+ */
+function rpcEndpointUrl(method: string): string {
+  const rel = `dsh-memory/rpc/${method}`;
+  if (typeof document === 'undefined' || !document.baseURI) return `/${rel}`;
+  try {
+    return new URL(rel, normalizeBase(document.baseURI)).toString();
+  } catch {
+    return `/${rel}`;
+  }
+}
+
 export function makeRpc(_ctx: MemoryClientCtx): RpcFn {
   return (async (endpoint: DshMemoryEndpoint, payload?: unknown) => {
     let response: Response;
     try {
-      response = await fetch(`/dsh-memory/rpc/${shortMethod(endpoint)}`, {
+      response = await fetch(rpcEndpointUrl(shortMethod(endpoint)), {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(payload ?? {}),

@@ -44798,11 +44798,29 @@ var __create = Object.create;
 		function shortMethod(endpoint) {
 		  return endpoint.startsWith("dsh-memory/") ? endpoint.slice("dsh-memory/".length) : endpoint;
 		}
+		function normalizeBase(baseURI) {
+		  const url = new URL(baseURI);
+		  let pathname = url.pathname;
+		  if (!pathname.endsWith("/")) {
+		    const lastSegment = pathname.slice(pathname.lastIndexOf("/") + 1);
+		    pathname = lastSegment.includes(".") ? pathname.slice(0, pathname.lastIndexOf("/") + 1) : `${pathname}/`;
+		  }
+		  return `${url.origin}${pathname}`;
+		}
+		function rpcEndpointUrl(method) {
+		  const rel = `dsh-memory/rpc/${method}`;
+		  if (typeof document === "undefined" || !document.baseURI) return `/${rel}`;
+		  try {
+		    return new URL(rel, normalizeBase(document.baseURI)).toString();
+		  } catch {
+		    return `/${rel}`;
+		  }
+		}
 		function makeRpc(_ctx) {
 		  return (async (endpoint, payload) => {
 		    let response;
 		    try {
-		      response = await fetch(`/dsh-memory/rpc/${shortMethod(endpoint)}`, {
+		      response = await fetch(rpcEndpointUrl(shortMethod(endpoint)), {
 		        method: "POST",
 		        headers: { "content-type": "application/json" },
 		        body: JSON.stringify(payload ?? {})

@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#77 sub-path RPC 404**: the client `makeRpc` no longer calls the site-root absolute `/dsh-memory/rpc/<method>`. It resolves endpoints against `document.baseURI` (trailing-slash directories, the directory of `index.html`, and dot-less directories without a trailing slash; falls back to the root-relative path without `document`). Root deployments are unchanged; sub-path deployments such as `/app/Harness/dsh/` now call under the same prefix.
+
 ## 0.35.0 (2026-12-19)
 
 - **#76 Output language**: new `language.output` (default `auto`) makes L1 extraction/dedup, L2 scenes, L3 persona and graph free text share one target language. `auto` follows the user's main language (code/commands/paths/identifiers stripped; per-session voting at ≥0.6; sticky so weak signals do not flip it; fallback to Chinese), or lock one of ten languages explicitly. Existing memories are not migrated automatically.

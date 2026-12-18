@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#77 RPC 404 su sottopercorso**: il client `makeRpc` non chiama più il percorso assoluto radice `/dsh-memory/rpc/<method>`, ma risolve gli endpoint rispetto a `document.baseURI` (directory con barra finale, directory di `index.html` e directory senza barra finale; senza `document` torna al percorso relativo alla radice). I deployment su radice restano invariati; quelli su sottopercorso come `/app/Harness/dsh/` chiamano sotto lo stesso prefisso.
+
 # Changelog (Italiano)
 
 - [更新日志（中文）](./CHANGELOG.md)
