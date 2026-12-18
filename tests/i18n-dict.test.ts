@@ -4,9 +4,9 @@
  * 为什么需要：字典是**生成物**（`scripts/i18n-merge.mjs`），而文案是**手写的**——
  * 新写一句中文就是新 key，没人会自动发现它没被翻译。这个用例把三条不变量钉死：
  *
- * 1. `keys.json` 无重复，且 en/ru/pt 覆盖**全集**（缺 key 会静默回退英文/中文，最难发现）；
- * 2. 占位符集合在四种语言里一致（漏掉 `{p1}` 会让数字/名称凭空消失）；
- * 3. en/ru/pt 里不残留汉字（说明漏翻或复制粘贴）。
+ * 1. `keys.json` 无重复，且九语字典覆盖**全集**（缺 key 会静默回退英文/中文，最难发现）；
+ * 2. 占位符集合在九种语言里一致（漏掉 `{p1}` 会让数字/名称凭空消失）；
+ * 3. 除 ja 外不残留汉字（说明漏翻或复制粘贴）；ja 正常使用汉字，改用抽样“译文≠原文”守卫。
  *
  * 生成物过期时这里会红——重跑 `node scripts/i18n-extract.mjs && node scripts/i18n-merge.mjs <dir>`。
  */
@@ -16,12 +16,21 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { describe, expect, it, beforeAll, vi } from 'vitest';
 import { makeTr, registerDictionaries, type LocaleServiceLike } from '../client/src/i18n-core.js';
+import { de } from '../client/src/locales/de.js';
 import { en } from '../client/src/locales/en.js';
+import { es } from '../client/src/locales/es.js';
+import { fr } from '../client/src/locales/fr.js';
+import { it as itLocale } from '../client/src/locales/it.js';
+import { ja } from '../client/src/locales/ja.js';
+import { ko } from '../client/src/locales/ko.js';
 import { ru } from '../client/src/locales/ru.js';
 import { pt } from '../client/src/locales/pt.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const keys: string[] = JSON.parse(readFileSync(path.join(root, 'client/src/locales/keys.json'), 'utf8'));
+const DICTS: Record<string, Record<string, string>> = { en, ru, pt, de, es, fr, it: itLocale, ja, ko };
+const LOCALES = Object.keys(DICTS);
+const NON_JA_LOCALES = LOCALES.filter((loc) => loc !== 'ja');
 
 const HAN = /[\u3400-\u4dbf\u4e00-\u9fff]/;
 const placeholders = (text: string): string[] =>
@@ -32,49 +41,55 @@ describe('i18n 字典', () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it('en/ru/pt 覆盖全部 key', () => {
-    const missingEn = keys.filter((k) => !(k in en));
-    const missingRu = keys.filter((k) => !(k in ru));
-    const missingPt = keys.filter((k) => !(k in pt));
-    expect(missingEn).toEqual([]);
-    expect(missingRu).toEqual([]);
-    expect(missingPt).toEqual([]);
+  it('九语字典覆盖全部 key', () => {
+    for (const loc of LOCALES) {
+      expect(keys.filter((k) => !(k in DICTS[loc]!)), `${loc} missing keys`).toEqual([]);
+    }
   });
 
-  it('en/ru/pt 不含 key 集之外的条目（抽取器与字典不能各说各话）', () => {
+  it('九语字典不含 key 集之外的条目（抽取器与字典不能各说各话）', () => {
     const known = new Set(keys);
-    expect(Object.keys(en).filter((k) => !known.has(k))).toEqual([]);
-    expect(Object.keys(ru).filter((k) => !known.has(k))).toEqual([]);
-    expect(Object.keys(pt).filter((k) => !known.has(k))).toEqual([]);
+    for (const loc of LOCALES) {
+      expect(Object.keys(DICTS[loc]!).filter((k) => !known.has(k)), `${loc} extra keys`).toEqual([]);
+    }
   });
 
-  it('占位符集合四语一致', () => {
+  it('占位符集合九语一致', () => {
     const drift: string[] = [];
     for (const key of keys) {
       const base = placeholders(key).join(',');
-      if (placeholders(en[key] ?? '').join(',') !== base) drift.push(`en: ${key}`);
-      if (placeholders(ru[key] ?? '').join(',') !== base) drift.push(`ru: ${key}`);
-      if (placeholders(pt[key] ?? '').join(',') !== base) drift.push(`pt: ${key}`);
+      for (const loc of LOCALES) {
+        if (placeholders(DICTS[loc]![key] ?? '').join(',') !== base) drift.push(`${loc}: ${key}`);
+      }
     }
     expect(drift).toEqual([]);
   });
 
-  it('en/ru/pt 不残留汉字', () => {
+  it('除 ja 外八语不残留汉字', () => {
     const dirty: string[] = [];
     for (const key of keys) {
-      if (HAN.test(en[key] ?? '')) dirty.push(`en: ${key}`);
-      if (HAN.test(ru[key] ?? '')) dirty.push(`ru: ${key}`);
-      if (HAN.test(pt[key] ?? '')) dirty.push(`pt: ${key}`);
+      for (const loc of NON_JA_LOCALES) {
+        if (HAN.test(DICTS[loc]![key] ?? '')) dirty.push(`${loc}: ${key}`);
+      }
     }
     expect(dirty).toEqual([]);
+  });
+
+  it('ja 使用汉字但抽样译文不等于中文原文', () => {
+    // 抽样刻意避开中日同形词（如「保存」在日语里就是正常按钮文案），只钉真正需要改写的条目。
+    const sample = ['取消', '删除', '搜索', '启用', '关闭', '刷新', '加载中…', '重启 DSH Desktop'];
+    for (const key of sample) {
+      expect(keys, `sample key must exist: ${key}`).toContain(key);
+      expect(ja[key], `ja sample untranslated: ${key}`).not.toBe(key);
+    }
   });
 
   it('译文非空', () => {
     const empty: string[] = [];
     for (const key of keys) {
-      if (!(en[key] ?? '').trim()) empty.push(`en: ${key}`);
-      if (!(ru[key] ?? '').trim()) empty.push(`ru: ${key}`);
-      if (!(pt[key] ?? '').trim()) empty.push(`pt: ${key}`);
+      for (const loc of LOCALES) {
+        if (!(DICTS[loc]![key] ?? '').trim()) empty.push(`${loc}: ${key}`);
+      }
     }
     expect(empty).toEqual([]);
   });
@@ -209,7 +224,7 @@ describe('tr() 调用点可达性', () => {
 });
 
 describe('installLocale 注册面（BUG-2 回归闸：字典在场 ≠ 已注册）', () => {
-  it('zh/en/ru/pt 四语全部注册，pt 带自己的译文（修复前 pt.ts 从未被 import，pt 用户静默回退英文）', async () => {
+  it('zh + 九语全部注册，各字典带自己的译文（修复前 pt.ts 从未被 import，pt 用户静默回退英文）', async () => {
     vi.resetModules();
     const registered: Array<{ ns: string; locale: string; dict: Record<string, string> }> = [];
     const svc: LocaleServiceLike = {
@@ -230,9 +245,15 @@ describe('installLocale 注册面（BUG-2 回归闸：字典在场 ≠ 已注册
     const mod = await import('../client/src/i18n.js');
     mod.installLocale({ get: () => svc });
     const locales = registered.filter((r) => r.ns === 'dsh-prime-memory').map((r) => r.locale).sort();
-    expect(locales).toEqual(['en', 'pt', 'ru', 'zh']);
+    expect(locales).toEqual(['de', 'en', 'es', 'fr', 'it', 'ja', 'ko', 'pt', 'ru', 'zh']);
+    for (const loc of LOCALES) {
+      const dict = registered.find((r) => r.locale === loc)?.dict ?? {};
+      expect(Object.keys(dict).length, `${loc} registered dictionary size`).toBe(keys.length);
+    }
     const ptDict = registered.find((r) => r.locale === 'pt')?.dict ?? {};
     expect(ptDict['重启 DSH Desktop']).toContain('Reinicie');
+    expect(registered.find((r) => r.locale === 'de')?.dict['取消']).not.toBe('取消');
+    expect(registered.find((r) => r.locale === 'ja')?.dict['取消']).not.toBe('取消');
   });
 });
 /** 最小可用的 locale 服务替身：按 active → en → key 回退，与官方查找链同序。 */
@@ -292,5 +313,18 @@ describe('i18n 运行时', () => {
     const tr = makeTr(svc);
     expect(tr('已扫描 {p1} 行，筛出 {p2} 条', { p1: 12, p2: 3 })).toBe('已扫描 12 行，筛出 3 条');
     expect(tr('已扫描 {p1} 行')).toBe('已扫描 {p1} 行');
+  });
+
+  it('十语抽样 tr() 命中各自字典（含 zh 恒等）', () => {
+    const svc = fakeLocale('en');
+    registerDictionaries(svc, { en, ru, pt, de, es, fr, it: itLocale, ja, ko });
+    const tr = makeTr(svc);
+    const key = '重启 DSH Desktop';
+    for (const loc of ['en', 'ru', 'pt', 'de', 'es', 'fr', 'it', 'ja', 'ko']) {
+      svc.setActive(loc);
+      expect(tr(key), `${loc} tr(${key})`).toBe(DICTS[loc]![key]);
+    }
+    svc.setActive('zh');
+    expect(tr(key)).toBe(key);
   });
 });

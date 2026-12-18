@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **Complete ten-language UI**: six new full dictionaries (`de` / `es` / `fr` / `it` / `ja` / `ko`, 1483 keys each) join `en` / `ru` / `pt` and the runtime Chinese identity map to cover ten panel locales; registration, merge, audit and dictionary guards now span nine dictionaries. Japanese uses kanji normally, so the residual-Han guard covers the other eight locales and uses sampled "translation ≠ source" assertions for `ja`. The host language pack must register a locale before it appears in the picker.
+
 ## 0.35.2 (2026-12-19)
 
 - **#85 vector index false alarm**: vector index state no longer uses `embedded=-1` to mean both "sqlite-vec unavailable / store degraded" and "runtime not ready / vector tables not built". `MemoryDb.vectorCapability()` adds read-only capability fields `vecLoaded` / `vecTablesReady` / `degraded`, and `embedding-state-get`'s `vectors` now carries them fresh on every snapshot. The panel adds a five-state `vectorIndexState` (`ok` / `installing` / `pending` / `unavailable` / `legacy`): during runtime installation it shows the installing state and "the vector index will be built and memories re-embedded automatically when it finishes" instead of the sqlite-vec error; when loaded but tables are not ready it shows "vector index not built yet"; only a real `degraded` store or sqlite-vec load failure shows the original error. Old hosts without the new fields fall back to `embedded>=0`; `embedded=-1` remains for compatibility.

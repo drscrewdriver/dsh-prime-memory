@@ -229,6 +229,14 @@ audit:
        alt="浅色主题下的同一设置页记忆浏览器概览：同款布局与信息，浅色卡片底与同套强调色，主题切换无需重载">
 </p>
 
+## 界面多语言（十语）
+
+面板 UI 已完整覆盖十语：`zh`（恒等）+ `en` / `ru` / `pt` / `de` / `es` / `fr` / `it` / `ja` / `ko`，每语 1483 键全覆盖（`client/src/locales/` 九本字典 + 运行期 zh 恒等映射）。切换宿主语言后本插件面板自动跟随；缺键按宿主回退链逐级降级，不会露出裸 key。
+
+**前提**：目标语言必须已由宿主语言包通过 `ctx.locale.addLanguage` 注册，选择器里才会出现该语言；本插件只贡献字典，不自带语言选择器。日语正常使用汉字，因此“无汉字残留”守卫仅检查其余八语，日语改用抽样“译文≠原文”守卫。
+
+**已知不翻边界**：host 诊断日志、服务端下发的 notice、用户数据（自定义 Wing/Hall/Room 名、记忆正文）与 `/memory` TUI 仍保持源语言；模型生成的记忆内容语言由 `language.output` 决定。详见 [`docs/i18n.md`](./docs/i18n.md)。
+
 ## 实测对比（DSH-MemBench：自动化基准）
 
 图文回答"长什么样"，这一节用**自动化基准**的实测数字回答"**开了到底有什么用**"（[`bench/`](./bench/)，一条命令可复现）。方法：同场景库、逐字相同输入，**A 组（记忆开）跑 3 次取合并值，B 组（记忆关）跑 1 次**（无记忆的长任务每场景要吞数倍 token，成本护栏）；对话赛道只跑 A 组（B 组会话独立无记忆必然失败，对照无信息量，已下线）。对话赛道环境：DeepSeek 官方 `deepseek-v4-flash`、插件 0.8.5（判卷与被测同源，答案原文全部留痕可人工复核）、Windows；题型设计借鉴 [LongMemEval](https://github.com/xiaowu0162/longmemeval) / [LoCoMo](https://snap-research.github.io/locomo/) / [AMB](https://github.com/vectorize-io/agent-memory-benchmark)，扩展题型与生命周期赛道参照 [MemoryAgentBench](https://arxiv.org/abs/2507.05257) / [GoodAI LTM](https://github.com/GoodAI/goodai-ltm-benchmark) / BEAM。

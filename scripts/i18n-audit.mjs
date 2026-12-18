@@ -3,7 +3,7 @@
  *
  * 回答三个问题：
  *   1. 还有没有**没走 tr() 的中文**（会被渲染出来的那些）；
- *   2. 字典本身有没有硬伤（占位符/标点/长度/原样复制/空值）——en/ru/pt 三本；
+ *   2. 字典本身有没有硬伤（占位符/标点/长度/原样复制/空值）——九本字典；
  *   3. 构建产物里是否真的带着全部 key（源码改了但没重编，是最常见的假绿）。
  *
  * 用法：`node scripts/i18n-audit.mjs`
@@ -36,9 +36,9 @@ const walk = (dir, out = []) => {
   return out;
 };
 
-const en = readDict('en');
-const ru = readDict('ru');
-const pt = readDict('pt');
+const LOCALES = ['en', 'ru', 'pt', 'de', 'es', 'fr', 'it', 'ja', 'ko'];
+const dicts = Object.fromEntries(LOCALES.map((loc) => [loc, readDict(loc)]));
+const { en, ru, pt } = dicts;
 const keys = JSON.parse(readFileSync(path.join(SRC, 'locales/keys.json'), 'utf8'));
 const keySet = new Set(keys);
 const errors = [];
@@ -89,7 +89,6 @@ for (const file of walk(SRC)) {
 }
 
 // ── 3. 字典：覆盖 / 硬伤 ────────────────────────────────────────────
-const dicts = { en, ru, pt };
 for (const [loc, dict] of Object.entries(dicts)) {
   for (const k of keys) {
     const v = dict[k];
@@ -98,13 +97,22 @@ for (const [loc, dict] of Object.entries(dicts)) {
       continue;
     }
     if (!v.trim()) errors.push(`${loc}: 空译文 ${JSON.stringify(k).slice(0, 60)}`);
-    if (HAN.test(v)) errors.push(`${loc}: 残留汉字 ${JSON.stringify(v).slice(0, 60)}`);
+    // ja 正常使用汉字；其余八语残留汉字一律是漏翻/复制粘贴。
+    if (loc !== 'ja' && HAN.test(v)) errors.push(`${loc}: 残留汉字 ${JSON.stringify(v).slice(0, 60)}`);
     // 首尾单个空格是**排版**（中文「共124条」→ 英文「Total 124 items」），不算问题；
     // 只报连续空白与「空格 + 标点」这种一眼可见的脏空格。
     if (/\s{2,}/.test(v) || /\s+[，。；：、,.;:]/.test(v)) warnings.push(`${loc}: 空白异常 ${JSON.stringify(v).slice(0, 50)}`);
     // 只在中英「结尾标点类别」不一致时报警：中文「：」结尾在 ru 里保留冒号是正确行为。
     const tail = (text) => (/[：:]$/.test(text.trim()) ? ':' : /[。.]$/.test(text.trim()) ? '.' : '');
     if (tail(v) !== tail(k)) warnings.push(`${loc}: 结尾标点与原文不一致 ${JSON.stringify(v).slice(0, 50)}`);
+  }
+}
+
+// ja 汉字豁免后仍要防止整条未翻：统计与中文原文完全相同的 ja 译文并告警。
+if (dicts.ja) {
+  const identicalJa = keys.filter((k) => HAN.test(k) && dicts.ja[k] === k);
+  if (identicalJa.length > 0) {
+    warnings.push(`ja 与中文原文完全相同：${identicalJa.length} 条（可能未翻译，前 5：${identicalJa.slice(0, 5).map((k) => JSON.stringify(k)).join(', ')}）`);
   }
 }
 
@@ -171,7 +179,7 @@ if (!existsSync(bundlePath)) {
 }
 
 // ── 报告 ────────────────────────────────────────────────────────────
-console.log(`keys: ${keys.length} | en: ${Object.keys(en).length} | ru: ${Object.keys(ru).length} | pt: ${Object.keys(pt).length}`);
+console.log(`keys: ${keys.length} | ` + LOCALES.map((loc) => `${loc}: ${Object.keys(dicts[loc]).length}`).join(' | '));
 console.log(`未包装中文: ${unwrapped} 处`);
 for (const w of warnings) console.log(`WARN  ${w}`);
 for (const e of errors) console.log(`ERROR ${e}`);

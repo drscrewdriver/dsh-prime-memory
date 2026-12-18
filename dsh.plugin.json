@@ -5,7 +5,13 @@
   "description": {
     "en": "Layered distilled memory plugin (L0 capture → L1 atomic memory → L2 scenes → L3 persona) with automatic recall injection before each model step.",
     "zh": "L0~L3 分层蒸馏记忆插件:自动捕获对话、抽取原子记忆、整合场景块、蒸馏核心画像,并在模型步骤前自动召回注入。",
-    "pt": "Plugin de memória com destilação em camadas (captura L0 → memória atômica L1 → cenas L2 → perfil L3), com injeção automática de recall antes de cada passo do modelo."
+    "pt": "Plugin de memória com destilação em camadas (captura L0 → memória atômica L1 → cenas L2 → perfil L3), com injeção automática de recall antes de cada passo do modelo.",
+    "de": "Mehrschichtiges destilliertes Gedächtnis-Plugin (L0-Erfassung → L1-Atomgedächtnis → L2-Szenen → L3-Persona) mit automatischer Recall-Injektion vor jedem Modellschritt.",
+    "es": "Plugin de memoria destilada por capas (captura L0 → memoria atómica L1 → escenas L2 → persona L3) con inyección automática de recall antes de cada paso del modelo.",
+    "fr": "Plugin de mémoire distillée en couches (capture L0 → mémoire atomique L1 → scènes L2 → persona L3) avec injection automatique du rappel avant chaque étape du modèle.",
+    "it": "Plugin di memoria distillata a livelli (acquisizione L0 → memoria atomica L1 → scene L2 → persona L3) con iniezione automatica del richiamo prima di ogni passaggio del modello.",
+    "ja": "階層的に蒸留する記憶プラグイン（L0 取り込み → L1 原子記憶 → L2 シーン → L3 ペルソナ）。各モデルステップの前に想起内容を自動注入します。",
+    "ko": "계층적 증류 기억 플러그인(L0 캡처 → L1 원자 기억 → L2 장면 → L3 페르소나)으로, 각 모델 단계 전에 회상을 자동 주입합니다."
   },
   "homepage": "https://github.com/drscrewdriver/dsh-prime-memory",
   "repository": {

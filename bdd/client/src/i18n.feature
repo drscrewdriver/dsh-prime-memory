@@ -4,7 +4,7 @@
 # @bdd-anchor: installLocale
 # @bdd-anchor: getLocaleService
 # @bdd-anchor: tr
-# @bdd-hash: 3dab7cdbf13d
+# @bdd-hash: abbc3d548f84
 
 Feature: i18n
   作为本仓维护者

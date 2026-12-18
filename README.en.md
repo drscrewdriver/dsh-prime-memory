@@ -230,6 +230,14 @@ trajectory view):
        alt="The same settings memory browser overview in light theme: identical layout and information on light card backgrounds with the same accent family, theme switch without reload">
 </p>
 
+## UI languages (ten locales)
+
+The panel UI ships complete dictionaries for ten locales: `zh` (identity) plus `en` / `ru` / `pt` / `de` / `es` / `fr` / `it` / `ja` / `ko` — nine dictionaries in `client/src/locales/` with full 1483-key coverage, and the runtime-derived Chinese identity map. The panel follows the host language; missing keys fall back along the host chain and never expose a raw key.
+
+**Prerequisite**: the target language must already be registered by a host language pack via `ctx.locale.addLanguage` for it to appear in the language picker. This plugin only contributes dictionaries and does not ship a picker. Japanese uses kanji normally, so the "no residual Han characters" guard covers the other eight locales while Japanese is guarded by sampled "translation ≠ source" checks.
+
+**Known untranslated boundaries**: host diagnostic logs, server-sent notices, user data (custom Wing/Hall/Room names and memory content) and the `/memory` TUI remain in their source language; the language of model-generated memory content is controlled by `language.output`. See [`docs/i18n.md`](./docs/i18n.md) for details.
+
 ## Measured Comparison (DSH-MemBench: Automated Benchmark)
 
 Screenshots show what the plugin looks like — this section answers "**what does enabling it actually buy you?**" with measured numbers from an **automated benchmark** ([`bench/`](./bench/), one command to reproduce). Method: the same scenario bank with verbatim-identical inputs runs in **Group A (memory on)** with 3 merged repetitions and **Group B (memory off)** with 1 repetition (a memory-off long task burns multiples of the tokens per scenario — a cost guardrail); the dialog track now runs Group A only (memory-off probes in independent sessions cannot succeed, so the control carries no information — retired). Dialog-track environment: DeepSeek official `deepseek-v4-flash`, plugin 0.8.5 (judge same-source as tested; every answer archived for manual audit), Windows; taxonomy adapted from [LongMemEval](https://github.com/xiaowu0162/longmemeval) / [LoCoMo](https://snap-research.github.io/locomo/) / [AMB](https://github.com/vectorize-io/agent-memory-benchmark), with the extended probe types and lifecycle track informed by [MemoryAgentBench](https://arxiv.org/abs/2507.05257) / [GoodAI LTM](https://github.com/GoodAI/goodai-ltm-benchmark) / BEAM.
