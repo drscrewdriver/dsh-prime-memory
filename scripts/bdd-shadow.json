@@ -13,9 +13,9 @@
     ".cjs"
   ],
   "expect": {
-    "files": 259,
-    "mirrors": 259,
-    "anchors": 1048
+    "files": 262,
+    "mirrors": 262,
+    "anchors": 1065
   },
   "mirrors": [
     {
@@ -523,6 +523,10 @@
       "mirror": "bdd/src/keyword-backfill.feature"
     },
     {
+      "src": "src/language.ts",
+      "mirror": "bdd/src/language.feature"
+    },
+    {
       "src": "src/llm-usage.ts",
       "mirror": "bdd/src/llm-usage.feature"
     },
@@ -667,6 +671,10 @@
       "mirror": "bdd/src/prompts/l1-extraction.feature"
     },
     {
+      "src": "src/prompts/output-language.ts",
+      "mirror": "bdd/src/prompts/output-language.feature"
+    },
+    {
       "src": "src/prompts/persona.ts",
       "mirror": "bdd/src/prompts/persona.feature"
     },
@@ -677,6 +685,10 @@
     {
       "src": "src/redistill-backfill.ts",
       "mirror": "bdd/src/redistill-backfill.feature"
+    },
+    {
+      "src": "src/redistill-language.ts",
+      "mirror": "bdd/src/redistill-language.feature"
     },
     {
       "src": "src/repo-identity.ts",

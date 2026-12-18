@@ -5,7 +5,7 @@
 # @bdd-anchor: PendingMemory
 # @bdd-anchor: mergeAxes
 # @bdd-anchor: toStoreRecord
-# @bdd-hash: 2b8f96737526
+# @bdd-hash: 04bff3d5cf8e
 
 Feature: pipeline/l1
   作为本仓维护者

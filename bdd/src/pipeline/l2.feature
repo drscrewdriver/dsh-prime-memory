@@ -1,7 +1,7 @@
 # @bdd-source: src/pipeline/l2.ts
 # @bdd-anchor: SceneResult
 # @bdd-anchor: runSceneConsolidation
-# @bdd-hash: faf1b25dec2b
+# @bdd-hash: 4477fc6d45ea
 
 Feature: pipeline/l2
   作为本仓维护者

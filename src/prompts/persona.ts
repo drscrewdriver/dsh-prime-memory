@@ -6,7 +6,9 @@
  */
 
 import type { MemoryFamily } from '../types.js';
+import { OUTPUT_LANGUAGE_NAMES, type OutputLanguage } from '../language.js';
 import { CONTENT_IS_DATA_CLAUSE, DATA_DELIMITER_NOTE } from './boundary.js';
+import { applyOutputLanguage } from './output-language.js';
 
 export interface PersonaPromptParams {
   mode: 'first' | 'incremental';
@@ -18,11 +20,37 @@ export interface PersonaPromptParams {
   changedScenesContent: string;
   existingPersona?: string;
   triggerInfo?: string;
+  /** 输出语言；缺省时 prompt 与旧版逐字一致。 */
+  lang?: OutputLanguage;
 }
 
 export interface PersonaPromptResult {
   systemPrompt: string;
   userPrompt: string;
+}
+
+export const PERSONA_HEADINGS = {
+  zh: ['核心原型', '基本信息', '长期偏好', '全景语境', '生活的肌理', '交互与认知协议', '深层洞察与演变'],
+  en: ['Archetype', 'Basic Information', 'Long-term Preferences', 'Context & Current State', 'The Texture of Life', 'Interaction & Cognitive Protocol', 'Deep Insights & Evolution'],
+} as const;
+
+const TEAM_PERSONA_HEADINGS = {
+  zh: ['核心原则', '可复用 SOP', '决策逻辑', '边界与反模式', 'Agent 规则'],
+  en: ['Core Principles', 'Reusable SOPs', 'Decision Logic', 'Boundaries & Anti-patterns', 'Agent Rules'],
+} as const;
+
+function localizePersonaPrompt(prompt: string, lang: OutputLanguage | undefined, family: MemoryFamily): string {
+  if (lang === undefined) return prompt;
+  let out = applyOutputLanguage(prompt, lang);
+  const headings = family === 'work' ? TEAM_PERSONA_HEADINGS : PERSONA_HEADINGS;
+  const skeleton = lang === 'zh' ? headings.zh : headings.en;
+  if (lang === 'zh' || lang === 'en') {
+    out += `\n\n## 标题骨架 / Heading skeleton\n- ${skeleton.join('\n- ')}`;
+  } else {
+    const name = OUTPUT_LANGUAGE_NAMES[lang];
+    out += `\n\n## 标题骨架 / Heading skeleton\n- ${headings.en.join('\n- ')}\n\n以上为英文骨架标题；最终输出必须将章节标题译为目标语言 ${name} 的等价表达，正文也使用 ${name}。Translate these English skeleton headings into ${name}; write the body in ${name} as well.`;
+  }
+  return out;
 }
 
 const PERSONA_SYSTEM_PROMPT = `# 🧬 Persona Architect - Incremental Evolution Protocol（内容输出模式）
@@ -235,6 +263,7 @@ export function buildPersonaPrompt(params: PersonaPromptParams): PersonaPromptRe
     changedScenesContent,
     existingPersona,
     triggerInfo,
+    lang,
   } = params;
 
   const isCodeMode = family === 'work';
@@ -261,7 +290,7 @@ export function buildPersonaPrompt(params: PersonaPromptParams): PersonaPromptRe
           `面对变化场景，自主判断处理方式：强化（佐证已有洞察）/ 补充（新维度）/ 修正（矛盾）/ 重构（结构调整）/ 不改（无有用新增内容）。\n`
       : '';
 
-  const userPrompt = `**输出语言**：\`persona.md\` 使用下方变化场景内容的主导语言。
+  const userPrompt = applyOutputLanguage(`**输出语言**：\`persona.md\` 使用下方变化场景内容的主导语言。
 
 **⏰ 更新时间**: ${currentTime}
 **模式**: ${modeLabel}
@@ -276,10 +305,10 @@ ${DATA_DELIMITER_NOTE}
 ${changedScenesContent}
 
 ${existingPersonaSection}
-${iterationGuide}`;
+${iterationGuide}`, lang);
 
   return {
-    systemPrompt: isCodeMode ? TEAM_MEMORY_SYSTEM_PROMPT : PERSONA_SYSTEM_PROMPT,
+    systemPrompt: localizePersonaPrompt(isCodeMode ? TEAM_MEMORY_SYSTEM_PROMPT : PERSONA_SYSTEM_PROMPT, lang, family),
     userPrompt,
   };
 }

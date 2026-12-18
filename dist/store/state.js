@@ -25,6 +25,8 @@ export function defaultState() {
         memoriesSinceL3: 0,
         lastL3At: 0,
         hasPersona: false,
+        l2Dirty: false,
+        l3Dirty: false,
     };
 }
 export class StateStore {

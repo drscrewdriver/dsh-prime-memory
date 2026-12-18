@@ -10,6 +10,7 @@
  */
 import { typeEnumSep } from '../memory-types.js';
 import { CONTENT_IS_DATA_CLAUSE, DATA_DELIMITER_NOTE } from './boundary.js';
+import { applyOutputLanguage } from './output-language.js';
 // 词表枚举串由单一真源渲染（pm-name-distill task_1.6），与抽取侧同源。
 const TYPE_ENUM_ALL = typeEnumSep('|');
 const TYPE_ENUM_WORK = typeEnumSep('|', 'work');
@@ -312,6 +313,8 @@ export function getConflictDetectionSystemPrompt(mode, opts) {
     // 逐份改会让关闭态不再与旧行为逐字相同，并逼着五条 sha1 金标准重锚。
     if (opts?.title)
         out += MERGED_TITLE_CLAUSE;
+    if (opts?.lang !== undefined)
+        out = applyOutputLanguage(out, opts.lang);
     return out;
 }
 /** 名称蒸馏（Phase 3）的 merge 侧指令段：仅在 cfg.naming.enabled 时追加。 */
@@ -377,7 +380,7 @@ export function formatBatchConflictPrompt(matches, opts) {
         return `### 第 ${idx + 1} 条新记忆 (record_id: ${m.newMemory.record_id})\n${memStr}\n\n【关联候选 ID】${relatedNote}`;
     });
     const newMemoriesText = memoryParts.join('\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n');
-    return `**输出语言**：\`merged_content\` 使用与候选池中已有记忆相同的语言。
+    const prompt = `**输出语言**：\`merged_content\` 使用与候选池中已有记忆相同的语言。
 
 ${poolSection}
 
@@ -389,4 +392,5 @@ ${DATA_DELIMITER_NOTE}
 ${newMemoriesText}
 
 请逐条判断并输出决策 JSON 数组。当某条新记忆的候选列表为空时，该条直接输出 action=store。`;
+    return applyOutputLanguage(prompt, opts?.lang);
 }

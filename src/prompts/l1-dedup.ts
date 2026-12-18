@@ -10,8 +10,10 @@
  */
 
 import type { ExtractedMemory, ExtractMode, MemoryRecord } from '../types.js';
+import type { OutputLanguage } from '../language.js';
 import { typeEnumSep } from '../memory-types.js';
 import { CONTENT_IS_DATA_CLAUSE, DATA_DELIMITER_NOTE } from './boundary.js';
+import { applyOutputLanguage } from './output-language.js';
 
 // 词表枚举串由单一真源渲染（pm-name-distill task_1.6），与抽取侧同源。
 const TYPE_ENUM_ALL = typeEnumSep('|');
@@ -307,6 +309,8 @@ export interface DedupPromptOptions {
    * 旧 title 不再描述它，而规则兜底名又会回到句子残片那条老路。
    */
   title?: boolean;
+  /** 输出语言；缺省时 prompt 与旧版逐字一致。 */
+  lang?: OutputLanguage;
 }
 
 /**
@@ -336,6 +340,7 @@ export function getConflictDetectionSystemPrompt(
   // 追加而不改三处 schema：`merged_content` 在 chat/work/all 三份提示里各写一遍，
   // 逐份改会让关闭态不再与旧行为逐字相同，并逼着五条 sha1 金标准重锚。
   if (opts?.title) out += MERGED_TITLE_CLAUSE;
+  if (opts?.lang !== undefined) out = applyOutputLanguage(out, opts.lang);
   return out;
 }
 
@@ -419,7 +424,7 @@ export function formatBatchConflictPrompt(matches: CandidateMatch[], opts?: Dedu
 
   const newMemoriesText = memoryParts.join('\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n');
 
-  return `**输出语言**：\`merged_content\` 使用与候选池中已有记忆相同的语言。
+  const prompt = `**输出语言**：\`merged_content\` 使用与候选池中已有记忆相同的语言。
 
 ${poolSection}
 
@@ -431,4 +436,5 @@ ${DATA_DELIMITER_NOTE}
 ${newMemoriesText}
 
 请逐条判断并输出决策 JSON 数组。当某条新记忆的候选列表为空时，该条直接输出 action=store。`;
+  return applyOutputLanguage(prompt, opts?.lang);
 }

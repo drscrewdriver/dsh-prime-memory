@@ -1,4 +1,5 @@
 import type { MemoryLogger, MemoryMode } from '../types.js';
+import { type OutputLanguage } from '../language.js';
 export declare function isMemoryMode(v: unknown): v is MemoryMode;
 /** 合法角 id 判定(锁域只认 8 角;general 是兜底值不是角,不可锁定)。 */
 export declare function isWingCorner(v: unknown): v is string;
@@ -54,6 +55,10 @@ export declare class SessionModeStore {
     isExcluded(sessionId: string): boolean;
     /** 当前被持久排除的会话 id 列表(重建报告/面板计数用)。 */
     excludedSessions(): string[];
+    /** 会话粘住的输出语言；未设置或磁盘值非法时返回 undefined。 */
+    outputLangOf(sessionId: string): OutputLanguage | undefined;
+    /** 写入会话粘住的输出语言（非法值不写入，写穿持久化）。 */
+    setOutputLang(sessionId: string, lang: OutputLanguage): void;
     /**
      * 设置持久排除标记(写穿持久化)。
      *

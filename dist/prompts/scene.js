@@ -4,7 +4,38 @@
  * 净室重写说明:本文件的 prompt 文案按重写规格(Phase 2 决策)逐字沿用——
  * prompt 内容直接决定蒸馏质量,是已发布行为的一部分,不属于可自由重写文本。
  */
+import { OUTPUT_LANGUAGE_NAMES } from '../language.js';
 import { CONTENT_IS_DATA_CLAUSE, DATA_DELIMITER_NOTE } from './boundary.js';
+import { applyOutputLanguage } from './output-language.js';
+/** L2 个人场景的四段标题骨架；其余八语先用英文骨架并要求译写标题。 */
+export const SCENE_HEADINGS = {
+    zh: ['用户核心特征', '用户偏好', '隐含信号', '核心叙事'],
+    en: ['User Core Traits', 'User Preferences', 'Implicit Signals', 'Core Narrative'],
+};
+const WORK_SCENE_HEADINGS = {
+    zh: ['工作场景', '适用条件', '核心 SOP', '判断逻辑', '禁忌与反模式', '关键事实依据', '相关任务与资产', '演化记录', '待确认问题'],
+    en: ['Work Context', 'Applicability', 'Core SOP', 'Decision Logic', 'Boundaries & Anti-patterns', 'Key Evidence', 'Related Tasks & Assets', 'Evolution Log', 'Open Questions'],
+};
+function localizeScenePrompt(prompt, lang) {
+    if (lang === undefined)
+        return prompt;
+    let out = applyOutputLanguage(prompt, lang);
+    if (lang === 'zh') {
+        return `${out}\n\n## 标题骨架 / Heading skeleton\n- ${SCENE_HEADINGS.zh.join('\n- ')}`;
+    }
+    for (let i = 0; i < SCENE_HEADINGS.zh.length; i++) {
+        out = out.replaceAll(SCENE_HEADINGS.zh[i], SCENE_HEADINGS.en[i]);
+    }
+    out = out.replaceAll('隐性信号', SCENE_HEADINGS.en[2]);
+    for (let i = 0; i < WORK_SCENE_HEADINGS.zh.length; i++) {
+        out = out.replaceAll(WORK_SCENE_HEADINGS.zh[i], WORK_SCENE_HEADINGS.en[i]);
+    }
+    if (lang !== 'en') {
+        const name = OUTPUT_LANGUAGE_NAMES[lang];
+        out += `\n\n**标题译写 / Heading translation**：以上英文骨架标题只表示结构；最终输出必须将章节标题译为目标语言 ${name} 的等价表达，正文也使用 ${name}。Translate the English skeleton headings into ${name}; the body must also be written in ${name}.`;
+    }
+    return out;
+}
 function buildSceneSystemPrompt(maxScenes) {
     return `# Memory Consolidation Architect（场景整合 · 操作输出模式）
 
@@ -375,21 +406,22 @@ reason: 具体原因描述
 
 （JSON 数组之外的任何文本都会被忽略，该标记会由工程侧解析。）`;
 }
-function getSceneSystemPrompt(maxScenes, family) {
-    return family === 'work' ? buildWorkSceneSystemPrompt(maxScenes) : buildSceneSystemPrompt(maxScenes);
+function getSceneSystemPrompt(maxScenes, family, lang) {
+    const base = family === 'work' ? buildWorkSceneSystemPrompt(maxScenes) : buildSceneSystemPrompt(maxScenes);
+    return localizeScenePrompt(base, lang);
 }
 /**
  * 组装 L2 prompt。sceneSummaries 为摘要文本；sceneContents 为"文件名 + 完整内容"文本块。
  */
 export function buildScenePrompt(params) {
-    const { memoriesJson, sceneSummaries, sceneContents, currentTimestamp, existingSceneFiles, maxScenes, family, } = params;
+    const { memoriesJson, sceneSummaries, sceneContents, currentTimestamp, existingSceneFiles, maxScenes, family, lang, } = params;
     const contentsSection = sceneContents
         ? `### 2.5 相关场景完整内容（仅供参考，write 时必须整体重写，不要只改局部）\n${DATA_DELIMITER_NOTE}\n${sceneContents}\n`
         : '';
     const fileListSection = existingSceneFiles.length > 0
         ? `### 📁 已有场景文件清单（仅以下文件可 write/delete）\n${existingSceneFiles.map((f) => `- \`${f}\``).join('\n')}\n`
         : `### 📁 已有场景文件清单\n（当前无已有场景文件）\n`;
-    const userPrompt = `**输出语言**：场景文件内容使用下方 New Memories List 中记忆的主导语言。
+    const userPrompt = applyOutputLanguage(`**输出语言**：场景文件内容使用下方 New Memories List 中记忆的主导语言。
 
 ### 1️⃣ New Memories List
 ${DATA_DELIMITER_NOTE}
@@ -410,9 +442,9 @@ ${currentTimestamp}
 
 ${fileListSection}
 
-请输出文件操作 JSON 数组（write/delete）。`;
+请输出文件操作 JSON 数组（write/delete）。`, lang);
     return {
-        systemPrompt: getSceneSystemPrompt(maxScenes, family),
+        systemPrompt: getSceneSystemPrompt(maxScenes, family, lang),
         userPrompt,
     };
 }

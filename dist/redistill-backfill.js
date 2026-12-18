@@ -1,5 +1,6 @@
 import { callLLM, parseJsonLogged } from './llm.js';
-import { normKeywords, normUsageScenario, KEYWORDS_METADATA_KEY } from './metadata-validators.js';
+import { normKeywords, normUsageScenario, normalizeOutputLang, KEYWORDS_METADATA_KEY, OUTPUT_LANG_METADATA_KEY, } from './metadata-validators.js';
+import { OUTPUT_LANGUAGE_NAMES } from './language.js';
 import { scoreSkeleton } from './prompts/examples.js';
 import { normalizeContentMd } from './util/md-normalize.js';
 import { yieldLoop } from './util/yield.js';
@@ -117,6 +118,27 @@ const SYSTEM_PROMPT = [
     '输出：只输出**一个 JSON 对象**（不是数组），不要多余文字、不要解释。形如：',
     '{"content":"<整形后正文>","keywords":["…"],"usage_scenario":["…"]}',
 ].join('\n');
+/** 非 zh 的整形提示词：按记录戳语言重排，不再要求中文要素名；zh 继续逐字使用旧常量。 */
+function buildRedistillSystemPrompt(lang) {
+    if (lang === 'zh')
+        return SYSTEM_PROMPT;
+    const name = OUTPUT_LANGUAGE_NAMES[lang];
+    return [
+        `You are a memory reshaping editor. Rewrite the given memory into a clear, sectioned statement in ${name}.`,
+        '',
+        `【分节格式硬要求】Write 2–3 markdown sections using \`## Section Name\`; section titles and body must be written in ${name}. For example (English skeleton): \`## Rule\`, \`## Trigger\`, \`## Exception\`. Do not leave an empty section: omit a section entirely when there is not enough information, and never invent facts.`,
+        '- Keep the original language requirement: all natural-language output must be in the target language.',
+        '- Preserve every concrete identifier (file names, functions, config keys, commands, error codes, version numbers, numeric thresholds, dates, paths) exactly as written.',
+        '- Reorganize only: do not add facts and do not delete existing facts.',
+        '- If the content already has a suitable sectioned skeleton, return it unchanged.',
+        '',
+        '【keywords】2–5 specific noun-like terms a user would search for; no vague paraphrases.',
+        '【usage_scenario】1–3 short, distinguishable scenarios (5–10 words each).',
+        '',
+        'Output only one JSON object, no prose or code fences:',
+        '{"content":"<reshaped content>","keywords":["…"],"usage_scenario":["…"]}',
+    ].join('\n');
+}
 /**
  * 空心标题检测：某个 `## 节名` 到下一标题之间没有实质文字。
  *
@@ -140,14 +162,16 @@ export function hasHollowHeading(content) {
     return false;
 }
 /** 质量闸：整形后骨架命中数严格上升（或旧不齐备且新齐备）且正文非空、无空心标题 → 判可写。 */
-export function reshapePassesGate(type, oldContent, newContent) {
+export function reshapePassesGate(type, oldContent, newContent, lang = 'zh') {
     const body = typeof newContent === 'string' ? newContent.trim() : '';
     if (body.length === 0)
         return false;
     if (hasHollowHeading(body))
         return false;
-    const o = scoreSkeleton(type, oldContent || '');
-    const n = scoreSkeleton(type, body);
+    const o = scoreSkeleton(type, oldContent || '', lang);
+    const n = scoreSkeleton(type, body, lang);
+    if (lang !== 'zh')
+        return n.齐备;
     return (n.齐备 && !o.齐备) || n.命中数 > o.命中数;
 }
 /**
@@ -249,7 +273,8 @@ export async function runRedistillBackfillOnce(deps) {
                 continue;
             if (r.content.trim() === '')
                 continue;
-            if (scoreSkeleton(r.type, r.content).齐备)
+            const lang = normalizeOutputLang(r.metadata?.[OUTPUT_LANG_METADATA_KEY]) ?? 'zh';
+            if (scoreSkeleton(r.type, r.content, lang).齐备)
                 continue;
             targets.push(r.id);
         }
@@ -273,7 +298,8 @@ export async function runRedistillBackfillOnce(deps) {
             return;
         }
         // 扫描与执行之间可能已被反刍/手动路径改好，再判一次齐备就跳过（不白烧 token）。
-        if (scoreSkeleton(rec.type, rec.content).齐备) {
+        const lang = normalizeOutputLang(rec.metadata?.[OUTPUT_LANG_METADATA_KEY]) ?? 'zh';
+        if (scoreSkeleton(rec.type, rec.content, lang).齐备) {
             state.processed++;
             state.batchesDone++;
             return;
@@ -284,12 +310,14 @@ export async function runRedistillBackfillOnce(deps) {
             if (!abortRequested)
                 state.failed++;
         }
-        else if (reshapePassesGate(rec.type, rec.content, item.content)) {
+        else if (reshapePassesGate(rec.type, rec.content, item.content, lang)) {
             const meta = { ...(rec.metadata ?? {}) };
             if (item.keywords.length > 0)
                 meta[KEYWORDS_METADATA_KEY] = item.keywords;
             if (item.usageScenario.length > 0)
                 meta.dsh_usage_scenario = item.usageScenario;
+            if (normalizeOutputLang(meta[OUTPUT_LANG_METADATA_KEY]) === undefined)
+                delete meta[OUTPUT_LANG_METADATA_KEY];
             // 成功替换 ⇒ 盖当前版本戳（下轮不再入列）；不再写旧的 tried 布尔。
             meta[RESHAPE_VER_KEY] = RESHAPE_SCHEMA_VERSION;
             const updated = {
@@ -382,8 +410,9 @@ externalSignal) {
     const t0 = Date.now();
     const secs = () => Math.round((Date.now() - t0) / 1000);
     try {
+        const lang = normalizeOutputLang(rec.metadata?.[OUTPUT_LANG_METADATA_KEY]) ?? 'zh';
         const raw = await callLLM(ctx, cfg, {
-            system: SYSTEM_PROMPT,
+            system: buildRedistillSystemPrompt(lang),
             user,
             maxTokens: RESHAPE_MAX_TOKENS,
             layer: 'l1-extract',

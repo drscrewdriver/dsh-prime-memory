@@ -5,6 +5,7 @@
 import type { Context } from '@deepseek-ai/cordis';
 import type { MemoryConfig } from '../config.js';
 import { callLLM, parseJsonLogged, resolveLayerTokens } from '../llm.js';
+import { isOutputLanguage, layerLanguage, type OutputLanguage } from '../language.js';
 import { buildScenePrompt, formatSceneSummaries } from '../prompts/scene.js';
 import { Bm25Index } from '../store/bm25.js';
 import type { SceneStore } from '../store/scenes.js';
@@ -25,12 +26,15 @@ export async function runSceneConsolidation(
   newMemories: MemoryRecord[],
   logger: MemoryLogger,
   family: MemoryFamily,
+  /** 存量语言重蒸馏脏标携带的目标语言（显式语言重排场景）；缺省按常规记录戳投票。 */
+  langOverride?: OutputLanguage,
 ): Promise<SceneResult> {
   if (!cfg.l2.enabled || newMemories.length === 0) {
     return { changed: 0 };
   }
 
   const summaries = await scenes.list();
+  const lang = isOutputLanguage(langOverride) ? langOverride : layerLanguage(cfg, newMemories);
 
   // 任务8:LLM 调用的会话归属提示(取新记忆里第一条携带的 sessionId;无值则不传)。
   const sessionIdHint: string | undefined = newMemories
@@ -79,6 +83,7 @@ export async function runSceneConsolidation(
       existingSceneFiles: summaries.map((s) => s.path),
       maxScenes: cfg.l2.maxScenes,
       family,
+      lang,
     });
     try {
       const raw = await callLLM(ctx, cfg, {

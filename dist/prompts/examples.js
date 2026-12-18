@@ -145,9 +145,50 @@ const GENERIC_ELEMENTS = [
  * @param content - 模型产出的正文。
  * @returns 命中情况；空正文算 0 命中而不是"齐备"。
  */
-export function scoreSkeleton(type, content) {
-    const spec = SKELETON_ELEMENTS[type] ?? GENERIC_ELEMENTS;
+function countNonEmptyH2Sections(content) {
+    const lines = content.split(/\r?\n/);
+    let count = 0;
+    let inH2 = false;
+    let hasBody = false;
+    const flush = () => {
+        if (inH2 && hasBody)
+            count++;
+    };
+    for (const line of lines) {
+        if (/^\s*##\s+\S/.test(line)) {
+            flush();
+            inH2 = true;
+            hasBody = false;
+            continue;
+        }
+        if (/^\s*#{1,6}\s+\S/.test(line)) {
+            flush();
+            inH2 = false;
+            hasBody = false;
+            continue;
+        }
+        if (inH2 && line.replace(/[\s\-–—*·:：、.,;]/g, '') !== '')
+            hasBody = true;
+    }
+    flush();
+    return count;
+}
+export function scoreSkeleton(type, content, lang = 'zh') {
     const text = typeof content === 'string' ? content : '';
+    if (lang !== 'zh') {
+        const sections = countNonEmptyH2Sections(text);
+        const required = 2;
+        const 缺 = sections >= required ? [] : [`至少 ${required} 个非空 ## 小节（当前 ${sections}）`];
+        return {
+            类型: type,
+            要素数: required,
+            命中数: Math.min(sections, required),
+            缺,
+            齐备: text.trim().length > 0 && sections >= required,
+            无表可依: SKELETON_ELEMENTS[type] === undefined,
+        };
+    }
+    const spec = SKELETON_ELEMENTS[type] ?? GENERIC_ELEMENTS;
     const 缺 = [];
     for (const el of spec) {
         if (!el.anyOf.some((k) => text.includes(k)))

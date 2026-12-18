@@ -10,6 +10,7 @@ import { errDetail } from '../util/filelog.js';
 import { sessionWorkspaceIdOf } from '../workspace.js';
 import { advanceWarmupThreshold, effectiveExtractThreshold, extractionBackoffMs, idleSessionsToFlush, modeSwitchAction, } from './trigger.js';
 import { runExtraction } from './l1.js';
+import { detectMainLanguage, majorityOutputLanguage, resolveOutputLanguage, } from '../language.js';
 import { buildAnchorMap } from './anchors.js';
 import { runGraphProjection } from './graph.js';
 import { runSceneConsolidation } from './l2.js';
@@ -753,6 +754,18 @@ export class MemoryRunner {
             this.logger.warn(`[memory] 未蒸馏缓冲落盘失败: ${errDetail(err)}`);
         }
     }
+    /** 脏标消费时收集某族全部活跃记录（与重建收尾的 leftovers 同语义，分页防一次大查询）。 */
+    collectActiveFamilyRecords(family) {
+        const out = [];
+        const PAGE = 200;
+        for (let offset = 0;; offset += PAGE) {
+            const { items } = this.stores.l1.list({ family, retired: false, limit: PAGE, offset });
+            out.push(...items);
+            if (items.length < PAGE)
+                break;
+        }
+        return out;
+    }
     async runTurn(sessionId, messages, mode, opts) {
         const turnStart = Date.now();
         this.logger.info(`[memory] 蒸馏管线开始(session=${sessionId},mode=${mode},本轮 ${messages.length} 条消息,待重试 ${this.pendingCount} 条)`);
@@ -796,16 +809,29 @@ export class MemoryRunner {
         // ── L2/L3:按记录族各自判定与执行 ──
         if (cfg.l2.enabled && distillOn) {
             for (const family of ['chat', 'work']) {
-                const familyRecords = newRecords.filter((r) => (r.family ?? 'chat') === family);
+                const fstate = this.states[family];
+                const dirtyL2 = fstate.l2Dirty === true;
+                const dirtyLang = fstate.dirtyLanguage;
+                let familyRecords = newRecords.filter((r) => (r.family ?? 'chat') === family);
+                if (dirtyL2) {
+                    // 存量语言重蒸馏不改 createdAt/计数；脏标必须带全量活跃记录走一轮常规 L2，
+                    // 否则「本轮没有新抽取」会让场景永远停在旧语言。
+                    const active = this.collectActiveFamilyRecords(family);
+                    if (active.length > 0)
+                        familyRecords = active;
+                    else if (familyRecords.length === 0)
+                        fstate.l2Dirty = false;
+                }
                 if (familyRecords.length === 0)
                     continue;
-                const fstate = this.states[family];
-                if (fstate.newMemoriesSinceL2 >= cfg.l2.minNewMemories) {
+                if (dirtyL2 || fstate.newMemoriesSinceL2 >= cfg.l2.minNewMemories) {
                     try {
                         const t = Date.now();
-                        const result = await runSceneConsolidation(this.ctx, cfg, this.stores.scenes[family], familyRecords, this.logger, family);
+                        const result = await runSceneConsolidation(this.ctx, cfg, this.stores.scenes[family], familyRecords, this.logger, family, dirtyL2 ? dirtyLang : undefined);
                         fstate.lastL2At = Date.now();
                         fstate.newMemoriesSinceL2 = 0;
+                        if (dirtyL2)
+                            fstate.l2Dirty = false;
                         if (result.personaRequestedReason)
                             fstate.personaRequestedReason = result.personaRequestedReason;
                         this.logger.info(`[memory] L2 阶段完成(family=${family},${Date.now() - t}ms)`);
@@ -860,8 +886,18 @@ export class MemoryRunner {
         if (cfg.l3.enabled && distillOn) {
             for (const family of ['chat', 'work']) {
                 const tL3 = Date.now();
+                const familyRecords = newRecords.filter((r) => (r.family ?? 'chat') === family);
+                const fstate = this.states[family];
+                const dirtyL3 = fstate.l3Dirty === true;
                 try {
-                    await runPersona(this.ctx, cfg, this.stores.scenes[family], this.stores.persona[family], this.states[family], this.logger, family, sessionId);
+                    const result = await runPersona(this.ctx, cfg, this.stores.scenes[family], this.stores.persona[family], fstate, this.logger, family, sessionId, {
+                        newMemories: familyRecords,
+                        outputLangOf: (sid) => this.modes?.outputLangOf?.(sid),
+                        ...(dirtyL3 ? { force: true, forceLang: fstate.dirtyLanguage } : {}),
+                    });
+                    if (dirtyL3 && (result.generated || result.reason === 'no changed scenes')) {
+                        fstate.l3Dirty = false;
+                    }
                     // §F 追踪:L3 run 级事件
                     trace({ kind: 'distill_run', ts: Date.now(), layer: 'l3', sessionId, inputChars: 0, durationMs: Date.now() - tL3, ok: true });
                 }
@@ -933,6 +969,32 @@ export class MemoryRunner {
             const background = this.stores.drsc
                 ? await this.drscBackground(sessionId, cfg.extract.backgroundMessages + slice.length, new Set(slice.map((m) => m.anchor?.turn).filter((t) => typeof t === 'number')))
                 : [];
+            // 输出语言：显式 → 本轮检测（≥0.6）→ 会话粘住 → 近 50 条记录戳多数 → zh。
+            // 检测只在 user 消息上投票；一句 `ok`/`/pause` 弃权，不会翻转粘住值。
+            const languageMessages = [...slice, ...background].filter((m) => m.role === 'user');
+            let storeMajority;
+            try {
+                const recent = this.stores.l1.list({ limit: 50, offset: 0, retired: false }).items;
+                storeMajority = majorityOutputLanguage(recent.map((r) => r.metadata?.dsh_output_lang));
+            }
+            catch {
+                storeMajority = undefined;
+            }
+            const sticky = this.modes?.outputLangOf?.(sessionId);
+            const outputLang = resolveOutputLanguage(cfg, {
+                userMessages: languageMessages,
+                sticky,
+                storeMajority,
+            });
+            const detected = detectMainLanguage(languageMessages);
+            if (detected && detected.confidence >= 0.6) {
+                try {
+                    this.modes?.setOutputLang?.(sessionId, detected.lang);
+                }
+                catch (err) {
+                    this.logger.warn(`[memory] 会话输出语言粘住失败(忽略): ${errDetail(err)}`);
+                }
+            }
             const t = Date.now();
             // R7:锚点映射同时收切片与背景——模型偶尔会引用背景消息的 id,收了它
             // 就能追溯到正确坐标;不收则那条被静默丢弃(丢弃是可接受降级,比编坐标好)。
@@ -948,7 +1010,7 @@ export class MemoryRunner {
             (oldId, newId) => {
                 this.stores.usage?.rekey(oldId, newId);
                 this.stores.feedback?.rekey(oldId, newId);
-            }, this.stores.routeHealth);
+            }, this.stores.routeHealth, outputLang);
             // R9: 本轮学到的跑通块长落盘（best-effort，失败不阻蒸馏）
             await this.stores.routeHealth?.save().catch(() => { });
             if (!result.skipped) {

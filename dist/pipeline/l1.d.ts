@@ -1,6 +1,7 @@
 import type { Context } from '@deepseek-ai/cordis';
 import type { MemoryConfig } from '../config.js';
 import type { RouteHealthStore } from '../store/route-health.js';
+import { type OutputLanguage } from '../language.js';
 import type { L1Store } from '../store/l1.js';
 import type { MemoryState } from '../store/state.js';
 import type { ConversationAnchor, ConversationMessage, ExtractedMemory, ExtractMode, MemoryFamily, MemoryLogger, MemoryRecord, MemoryScope } from '../types.js';
@@ -36,6 +37,8 @@ export type PendingMemory = ExtractedMemory & {
     repoKeyName: string;
     repoKeyOwner: string;
     applicability: string;
+    /** 本轮解析出的输出语言；toStoreRecord 用它盖 metadata.dsh_output_lang。 */
+    outputLang?: OutputLanguage;
 };
 /**
  * 合并时的检索轴并集（P0-c）。
@@ -87,4 +90,6 @@ anchorMap?: ReadonlyMap<string, ConversationAnchor>,
  */
 mergeRekey?: (oldId: string, newId: string) => void, 
 /** R9 路由健康学习（可选）：读已学到的跑通块长收紧 perChunk，成功块回记。未传=不启用。 */
-routeHealth?: RouteHealthStore): Promise<ExtractionResult>;
+routeHealth?: RouteHealthStore, 
+/** 本轮输出语言（runner 解析）；未传时由 pending + background 的 user 消息解析。 */
+outputLang?: OutputLanguage): Promise<ExtractionResult>;

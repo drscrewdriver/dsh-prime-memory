@@ -1,4 +1,5 @@
 import { type CognitiveHall } from './cognitive-hall.js';
+import { type OutputLanguage } from './language.js';
 /**
  * Wing 严格校验:只认 8 域 + general 兜底。
  *
@@ -34,6 +35,9 @@ export { isCognitiveHall, COGNITIVE_HALLS, type CognitiveHall } from './cognitiv
 export declare function normUsageScenario(v: unknown, max?: number): string[];
 /** 关键词检索轴的磁盘保留键（喂 `l1_fts.keywords` 列，读取侧见 `sqlite.ftsKeywordText`）。 */
 export declare const KEYWORDS_METADATA_KEY = "dsh_keywords";
+/** 蒸馏产物输出语言的记录戳；读取时非法值一律丢弃。 */
+export declare const OUTPUT_LANG_METADATA_KEY = "dsh_output_lang";
+export declare function normalizeOutputLang(v: unknown): OutputLanguage | undefined;
 /**
  * 关键词归一 + 去重（忽略大小写）+ 长度钳 + 上限。**所有 `dsh_keywords` 写回点必须过这里**。
  *

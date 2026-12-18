@@ -5,7 +5,7 @@
 # @bdd-anchor: GRAPH_PROMPT_CONCEPTS_CAP
 # @bdd-anchor: GRAPH_EMPTY_RESULT_HINT
 # @bdd-anchor: GRAPH_PROJECTION_EXAMPLE
-# @bdd-hash: 0e786aae0d00
+# @bdd-hash: ce7ea4080fdc
 
 Feature: prompts/graph-projection
   作为本仓维护者

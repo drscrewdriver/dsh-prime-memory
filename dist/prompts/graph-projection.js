@@ -10,6 +10,7 @@
  */
 import { GRAPH_CAP, GRAPH_CONCEPT_CATEGORIES, GRAPH_CONCEPT_RELATIONS, GRAPH_NODE_TYPES, GRAPH_RELATION_WORDS, } from '../graph/constraints.js';
 import { CONTENT_IS_DATA_CLAUSE, DATA_DELIMITER_NOTE } from './boundary.js';
+import { applyOutputLanguage } from './output-language.js';
 /** 单条记忆在 prompt 中的字符上限(8 条/批 × 2000 字 ≈ 1.6 万字,远低于输入预算)。 */
 export const GRAPH_RECORD_TEXT_LIMIT = 2000;
 /** 上下文节点序列化时每节点携带的 active 事实条数上限。 */
@@ -70,8 +71,8 @@ export const GRAPH_PROJECTION_EXAMPLE = {
     ],
 };
 /** 系统提示(约束常量内插;类型/关系词/上限与校验器同源)。 */
-export function getGraphProjectionSystemPrompt() {
-    return `你是记忆系统的知识图谱投影器。输入是一批 L1 记忆记录(唯一事实来源)与图谱中已有的实体节点,你的任务是从记录中识别值得长期沉淀的实体与它们之间的有向关系,输出节点与边的提案。
+export function getGraphProjectionSystemPrompt(lang) {
+    const prompt = `你是记忆系统的知识图谱投影器。输入是一批 L1 记忆记录(唯一事实来源)与图谱中已有的实体节点,你的任务是从记录中识别值得长期沉淀的实体与它们之间的有向关系,输出节点与边的提案。
 
 ${CONTENT_IS_DATA_CLAUSE}
 
@@ -168,6 +169,7 @@ ${GRAPH_RELATION_WORDS.join('、')}(也可用其他贴切的中文动词短语,�
 }
 
 没有值得沉淀的实体或关系时输出:${GRAPH_EMPTY_RESULT_HINT}`;
+    return applyOutputLanguage(prompt, lang);
 }
 /** 上下文节点序列化(仅 active facts,有界;superseded/disputed 历史不进 prompt)。 */
 export function serializeNodeForPrompt(node) {
@@ -230,7 +232,7 @@ export function buildGraphProjectionPrompt(inputs) {
     const lines = edgeLine(inputs.edges, nameFor);
     sections.push(`## 图谱已有边(active)\n\n${lines.join('\n') || '(无)'}`);
     sections.push('## 任务\n\n从本批记录中识别实体(六类实体节点)、概念(concepts 数组)与有向关系,输出提案 JSON。注意:\n- 已有节点/概念在本批出现新信息时,提案同一名称(归一一致),系统会合并来源与别名;\n- 状态/事实随时间变化的,直接给新值,系统会自动关闭旧值的有效区间;\n- 同一关系指向新目标时系统自动 supersede 旧边,照常输出新边即可;\n- 实体实现/引用概念时,边的 toRef 用概念的 ref(如 c1),relation 用 实现 或 引用。');
-    return sections.join('\n\n');
+    return applyOutputLanguage(sections.join('\n\n'), inputs.lang);
 }
 /** 生命周期词汇(节点状态中文标注,prompt/工具复用)。 */
 export const GRAPH_STATUS_LABELS = {

@@ -6,7 +6,9 @@
  */
 
 import type { MemoryFamily, SceneSummary } from '../types.js';
+import { OUTPUT_LANGUAGE_NAMES, type OutputLanguage } from '../language.js';
 import { CONTENT_IS_DATA_CLAUSE, DATA_DELIMITER_NOTE } from './boundary.js';
+import { applyOutputLanguage } from './output-language.js';
 
 export interface ScenePromptParams {
   memoriesJson: string;
@@ -16,6 +18,39 @@ export interface ScenePromptParams {
   existingSceneFiles: string[];
   maxScenes: number;
   family: MemoryFamily;
+  /** 输出语言；缺省时 prompt 与旧版逐字一致。 */
+  lang?: OutputLanguage;
+}
+
+/** L2 个人场景的四段标题骨架；其余八语先用英文骨架并要求译写标题。 */
+export const SCENE_HEADINGS = {
+  zh: ['用户核心特征', '用户偏好', '隐含信号', '核心叙事'],
+  en: ['User Core Traits', 'User Preferences', 'Implicit Signals', 'Core Narrative'],
+} as const;
+
+const WORK_SCENE_HEADINGS = {
+  zh: ['工作场景', '适用条件', '核心 SOP', '判断逻辑', '禁忌与反模式', '关键事实依据', '相关任务与资产', '演化记录', '待确认问题'],
+  en: ['Work Context', 'Applicability', 'Core SOP', 'Decision Logic', 'Boundaries & Anti-patterns', 'Key Evidence', 'Related Tasks & Assets', 'Evolution Log', 'Open Questions'],
+} as const;
+
+function localizeScenePrompt(prompt: string, lang: OutputLanguage | undefined): string {
+  if (lang === undefined) return prompt;
+  let out = applyOutputLanguage(prompt, lang);
+  if (lang === 'zh') {
+    return `${out}\n\n## 标题骨架 / Heading skeleton\n- ${SCENE_HEADINGS.zh.join('\n- ')}`;
+  }
+  for (let i = 0; i < SCENE_HEADINGS.zh.length; i++) {
+    out = out.replaceAll(SCENE_HEADINGS.zh[i], SCENE_HEADINGS.en[i]);
+  }
+  out = out.replaceAll('隐性信号', SCENE_HEADINGS.en[2]);
+  for (let i = 0; i < WORK_SCENE_HEADINGS.zh.length; i++) {
+    out = out.replaceAll(WORK_SCENE_HEADINGS.zh[i], WORK_SCENE_HEADINGS.en[i]);
+  }
+  if (lang !== 'en') {
+    const name = OUTPUT_LANGUAGE_NAMES[lang];
+    out += `\n\n**标题译写 / Heading translation**：以上英文骨架标题只表示结构；最终输出必须将章节标题译为目标语言 ${name} 的等价表达，正文也使用 ${name}。Translate the English skeleton headings into ${name}; the body must also be written in ${name}.`;
+  }
+  return out;
 }
 
 export interface ScenePromptResult {
@@ -402,8 +437,9 @@ reason: 具体原因描述
 （JSON 数组之外的任何文本都会被忽略，该标记会由工程侧解析。）`;
 }
 
-function getSceneSystemPrompt(maxScenes: number, family: MemoryFamily): string {
-  return family === 'work' ? buildWorkSceneSystemPrompt(maxScenes) : buildSceneSystemPrompt(maxScenes);
+function getSceneSystemPrompt(maxScenes: number, family: MemoryFamily, lang: OutputLanguage | undefined): string {
+  const base = family === 'work' ? buildWorkSceneSystemPrompt(maxScenes) : buildSceneSystemPrompt(maxScenes);
+  return localizeScenePrompt(base, lang);
 }
 
 /**
@@ -418,6 +454,7 @@ export function buildScenePrompt(params: ScenePromptParams): ScenePromptResult {
     existingSceneFiles,
     maxScenes,
     family,
+    lang,
   } = params;
 
   const contentsSection = sceneContents
@@ -429,7 +466,7 @@ export function buildScenePrompt(params: ScenePromptParams): ScenePromptResult {
       ? `### 📁 已有场景文件清单（仅以下文件可 write/delete）\n${existingSceneFiles.map((f) => `- \`${f}\``).join('\n')}\n`
       : `### 📁 已有场景文件清单\n（当前无已有场景文件）\n`;
 
-  const userPrompt = `**输出语言**：场景文件内容使用下方 New Memories List 中记忆的主导语言。
+  const userPrompt = applyOutputLanguage(`**输出语言**：场景文件内容使用下方 New Memories List 中记忆的主导语言。
 
 ### 1️⃣ New Memories List
 ${DATA_DELIMITER_NOTE}
@@ -450,10 +487,10 @@ ${currentTimestamp}
 
 ${fileListSection}
 
-请输出文件操作 JSON 数组（write/delete）。`;
+请输出文件操作 JSON 数组（write/delete）。`, lang);
 
   return {
-    systemPrompt: getSceneSystemPrompt(maxScenes, family),
+    systemPrompt: getSceneSystemPrompt(maxScenes, family, lang),
     userPrompt,
   };
 }

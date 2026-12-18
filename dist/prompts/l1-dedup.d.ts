@@ -9,6 +9,7 @@
  * 代码结构与注释随实现重写。
  */
 import type { ExtractedMemory, ExtractMode, MemoryRecord } from '../types.js';
+import type { OutputLanguage } from '../language.js';
 export declare const CONFLICT_DETECTION_SYSTEM_PROMPT: string;
 export declare const WORK_CONFLICT_DETECTION_SYSTEM_PROMPT: string;
 export declare const ALL_CONFLICT_DETECTION_SYSTEM_PROMPT: string;
@@ -41,6 +42,8 @@ export interface DedupPromptOptions {
      * 旧 title 不再描述它，而规则兜底名又会回到句子残片那条老路。
      */
     title?: boolean;
+    /** 输出语言；缺省时 prompt 与旧版逐字一致。 */
+    lang?: OutputLanguage;
 }
 /**
  * 把注入词表后的 prompt 交给调用方。

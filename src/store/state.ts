@@ -14,6 +14,7 @@
  */
 import * as path from 'node:path';
 import type { MemoryFamily, MemoryLogger } from '../types.js';
+import type { OutputLanguage } from '../language.js';
 import { readJsonStrict, rmwJson } from '../util/io.js';
 import { STATE_FILE_VERSION, STATE_FILE_VERSION_LEGACY } from './file-versions.js';
 
@@ -36,6 +37,14 @@ export interface MemoryState {
   hasPersona: boolean;
   /** L2 输出请求的 L3 更新原因([PERSONA_UPDATE_REQUEST])。 */
   personaRequestedReason?: string;
+  /**
+   * 存量语言重蒸馏写回后的脏标：强制下一次常规管线重跑该族 L2 / L3，
+   * 不受 minNewMemories / interval 阈值限制。成功消费后清除；失败保留待重试。
+   */
+  l2Dirty?: boolean;
+  l3Dirty?: boolean;
+  /** 触发脏标的目标语言（L2/L3 据此产出目标语言，不依赖配置为显式语言）。 */
+  dirtyLanguage?: OutputLanguage;
 }
 
 export function defaultState(): MemoryState {
@@ -48,6 +57,8 @@ export function defaultState(): MemoryState {
     memoriesSinceL3: 0,
     lastL3At: 0,
     hasPersona: false,
+    l2Dirty: false,
+    l3Dirty: false,
   };
 }
 

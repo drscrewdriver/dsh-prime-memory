@@ -7,6 +7,7 @@
 import Schema from '@deepseek-ai/schemastery';
 import { dshHomePath } from '@deepseek-ai/dsh-home-paths';
 import { WING_DEFAULT_ENABLED, WING_FALLBACK } from './types.js';
+import { OUTPUT_LANGUAGES } from './language.js';
 /**
  * 蒸馏思考档位全词汇表(唯一事实源):'' = 自动(模型默认档 → high),
  * 其余为各适配器通用档位词汇(deepseek 认 'off',OpenAI 系是 'none')。
@@ -409,6 +410,10 @@ export const memorySchema = Schema.object({
     // 使用场景（G1）：默认关；开时抽取 prompt 追加 usageScenario 指令（off 逐字不变）。
     usageScenario: Schema.object({
         enabled: Schema.boolean().default(false),
+    }),
+    // 蒸馏输出语言：静态配置（不进 live）；auto 跟随用户主语言，显式十语锁定。
+    language: Schema.object({
+        output: Schema.union(['auto', ...OUTPUT_LANGUAGES]).default('auto'),
     }),
     // 人格泄露审计（persona-leak-guardrails 模块 B）：默认开、只报告不删。
     // 关时定时器空转（tick 内判），审计报告与状态文件都不产出。

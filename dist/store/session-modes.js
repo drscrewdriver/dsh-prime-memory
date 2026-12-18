@@ -6,6 +6,7 @@
  */
 import * as path from 'node:path';
 import { WING_CATALOG } from '../types.js';
+import { isOutputLanguage } from '../language.js';
 import { errDetail } from '../util/filelog.js';
 import { ensureDir, readJsonStrict, rmwJson } from '../util/io.js';
 import { SESSION_MODES_FILE_VERSION, SESSION_MODES_FILE_VERSION_LEGACY } from './file-versions.js';
@@ -106,6 +107,7 @@ export class SessionModeStore {
                 hallIncludeGeneral: typeof entry.hallIncludeGeneral === 'boolean' ? entry.hallIncludeGeneral : undefined,
                 // 持久排除:非布尔视为损坏丢弃(= 不排除);旧文件无此键同款兼容
                 excluded: typeof entry.excluded === 'boolean' ? entry.excluded : undefined,
+                outputLang: isOutputLanguage(entry.outputLang) ? entry.outputLang : undefined,
                 updatedAt: entry.updatedAt ?? now,
             });
             count++;
@@ -144,6 +146,29 @@ export class SessionModeStore {
                 out.push(sid);
         return out;
     }
+    /** 会话粘住的输出语言；未设置或磁盘值非法时返回 undefined。 */
+    outputLangOf(sessionId) {
+        const v = this.entries.get(sessionId)?.outputLang;
+        return isOutputLanguage(v) ? v : undefined;
+    }
+    /** 写入会话粘住的输出语言（非法值不写入，写穿持久化）。 */
+    setOutputLang(sessionId, lang) {
+        if (!isOutputLanguage(lang))
+            return;
+        const entry = this.entries.get(sessionId);
+        this.entries.set(sessionId, {
+            mode: entry?.mode ?? this._defaultMode,
+            recall: entry?.recall,
+            hall: entry?.hall,
+            halls: entry?.halls,
+            hallIncludeUnlabeled: entry?.hallIncludeUnlabeled,
+            hallIncludeGeneral: entry?.hallIncludeGeneral,
+            excluded: entry?.excluded,
+            outputLang: lang,
+            updatedAt: Date.now(),
+        });
+        this.writeChain = this.writeChain.then(() => this.persist());
+    }
     /**
      * 设置持久排除标记(写穿持久化)。
      *
@@ -163,6 +188,7 @@ export class SessionModeStore {
             hallIncludeGeneral: entry?.hallIncludeGeneral,
             // false 归一成 undefined:不排除即"无标记",别在文件里留 excluded:false 垃圾键
             excluded: excluded === true ? true : undefined,
+            outputLang: entry?.outputLang,
             updatedAt: Date.now(),
         });
         this.writeChain = this.writeChain.then(() => this.persist());
@@ -193,6 +219,7 @@ export class SessionModeStore {
             hallIncludeGeneral: entry?.hallIncludeGeneral,
             // 持久排除与注入正交:设置注入不动排除标记
             excluded: entry?.excluded,
+            outputLang: entry?.outputLang,
             updatedAt: Date.now(),
         });
         this.writeChain = this.writeChain.then(() => this.persist());
@@ -233,6 +260,7 @@ export class SessionModeStore {
             hallIncludeGeneral: boundaries?.includeGeneral ?? entry?.hallIncludeGeneral,
             // 持久排除与锁域正交:改锁域不动排除标记
             excluded: entry?.excluded,
+            outputLang: entry?.outputLang,
             updatedAt: Date.now(),
         });
         this.writeChain = this.writeChain.then(() => this.persist());
@@ -256,6 +284,7 @@ export class SessionModeStore {
             hallIncludeGeneral: entry?.hallIncludeGeneral,
             // 持久排除跨切档保留(与档位正交:排除态下切档只改"将来按哪族蒸")
             excluded: entry?.excluded,
+            outputLang: entry?.outputLang,
             updatedAt: Date.now(),
         });
         this.writeChain = this.writeChain.then(() => this.persist());

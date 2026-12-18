@@ -55,10 +55,14 @@ if (pkg.version === version && (!plugin || plugin.version === version)) {
 } else if (dry) {
   log(`bump: ${pkg.version} -> ${version}（package.json + dsh.plugin.json）`);
 } else {
-  const bumped = JSON.stringify(JSON.parse(fs.readFileSync(pkgPath, 'utf8')), null, 2);
+  const bumpedPkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+  bumpedPkg.version = version;
+  const bumped = JSON.stringify(bumpedPkg, null, 2);
   fs.writeFileSync(pkgPath, bumped + '\n');
   if (plugin) {
-    const bumpedPlugin = JSON.stringify(JSON.parse(fs.readFileSync(pluginPath, 'utf8')), null, 2);
+    const bumpedPluginPkg = JSON.parse(fs.readFileSync(pluginPath, 'utf8'));
+    bumpedPluginPkg.version = version;
+    const bumpedPlugin = JSON.stringify(bumpedPluginPkg, null, 2);
     fs.writeFileSync(pluginPath, bumpedPlugin + '\n');
   }
   log(`bump: ${pkg.version} -> ${version}（双清单同源）`);

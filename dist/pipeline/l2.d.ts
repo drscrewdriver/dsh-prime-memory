@@ -4,10 +4,13 @@
  */
 import type { Context } from '@deepseek-ai/cordis';
 import type { MemoryConfig } from '../config.js';
+import { type OutputLanguage } from '../language.js';
 import type { SceneStore } from '../store/scenes.js';
 import type { MemoryFamily, MemoryLogger, MemoryRecord } from '../types.js';
 export interface SceneResult {
     changed: number;
     personaRequestedReason?: string;
 }
-export declare function runSceneConsolidation(ctx: Context, cfg: MemoryConfig, scenes: SceneStore, newMemories: MemoryRecord[], logger: MemoryLogger, family: MemoryFamily): Promise<SceneResult>;
+export declare function runSceneConsolidation(ctx: Context, cfg: MemoryConfig, scenes: SceneStore, newMemories: MemoryRecord[], logger: MemoryLogger, family: MemoryFamily, 
+/** 存量语言重蒸馏脏标携带的目标语言（显式语言重排场景）；缺省按常规记录戳投票。 */
+langOverride?: OutputLanguage): Promise<SceneResult>;

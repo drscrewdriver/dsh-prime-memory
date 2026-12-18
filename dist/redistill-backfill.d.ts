@@ -30,6 +30,7 @@
  * 注意：本任务直接调 `callLLM`、不进 runner 队列，拿不到“live 优先”的让位保护。
  */
 import type { Context } from '@deepseek-ai/cordis';
+import { type OutputLanguage } from './language.js';
 import type { L1Store } from './store/l1.js';
 import type { MemoryConfig } from './config.js';
 import type { MemoryLogger, MemoryRecord } from './types.js';
@@ -105,7 +106,7 @@ export declare function redistillBackfillState(): RedistillBackfillState;
  */
 export declare function hasHollowHeading(content: string): boolean;
 /** 质量闸：整形后骨架命中数严格上升（或旧不齐备且新齐备）且正文非空、无空心标题 → 判可写。 */
-export declare function reshapePassesGate(type: string, oldContent: string, newContent: string): boolean;
+export declare function reshapePassesGate(type: string, oldContent: string, newContent: string, lang?: OutputLanguage): boolean;
 /**
  * 是否已按**当前版本**整理过 → 扫描阶段排除（用户定：「成功替换的」才不再进入）。
  *

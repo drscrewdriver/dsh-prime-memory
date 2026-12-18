@@ -1,3 +1,4 @@
+import type { OutputLanguage } from '../language.js';
 /** 示例集总长预算（字符）。超了就该减条数，而不是悄悄放宽。 */
 export declare const FEW_SHOT_BUDGET = 1400;
 /** 一条止例：会话片段 → 模型该产出的 title/content 对。 */
@@ -54,14 +55,7 @@ export interface SkeletonScore {
     /** 该类型不在要素表里（分数仅供参考，不拿它下结论）。 */
     无表可依: boolean;
 }
-/**
- * 按类型给 content 打骨架分（关键词启发式，局限见 {@link SKELETON_ELEMENTS}）。
- *
- * @param type - 记忆类型。
- * @param content - 模型产出的正文。
- * @returns 命中情况；空正文算 0 命中而不是"齐备"。
- */
-export declare function scoreSkeleton(type: string, content: string): SkeletonScore;
+export declare function scoreSkeleton(type: string, content: string, lang?: OutputLanguage): SkeletonScore;
 /** 自检：示例本身是否合格（用例直接吃这个函数，不在用例里手抄判据）。 */
 export declare function auditFewShot(): {
     超预算: boolean;

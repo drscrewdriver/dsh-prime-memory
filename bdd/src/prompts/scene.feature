@@ -1,10 +1,11 @@
 # @bdd-source: src/prompts/scene.ts
 # @bdd-anchor: ScenePromptParams
+# @bdd-anchor: SCENE_HEADINGS
 # @bdd-anchor: ScenePromptResult
 # @bdd-anchor: SceneOp
 # @bdd-anchor: buildScenePrompt
 # @bdd-anchor: formatSceneSummaries
-# @bdd-hash: 15cc5773fe81
+# @bdd-hash: a0f0f9e9ac28
 
 Feature: prompts/scene
   作为本仓维护者
@@ -13,7 +14,7 @@ Feature: prompts/scene
 
   Scenario: 【现状】prompts/scene 的导出面与锚点一致
     Given 源码文件 "src/prompts/scene.ts" 存在于当前工作树
-    And 其导出面包含 `ScenePromptParams`、`ScenePromptResult`、`SceneOp`、`buildScenePrompt`、`formatSceneSummaries`
+    And 其导出面包含 `ScenePromptParams`、`SCENE_HEADINGS`、`ScenePromptResult`、`SceneOp`、`buildScenePrompt`、`formatSceneSummaries`
     When 运行本仓门禁测试（含 bdd-anchors 核对）
     Then 镜像 bdd/src/prompts/scene.feature 的锚点与源码导出一一对应
 

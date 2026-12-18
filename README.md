@@ -338,6 +338,8 @@ ONNX 量化 **CPU 推理**——无需 API Key，数据不出本机）。本地�
     llm:                     # 蒸馏模型静态路由（双字段齐 = 部署 pin，优先于设置页路由链；
       provider: ''           # 留空则跟随设置页路由链主路由或当前默认模型）
       model: ''
+    language:                # 蒸馏输出语言（静态配置，重载后生效）
+      output: auto           # auto | zh | en | ja | ko | de | es | fr | it | pt | ru
 ```
 
 | 字段                           | 默认                      | 说明                                                                                                                                                                                                                                                                                                                               |
@@ -351,6 +353,7 @@ ONNX 量化 **CPU 推理**——无需 API Key，数据不出本机）。本地�
 | `trace.enabled`              | `true`                  | 结构化追踪：召回/蒸馏事件按天 JSONL（`<dataDir>/trace/`），设置页"日志"Tab 可切换查看                                                                                                                                                                                                                                                              |
 | `trace.retentionDays`        | `14`                    | 追踪事件保留天数（`0` 永久）                                                                                                                                                                                                                                                                                                              |
 | `trace.captureContent`       | `false`                 | `true` 才存召回 query 原文（默认只存长度 + sha256）                                                                                                                                                                                                                                                                                          |
+| `language.output`            | `auto`                  | 蒸馏产物输出语言：`auto` 跟随用户主语言（剥离代码/命令/路径/标识符后按会话投票，≥0.6 才采纳；会话粘住，弱信号不翻转；无信号回落 `zh`）；也可显式锁定 `zh` / `en` / `ja` / `ko` / `de` / `es` / `fr` / `it` / `pt` / `ru`。升级不自动迁移存量记忆；需要时用 `memory_redistill_language` 显式重整（缺省只读预览，`confirm=true` 才写回） |
 | `extract.enabled`            | `true`                  | L1 抽取                                                                                                                                                                                                                                                                                                                            |
 | `extract.minMessages`        | `6`                     | 稳态触发阈值：单会话攒够 N 条新消息跑一次 L1 抽取。起步阶段生效阈值从 1 翻倍爬坡到此值（首轮即出记忆，随后自动攒批省调用）                                                                                                                                                                                                                                                               |
 | `extract.idleSeconds`        | `300`                   | 闲置兜底：会话静默 N 秒后把未蒸馏切片落袋（接住"没攒够阈值用户就离开"）；`0` 关闭                                                                                                                                                                                                                                                                                    |
@@ -411,6 +414,22 @@ ONNX 量化 **CPU 推理**——无需 API Key，数据不出本机）。本地�
 | `conflictFreeze.enabled`     | `false`                 | **矛盾冻结**总开关。开启后去重决策词表多出 `conflict` 动作：LLM 判定"两边都像是对的、机器判不了"时**不再自动 `update` 覆盖或 `merge` 合并**，而是把这一对**停放**到待裁决队列——新记忆照常入库，**双方内容都不被改写**，由新增的 `memory_resolve_conflict` 工具交人裁决。关闭时去重 prompt 与未开启该功能时**逐字一致**（零漂移）。默认关：冻结消耗人的注意力，不可默认全开（[ADR-0010](./docs/adr/0010-conflict-freeze-default-off-and-timeout.md)）                                                                                             |
 | `conflictFreeze.maxPending`  | `100`                   | 待裁决队列上限。未裁决数达上限时新的冲突**不再停放**，当场按 LLM 给出的 winner/loser 自动了结（该对**仍写入队列留痕**，`resolution` 记为 `auto` 以区别于人工结论）。语义是"**不收新的**"，不是"偷偷删旧的"——有界性由此成立，而不会丢掉人还没看过的裁决请求                                                                                                                                                                    |
 | `conflictFreeze.timeoutDays` | `30`                    | 超时降级（天）：停放超过该天数的待裁决对，在**下一轮蒸馏开头**被自动了结（同上，留痕为 `resolution=auto`）。`0` = **不做**超时降级（显式关闭，而非"立刻全部超时"）。没有安全阀时，"两条互相矛盾的记忆长期并列召回"会永久留在库里                                                                                                                                                                                             |
+
+### 存量记忆重新整理语言（显式）
+
+升级或切换 `language.output` **不会自动改写**已有记忆。存量可用模型工具
+`memory_redistill_language` 按目标语言重新整理（工具面 `mutate` 组，写回需 `memoryMutate=true`）：
+
+1. 先只读预览：`memory_redistill_language({ target: "en" })`，缺省 `dryRun=true`，返回待重整总数
+   `total`、按当前有效语言戳的分布 `byLang`（历史无戳记录按 `zh` 计）；不调模型、不写盘。
+2. 确认后执行：`memory_redistill_language({ target: "en", confirm: true })`。未带 `confirm:true`
+   或显式 `dryRun:true` 都只做预览。后台任务**单飞**、逐条一个请求、按
+   `backfill.maxRecords` / `timeBudgetMs` 有界；返回 `phase` / `done` / `total` / `detail` 等进度，
+   用 `{ status: true }` 轮询，`{ cancel: true }` 请求中止。
+3. 只换自然语言：事实、代码/命令、标识符、路径、版本与数字必须原样保留，未过保真闸门的记录留原文；
+   成功写回走 `appendNew`（重嵌 + FTS + 投射同步），并盖 `metadata.dsh_output_lang = target`。
+4. L2 场景 / L3 画像由常规蒸馏管线消费脏标刷新为目标语言（无新对话也可在下一轮触发），
+   不另起一套管线。升级本身不触发任何改写；未确认不会写盘。
 
 ### 蒸馏回退链与慢 TTFT 模型
 

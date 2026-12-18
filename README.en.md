@@ -293,6 +293,8 @@ the bundle layer appends and causes `duplicate loader entry id` startup failure)
     llm:                     # static distillation route (both fields set = deployment pin,
       provider: ''           # which outranks the settings-page route chain; when empty the route
       model: ''              # follows the route-chain primary row in the settings page or the default model)
+    language:                # distilled output language (static config; reload to apply)
+      output: auto           # auto | zh | en | ja | ko | de | es | fr | it | pt | ru
 ```
 
 | Field | Default | Description |
@@ -306,6 +308,7 @@ the bundle layer appends and causes `duplicate loader entry id` startup failure)
 | `trace.enabled` | `true` | Structured trace: recall/distill events as daily JSONL under `<dataDir>/trace/`; switch sources in the Log tab |
 | `trace.retentionDays` | `14` | Trace retention in days (`0` = forever) |
 | `trace.captureContent` | `false` | `true` stores recall query text (default: length + sha256 only) |
+| `language.output` | `auto` | Distilled output language: `auto` follows the user's main language (strip code/commands/paths/identifiers, vote per session, accept at ≥0.6, sticky so weak signals do not flip it, fall back to `zh`); or explicitly lock `zh` / `en` / `ja` / `ko` / `de` / `es` / `fr` / `it` / `pt` / `ru`. Existing memories are not migrated on upgrade; use `memory_redistill_language` explicitly when needed (dry-run by default, writes only with `confirm=true`) |
 | `extract.enabled` | `true` | L1 extraction |
 | `extract.minMessages` | `6` | Steady-state trigger threshold: run L1 extraction once a session accumulates N new messages. The effective threshold ramps up 1→2→4→…→N (first turn yields memories immediately, then batches to save calls) |
 | `extract.idleSeconds` | `300` | Idle flush: distill a session's pending slice after N seconds of silence (catches "user left before reaching the threshold"); `0` disables |
@@ -355,6 +358,28 @@ the bundle layer appends and causes `duplicate loader entry id` startup failure)
 | `conflictFreeze.enabled` | `false` | Master switch for **conflict freeze**. When on, the dedup action vocabulary gains `conflict`: if the model judges that "both sides look right and it cannot tell", it **no longer auto-`update`s or `merge`s** — the pair is **parked** in a pending queue instead. The new memory is still stored, and **neither side is rewritten**; a human adjudicates via the `memory_resolve_conflict` tool. While off, the dedup prompt is **byte-identical** to before the feature existed (zero drift). Off by default: freezing spends human attention, so it must not be on by default ([ADR-0010](./docs/adr/0010-conflict-freeze-default-off-and-timeout.md)) |
 | `conflictFreeze.maxPending` | `100` | Pending-queue cap. Once the number of unresolved pairs reaches it, new conflicts are **no longer parked** and are settled on the spot using the LLM's winner/loser (the pair is **still written to the queue** for the audit trail, with `resolution` = `auto` to distinguish it from a human verdict). The semantics are "**stop taking new ones**", not "quietly delete old ones" — that is what makes the bound structural rather than a promise |
 | `conflictFreeze.timeoutDays` | `30` | Timeout fallback (days): pairs left unresolved longer than this are settled automatically at the start of the **next distillation run** (again recorded as `resolution=auto`). `0` = **no** timeout fallback (explicitly off, not "everything expires immediately"). Without a safety valve, "two contradictory memories recalled side by side forever" stays in the database permanently |
+
+### Re-organizing existing memories into another language (explicit)
+
+Upgrading or changing `language.output` **never rewrites existing memories automatically**. Use the
+model-callable tool `memory_redistill_language` to re-organize existing L1 memories into a target language
+(`mutate` tool group; actual writes require `memoryMutate=true`):
+
+1. Read-only preview first: `memory_redistill_language({ target: "en" })` defaults to `dryRun=true`
+   and returns `total` plus `byLang` (distribution by effective language stamp; legacy records without
+   a stamp count as `zh`). It makes no LLM calls and writes nothing.
+2. After confirming: `memory_redistill_language({ target: "en", confirm: true })`. Calls without
+   `confirm:true`, or with explicit `dryRun:true`, stay read-only. The background job is
+   **single-flight**, one record per LLM request, bounded by `backfill.maxRecords` / `timeBudgetMs`,
+   and reports `phase` / `done` / `total` / `detail`; poll with `{ status: true }` or request abort
+   with `{ cancel: true }`.
+3. Language only: facts, code/commands, identifiers, paths, versions and numbers must survive
+   verbatim; records failing the fidelity gate keep their original content. Successful writes go
+   through `appendNew` (re-embedding + FTS + projection sync) and stamp
+   `metadata.dsh_output_lang = target`.
+4. L2 scenes / L3 persona are refreshed into the target language by the regular distillation pipeline
+   consuming the dirty marks (works on the next turn even without new messages); no side pipeline.
+   Upgrading itself triggers nothing, and nothing is written without confirmation.
 
 ### Distillation fallback chain & slow-TTFT models
 
