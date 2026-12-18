@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.0 — 2026-12-19
 
 - **UI complète en dix langues** : six nouveaux dictionnaires complets (`de` / `es` / `fr` / `it` / `ja` / `ko`, 1483 clés chacun) rejoignent `en` / `ru` / `pt` et la table d'identité chinoise calculée à l'exécution pour couvrir dix langues du panneau ; l'enregistrement, la fusion, l'audit et les gardes de dictionnaire couvrent désormais neuf dictionnaires. Le japonais utilise normalement les kanji : la garde de Han résiduel couvre les huit autres langues et utilise pour `ja` des échantillons « traduction ≠ source ». Le pack de langue de l'hôte doit enregistrer la langue avant qu'elle n'apparaisse dans le sélecteur.
 

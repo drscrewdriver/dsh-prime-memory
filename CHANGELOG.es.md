@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.0 — 2026-12-19
 
 - **UI completa en diez idiomas**: seis diccionarios nuevos completos (`de` / `es` / `fr` / `it` / `ja` / `ko`, 1483 claves cada uno) se suman a `en` / `ru` / `pt` y al mapa de identidad chino en tiempo de ejecución para cubrir diez idiomas del panel; el registro, la fusión, la auditoría y las guardas de diccionario ahora abarcan nueve diccionarios. El japonés usa kanji con normalidad, así que la guarda de Han residual cubre los otros ocho idiomas y usa muestras de «traducción ≠ origen» para `ja`. El paquete de idioma del host debe registrar el idioma antes de que aparezca en el selector.
 
