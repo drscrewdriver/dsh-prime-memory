@@ -1,6 +1,6 @@
 # @bdd-source: client/src/tabs/EmbeddingSection.tsx
 # @bdd-anchor: EmbeddingSection
-# @bdd-hash: 1cdebb882004
+# @bdd-hash: 4953ee14ca0a
 
 Feature: tabs/EmbeddingSection
   作为本仓维护者

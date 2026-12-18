@@ -5,7 +5,7 @@
 # @bdd-anchor: L0SearchHit
 # @bdd-anchor: MemoryDb
 # @bdd-anchor: L1MetaLite
-# @bdd-hash: 2d78323e5a9f
+# @bdd-hash: 99f67f918512
 
 Feature: store/sqlite
   作为本仓维护者

@@ -18,6 +18,8 @@ import {
 import { ModelDownloadQueue } from '../src/store/download-queue.js';
 import { RuntimeInstaller, PINNED_TRANSFORMERS_VERSION } from '../src/store/runtime-installer.js';
 import { NoopEmbeddingService } from '../src/store/embedding.js';
+import { vectorIndexState } from '../client/src/tabs/embedding-vector-state.js';
+import { MemoryDb } from '../src/store/sqlite.js';
 import type { MemoryConfig } from '../src/config.js';
 import type { MemoryLogger } from '../src/types.js';
 
@@ -83,6 +85,8 @@ interface DbStubOpts {
   skip?: string[];
   /** 让 countLVec 返回 -1(向量能力不可用)。 */
   degraded?: boolean;
+  /** 显式能力字段（#85）；缺省由 degraded 推导。 */
+  capability?: { vecLoaded: boolean; vecTablesReady: boolean; degraded: boolean };
   /** 退场行数：展示面的分母要扣掉它（它们合法地无向量）。 */
   retired?: number;
 }
@@ -93,12 +97,18 @@ function makeDb(opts: DbStubOpts = {}) {
   const total = opts.total ?? 100;
   const embedded = opts.degraded ? -1 : (opts.embedded ?? 0);
   const retired = opts.retired ?? 0;
+  const capability = opts.capability ?? {
+    vecLoaded: !opts.degraded,
+    vecTablesReady: !opts.degraded,
+    degraded: !!opts.degraded,
+  };
   return {
     calls,
     db: {
       swapProvider: vi.fn(() => ({ ok: true, needsReindex: false })),
       markEmbeddingSynced: vi.fn(),
       getVecSkipSet: () => skip,
+      vectorCapability: () => capability,
       countL1Vec: () => embedded,
       countL0Vec: () => embedded,
       countL1: () => { calls.countL1++; return total; },
@@ -183,6 +193,123 @@ describe('embedding 向量计数(展示层)', () => {
       expect(calls.countL1).toBe(after1 + 1); // 失效后重算
     } finally {
       m.dispose();
+    }
+  });
+
+  it('dims=0/vec 未就绪：embedded=-1 且 vecLoaded/vecTablesReady 为 false', async () => {
+    const { db } = makeDb({
+      embedded: -1,
+      capability: { vecLoaded: false, vecTablesReady: false, degraded: false },
+    });
+    const m = await makeManager(db);
+    try {
+      const vectors = (await m.snapshot()).vectors;
+      expect(vectors.l1.embedded).toBe(-1);
+      expect(vectors.vecLoaded).toBe(false);
+      expect(vectors.vecTablesReady).toBe(false);
+      expect(vectors.degraded).toBe(false);
+      expect(vectorIndexState(vectors, { phase: 'idle' }, false)).toBe('unavailable');
+    } finally {
+      m.dispose();
+    }
+  });
+
+  it('vec 就绪且 dimensions>0：vecLoaded/vecTablesReady 均为 true，状态 ok', async () => {
+    const { db } = makeDb({
+      total: 12,
+      embedded: 12,
+      capability: { vecLoaded: true, vecTablesReady: true, degraded: false },
+    });
+    const m = await makeManager(db);
+    try {
+      const vectors = (await m.snapshot()).vectors;
+      expect(vectors.vecLoaded).toBe(true);
+      expect(vectors.vecTablesReady).toBe(true);
+      expect(vectors.degraded).toBe(false);
+      expect(vectorIndexState(vectors, { phase: 'idle' }, false)).toBe('ok');
+    } finally {
+      m.dispose();
+    }
+  });
+
+  it('degraded：degraded=true 且判定为 unavailable', async () => {
+    const { db } = makeDb({
+      capability: { vecLoaded: true, vecTablesReady: true, degraded: true },
+    });
+    const m = await makeManager(db);
+    try {
+      const vectors = (await m.snapshot()).vectors;
+      expect(vectors.degraded).toBe(true);
+      expect(vectorIndexState(vectors, { phase: 'idle' }, false)).toBe('unavailable');
+    } finally {
+      m.dispose();
+    }
+  });
+
+  it('能力字段每次新鲜读取，不随 vectors 计数缓存变旧', async () => {
+    const capability = { vecLoaded: true, vecTablesReady: false, degraded: false };
+    const { db } = makeDb({ total: 100, embedded: 0, capability });
+    const m = await makeManager(db);
+    try {
+      const before = (await m.snapshot()).vectors;
+      expect(before.vecTablesReady).toBe(false);
+      expect(vectorIndexState(before, { phase: 'idle' }, false)).toBe('pending');
+
+      capability.vecTablesReady = true;
+      const after = (await m.snapshot()).vectors;
+      expect(after.vecTablesReady).toBe(true);
+      expect(vectorIndexState(after, { phase: 'idle' }, false)).toBe('ok');
+    } finally {
+      m.dispose();
+    }
+  });
+});
+
+describe('MemoryDb.vectorCapability（真实 sqlite 库，#85）', () => {
+  it('dimensions=0：扩展未加载、向量表未就绪、未降级，count 返回 -1', async () => {
+    const d = await mkdtemp(join(tmpdir(), 'dsh-vec-cap-'));
+    const db = new MemoryDb(join(d, 'memory.db'), 0);
+    try {
+      db.init();
+      expect(db.vectorCapability()).toEqual({
+        vecLoaded: false,
+        vecTablesReady: false,
+        degraded: false,
+      });
+      expect(db.countL1Vec()).toBe(-1);
+    } finally {
+      db.close();
+      await rm(d, { recursive: true, force: true, maxRetries: 6, retryDelay: 100 });
+    }
+  });
+
+  it('dimensions>0 且 sqlite-vec 可用：扩展已加载、向量表就绪', async () => {
+    const d = await mkdtemp(join(tmpdir(), 'dsh-vec-cap-'));
+    const db = new MemoryDb(join(d, 'memory.db'), 8);
+    try {
+      const result = db.init();
+      expect(result.reason).toBeUndefined();
+      const cap = db.vectorCapability();
+      expect(cap.vecLoaded).toBe(true);
+      expect(cap.vecTablesReady).toBe(true);
+      expect(cap.degraded).toBe(false);
+      expect(db.countL1Vec()).toBe(0);
+    } finally {
+      db.close();
+      await rm(d, { recursive: true, force: true, maxRetries: 6, retryDelay: 100 });
+    }
+  });
+
+  it('开库失败进入降级：degraded=true 且向量表不就绪', () => {
+    // 用已存在目录当数据库文件路径，迫使 SQLite 打开失败（Windows/Linux 行为一致）。
+    const db = new MemoryDb(tmpdir(), 8);
+    try {
+      expect(db.isDegraded()).toBe(true);
+      const cap = db.vectorCapability();
+      expect(cap.degraded).toBe(true);
+      expect(cap.vecTablesReady).toBe(false);
+    } finally {
+      db.close();
     }
   });
 });

@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#85 falso aviso del índice vectorial**: el estado del índice vectorial ya no usa `embedded=-1` para significar a la vez «sqlite-vec no disponible / almacén degradado» y «runtime no listo / tablas vectoriales aún no creadas». `MemoryDb.vectorCapability()` añade los campos de solo lectura `vecLoaded` / `vecTablesReady` / `degraded`, y `vectors` de `embedding-state-get` los lleva frescos en cada instantánea. El panel añade `vectorIndexState` con cinco estados (`ok` / `installing` / `pending` / `unavailable` / `legacy`): durante la instalación del runtime muestra el estado de instalación y «el índice vectorial se creará y las memorias se volverán a incrustar automáticamente al terminar» en vez del error de sqlite-vec; si está cargado pero faltan las tablas muestra «índice vectorial aún no creado»; solo un almacén realmente `degraded` o un fallo de carga de sqlite-vec muestra el error original. Los hosts antiguos sin los campos nuevos vuelven a `embedded>=0`; `embedded=-1` se conserva por compatibilidad.
+
 ## 0.35.1 — 2026-12-19
 
 - **#77 RPC 404 en subrutas**: el cliente `makeRpc` ya no llama a la ruta absoluta de raíz `/dsh-memory/rpc/<method>`; resuelve los extremos respecto a `document.baseURI` (directorios con barra final, el directorio de `index.html` y directorios sin barra final; sin `document`, vuelve a la ruta relativa a la raíz). Los despliegues en raíz no cambian; los despliegues en subruta como `/app/Harness/dsh/` llaman bajo el mismo prefijo.

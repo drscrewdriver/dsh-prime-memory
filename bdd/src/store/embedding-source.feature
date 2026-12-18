@@ -5,7 +5,7 @@
 # @bdd-anchor: remoteCeiling
 # @bdd-anchor: resolveInitialEmbedding
 # @bdd-anchor: makeLocalServiceFactory
-# @bdd-hash: 68dcb89325dd
+# @bdd-hash: 4e63bcdb52d2
 
 Feature: store/embedding-source
   作为本仓维护者

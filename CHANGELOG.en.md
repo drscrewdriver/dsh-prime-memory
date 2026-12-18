@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#85 vector index false alarm**: vector index state no longer uses `embedded=-1` to mean both "sqlite-vec unavailable / store degraded" and "runtime not ready / vector tables not built". `MemoryDb.vectorCapability()` adds read-only capability fields `vecLoaded` / `vecTablesReady` / `degraded`, and `embedding-state-get`'s `vectors` now carries them fresh on every snapshot. The panel adds a five-state `vectorIndexState` (`ok` / `installing` / `pending` / `unavailable` / `legacy`): during runtime installation it shows the installing state and "the vector index will be built and memories re-embedded automatically when it finishes" instead of the sqlite-vec error; when loaded but tables are not ready it shows "vector index not built yet"; only a real `degraded` store or sqlite-vec load failure shows the original error. Old hosts without the new fields fall back to `embedded>=0`; `embedded=-1` remains for compatibility.
+
 ## 0.35.1 (2026-12-19)
 
 - **#77 sub-path RPC 404**: the client `makeRpc` no longer calls the site-root absolute `/dsh-memory/rpc/<method>`. It resolves endpoints against `document.baseURI` (trailing-slash directories, the directory of `index.html`, and dot-less directories without a trailing slash; falls back to the root-relative path without `document`). Root deployments are unchanged; sub-path deployments such as `/app/Harness/dsh/` now call under the same prefix.

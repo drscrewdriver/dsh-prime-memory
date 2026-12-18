@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#85 Falschmeldung beim Vektorindex**: Der Vektorindex-Zustand nutzt `embedded=-1` nicht mehr gleichzeitig für „sqlite-vec nicht verfügbar / Speicher degradiert“ und „Runtime nicht bereit / Vektortabellen noch nicht angelegt“. `MemoryDb.vectorCapability()` liefert die schreibgeschützten Felder `vecLoaded` / `vecTablesReady` / `degraded`, die `embedding-state-get` bei jedem Snapshot frisch in `vectors` mitführt. Das Panel kennt fünf Zustände über `vectorIndexState` (`ok` / `installing` / `pending` / `unavailable` / `legacy`): Während der Runtime-Installation wird der Installationszustand mit „Der Vektorindex wird nach Abschluss automatisch angelegt und Erinnerungen neu eingebettet“ angezeigt statt der sqlite-vec-Fehlermeldung; sind die Tabellen noch nicht angelegt, erscheint „Vektorindex noch nicht angelegt“; nur ein wirklich `degraded` Speicher oder ein sqlite-vec-Ladefehler zeigt den ursprünglichen Fehler. Alte Hosts ohne die neuen Felder fallen auf `embedded>=0` zurück; `embedded=-1` bleibt kompatibel.
+
 ## 0.35.1 — 2026-12-19
 
 - **#77 RPC-404 in Unterpfaden**: Der Client `makeRpc` ruft nicht mehr den absoluten Wurzelpfad `/dsh-memory/rpc/<method>` auf, sondern löst Endpunkte relativ zu `document.baseURI` auf (Verzeichnisse mit abschließendem Schrägstrich, das Verzeichnis von `index.html` und Verzeichnisse ohne abschließenden Schrägstrich; ohne `document` Rückfall auf den wurzelrelativen Pfad). Wurzel-Deployments bleiben unverändert; Unterpfad-Deployments wie `/app/Harness/dsh/` rufen unter demselben Präfix auf.

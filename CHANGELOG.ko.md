@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#85 벡터 인덱스 오경보**: `embedded=-1`을 "sqlite-vec 사용 불가 / 저장소 성능 저하"와 "런타임 미준비 / 벡터 테이블 미생성"의 의미로 동시에 쓰지 않습니다. `MemoryDb.vectorCapability()`가 읽기 전용 `vecLoaded` / `vecTablesReady` / `degraded`를 제공하고, `embedding-state-get`의 `vectors`는 스냅샷마다 최신 값을 담습니다. 패널에는 다섯 상태의 `vectorIndexState`(`ok` / `installing` / `pending` / `unavailable` / `legacy`)를 추가했습니다. 런타임 설치 중에는 sqlite-vec 오류 대신 설치 상태와 "완료되면 벡터 인덱스를 자동으로 만들고 다시 임베딩합니다"를 표시하고, 로드되었지만 테이블이 없으면 "벡터 인덱스가 아직 생성되지 않음"을 표시합니다. 실제로 `degraded`인 저장소이거나 sqlite-vec 로드가 실패할 때만 원래 오류를 보여줍니다. 새 필드가 없는 구버전 호스트는 `embedded>=0`으로 폴백하며 `embedded=-1`은 호환성을 위해 유지합니다.
+
 ## 0.35.1 — 2026-12-19
 
 - **#77 하위 경로 배포 RPC 404**: 클라이언트 `makeRpc`가 사이트 루트 절대 경로 `/dsh-memory/rpc/<method>`를 호출하지 않고 `document.baseURI`를 기준으로 엔드포인트를 해석합니다(끝 슬래시 디렉터리, `index.html`의 디렉터리, 끝 슬래시 없는 디렉터리 지원; `document`가 없으면 루트 상대 경로로 폴백). 루트 배포는 그대로이며 `/app/Harness/dsh/` 같은 하위 경로 배포는 같은 접두사 아래로 호출합니다.

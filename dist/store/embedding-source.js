@@ -580,7 +580,9 @@ export class EmbeddingManager {
             apply: { phase: this.applyPhase, message: this.applyMessage, startedAt: this.applyStartedAt, busy: this.applyBusy },
             local: this.localSvc ? { state: this.localSvc.getState(), error: this.localSvc.getLoadError() } : null,
             reindex: { ...this.reindex, last: this.reindexLast },
-            vectors: this.vectorsCached(),
+            // 计数可以按 TTL 缓存，但能力字段必须每次新鲜读取：运行时安装完成或
+            // swapProvider 建表后，下一次快照就要看到 vecTablesReady 变为 true（#85）。
+            vectors: { ...this.vectorsCached(), ...this.deps.db.vectorCapability() },
             activeNote: this.activeNote,
         };
     }

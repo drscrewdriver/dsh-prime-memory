@@ -5,7 +5,7 @@
 # @bdd-anchor: DistillBudgets
 # @bdd-anchor: DistillChainEntry
 # @bdd-anchor: StaticFallbackEntry
-# @bdd-hash: 41c40085582f
+# @bdd-hash: 32ad9ab240f7
 
 Feature: contract
   作为本仓维护者

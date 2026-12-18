@@ -13,9 +13,9 @@
     ".cjs"
   ],
   "expect": {
-    "files": 262,
-    "mirrors": 262,
-    "anchors": 1065
+    "files": 263,
+    "mirrors": 263,
+    "anchors": 1069
   },
   "mirrors": [
     {
@@ -261,6 +261,10 @@
     {
       "src": "client/src/tabs/conflicts-view.ts",
       "mirror": "bdd/client/src/tabs/conflicts-view.feature"
+    },
+    {
+      "src": "client/src/tabs/embedding-vector-state.ts",
+      "mirror": "bdd/client/src/tabs/embedding-vector-state.feature"
     },
     {
       "src": "client/src/tabs/ext-driver-ui.ts",

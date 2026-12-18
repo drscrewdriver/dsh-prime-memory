@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#85 向量索引误报**：向量索引状态不再用 `embedded=-1` 同时表示“sqlite-vec 不可用/库降级”和“运行时未就绪/向量表尚未建立”。`MemoryDb.vectorCapability()` 新增只读能力字段 `vecLoaded` / `vecTablesReady` / `degraded`，`embedding-state-get` 的 `vectors` 每次快照新鲜携带；面板新增 `vectorIndexState` 五态（`ok` / `installing` / `pending` / `unavailable` / `legacy`）：运行时安装中优先显示安装态与“完成后自动建立向量索引并重嵌”，不显示 sqlite-vec 错误；已加载但表未建立显示“向量索引尚未建立”；只有真正 `degraded` 或 sqlite-vec 加载失败才显示原错误。旧宿主缺字段时回退 `embedded>=0` 判定；`embedded=-1` 保留兼容。
+
 ## 0.35.1 — 2026-12-19
 
 - **#77 子路径部署 RPC 404**：客户端 `makeRpc` 不再请求站点根绝对路径 `/dsh-memory/rpc/<method>`，改为以 `document.baseURI` 为基准解析端点（尾斜杠目录、`index.html` 取目录、无尾斜杠目录补斜杠；无 `document` 回退根相对路径）。根路径部署行为不变，子路径部署（如 `/app/Harness/dsh/`）请求落在同一前缀下。

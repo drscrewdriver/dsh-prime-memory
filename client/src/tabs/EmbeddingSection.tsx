@@ -13,6 +13,11 @@ import { asLoose, type RpcFn, type RpcLoose } from '../rpc.js';
 import { S } from '../styles.js';
 import { NButton, NInput } from '../ui/primitives.js';
 import { Segmented } from '../ui/controls.js';
+import {
+  vectorIndexState,
+  VECTOR_INDEX_NOTE_KEYS,
+  VECTOR_INDEX_REBUILD_HINT_KEYS,
+} from './embedding-vector-state.js';
 
 const RSTY = {
   block: { marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--dsh-mem-border)' } as const,
@@ -390,10 +395,11 @@ export function EmbeddingSection(props: { rpc: RpcFn }) {
   });
 
   // ── 向量索引概况（手动重建的入口）──
-  // embedded < 0 是宿主 db 层的"能力不可用"哨兵（sqlite-vec 缺失/库降级），
-  // 不是"零条"。这两个说法在界面上必须分开，否则用户会去点一个永远没反应的按钮。
+  // embedded < 0 同时可能是“sqlite-vec 缺失/库降级”或“运行时未就绪/表尚未建立”。
+  // #85：优先按显式能力字段与运行时阶段分支；旧宿主没有新字段时回退旧计数判定。
   const vec = st.vectors;
-  const vecOk = !!vec && vec.l1.embedded >= 0 && vec.l0.embedded >= 0;
+  const vecState = vectorIndexState(vec, rt, st.apply.busy);
+  const vecOk = vecState === 'ok';
   // 上一次重建的留痕。进度条只在 running 期间存在，而“待补 0 条”的重建会瞬间跑完，
   // 没留痕就与“点了没反应”完全同形（真机反馈的根因）。前后待补数是这里的重点：
   // “效果无法确认”指的是没有可比数字，不是没动画。
@@ -406,19 +412,20 @@ export function EmbeddingSection(props: { rpc: RpcFn }) {
       tr("，待补") + (lastRun.missingBefore.l1 + lastRun.missingBefore.l0) +
       ' → ' + (lastRun.missingAfter.l1 + lastRun.missingAfter.l0) +
       tr("，用时") + (lastRun.durationMs / 1000).toFixed(1) + 's';
-  const vecNote = !vec
-    ? tr("向量索引：宿主版本较旧，未上报计数")
-    : !vecOk
-      ? tr("向量索引不可用（sqlite-vec 扩展缺失或检索库降级），重建无从谈起")
-      : tr("已嵌入 L1") + vec.l1.embedded + '/' + vec.l1.total +
+  let vecNote: string;
+  if (vecState !== 'ok' || !vec) {
+    vecNote = tr(VECTOR_INDEX_NOTE_KEYS[vecState === 'ok' ? 'legacy' : vecState]);
+  } else {
+    vecNote = tr("已嵌入 L1") + vec.l1.embedded + '/' + vec.l1.total +
         ' · L0 ' + vec.l0.embedded + '/' + vec.l0.total +
         (vec.l1.missing + vec.l0.missing > 0 ? tr("（待补") + (vec.l1.missing + vec.l0.missing) + tr("条）") : '') +
         (vec.l1.skipped + vec.l0.skipped > 0 ? '（' + (vec.l1.skipped + vec.l0.skipped) + tr("条内容不可嵌入，已跳过）") : '') +
         lastNote;
+  }
   const reindexRunning = !!(st.reindex && st.reindex.running);
   const canRebuild = vecOk && st.source !== 'off' && !reindexRunning && !st.apply.busy;
-  const rebuildHint = !vecOk
-    ? tr("向量能力不可用")
+  const rebuildHint = vecState !== 'ok'
+    ? tr(VECTOR_INDEX_REBUILD_HINT_KEYS[vecState])
     : st.source === 'off'
       ? tr("嵌入源已关闭，请先启用")
       : reindexRunning

@@ -303,7 +303,7 @@ export class EmbeddingManager {
    * 见 `vectorsCached()`:`embedding-state-get` 是设置页轮询热点,
    * 原实现每次现场跑 6 次 COUNT + 2 次 vec0 LEFT JOIN(实测 2.5–3.1s)。
    */
-  private vecCache: { at: number; view: VectorIndexView } | null = null;
+  private vecCache: { at: number; view: Pick<VectorIndexView, 'l1' | 'l0'> } | null = null;
   /** 停机标志:dispose 后应用链不再推进(防卸载后的孤儿重嵌/安装)。 */
   private disposedFlag = false;
   /** 当前生效目标的 providerInfo(backfill/启动链的 meta 写入用——杜绝陈旧闭包)。 */
@@ -682,7 +682,9 @@ export class EmbeddingManager {
       apply: { phase: this.applyPhase, message: this.applyMessage, startedAt: this.applyStartedAt, busy: this.applyBusy },
       local: this.localSvc ? { state: this.localSvc.getState(), error: this.localSvc.getLoadError() } : null,
       reindex: { ...this.reindex, last: this.reindexLast },
-      vectors: this.vectorsCached(),
+      // 计数可以按 TTL 缓存，但能力字段必须每次新鲜读取：运行时安装完成或
+      // swapProvider 建表后，下一次快照就要看到 vecTablesReady 变为 true（#85）。
+      vectors: { ...this.vectorsCached(), ...this.deps.db.vectorCapability() },
       activeNote: this.activeNote,
     };
   }
@@ -702,7 +704,7 @@ export class EmbeddingManager {
    * db 层的 `-1` 哨兵原样透传(向量能力不可用),UI 据此换文案——
    * 不在这里折叠成 0,否则"能力挂了"与"一条都没嵌"在界面上长得一样。
    */
-  private vectorCounts(): VectorIndexView {
+  private vectorCounts(): Pick<VectorIndexView, 'l1' | 'l0'> {
     const count = (kind: 'l1' | 'l0'): VectorCountView => {
       const skip = this.deps.db.getVecSkipSet(kind);
       const embedded = kind === 'l1' ? this.deps.db.countL1Vec() : this.deps.db.countL0Vec();
@@ -728,7 +730,7 @@ export class EmbeddingManager {
    * 而设置页在**忙时 1s 轮询**、反刍跑起来时前端并发取数 —— 重复算没意义。
    * 分级 TTL:忙时 1s(重建进度要看得见)、空闲 30s(面板常开也不敲库)。
    */
-  private vectorsCached(): VectorIndexView {
+  private vectorsCached(): Pick<VectorIndexView, 'l1' | 'l0'> {
     // 忙时判定与 isBusy() 同源但排除 downloader:模型下载不改变向量计数本身
     const busy = this.applyBusy || this.reindex.running;
     const ttl = busy ? VEC_CACHE_TTL_BUSY_MS : VEC_CACHE_TTL_IDLE_MS;

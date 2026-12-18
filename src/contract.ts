@@ -598,6 +598,12 @@ export interface VectorCountView {
 export interface VectorIndexView {
   l1: VectorCountView;
   l0: VectorCountView;
+  /** sqlite-vec 扩展是否已加载（#85；旧宿主可能缺此字段）。 */
+  vecLoaded: boolean;
+  /** 向量表是否已按当前维度建立并可用（#85；旧宿主可能缺此字段）。 */
+  vecTablesReady: boolean;
+  /** 检索库是否处于降级模式（#85；旧宿主可能缺此字段）。 */
+  degraded: boolean;
 }
 
 // ── 端点请求/响应形状 ──

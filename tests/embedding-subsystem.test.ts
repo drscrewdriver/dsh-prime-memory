@@ -400,6 +400,7 @@ describe('embedding manager', () => {
       // snapshot() 附带向量计数后,桩件必须覆盖这几个查询——
       // `as never` 会绕过类型,漏掉哪个只会在跑的时候炸(2026-09-17 实测)
       getVecSkipSet: () => new Set<string>(),
+      vectorCapability: () => ({ vecLoaded: true, vecTablesReady: true, degraded: false }),
       countL1Vec: () => 0,
       countL1Retired: () => 0,
       countL1: () => 0,
@@ -442,6 +443,7 @@ describe('embedding manager', () => {
       swapProvider: vi.fn(() => ({ ok: true, needsReindex: false })),
       markEmbeddingSynced: vi.fn(),
       getVecSkipSet: () => new Set<string>(),
+      vectorCapability: () => ({ vecLoaded: true, vecTablesReady: true, degraded: false }),
       countL1Vec: () => 0,
       countL1Retired: () => 0,
       countL1: () => 0,
@@ -489,6 +491,7 @@ describe('embedding manager', () => {
       swapProvider: vi.fn(() => ({ ok: true, needsReindex: false })),
       markEmbeddingSynced: vi.fn(),
       getVecSkipSet: () => new Set<string>(),
+      vectorCapability: () => ({ vecLoaded: true, vecTablesReady: true, degraded: false }),
       countL1Vec: () => 0,
       countL1Retired: () => 0,
       countL1: () => 0,
@@ -552,6 +555,7 @@ describe('manual reindex (embedding-reindex)', () => {
       swapProvider: vi.fn(() => ({ ok: true, needsReindex: false })),
       markEmbeddingSynced: vi.fn(),
       getVecSkipSet: () => new Set<string>(),
+      vectorCapability: () => ({ vecLoaded: true, vecTablesReady: true, degraded: false }),
       countL1Vec: () => 3,
       countL1Retired: () => 0,
       countL1: () => 5,

@@ -78,6 +78,19 @@ export declare class MemoryDb {
     constructor(dbPath: string, dimensions: number, logger?: MemoryLogger);
     isDegraded(): boolean;
     getCapabilities(): StoreCapabilities;
+    /**
+     * 向量能力的显式只读快照（#85）。
+     *
+     * `countL1Vec()` 的 `-1` 同时覆盖“sqlite-vec 加载失败/库降级”和
+     * “运行时未就绪/维度为 0 导致向量表尚未建立”两种状态；调用方无法从
+     * 计数里分辨。这里把三项事实分开上报，供 embedding-state 与面板文案使用。
+     * 每次调用都读取当前字段，不经过 embedding-source 的 vectors TTL 缓存。
+     */
+    vectorCapability(): {
+        vecLoaded: boolean;
+        vecTablesReady: boolean;
+        degraded: boolean;
+    };
     /** 统一事务边界:fn 抛出即 ROLLBACK 并把错误上抛(替代散落的手写 BEGIN/COMMIT/ROLLBACK)。 */
     private withTransaction;
     /**

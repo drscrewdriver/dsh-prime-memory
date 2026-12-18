@@ -35956,6 +35956,7 @@ var __create = Object.create;
 		  "，重载后不再装配": ", it will no longer be mounted after reload",
 		  "、失败": ", failed",
 		  "； 总闸开着时，同步档位与推/拉热闸不需重载即生效。 与「来源」页的外部记忆文件导入（Connect / memport）是两个子系统，互不相干。": "; when the master switch is on, sync modes and push/pull hot gates take effect without reload. This is a separate subsystem from the external memory file import on the “Sources” page (Connect / memport); they are unrelated.",
+		  "；0 = 贪心）": "; 0 = greedy)",
 		  "；晚于此时刻的记忆会被原样保留、不重新蒸馏（不会丢）。": "; memories later than this moment are kept as-is, not re-distilled (nothing is lost).",
 		  ";最近尝试": ";last attempt",
 		  ";最近使用": ";last used",
@@ -35997,6 +35998,7 @@ var __create = Object.create;
 		  "· 上次重建：处理": "· last rebuild: processed",
 		  "· 剩余 {p1} 个文件，再点一次继续": "· {p1} files left, click again to continue",
 		  "· 剩余 {p1} 条，再点一次继续": "· {p1} left, click again to continue",
+		  "· 首屏聚焦核心枢纽,其余星点陆续补上(拉近收拢到骨架、拉远扩大范围)": "· first paint focuses the core hubs, the rest appears in batches (zoom in keeps the skeleton, zoom out widens the view)",
 		  "· 思考": "· thinking",
 		  "· 死信": " · dead letters",
 		  "· 同记录多路径 {p1} 份未动（先跑孤儿归档再同步）": "· {p1} copies of the same record on multiple paths untouched (run orphan archive before sync)",
@@ -36010,7 +36012,6 @@ var __create = Object.create;
 		  "· 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域": "· hover to light up its neighborhood and see full names in a popover · click a star point to expand its neighborhood around it",
 		  "· 疑似冲突": "· possible conflict ",
 		  "· 已达绘制上限,核心实体打样仅画 {p1} 个(点搜索或单击星点看邻域细节)": "· draw limit reached; sampled to the {p1} most significant core entities (search or click a star point to see neighborhood detail)",
-		  "· 首屏聚焦核心枢纽,其余星点陆续补上(拉近收拢到骨架、拉远扩大范围)": "· first paint focuses the core hubs, the rest appears in batches (zoom in keeps the skeleton, zoom out widens the view)",
 		  "· 已达子图上限,另有 {p1} 个连通节点未画": "· subgraph limit reached, {p1} more connected nodes not drawn",
 		  "· 已固定": "· pinned",
 		  "· 已停用": "· disabled",
@@ -36068,6 +36069,7 @@ var __create = Object.create;
 		  "（重新切换嵌入源可重试）": "(switch the embedding source again to retry)",
 		  "（注意：这里指的是「{p1}」开关，不是「{p2}」——后者只管模型能不能读图）": '(note: this refers to the "{p1}" switch, not "{p2}" — the latter only controls whether the model can read images)',
 		  "(自生长未注册)": "(self-grown, unregistered)",
+		  "）；0 = 贪心解码（同输入必同输出，结构化抽取推荐）；0.1~2 = 随机采样。退化端点上温度高了会输出重复坍缩文本，JSON 必解析失败——遇到蒸馏失败先把它设成 0 或留空": "); 0 = greedy decoding (same input always yields the same output; recommended for structured extraction); 0.1~2 = random sampling. On a degraded endpoint a high temperature emits repetitive collapsed text and JSON parsing always fails — if distillation keeps failing, set this to 0 or leave it empty",
 		  "）；思考档 high/xhigh/max 时实际限额自动 ×4": "); the actual limit is automatically ×4 at thinking tier high/xhigh/max",
 		  "[已退场]": "[retired]",
 		  "[memory] type '{p1}' 不在词表，family 按旧前缀规则回落（请核对来源）": "[memory] type '{p1}' is not in the vocabulary; family falls back to the legacy prefix rule (check the source)",
@@ -36874,6 +36876,7 @@ var __create = Object.create;
 		  "搜索分页已达检索上限（200 条），更早的结果未显示。请用更精确的关键词或类型/情境过滤。": "Search pagination has reached the retrieval limit (200 items); earlier results are not shown. Use more precise keywords or type/scene filters.",
 		  "搜索记忆内容（关键词）…": "Search memory content (keywords)…",
 		  "搜索记忆内容（BM25 关键词）…": "Search memory content (BM25 keywords)…",
+		  "宿主版本较旧，未上报向量索引": "host version is older, no vector index reported",
 		  "宿主模型（与对话共用 provider/model，消耗对话配额）": "host model (shares provider/model with the conversation; spends conversation quota)",
 		  "所在地": "location",
 		  "锁定 Wing 时两类无角记忆是否参与召回": "Whether both kinds of corner-less memories participate in recall when a Wing is locked",
@@ -36932,6 +36935,8 @@ var __create = Object.create;
 		  "图谱投影预算": "Graph projection budget",
 		  "图数据读取失败：": "Failed to read graph data:",
 		  "团队": "team",
+		  "推理运行时安装中，完成后可重建索引": "inference runtime is installing; rebuild will be available when it finishes",
+		  "推理运行时安装中，完成后自动建立向量索引并重嵌": "inference runtime is installing; the vector index will be built and memories re-embedded automatically when it finishes",
 		  "推理运行时就绪（transformers.js v": "Inference runtime ready (transformers.js v",
 		  "推送出站": "Push outbound",
 		  "退场": "Retire",
@@ -36986,6 +36991,7 @@ var __create = Object.create;
 		  "未知": "unknown",
 		  "未知错误": "unknown error",
 		  "位于": "located in",
+		  "温度": "Temperature",
 		  "文件 → 库：只有文件变过的回灌入库，`.disable` 后缀的退场；两边都变的那些两侧都不动，只挂账。会写库，因此需要高权限模式": "file → store: only files that changed are written back into the store, `.disable` suffixed ones are retired; those changed on both sides are left alone on both sides and only noted. Writes to the store, so high-permission mode is required",
 		  "文件缺失 {p1}": "file missing {p1}",
 		  "文字": "text",
@@ -37027,6 +37033,8 @@ var __create = Object.create;
 		  "向量索引": "vector index",
 		  "向量索引：宿主版本较旧，未上报计数": "vector index: host version is older, no count reported",
 		  "向量索引不可用（sqlite-vec 扩展缺失或检索库降级），重建无从谈起": "vector index unavailable (sqlite-vec extension missing or the retrieval store is degraded), rebuild is out of the question",
+		  "向量索引尚未建立": "vector index not built yet",
+		  "向量索引尚未建立，模型就绪后会自动建立": "vector index not built yet; it will be built automatically once the model is ready",
 		  "向量维度（留空/0 = 跟随部署配置）": "vector dimension (empty/0 = follow the deployment config)",
 		  "项目": "project",
 		  "项目规则": "Project rules",
@@ -37234,12 +37242,16 @@ var __create = Object.create;
 		  "这条记忆还没有被投影进图（图谱未开启，或投影尚未跑到）——所以暂时查不到它的关联。": "This memory has not been projected into the graph yet (graph off, or projection has not run yet) — so its relations cannot be looked up for now.",
 		  "蒸馏": "Distillation",
 		  "蒸馏（L1 抽取 / 场景摘要 / 画像）与全记忆重建全部异步执行，不阻塞对话；关闭「蒸馏」开关时不会调用任何 LLM。已指定本地/局域网 OpenAI 兼容端点（Ollama、LM Studio、自建 llama.cpp、vLLM、SGLang、Strata、Ninfer 等）后绝不跟随宿主；只有「跟随部署配置 / 复用宿主」才与对话共用 provider/model——宿主若是高价 API，蒸馏费用会随之上升，请谨慎。默认不建议跟随：请显式指定本地蒸馏端点。": "Distillation (L1 extraction / scene summaries / persona) and full-memory rebuild run fully asynchronously and never block the conversation; with the Distillation switch off, no LLM is called at all. Once a local/LAN OpenAI-compatible endpoint is set explicitly (Ollama, LM Studio, self-hosted llama.cpp, vLLM, SGLang, Strata, Ninfer, …) the host is never followed; only Follow deployment / Reuse host shares provider/model with the conversation — on a premium API that raises distillation cost. Following the host is not recommended as a default: specify a local distillation endpoint explicitly.",
+		  "蒸馏采样温度：留空 = 跟随配置（当前生效": "Distillation sampling temperature: empty = follow config (currently effective",
+		  "蒸馏采样温度（留空 = 跟随配置": "Distillation sampling temperature (empty = follow config",
 		  "蒸馏参数": "Distillation parameters",
 		  "蒸馏超时": "Distillation timeout",
 		  "蒸馏超时须为 0 或 1000~600000 的整数（留空或 0 = 跟随配置）": "Distillation timeout must be 0 or an integer between 1000 and 600000 (empty or 0 = follow config)",
 		  "蒸馏跟随默认模型，未配置回退链。": "Distillation follows the default model; no fallback chain configured.",
 		  "蒸馏通道": "Distillation channel",
 		  "蒸馏通道：{p1}": "Distillation channel: {p1}",
+		  "蒸馏温度": "Distillation temperature",
+		  "蒸馏温度须为 0~2 的数值（留空 = 跟随配置；0 = 贪心解码）": "Distillation temperature must be a number between 0 and 2 (empty = follow config; 0 = greedy decoding)",
 		  "蒸馏追踪": "Distillation tracing",
 		  "整形": "Reshape",
 		  "整形完成": "Reshape complete",
@@ -37406,14 +37418,7 @@ var __create = Object.create;
 		  "type（9 家之一）": "type (one of the 9 services)",
 		  "wing 回填": "wing backfill",
 		  "お役に立っていますか？": "Is it being useful to you?",
-		  "ご意見・不具合報告": "Feedback / bug reports",
-		  "温度": "Temperature",
-		  "蒸馏温度": "Distillation temperature",
-		  "蒸馏采样温度（留空 = 跟随配置": "Distillation sampling temperature (empty = follow config",
-		  "；0 = 贪心）": "; 0 = greedy)",
-		  "蒸馏温度须为 0~2 的数值（留空 = 跟随配置；0 = 贪心解码）": "Distillation temperature must be a number between 0 and 2 (empty = follow config; 0 = greedy decoding)",
-		  "蒸馏采样温度：留空 = 跟随配置（当前生效": "Distillation sampling temperature: empty = follow config (currently effective",
-		  "）；0 = 贪心解码（同输入必同输出，结构化抽取推荐）；0.1~2 = 随机采样。退化端点上温度高了会输出重复坍缩文本，JSON 必解析失败——遇到蒸馏失败先把它设成 0 或留空": "); 0 = greedy decoding (same input always yields the same output; recommended for structured extraction); 0.1~2 = random sampling. On a degraded endpoint a high temperature emits repetitive collapsed text and JSON parsing always fails — if distillation keeps failing, set this to 0 or leave it empty"
+		  "ご意見・不具合報告": "Feedback / bug reports"
 		};
 		
 		// client/src/locales/pt.ts
@@ -37438,6 +37443,7 @@ var __create = Object.create;
 		  "，重载后不再装配": ", não será mais montado após recarregar",
 		  "、失败": ", falhou",
 		  "； 总闸开着时，同步档位与推/拉热闸不需重载即生效。 与「来源」页的外部记忆文件导入（Connect / memport）是两个子系统，互不相干。": '; com o interruptor mestre ligado, os modos de sincronização e os portões quentes de push/pull entram em vigor sem recarregar. É um subsistema separado da importação de arquivos de memória externa na página "Fontes" (Connect / memport); não têm relação entre si.',
+		  "；0 = 贪心）": "; 0 = ganancioso)",
 		  "；晚于此时刻的记忆会被原样保留、不重新蒸馏（不会丢）。": "; memórias posteriores a este momento são mantidas como estão e não redestiladas (nada se perde).",
 		  ";最近尝试": ";última tentativa",
 		  ";最近使用": ";último uso",
@@ -37479,6 +37485,7 @@ var __create = Object.create;
 		  "· 上次重建：处理": "· última reconstrução: processadas",
 		  "· 剩余 {p1} 个文件，再点一次继续": "· faltam {p1} arquivos; clique novamente para continuar",
 		  "· 剩余 {p1} 条，再点一次继续": "· faltam {p1}; clique novamente para continuar",
+		  "· 首屏聚焦核心枢纽,其余星点陆续补上(拉近收拢到骨架、拉远扩大范围)": "· o primeiro traço foca os hubs centrais, o resto aparece em lotes (aproximar mantém o esqueleto, afastar amplia a visão)",
 		  "· 思考": "· raciocínio",
 		  "· 死信": " · mensagens mortas",
 		  "· 同记录多路径 {p1} 份未动（先跑孤儿归档再同步）": "· {p1} cópias do mesmo registro em múltiplos caminhos intocadas (execute o arquivamento de órfãos antes de sincronizar)",
@@ -37492,7 +37499,6 @@ var __create = Object.create;
 		  "· 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域": "· passe o mouse para iluminar a vizinhança e ver nomes completos no popover · clique numa estrela para expandir a vizinhança ao redor dela",
 		  "· 疑似冲突": "· possível conflito ",
 		  "· 已达绘制上限,核心实体打样仅画 {p1} 个(点搜索或单击星点看邻域细节)": "· limite de desenho atingido; amostra das {p1} entidades centrais mais relevantes (busque ou clique numa estrela para ver a vizinhança)",
-		  "· 首屏聚焦核心枢纽,其余星点陆续补上(拉近收拢到骨架、拉远扩大范围)": "· o primeiro traço foca os hubs centrais, o resto aparece em lotes (aproximar mantém o esqueleto, afastar amplia a visão)",
 		  "· 已达子图上限,另有 {p1} 个连通节点未画": "· limite de subgrafo atingido; {p1} nós conectados não desenhados",
 		  "· 已固定": "· fixado",
 		  "· 已停用": "· desativado",
@@ -37550,6 +37556,7 @@ var __create = Object.create;
 		  "（重新切换嵌入源可重试）": "(troque novamente a fonte de embedding para tentar de novo)",
 		  "（注意：这里指的是「{p1}」开关，不是「{p2}」——后者只管模型能不能读图）": '(atenção: refere-se ao interruptor "{p1}", não ao "{p2}" — este último só controla se o modelo pode ler o grafo)',
 		  "(自生长未注册)": "(autogerado, não registrado)",
+		  "）；0 = 贪心解码（同输入必同输出，结构化抽取推荐）；0.1~2 = 随机采样。退化端点上温度高了会输出重复坍缩文本，JSON 必解析失败——遇到蒸馏失败先把它设成 0 或留空": "); 0 = decodificação gananciosa (mesma entrada sempre gera a mesma saída; recomendado para extração estruturada); 0.1~2 = amostragem aleatória. Em um endpoint degradado uma temperatura alta emite texto repetitivo colapsado e o parse de JSON sempre falha — se a destilação falhar sempre, defina como 0 ou deixe vazio",
 		  "）；思考档 high/xhigh/max 时实际限额自动 ×4": "); no nível de raciocínio high/xhigh/max o limite real é automaticamente ×4",
 		  "[已退场]": "[retirado]",
 		  "[memory] type '{p1}' 不在词表，family 按旧前缀规则回落（请核对来源）": "[memory] type '{p1}' não está no vocabulário; family volta à regra de prefixo legada (verifique a origem)",
@@ -38356,6 +38363,7 @@ var __create = Object.create;
 		  "搜索分页已达检索上限（200 条），更早的结果未显示。请用更精确的关键词或类型/情境过滤。": "A paginação da busca atingiu o limite de recuperação (200 itens); resultados mais antigos não aparecem. Use palavras-chave mais precisas ou filtros de tipo/contexto.",
 		  "搜索记忆内容（关键词）…": "Buscar conteúdo de memória (palavras-chave)…",
 		  "搜索记忆内容（BM25 关键词）…": "Buscar conteúdo de memória (palavras-chave BM25)…",
+		  "宿主版本较旧，未上报向量索引": "versão do host antiga, índice vetorial não reportado",
 		  "宿主模型（与对话共用 provider/model，消耗对话配额）": "modelo hospedeiro (compartilha provider/model com a conversa; gasta cota da conversa)",
 		  "所在地": "localização",
 		  "锁定 Wing 时两类无角记忆是否参与召回": "Se ambos os tipos de memória sem canto participam do recall com um Wing travado",
@@ -38414,6 +38422,8 @@ var __create = Object.create;
 		  "图谱投影预算": "Orçamento da projeção de grafo",
 		  "图数据读取失败：": "Falha ao ler dados do grafo:",
 		  "团队": "equipe",
+		  "推理运行时安装中，完成后可重建索引": "runtime de inferência em instalação; a reconstrução ficará disponível ao terminar",
+		  "推理运行时安装中，完成后自动建立向量索引并重嵌": "runtime de inferência em instalação; o índice vetorial será criado e as memórias re-embedadas automaticamente ao terminar",
 		  "推理运行时就绪（transformers.js v": "Runtime de inferência pronto (transformers.js v",
 		  "推送出站": "Empurrar saída",
 		  "退场": "Retirar",
@@ -38468,6 +38478,7 @@ var __create = Object.create;
 		  "未知": "desconhecido",
 		  "未知错误": "erro desconhecido",
 		  "位于": "em",
+		  "温度": "Temperatura",
 		  "文件 → 库：只有文件变过的回灌入库，`.disable` 后缀的退场；两边都变的那些两侧都不动，只挂账。会写库，因此需要高权限模式": "arquivo → repositório: só o que mudou no arquivo é reingerido; os com sufixo `.disable` são retirados; os que mudaram dos dois lados ficam intactos nos dois, apenas anotados. Grava no repositório, portanto exige privilégio elevado",
 		  "文件缺失 {p1}": "arquivo faltando {p1}",
 		  "文字": "texto",
@@ -38509,6 +38520,8 @@ var __create = Object.create;
 		  "向量索引": "índice vetorial",
 		  "向量索引：宿主版本较旧，未上报计数": "índice vetorial: versão do host antiga, sem contagem reportada",
 		  "向量索引不可用（sqlite-vec 扩展缺失或检索库降级），重建无从谈起": "índice vetorial indisponível (extensão sqlite-vec ausente ou repositório degradado); reconstrução fora de questão",
+		  "向量索引尚未建立": "índice vetorial ainda não criado",
+		  "向量索引尚未建立，模型就绪后会自动建立": "índice vetorial ainda não criado; será criado automaticamente quando o modelo estiver pronto",
 		  "向量维度（留空/0 = 跟随部署配置）": "dimensão vetorial (vazio/0 = seguir configuração de implantação)",
 		  "项目": "projeto",
 		  "项目规则": "Regras do projeto",
@@ -38716,12 +38729,16 @@ var __create = Object.create;
 		  "这条记忆还没有被投影进图（图谱未开启，或投影尚未跑到）——所以暂时查不到它的关联。": "Esta memória ainda não foi projetada no grafo (grafo desligado, ou a projeção ainda não chegou nela) — por isso suas relações não podem ser consultadas por ora.",
 		  "蒸馏": "Destilação",
 		  "蒸馏（L1 抽取 / 场景摘要 / 画像）与全记忆重建全部异步执行，不阻塞对话；关闭「蒸馏」开关时不会调用任何 LLM。已指定本地/局域网 OpenAI 兼容端点（Ollama、LM Studio、自建 llama.cpp、vLLM、SGLang、Strata、Ninfer 等）后绝不跟随宿主；只有「跟随部署配置 / 复用宿主」才与对话共用 provider/model——宿主若是高价 API，蒸馏费用会随之上升，请谨慎。默认不建议跟随：请显式指定本地蒸馏端点。": "A destilação (extração L1 / resumos de cena / persona) e a reconstrução total da memória são totalmente assíncronas e não bloqueiam a conversa; com o interruptor «Destilação» desligado, nenhum LLM é chamado. Depois de definir explicitamente um endpoint local/LAN compatível com OpenAI (Ollama, LM Studio, llama.cpp auto-hospedado, vLLM, SGLang, Strata, Ninfer etc.), o hospedeiro nunca é seguido; apenas «Seguir a implantação / Reutilizar o hospedeiro» compartilha provider/model com a conversa — num API caro isso aumenta o custo da destilação. Seguir o hospedeiro não é recomendado como padrão: especifique um endpoint local de destilação.",
+		  "蒸馏采样温度：留空 = 跟随配置（当前生效": "Temperatura de amostragem da destilação: vazio = seguir configuração (efetiva agora",
+		  "蒸馏采样温度（留空 = 跟随配置": "Temperatura de amostragem da destilação (vazio = seguir configuração",
 		  "蒸馏参数": "Parâmetros de destilação",
 		  "蒸馏超时": "Tempo limite da destilação",
 		  "蒸馏超时须为 0 或 1000~600000 的整数（留空或 0 = 跟随配置）": "O tempo limite da destilação deve ser 0 ou inteiro entre 1000 e 600000 (vazio ou 0 = seguir configuração)",
 		  "蒸馏跟随默认模型，未配置回退链。": "A destilação segue o modelo padrão; sem cadeia de fallback configurada.",
 		  "蒸馏通道": "Canal de destilação",
 		  "蒸馏通道：{p1}": "Canal de destilação: {p1}",
+		  "蒸馏温度": "Temperatura da destilação",
+		  "蒸馏温度须为 0~2 的数值（留空 = 跟随配置；0 = 贪心解码）": "A temperatura da destilação deve ser um número entre 0 e 2 (vazio = seguir configuração; 0 = decodificação gananciosa)",
 		  "蒸馏追踪": "Rastreamento da destilação",
 		  "整形": "Modelagem",
 		  "整形完成": "Modelagem concluída",
@@ -38888,14 +38905,7 @@ var __create = Object.create;
 		  "type（9 家之一）": "type (um dos 9 serviços)",
 		  "wing 回填": "retroalimentação de wing",
 		  "お役に立っていますか？": "Está sendo útil para você?",
-		  "ご意見・不具合報告": "Feedback e relatórios de bugs",
-		  "温度": "Temperatura",
-		  "蒸馏温度": "Temperatura da destilação",
-		  "蒸馏采样温度（留空 = 跟随配置": "Temperatura de amostragem da destilação (vazio = seguir configuração",
-		  "；0 = 贪心）": "; 0 = ganancioso)",
-		  "蒸馏温度须为 0~2 的数值（留空 = 跟随配置；0 = 贪心解码）": "A temperatura da destilação deve ser um número entre 0 e 2 (vazio = seguir configuração; 0 = decodificação gananciosa)",
-		  "蒸馏采样温度：留空 = 跟随配置（当前生效": "Temperatura de amostragem da destilação: vazio = seguir configuração (efetiva agora",
-		  "）；0 = 贪心解码（同输入必同输出，结构化抽取推荐）；0.1~2 = 随机采样。退化端点上温度高了会输出重复坍缩文本，JSON 必解析失败——遇到蒸馏失败先把它设成 0 或留空": "); 0 = decodificação gananciosa (mesma entrada sempre gera a mesma saída; recomendado para extração estruturada); 0.1~2 = amostragem aleatória. Em um endpoint degradado uma temperatura alta emite texto repetitivo colapsado e o parse de JSON sempre falha — se a destilação falhar sempre, defina como 0 ou deixe vazio"
+		  "ご意見・不具合報告": "Feedback e relatórios de bugs"
 		};
 		
 		// client/src/locales/ru.ts
@@ -38920,6 +38930,7 @@ var __create = Object.create;
 		  "，重载后不再装配": ", после перезагрузки она больше не будет смонтирована",
 		  "、失败": ", сбой",
 		  "； 总闸开着时，同步档位与推/拉热闸不需重载即生效。 与「来源」页的外部记忆文件导入（Connect / memport）是两个子系统，互不相干。": "; когда главный выключатель включён, режимы синхронизации и горячие шлюзы push/pull действуют без перезагрузки. Это отдельная подсистема, не связанная с импортом внешних файлов памяти на странице «Источники» (Connect / memport).",
+		  "；0 = 贪心）": "; 0 = жадный выбор)",
 		  "；晚于此时刻的记忆会被原样保留、不重新蒸馏（不会丢）。": "; воспоминания позже этого момента сохраняются как есть, без повторной дистилляции (ничего не теряется).",
 		  ";最近尝试": ";последняя попытка",
 		  ";最近使用": ";последнее использование",
@@ -38961,6 +38972,7 @@ var __create = Object.create;
 		  "· 上次重建：处理": "· последняя перестройка: обработано",
 		  "· 剩余 {p1} 个文件，再点一次继续": "· осталось {p1} файлов, нажмите ещё раз, чтобы продолжить",
 		  "· 剩余 {p1} 条，再点一次继续": "· осталось {p1}, нажмите ещё раз, чтобы продолжить",
+		  "· 首屏聚焦核心枢纽,其余星点陆续补上(拉近收拢到骨架、拉远扩大范围)": "· первый кадр фокусируется на узлах-хабах, остальное появляется партиями (приближение оставляет каркас, отдаление расширяет вид)",
 		  "· 思考": "· размышление",
 		  "· 死信": " · мёртвые письма",
 		  "· 同记录多路径 {p1} 份未动（先跑孤儿归档再同步）": "· {p1} копий одной записи по разным путям не тронуты (сначала запустите архив сирот, потом синхронизацию)",
@@ -38974,7 +38986,6 @@ var __create = Object.create;
 		  "· 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域": "· наведите, чтобы подсветить окрестность и увидеть полные имена во всплывающем слое · щёлкните звёздную точку, чтобы раскрыть окрестность вокруг неё",
 		  "· 疑似冲突": "· возможный конфликт ",
 		  "· 已达绘制上限,核心实体打样仅画 {p1} 个(点搜索或单击星点看邻域细节)": "· достигнут предел отрисовки; выборка из {p1} ключевых сущностей по значимости (поиск или клик по звёздной точке покажет окрестность)",
-		  "· 首屏聚焦核心枢纽,其余星点陆续补上(拉近收拢到骨架、拉远扩大范围)": "· первый кадр фокусируется на узлах-хабах, остальное появляется партиями (приближение оставляет каркас, отдаление расширяет вид)",
 		  "· 已达子图上限,另有 {p1} 个连通节点未画": "· достигнут предел подграфа, ещё {p1} связных узлов не нарисовано",
 		  "· 已固定": "· закреплено",
 		  "· 已停用": "· отключено",
@@ -39032,6 +39043,7 @@ var __create = Object.create;
 		  "（重新切换嵌入源可重试）": "(переключите источник эмбеддингов заново, чтобы повторить)",
 		  "（注意：这里指的是「{p1}」开关，不是「{p2}」——后者只管模型能不能读图）": "(внимание: речь о переключателе «{p1}», а не «{p2}» — второй отвечает лишь за то, может ли модель читать изображения)",
 		  "(自生长未注册)": "(саморастущий, не зарегистрирован)",
+		  "）；0 = 贪心解码（同输入必同输出，结构化抽取推荐）；0.1~2 = 随机采样。退化端点上温度高了会输出重复坍缩文本，JSON 必解析失败——遇到蒸馏失败先把它设成 0 或留空": "); 0 = жадное декодирование (одинаковый вход всегда даёт одинаковый выход; рекомендуется для структурного извлечения); 0.1~2 = случайная выборка. На деградировавшей конечной точке высокая температура выдаёт повторяющийся «схлопнутый» текст, и разбор JSON всегда падает — если дистилляция постоянно падает, поставьте 0 или оставьте пустым",
 		  "）；思考档 high/xhigh/max 时实际限额自动 ×4": "); при уровне мышления high/xhigh/max фактический лимит автоматически ×4",
 		  "[已退场]": "[отозвано]",
 		  "[memory] type '{p1}' 不在词表，family 按旧前缀规则回落（请核对来源）": "[memory] тип '{p1}' отсутствует в словаре; семейство определяется по старому правилу префикса (проверьте источник)",
@@ -39838,6 +39850,7 @@ var __create = Object.create;
 		  "搜索分页已达检索上限（200 条），更早的结果未显示。请用更精确的关键词或类型/情境过滤。": "Постраничный поиск достиг предела выдачи (200 шт.), более ранние результаты не показаны. Уточните ключевые слова или используйте фильтры по типу/сцене.",
 		  "搜索记忆内容（关键词）…": "Поиск по содержимому памяти (ключевые слова)…",
 		  "搜索记忆内容（BM25 关键词）…": "Поиск по содержимому памяти (ключевые слова BM25)…",
+		  "宿主版本较旧，未上报向量索引": "версия хоста старее, векторный индекс не передан",
 		  "宿主模型（与对话共用 provider/model，消耗对话配额）": "хост-модель (делит provider/model с диалогом; тратит квоту диалога)",
 		  "所在地": "местоположение",
 		  "锁定 Wing 时两类无角记忆是否参与召回": "Участвуют ли оба типа записей без угла в извлечении при блокировке Wing",
@@ -39896,6 +39909,8 @@ var __create = Object.create;
 		  "图谱投影预算": "Бюджет проекции графа",
 		  "图数据读取失败：": "Не удалось прочитать данные графа:",
 		  "团队": "команда",
+		  "推理运行时安装中，完成后可重建索引": "среда вывода устанавливается; после завершения станет доступна перестройка индекса",
+		  "推理运行时安装中，完成后自动建立向量索引并重嵌": "среда вывода устанавливается; после завершения векторный индекс будет создан, а памяти — повторно встроены",
 		  "推理运行时就绪（transformers.js v": "Среда вывода готова (transformers.js v",
 		  "推送出站": "Толкать исходящие",
 		  "退场": "Отозвать",
@@ -39950,6 +39965,7 @@ var __create = Object.create;
 		  "未知": "неизвестно",
 		  "未知错误": "неизвестная ошибка",
 		  "位于": "находится в",
+		  "温度": "Температура",
 		  "文件 → 库：只有文件变过的回灌入库，`.disable` 后缀的退场；两边都变的那些两侧都不动，只挂账。会写库，因此需要高权限模式": "файл → хранилище: в хранилище попадают только изменённые файлы, с суффиксом `.disable` отзываются; изменённые с обеих сторон не трогаются ни с одной стороны, только фиксируются. Пишет в хранилище, поэтому нужен режим с высокими правами",
 		  "文件缺失 {p1}": "файл отсутствует {p1}",
 		  "文字": "текст",
@@ -39991,6 +40007,8 @@ var __create = Object.create;
 		  "向量索引": "векторный индекс",
 		  "向量索引：宿主版本较旧，未上报计数": "векторный индекс: версия хоста старее, счётчик не передан",
 		  "向量索引不可用（sqlite-vec 扩展缺失或检索库降级），重建无从谈起": "векторный индекс недоступен (расширение sqlite-vec отсутствует или хранилище поиска деградировало), перестроить нечего",
+		  "向量索引尚未建立": "векторный индекс ещё не создан",
+		  "向量索引尚未建立，模型就绪后会自动建立": "векторный индекс ещё не создан; он будет создан автоматически после готовности модели",
 		  "向量维度（留空/0 = 跟随部署配置）": "размерность вектора (пусто/0 = как в конфигурации развёртывания)",
 		  "项目": "проект",
 		  "项目规则": "Правила проекта",
@@ -40198,12 +40216,16 @@ var __create = Object.create;
 		  "这条记忆还没有被投影进图（图谱未开启，或投影尚未跑到）——所以暂时查不到它的关联。": "Эта память ещё не спроецирована в граф (граф не включён или проекция ещё не отработала) — поэтому её связи пока не находятся.",
 		  "蒸馏": "Дистилляция",
 		  "蒸馏（L1 抽取 / 场景摘要 / 画像）与全记忆重建全部异步执行，不阻塞对话；关闭「蒸馏」开关时不会调用任何 LLM。已指定本地/局域网 OpenAI 兼容端点（Ollama、LM Studio、自建 llama.cpp、vLLM、SGLang、Strata、Ninfer 等）后绝不跟随宿主；只有「跟随部署配置 / 复用宿主」才与对话共用 provider/model——宿主若是高价 API，蒸馏费用会随之上升，请谨慎。默认不建议跟随：请显式指定本地蒸馏端点。": "Дистилляция (извлечение L1 / сводки сцен / портрет) и полная пересборка памяти выполняются полностью асинхронно и не блокируют диалог; при выключенном переключателе «Дистилляция» LLM не вызывается вовсе. После явного указания локальной/LAN-точки OpenAI-совместимого эндпоинта (Ollama, LM Studio, собственный llama.cpp, vLLM, SGLang, Strata, Ninfer и т. п.) хост-модель не используется; только «Следовать конфигурации развёртывания / Использовать хост» делит provider/model с диалогом — на дорогом API это увеличивает стоимость дистилляции. Следование хосту не рекомендуется как значение по умолчанию: укажите локальный эндпоинт дистилляции явно.",
+		  "蒸馏采样温度：留空 = 跟随配置（当前生效": "Температура сэмплинга дистилляции: пусто = следовать конфигурации (сейчас действует",
+		  "蒸馏采样温度（留空 = 跟随配置": "Температура сэмплинга дистилляции (пусто = следовать конфигурации",
 		  "蒸馏参数": "Параметры дистилляции",
 		  "蒸馏超时": "Таймаут дистилляции",
 		  "蒸馏超时须为 0 或 1000~600000 的整数（留空或 0 = 跟随配置）": "Таймаут дистилляции должен быть 0 или целым от 1000 до 600000 (пусто или 0 = следовать конфигурации)",
 		  "蒸馏跟随默认模型，未配置回退链。": "Дистилляция следует модели по умолчанию, цепочка деградации не настроена.",
 		  "蒸馏通道": "Канал дистилляции",
 		  "蒸馏通道：{p1}": "Канал дистилляции: {p1}",
+		  "蒸馏温度": "Температура дистилляции",
+		  "蒸馏温度须为 0~2 的数值（留空 = 跟随配置；0 = 贪心解码）": "Температура дистилляции должна быть числом от 0 до 2 (пусто = следовать конфигурации; 0 = жадное декодирование)",
 		  "蒸馏追踪": "Трассировка дистилляции",
 		  "整形": "Переформирование",
 		  "整形完成": "Переформирование завершено",
@@ -40370,14 +40392,7 @@ var __create = Object.create;
 		  "type（9 家之一）": "type (один из 9 сервисов)",
 		  "wing 回填": "Заполнение wing",
 		  "お役に立っていますか？": "Приносится пользу?",
-		  "ご意見・不具合報告": "Отзывы и сообщения об ошибках",
-		  "温度": "Температура",
-		  "蒸馏温度": "Температура дистилляции",
-		  "蒸馏采样温度（留空 = 跟随配置": "Температура сэмплинга дистилляции (пусто = следовать конфигурации",
-		  "；0 = 贪心）": "; 0 = жадный выбор)",
-		  "蒸馏温度须为 0~2 的数值（留空 = 跟随配置；0 = 贪心解码）": "Температура дистилляции должна быть числом от 0 до 2 (пусто = следовать конфигурации; 0 = жадное декодирование)",
-		  "蒸馏采样温度：留空 = 跟随配置（当前生效": "Температура сэмплинга дистилляции: пусто = следовать конфигурации (сейчас действует",
-		  "）；0 = 贪心解码（同输入必同输出，结构化抽取推荐）；0.1~2 = 随机采样。退化端点上温度高了会输出重复坍缩文本，JSON 必解析失败——遇到蒸馏失败先把它设成 0 或留空": "); 0 = жадное декодирование (одинаковый вход всегда даёт одинаковый выход; рекомендуется для структурного извлечения); 0.1~2 = случайная выборка. На деградировавшей конечной точке высокая температура выдаёт повторяющийся «схлопнутый» текст, и разбор JSON всегда падает — если дистилляция постоянно падает, поставьте 0 или оставьте пустым"
+		  "ご意見・不具合報告": "Отзывы и сообщения об ошибках"
 		};
 		
 		// client/src/i18n.ts
@@ -44836,6 +44851,30 @@ var __create = Object.create;
 		  return rpc;
 		}
 		
+		// client/src/tabs/embedding-vector-state.ts
+		var VECTOR_INDEX_NOTE_KEYS = {
+		  installing: "推理运行时安装中，完成后自动建立向量索引并重嵌",
+		  pending: "向量索引尚未建立",
+		  unavailable: "向量索引不可用（sqlite-vec 扩展缺失或检索库降级），重建无从谈起",
+		  legacy: "向量索引：宿主版本较旧，未上报计数"
+		};
+		var VECTOR_INDEX_REBUILD_HINT_KEYS = {
+		  installing: "推理运行时安装中，完成后可重建索引",
+		  pending: "向量索引尚未建立，模型就绪后会自动建立",
+		  unavailable: "向量能力不可用",
+		  legacy: "宿主版本较旧，未上报向量索引"
+		};
+		function vectorIndexState(vec, runtime, applyBusy) {
+		  if (runtime?.phase === "installing" || applyBusy) return "installing";
+		  if (!vec) return "legacy";
+		  if (typeof vec.vecLoaded !== "boolean") {
+		    return vec.l1?.embedded >= 0 && vec.l0?.embedded >= 0 ? "ok" : "unavailable";
+		  }
+		  if (vec.vecLoaded === true && vec.vecTablesReady !== true) return "pending";
+		  if (vec.degraded || vec.vecLoaded === false) return "unavailable";
+		  return "ok";
+		}
+		
 		// client/src/tabs/EmbeddingSection.tsx
 		var import_jsx_runtime17 = require("react/jsx-runtime");
 		var RSTY = {
@@ -45134,13 +45173,19 @@ var __create = Object.create;
 		    );
 		  });
 		  const vec = st.vectors;
-		  const vecOk = !!vec && vec.l1.embedded >= 0 && vec.l0.embedded >= 0;
+		  const vecState = vectorIndexState(vec, rt, st.apply.busy);
+		  const vecOk = vecState === "ok";
 		  const lastRun = st.reindex ? st.reindex.last : void 0;
 		  const lastNote = !lastRun ? "" : tr("· 上次重建：处理") + lastRun.processed + "/" + lastRun.planned + tr("条") + (lastRun.failed > 0 ? tr("、失败") + lastRun.failed : "") + (lastRun.cancelled ? tr("（被取消）") : "") + tr("，待补") + (lastRun.missingBefore.l1 + lastRun.missingBefore.l0) + " → " + (lastRun.missingAfter.l1 + lastRun.missingAfter.l0) + tr("，用时") + (lastRun.durationMs / 1e3).toFixed(1) + "s";
-		  const vecNote = !vec ? tr("向量索引：宿主版本较旧，未上报计数") : !vecOk ? tr("向量索引不可用（sqlite-vec 扩展缺失或检索库降级），重建无从谈起") : tr("已嵌入 L1") + vec.l1.embedded + "/" + vec.l1.total + " · L0 " + vec.l0.embedded + "/" + vec.l0.total + (vec.l1.missing + vec.l0.missing > 0 ? tr("（待补") + (vec.l1.missing + vec.l0.missing) + tr("条）") : "") + (vec.l1.skipped + vec.l0.skipped > 0 ? "（" + (vec.l1.skipped + vec.l0.skipped) + tr("条内容不可嵌入，已跳过）") : "") + lastNote;
+		  let vecNote;
+		  if (vecState !== "ok" || !vec) {
+		    vecNote = tr(VECTOR_INDEX_NOTE_KEYS[vecState === "ok" ? "legacy" : vecState]);
+		  } else {
+		    vecNote = tr("已嵌入 L1") + vec.l1.embedded + "/" + vec.l1.total + " · L0 " + vec.l0.embedded + "/" + vec.l0.total + (vec.l1.missing + vec.l0.missing > 0 ? tr("（待补") + (vec.l1.missing + vec.l0.missing) + tr("条）") : "") + (vec.l1.skipped + vec.l0.skipped > 0 ? "（" + (vec.l1.skipped + vec.l0.skipped) + tr("条内容不可嵌入，已跳过）") : "") + lastNote;
+		  }
 		  const reindexRunning = !!(st.reindex && st.reindex.running);
 		  const canRebuild = vecOk && st.source !== "off" && !reindexRunning && !st.apply.busy;
-		  const rebuildHint = !vecOk ? tr("向量能力不可用") : st.source === "off" ? tr("嵌入源已关闭，请先启用") : reindexRunning ? tr("重建已在进行中") : st.apply.busy ? tr("嵌入源切换进行中") : tr("只补缺失向量；已有向量不动。零向量内容会被跳过（重试无意义）");
+		  const rebuildHint = vecState !== "ok" ? tr(VECTOR_INDEX_REBUILD_HINT_KEYS[vecState]) : st.source === "off" ? tr("嵌入源已关闭，请先启用") : reindexRunning ? tr("重建已在进行中") : st.apply.busy ? tr("嵌入源切换进行中") : tr("只补缺失向量；已有向量不动。零向量内容会被跳过（重试无意义）");
 		  return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "dsh-mem-rb-card", children: [
 		    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { style: S.flexRow, children: [
 		      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: { fontWeight: 600, whiteSpace: "nowrap" }, children: tr("语义检索（嵌入源）") }),

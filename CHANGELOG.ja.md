@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#85 ベクトルインデックスの誤報**：`embedded=-1` を「sqlite-vec が使えない／ストアが縮退」と「ランタイム未準備／ベクトル表が未作成」の両方に使わなくなりました。`MemoryDb.vectorCapability()` が読み取り専用の `vecLoaded` / `vecTablesReady` / `degraded` を返し、`embedding-state-get` の `vectors` はスナップショットごとに最新値を含みます。パネルには五状態の `vectorIndexState`（`ok` / `installing` / `pending` / `unavailable` / `legacy`）を追加：ランタイムインストール中は sqlite-vec のエラーではなくインストール状態と「完了後にベクトルインデックスを自動で作成し再埋め込みします」を表示し、読み込み済みでも表が未作成なら「ベクトルインデックスはまだ作成されていません」と表示します。本当に `degraded` なストアまたは sqlite-vec の読み込み失敗のときだけ元のエラーを出します。新しいフィールドを持たない旧ホストは `embedded>=0` にフォールバックし、`embedded=-1` は互換のため残します。
+
 ## 0.35.1 — 2026-12-19
 
 - **#77 サブパス配備での RPC 404**：クライアントの `makeRpc` はサイトルートの絶対パス `/dsh-memory/rpc/<method>` を呼ばず、`document.baseURI` を基準にエンドポイントを解決するようにしました（末尾スラッシュ付きディレクトリ、`index.html` のディレクトリ、末尾スラッシュなしのディレクトリに対応。`document` がない場合はルート相対パスにフォールバック）。ルート配備の動作は変わらず、`/app/Harness/dsh/` のようなサブパス配備では同じプレフィックス配下へ呼び出します。
