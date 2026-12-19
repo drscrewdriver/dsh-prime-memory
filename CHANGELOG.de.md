@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.4 (2026-12-19)
 
 - **#83 Erfasste Runden in der Sitzungs-Pille**: Die Sitzungsinfo der Pille zeigt nicht mehr die stillgelegte L0-Zahl „Sitzungsnachrichten" (nach dem L0-Schreibstopp immer 0), sondern „Erfasste Runden" aus dem lokalen, I/O-freien `l0_watermark.max_turn` (die Sitzungsstatistik-Antwort erhält `capturedTurns`; `l0Count` bleibt kompatibel erhalten). Neue Texte in allen neun Wörterbüchern ergänzt.
 

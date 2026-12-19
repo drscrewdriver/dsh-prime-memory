@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.4 (2026-12-19)
 
 - **#83 Turnos capturados en la píldora de sesión**: la información de sesión de la píldora ya no muestra el retirado recuento L0 de «mensajes de sesión» (siempre 0 tras detener las escrituras L0), sino «Turnos capturados» tomado de `l0_watermark.max_turn` local y sin E/S (la respuesta de estadísticas de sesión añade `capturedTurns`; `l0Count` se conserva por compatibilidad); se añadieron traducciones en los nueve diccionarios.
 

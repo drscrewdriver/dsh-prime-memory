@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.4 (2026-12-19)
 
 - **#83 Captured turns in the session pill**: the pill's session info no longer shows the retired L0 "session messages" count that is always 0 after L0 writes stopped. It now shows "Captured turns" from the local, zero-I/O `l0_watermark.max_turn` (the session-stats response gains `capturedTurns`; `l0Count` stays for compatibility), with translations added for all nine dictionaries.
 

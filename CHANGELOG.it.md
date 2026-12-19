@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.4 (2026-12-19)
 
 - **#83 Turni catturati nella pillola di sessione**: le informazioni di sessione nella pillola non mostrano più il conteggio L0 dismesso «messaggi di sessione» (sempre 0 dopo l'arresto delle scritture L0), ma «Turni catturati» da `l0_watermark.max_turn`, locale e senza I/O (la risposta session-stats aggiunge `capturedTurns`; `l0Count` resta per compatibilità); traduzioni aggiunte nei nove dizionari.
 

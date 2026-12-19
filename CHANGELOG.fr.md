@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.4 (2026-12-19)
 
 - **#83 Tours capturés dans la pilule de session** : les informations de session de la pilule n'affichent plus le compteur L0 retiré « messages de session » (toujours 0 après l'arrêt des écritures L0), mais « Tours capturés » issu de `l0_watermark.max_turn`, local et sans E/S (la réponse session-stats gagne `capturedTurns` ; `l0Count` reste pour compatibilité) ; traductions ajoutées dans les neuf dictionnaires.
 

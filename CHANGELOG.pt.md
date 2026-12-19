@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.4 (2026-12-19)
 
 - **#83 Turnos capturados na pílula de sessão**: as informações de sessão da pílula deixam de mostrar a contagem L0 retirada de «mensagens de sessão» (sempre 0 após a parada das escritas L0) e passam a mostrar «Turnos capturados», obtidos de `l0_watermark.max_turn`, local e sem E/S (a resposta session-stats ganha `capturedTurns`; `l0Count` permanece por compatibilidade); traduções adicionadas nos nove dicionários.
 
