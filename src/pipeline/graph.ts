@@ -29,6 +29,8 @@ export const GRAPH_CONTEXT_NODE_LIMIT = 80;
 export const GRAPH_CONTEXT_RECENT_NODES = 24;
 /** claim 上下文装配的边上限。 */
 export const GRAPH_CONTEXT_EDGE_LIMIT = 120;
+/** 无真实会话归属时的静态兜底会话 id(避免网关因缺 x-opencode-session 报 400)。 */
+export const GRAPH_FALLBACK_SESSION_ID = 'dsh-memory-distill';
 
 /**
  * 选择进入投影上下文的已有节点:与批内记录词法相关(名称/别名/标签与记录内容
@@ -206,10 +208,10 @@ export async function runGraphProjection(
   const claim = graphs.claimNext();
   if (!claim) return false;
   const { job, records } = claim;
-  // 任务8:LLM 调用的会话归属提示(取本批来源记录里第一条携带的 sessionId;无值不传,不伪造)。
-  const sessionIdHint: string | undefined = records
+  // 任务8 + #78:归属头优先取入队时捕获的真实会话 id,其次来源记录;都无则静态兜底,保证非空。
+  const sessionIdHint: string = job.sessionId ?? records
     .map((r) => r.sessionId)
-    .find((s) => typeof s === 'string' && s !== '');
+    .find((s): s is string => typeof s === 'string' && s !== '') ?? GRAPH_FALLBACK_SESSION_ID;
   try {
     const graph = graphs.loadGraph();
     const ctxNodes = selectContextNodes(records, graph.nodes);
@@ -230,7 +232,7 @@ export async function runGraphProjection(
       user: userPrompt,
       maxTokens: resolveLayerTokens(cfg, 'graph'),
       layer: 'graph',
-      ...(sessionIdHint !== undefined ? { sessionId: sessionIdHint } : {}),
+      sessionId: sessionIdHint,
       logger,
       // 自带宽超时信号:不传则沿用 cfg.llm.timeoutMs(120s)——图谱批 prompt 在本地网关上
       // 实测 ~2min/job,正好撞线(14 dead 根因);照 backfill callTimeoutMs 先例给 240s。

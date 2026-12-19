@@ -17,6 +17,8 @@ export declare const GRAPH_CONTEXT_NODE_LIMIT = 80;
 export declare const GRAPH_CONTEXT_RECENT_NODES = 24;
 /** claim 上下文装配的边上限。 */
 export declare const GRAPH_CONTEXT_EDGE_LIMIT = 120;
+/** 无真实会话归属时的静态兜底会话 id(避免网关因缺 x-opencode-session 报 400)。 */
+export declare const GRAPH_FALLBACK_SESSION_ID = "dsh-memory-distill";
 /**
  * 选择进入投影上下文的已有节点:与批内记录词法相关(名称/别名/标签与记录内容
  * token 相交,归一去重)优先,再按更新时间新→旧补足最近节点,总量 ≤80。

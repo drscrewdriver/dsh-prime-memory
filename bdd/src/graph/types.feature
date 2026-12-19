@@ -5,7 +5,7 @@
 # @bdd-anchor: GraphConceptProjection
 # @bdd-anchor: GraphRecordStatus
 # @bdd-anchor: GraphFact
-# @bdd-hash: 5ab95ee76165
+# @bdd-hash: 6c8221a1bbd9
 
 Feature: graph/types
   作为本仓维护者

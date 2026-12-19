@@ -201,14 +201,14 @@ export declare class MemoryRunner {
      * (用户手加记录长期 projected=None 的真根因)。部署未开图谱时 no-op,
      * 用户后续开启由启动/周期补投影兜底(与 distill 分支同一口径)。
      */
-    enqueueGraphFor(recordIds: readonly string[]): void;
+    enqueueGraphFor(recordIds: readonly string[], sessionId?: string): void;
     /**
      * 强制重投的写面入口(graph-write-plane R3):把上游 R10 的内部
      * `forceReprojectRecord` 接到泵上——删凭证、高优入队、拉泵;幂等由
      * 在途 mapping 的 PK 去重保证。图谱未启用时直接回零(不开"投了永不泵"
      * 的陈旧队列口子,纠正通道的语义前提是图谱通路存在)。
      */
-    reprojectGraph(recordIds: readonly string[]): {
+    reprojectGraph(recordIds: readonly string[], sessionId?: string): {
         queued: number;
         jobIds: string[];
     };

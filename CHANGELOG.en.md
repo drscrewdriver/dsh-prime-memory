@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#78 Graph/L2 session ownership**: graph projection jobs now capture the real session id at enqueue time, with an automatic `session_id` column migration for existing databases. Graph and L2 LLM calls always send an ownership header, preferring the real id and falling back to `dsh-memory-distill`, fixing gateway `400 MissingSessionID` failures.
+
 ## 0.36.0 (2026-12-19)
 
 - **Complete ten-language UI**: six new full dictionaries (`de` / `es` / `fr` / `it` / `ja` / `ko`, 1483 keys each) join `en` / `ru` / `pt` and the runtime Chinese identity map to cover ten panel locales; registration, merge, audit and dictionary guards now span nine dictionaries. Japanese uses kanji normally, so the residual-Han guard covers the other eight locales and uses sampled "translation ≠ source" assertions for `ja`. The host language pack must register a locale before it appears in the picker.

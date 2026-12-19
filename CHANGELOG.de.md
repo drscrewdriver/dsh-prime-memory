@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#78 Sitzungszuordnung für Graph/L2**: Graph-Projektionsjobs erfassen beim Einreihen die echte Sitzungs-ID; bestehende Datenbanken erhalten automatisch eine Spalte `session_id`. LLM-Aufrufe von Graph und L2 senden stets den Zuordnungskopf, bevorzugen die echte ID und fallen auf `dsh-memory-distill` zurück, um Gateway-Fehler `400 MissingSessionID` zu beheben.
+
 ## 0.36.0 — 2026-12-19
 
 - **Vollständige UI in zehn Sprachen**: sechs neue vollständige Wörterbücher (`de` / `es` / `fr` / `it` / `ja` / `ko`, je 1483 Schlüssel) ergänzen `en` / `ru` / `pt` und die chinesische Identitätsabbildung zur Zehn-Sprachen-Oberfläche; Registrierung, Merge, Audit und Wörterbuch-Guards decken nun neun Wörterbücher ab. Japanisch verwendet Kanji normal, daher prüft der Han-Rest-Guard die anderen acht Sprachen und nutzt für `ja` Stichproben „Übersetzung ≠ Quelle“. Das Host-Sprachpaket muss die Sprache registrieren, bevor sie im Auswahlfeld erscheint.

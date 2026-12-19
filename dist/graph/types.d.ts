@@ -146,6 +146,8 @@ export interface GraphProjectionJob {
     id: string;
     /** 本批唯一事实来源(L1 record id);claim 后按 id 现查记录。 */
     sourceRecordIds: string[];
+    /** 入队时捕获的真实会话 id(供 LLM 归属头);缺省 = 无归属。 */
+    sessionId?: string;
     /** 排序优先级:数值越大越先投(新蒸馏记录 > 存量补投影,见 GRAPH_PRIORITY_NEW)。 */
     priority: number;
     projectorVersion: number;

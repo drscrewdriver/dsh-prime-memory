@@ -64,6 +64,10 @@ function rowToRecord(r) {
         validFrom: r.valid_from ? Date.parse(String(r.valid_from)) || undefined : undefined,
         validTo: r.valid_to ? Date.parse(String(r.valid_to)) || undefined : undefined,
         persistence: normPersistence(r.persistence),
+        // 真实会话归属:空值与历史默认占位 "default" 都不算归属(供图/L2 LLM 归属头)。
+        ...(typeof r.session_id === 'string' && r.session_id !== '' && r.session_id !== 'default'
+            ? { sessionId: r.session_id }
+            : {}),
     };
 }
 /**
@@ -74,7 +78,7 @@ function rowToRecord(r) {
  * 故按 `PRAGMA table_info` 现查现拼,缺列就退回基础列(时间轴回落到 metadata.activity_*)。
  */
 function l1SelectCols(db) {
-    const base = 'record_id, content, type, priority, scene_name, version, timestamp_str, created_time, updated_time, metadata_json, family';
+    const base = 'record_id, content, type, priority, scene_name, version, timestamp_str, created_time, updated_time, metadata_json, family, session_id';
     try {
         const cols = new Set(db.prepare('PRAGMA table_info(l1_records)').all().map((r) => r.name));
         const extra = ['valid_from', 'valid_to', 'persistence'].filter((c) => cols.has(c));
@@ -136,6 +140,7 @@ function rowToJob(r) {
     return {
         id: r.job_id,
         sourceRecordIds: parseJsonSafe(r.source_record_ids_json, []),
+        ...(r.session_id ? { sessionId: r.session_id } : {}),
         priority: r.priority,
         projectorVersion: r.projector_version,
         status: r.status,
@@ -242,6 +247,7 @@ export class GraphStore {
         CREATE TABLE IF NOT EXISTS graph_projection_jobs (
           job_id TEXT PRIMARY KEY,
           source_record_ids_json TEXT NOT NULL DEFAULT '[]',
+          session_id TEXT,
           priority INTEGER NOT NULL DEFAULT 0,
           projector_version INTEGER NOT NULL DEFAULT 1,
           status TEXT NOT NULL DEFAULT 'pending',
@@ -277,6 +283,12 @@ export class GraphStore {
         );
         CREATE INDEX IF NOT EXISTS idx_graph_concepts_category ON graph_concepts(category, status);
       `);
+            // 旧库增量迁移:作业归属列是后加的,CREATE TABLE IF NOT EXISTS 不会补列。
+            const jobCols = new Set(db.prepare('PRAGMA table_info(graph_projection_jobs)').all().map((r) => r.name));
+            if (!jobCols.has('session_id')) {
+                db.exec('ALTER TABLE graph_projection_jobs ADD COLUMN session_id TEXT');
+                logger?.info(`${TAG} 图谱作业表迁移: 增列 session_id`);
+            }
             this.stmtInsertNode = db.prepare(`
         INSERT INTO graph_nodes (
           node_id, name, type, aliases_json, tags_json, current_state, facts_json,
@@ -1020,15 +1032,15 @@ export class GraphStore {
      * 已有在途 mapping(pending/running/failed 退避中)或已按当前版本完成投影的
      * 记录跳过。返回实际新建的 job 数。
      */
-    queueGraphProjection(recordIds, priority) {
-        return this.queueGraphProjectionDetailed(recordIds, priority).created;
+    queueGraphProjection(recordIds, priority, sessionId) {
+        return this.queueGraphProjectionDetailed(recordIds, priority, sessionId).created;
     }
     /**
      * 入队的详细形态(与 `queueGraphProjection` 同一实现,只是把新建 job id 也交出来):
      * `memory_reproject` 工具面需要 `{queued, jobIds}` 回报,而既有调用方只数 created——
      * 两个返回形状共享一份去重/分片逻辑,不漂移。
      */
-    queueGraphProjectionDetailed(recordIds, priority) {
+    queueGraphProjectionDetailed(recordIds, priority, sessionId) {
         if (!this.db || recordIds.length === 0)
             return { created: 0, jobIds: [] };
         try {
@@ -1056,8 +1068,8 @@ export class GraphStore {
                 for (let i = 0; i < fresh.length; i += GRAPH_JOB_BATCH) {
                     const batch = fresh.slice(i, i + GRAPH_JOB_BATCH);
                     const jobId = this.newJobId();
-                    db.prepare(`INSERT INTO graph_projection_jobs (job_id, source_record_ids_json, priority, projector_version, status, attempts, created_time, updated_time)
-             VALUES (?, ?, ?, ?, 'pending', 0, ?, ?)`).run(jobId, JSON.stringify(batch), priority, GRAPH_PROJECTOR_VERSION, now, now);
+                    db.prepare(`INSERT INTO graph_projection_jobs (job_id, source_record_ids_json, priority, projector_version, status, attempts, created_time, updated_time, session_id)
+             VALUES (?, ?, ?, ?, 'pending', 0, ?, ?, ?)`).run(jobId, JSON.stringify(batch), priority, GRAPH_PROJECTOR_VERSION, now, now, sessionId ?? null);
                     for (const id of batch) {
                         db.prepare('INSERT OR REPLACE INTO graph_job_records (record_id, job_id) VALUES (?, ?)').run(id, jobId);
                     }
@@ -1085,7 +1097,7 @@ export class GraphStore {
      * 幂等:在途有 job → blocked 集吸收,`created=0`;job 已完成 → 凭证刚被
      * `complete` 写回,本方法再删再投,是合法的新重投而非堆积。
      */
-    forceReprojectRecord(recordIds) {
+    forceReprojectRecord(recordIds, sessionId) {
         if (!this.db || recordIds.length === 0)
             return { queued: 0, jobIds: [] };
         const ids = [...new Set(recordIds)];
@@ -1096,7 +1108,7 @@ export class GraphStore {
                     this.db.prepare(`DELETE FROM graph_projected_records WHERE record_id IN (${ph})`).run(...chunk);
                 }
             });
-            const r = this.queueGraphProjectionDetailed(ids, GRAPH_PRIORITY_NEW);
+            const r = this.queueGraphProjectionDetailed(ids, GRAPH_PRIORITY_NEW, sessionId);
             return { queued: r.created, jobIds: r.jobIds };
         }
         catch (err) {
