@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#83 Captured turns in the session pill**: the pill's session info no longer shows the retired L0 "session messages" count that is always 0 after L0 writes stopped. It now shows "Captured turns" from the local, zero-I/O `l0_watermark.max_turn` (the session-stats response gains `capturedTurns`; `l0Count` stays for compatibility), with translations added for all nine dictionaries.
+
 ## 0.36.3 (2026-12-19)
 
 - **#81 Graph pump fairness and wake-up**: after a live task, a queued graph task runs next (bounded wait of one live pipeline). The startup, hot-enable and 30-minute periodic triggers now enqueue the graph pump even when `queueMissing()` enqueues nothing; when a claim finds no eligible job but failed jobs are still in backoff, a timer wakes the pump at `nextWakeAt()`, and `stop()` clears that timer.

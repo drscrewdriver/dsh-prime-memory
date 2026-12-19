@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#83 Turnos capturados en la píldora de sesión**: la información de sesión de la píldora ya no muestra el retirado recuento L0 de «mensajes de sesión» (siempre 0 tras detener las escrituras L0), sino «Turnos capturados» tomado de `l0_watermark.max_turn` local y sin E/S (la respuesta de estadísticas de sesión añade `capturedTurns`; `l0Count` se conserva por compatibilidad); se añadieron traducciones en los nueve diccionarios.
+
 ## 0.36.3 (2026-12-19)
 
 - **#81 Equidad y despertar de la bomba del grafo**: tras una tarea live, una tarea graph en cola se ejecuta a continuación (espera acotada a una pipeline live). Los disparadores de inicio, activación en caliente y ciclo de 30 minutos ahora encolan la bomba del grafo aunque `queueMissing()` no encole nada; si una reclamación no encuentra trabajo elegible pero hay trabajos failed en espera, un temporizador despierta la bomba en `nextWakeAt()`, y `stop()` lo limpia.

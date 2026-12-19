@@ -1021,6 +1021,7 @@ export async function apply(ctx: Context, config: MemoryConfig): Promise<void> {
       recallEstimate: (sid) => recall.estimateRecallTokens(sid),
       runnerView: (sid, mode) => runner.sessionView(sid, mode),
       l0Count: (sid) => stores.l0.countBySession(sid),
+      capturedTurns: (sid) => db.l0Watermark.maxTurn(sid) ?? 0,
       capabilities: () => db.getCapabilities(),
     },
     ruminate,

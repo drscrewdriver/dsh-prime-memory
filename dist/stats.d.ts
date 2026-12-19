@@ -67,6 +67,8 @@ export interface SessionInfoSource {
     };
     /** L0 该会话已捕获消息数(索引 COUNT)。 */
     l0Count(sessionId: string): Promise<number>;
+    /** 本会话已捕获轮次(l0_watermark.max_turn;零 I/O 内存读)。缺省 = 0。 */
+    capturedTurns?(sessionId: string): number;
     /** 检索能力位(hybrid / keyword 降级判定)。 */
     capabilities(): {
         ftsSearch: boolean;

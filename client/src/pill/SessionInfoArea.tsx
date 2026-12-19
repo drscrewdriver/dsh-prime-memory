@@ -74,7 +74,7 @@ export function SessionInfoArea(props: { rpc: RpcFn; sessionId: string }) {
           {sinfoCell('…', tr("召回命中"))}
           {sinfoCell('…', tr("攒批进度"))}
           {sinfoCell('…', tr("本会话记忆"))}
-          {sinfoCell('…', tr("会话消息"))}
+          {sinfoCell('…', tr("已捕获轮次"))}
         </div>
       </div>
     );
@@ -145,7 +145,7 @@ export function SessionInfoArea(props: { rpc: RpcFn; sessionId: string }) {
         {sinfoCell(rcVal, rcLabel, rcTitle)}
         {sinfoCell(dVal, dLabel, dTitle)}
         {sinfoCell(String(di.producedRecords || 0), tr("本会话记忆"), pTitle)}
-        {sinfoCell(stats.l0Count != null ? String(stats.l0Count) : '…', tr("会话消息"))}
+        {sinfoCell(String(stats.capturedTurns ?? 0), tr("已捕获轮次"), tr("本会话已捕获的对话轮次（原文由 DRSC 承接）"))}
       </div>
       {note ? <div className="dsh-mem-sinfo-note">{note}</div> : null}
       <div className="dsh-mem-sinfo-sum">{tr("待蒸馏") + (gl.pendingTotal || 0) + tr("· 上次蒸馏") + (ago || tr("尚未蒸馏"))}</div>

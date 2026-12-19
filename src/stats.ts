@@ -313,6 +313,8 @@ export interface SessionInfoSource {
   ): { pendingSlice: number; parkedSlices: number; threshold: number | null; producedRecords: number; lastDistillAt: number | null };
   /** L0 该会话已捕获消息数(索引 COUNT)。 */
   l0Count(sessionId: string): Promise<number>;
+  /** 本会话已捕获轮次(l0_watermark.max_turn;零 I/O 内存读)。缺省 = 0。 */
+  capturedTurns?(sessionId: string): number;
   /** 检索能力位(hybrid / keyword 降级判定)。 */
   capabilities(): { ftsSearch: boolean; vectorSearch: boolean };
 }
@@ -2079,6 +2081,7 @@ export async function handleEndpoint(endpoint: string, payload: unknown, deps: E
       const mode: MemoryMode = modes ? modes.get(sessionId) : 'auto';
       const caps = sessionInfo.capabilities();
       const l0Count = await sessionInfo.l0Count(sessionId);
+      const capturedTurns = sessionInfo.capturedTurns?.(sessionId) ?? 0;
       const s = live?.get();
       // 注入生效四因子短路序:部署上限 → 全局开关 → 会话覆盖 → 档位;
       // disabled 时 reason 带第一个为假因子(悬浮卡停用文案的数据源)
@@ -2130,6 +2133,7 @@ export async function handleEndpoint(endpoint: string, payload: unknown, deps: E
         contextWindowTokens,
         distill: distillView,
         l0Count,
+        capturedTurns,
         retrieval: caps.vectorSearch ? (caps.ftsSearch ? 'hybrid' : 'vector') : caps.ftsSearch ? 'keyword' : 'none',
         global: {
           degraded: status?.degraded() ?? false,

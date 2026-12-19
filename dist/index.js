@@ -958,6 +958,7 @@ export async function apply(ctx, config) {
         recallEstimate: (sid) => recall.estimateRecallTokens(sid),
         runnerView: (sid, mode) => runner.sessionView(sid, mode),
         l0Count: (sid) => stores.l0.countBySession(sid),
+        capturedTurns: (sid) => db.l0Watermark.maxTurn(sid) ?? 0,
         capabilities: () => db.getCapabilities(),
     }, ruminate, storageOk ? roomRegistry : undefined, storageOk ? memorySources : undefined, skillStore, 
     // 技能生产者：面板「立即检测历史」与 producer 健康态的数据源。

@@ -890,6 +890,8 @@ export type SessionStatsResponse = {
     contextWindowTokens: number | null;
     distill: SessionDistillView;
     l0Count: number;
+    /** 本会话已捕获的对话轮次(l0_watermark.max_turn;L0 写停后替代恒 0 的 l0Count 展示)。 */
+    capturedTurns: number;
     retrieval: 'hybrid' | 'vector' | 'keyword' | 'none';
     global: {
         degraded: boolean;
