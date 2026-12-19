@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#78 Rattachement de session pour le graphe/L2** : les tâches de projection du graphe enregistrent l'identifiant de session réel à la mise en file, et les bases existantes reçoivent automatiquement une colonne `session_id`. Les appels LLM du graphe et de L2 envoient toujours l'en-tête de rattachement, privilégient l'identifiant réel et retombent sur `dsh-memory-distill`, corrigeant les erreurs `400 MissingSessionID` de la passerelle.
+
 ## 0.36.0 — 2026-12-19
 
 - **UI complète en dix langues** : six nouveaux dictionnaires complets (`de` / `es` / `fr` / `it` / `ja` / `ko`, 1483 clés chacun) rejoignent `en` / `ru` / `pt` et la table d'identité chinoise calculée à l'exécution pour couvrir dix langues du panneau ; l'enregistrement, la fusion, l'audit et les gardes de dictionnaire couvrent désormais neuf dictionnaires. Le japonais utilise normalement les kanji : la garde de Han résiduel couvre les huit autres langues et utilise pour `ja` des échantillons « traduction ≠ source ». Le pack de langue de l'hôte doit enregistrer la langue avant qu'elle n'apparaisse dans le sélecteur.

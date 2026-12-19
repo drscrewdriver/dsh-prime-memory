@@ -291,7 +291,7 @@ export declare class GraphStore {
      * 已有在途 mapping(pending/running/failed 退避中)或已按当前版本完成投影的
      * 记录跳过。返回实际新建的 job 数。
      */
-    queueGraphProjection(recordIds: readonly string[], priority: number): number;
+    queueGraphProjection(recordIds: readonly string[], priority: number, sessionId?: string): number;
     /**
      * 入队的详细形态(与 `queueGraphProjection` 同一实现,只是把新建 job id 也交出来):
      * `memory_reproject` 工具面需要 `{queued, jobIds}` 回报,而既有调用方只数 created——
@@ -312,7 +312,7 @@ export declare class GraphStore {
      * 幂等:在途有 job → blocked 集吸收,`created=0`;job 已完成 → 凭证刚被
      * `complete` 写回,本方法再删再投,是合法的新重投而非堆积。
      */
-    forceReprojectRecord(recordIds: readonly string[]): {
+    forceReprojectRecord(recordIds: readonly string[], sessionId?: string): {
         queued: number;
         jobIds: string[];
     };

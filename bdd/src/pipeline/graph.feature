@@ -2,10 +2,10 @@
 # @bdd-anchor: GRAPH_CONTEXT_NODE_LIMIT
 # @bdd-anchor: GRAPH_CONTEXT_RECENT_NODES
 # @bdd-anchor: GRAPH_CONTEXT_EDGE_LIMIT
+# @bdd-anchor: GRAPH_FALLBACK_SESSION_ID
 # @bdd-anchor: selectContextNodes
 # @bdd-anchor: selectContextEdges
-# @bdd-anchor: isTransientGraphFailure
-# @bdd-hash: 653a2900e942
+# @bdd-hash: ae7ac53d53e4
 
 Feature: pipeline/graph
   作为本仓维护者
@@ -14,7 +14,7 @@ Feature: pipeline/graph
 
   Scenario: 【现状】pipeline/graph 的导出面与锚点一致
     Given 源码文件 "src/pipeline/graph.ts" 存在于当前工作树
-    And 其导出面包含 `GRAPH_CONTEXT_NODE_LIMIT`、`GRAPH_CONTEXT_RECENT_NODES`、`GRAPH_CONTEXT_EDGE_LIMIT`、`selectContextNodes`、`selectContextEdges`、`isTransientGraphFailure`
+    And 其导出面包含 `GRAPH_CONTEXT_NODE_LIMIT`、`GRAPH_CONTEXT_RECENT_NODES`、`GRAPH_CONTEXT_EDGE_LIMIT`、`GRAPH_FALLBACK_SESSION_ID`、`selectContextNodes`、`selectContextEdges`
     When 运行本仓门禁测试（含 bdd-anchors 核对）
     Then 镜像 bdd/src/pipeline/graph.feature 的锚点与源码导出一一对应
 

@@ -998,7 +998,7 @@ graphWrite) {
             // 新增的投射落盘由 `appendNew` 里的 store 钩子承接（写删对称，这里不双写）。
             // 写面 R2:非蒸馏写入也进投影队(与 distill 同源同优先级),闭合
             // "只有蒸馏才投影"的旁路缺口——用户手加记录长期 projected=None 的真根因。
-            graphWrite?.enqueueGraph([record.id]);
+            graphWrite?.enqueueGraph([record.id], resolveModeOwner(exec));
             logger.info(`[memory] 高权限写入记忆(${record.type}${record.metadata?.hall ? '/' + String(record.metadata.hall) : ''},时间轴 ${record.persistence ?? '?'}):${record.content.slice(0, 120)}`);
             return { id: record.id };
         },
@@ -1065,7 +1065,7 @@ graphWrite) {
                 await stores.l1.appendNew(records); // 同上：批量导入也由钩子上盘
             // 写面 R2:批量导入同样进投影队(同一钩子,不另一套优先级/去重)。
             if (records.length > 0)
-                graphWrite?.enqueueGraph(records.map((r) => r.id));
+                graphWrite?.enqueueGraph(records.map((r) => r.id), resolveModeOwner(exec));
             logger.info(`[memory] 批量导入 ${records.length} 条(幂等跳过 ${deduped} 条,场景 ${scene}${sourceId ? `,来源 ${sourceId}` : ''})`);
             return { written: records.length, deduped, ids: records.map((r) => r.id), skipped };
         },
@@ -1104,7 +1104,7 @@ graphWrite) {
             // 投射文件跟随不在这里点火：`l1.retire()` 是汇流口，钩子在那里（`store/memory-md-sync.ts`）。
             return { deleted: n, ids };
         },
-        update: async (args) => {
+        update: async (args, exec) => {
             if (!live.get().memoryMutate)
                 return { notice: MUTATE_OFF_NOTICE };
             const oldId = String(args.record_id ?? '').trim();
@@ -1152,8 +1152,8 @@ graphWrite) {
                 return { notice: `记录 ${oldId} 退场失败(并发已处理或不可用),未写入新版` };
             await stores.l1.appendNew([newRecord]);
             // 图谱跟随:入队 + 强制重投 [旧,新](旧源的边标墓碑,新源的边重投产出)。
-            graphWrite?.enqueueGraph([oldId, newRecord.id]);
-            graphWrite?.reprojectGraph([oldId, newRecord.id]);
+            graphWrite?.enqueueGraph([oldId, newRecord.id], resolveModeOwner(exec));
+            graphWrite?.reprojectGraph([oldId, newRecord.id], resolveModeOwner(exec));
             logger.info(`[memory] 高权限修订记忆:v${newRecord.version} ${newRecord.id} ← ${oldId}(${newRecord.content.slice(0, 120)})`);
             return { id: newRecord.id, retired_id: oldId };
         },
@@ -1393,7 +1393,7 @@ graphWrite) {
                 { type: 'text', text: value.notice ?? `已修订记忆,新版本 ${value.id ?? ''}(旧版 ${value.retired_id ?? ''} 已退场可恢复)` },
             ],
         },
-        execute: (args) => writeHandlers.update(args),
+        execute: (args, exec) => writeHandlers.update(args, exec),
     })));
     // ── 图谱工具(读;受与 memory_search 同款的档位/注入拒读门 + 族过滤) ──
     const GRAPH_OFF_NOTICE = '知识图谱未启用：请在概览页开启「知识图谱」（或部署配置 graph.enabled），当前没有任何可用的知识图谱。';
@@ -1548,7 +1548,7 @@ graphWrite) {
                 },
             ],
         },
-        execute: async (args) => {
+        execute: async (args, exec) => {
             const graph = stores.graph;
             if (!graph || !graphFeatureOn(cfg, live))
                 return { queued: 0, job_ids: [], skipped_ids: [], notice: GRAPH_OFF_NOTICE };
@@ -1566,7 +1566,7 @@ graphWrite) {
             const skipped = ids.filter((id) => !alive.has(id));
             if (kept.length === 0)
                 return { queued: 0, job_ids: [], skipped_ids: skipped, notice: '所给 id 均不在 L1 主表,未入队' };
-            const r = graphWrite.reprojectGraph(kept);
+            const r = graphWrite.reprojectGraph(kept, resolveModeOwner(exec));
             logger.info(`[memory] 强制重投:${kept.length} 条记录 → ${r.queued} 个作业(跳过不存在 ${skipped.length} 条)`);
             return { queued: r.queued, job_ids: r.jobIds, skipped_ids: skipped };
         },
@@ -1616,7 +1616,7 @@ graphWrite) {
                 },
             ],
         },
-        execute: async (args) => {
+        execute: async (args, exec) => {
             if (!live.get().memoryMutate)
                 return { notice: MUTATE_OFF_NOTICE };
             const graph = stores.graph;
@@ -1698,8 +1698,8 @@ graphWrite) {
             applyManualRedaction(carrier, cfg, logger);
             await stores.l1.appendNew([carrier]);
             // 只对载体记录入队+重投(见块注释:不拉旧源,避免文本回翻)。
-            graphWrite.enqueueGraph([carrier.id]);
-            const r = graphWrite.reprojectGraph([carrier.id]);
+            graphWrite.enqueueGraph([carrier.id], resolveModeOwner(exec));
+            const r = graphWrite.reprojectGraph([carrier.id], resolveModeOwner(exec));
             persistReceiptsSafely((rows) => stores.l1.recordReceipts(rows), buildReceipts(newRunId(), new Date(nowMs).toISOString(), [
                 { recordId: carrier.id, candidateIds: sources, action: 'update' },
             ]), logger);

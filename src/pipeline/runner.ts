@@ -687,7 +687,7 @@ export class MemoryRunner {
    * (用户手加记录长期 projected=None 的真根因)。部署未开图谱时 no-op,
    * 用户后续开启由启动/周期补投影兜底(与 distill 分支同一口径)。
    */
-  enqueueGraphFor(recordIds: readonly string[]): void {
+  enqueueGraphFor(recordIds: readonly string[], sessionId?: string): void {
     if (recordIds.length === 0 || !this.stores.graph) return;
     if (!graphFeatureOn(this.cfg, this.live)) {
       // 关闭期写入也要记账：`graph_projected_records` 只按 record_id+version 记账、无内容版本，
@@ -695,7 +695,7 @@ export class MemoryRunner {
       this.stores.graph.invalidateProjected(recordIds);
       return;
     }
-    this.stores.graph.queueGraphProjection([...recordIds], GRAPH_PRIORITY_NEW);
+    this.stores.graph.queueGraphProjection([...recordIds], GRAPH_PRIORITY_NEW, sessionId);
     this.maybeQueueGraphTask();
   }
 
@@ -705,11 +705,11 @@ export class MemoryRunner {
    * 在途 mapping 的 PK 去重保证。图谱未启用时直接回零(不开"投了永不泵"
    * 的陈旧队列口子,纠正通道的语义前提是图谱通路存在)。
    */
-  reprojectGraph(recordIds: readonly string[]): { queued: number; jobIds: string[] } {
+  reprojectGraph(recordIds: readonly string[], sessionId?: string): { queued: number; jobIds: string[] } {
     const graphs = this.stores.graph;
     if (!graphs || recordIds.length === 0) return { queued: 0, jobIds: [] };
     if (!graphFeatureOn(this.cfg, this.live)) return { queued: 0, jobIds: [] };
-    const r = graphs.forceReprojectRecord(recordIds);
+    const r = graphs.forceReprojectRecord(recordIds, sessionId);
     if (r.queued > 0) this.maybeQueueGraphTask();
     return r;
   }
@@ -908,7 +908,7 @@ export class MemoryRunner {
         // 新记录入投影队列(优先级恒高于存量补投影)并拉起图谱泵;入队本身廉价,
         // 开关关时由 enqueueGraphFor 抹投影凭证(避免重开后永久陈旧)，重开由补投影兜底。
         // (写面 R2:分支本体抽成 enqueueGraphFor,与工具三路径同源,不再两处漂移。)
-        this.enqueueGraphFor(newRecords.map((r) => r.id));
+        this.enqueueGraphFor(newRecords.map((r) => r.id), sessionId);
       } else {
         this.logger.debug?.(
           backedOff
@@ -946,6 +946,7 @@ export class MemoryRunner {
               this.logger,
               family,
               dirtyL2 ? dirtyLang : undefined,
+              sessionId,
             );
             fstate.lastL2At = Date.now();
             fstate.newMemoriesSinceL2 = 0;

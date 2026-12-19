@@ -11,6 +11,7 @@ import { Bm25Index } from '../store/bm25.js';
 import type { SceneStore } from '../store/scenes.js';
 import type { MemoryFamily, MemoryLogger, MemoryRecord } from '../types.js';
 import { chunkByCharBudget, MAX_SCENE_CHUNK_CHARS } from './l1.js';
+import { GRAPH_FALLBACK_SESSION_ID } from './graph.js';
 
 export interface SceneResult {
   changed: number;
@@ -28,6 +29,8 @@ export async function runSceneConsolidation(
   family: MemoryFamily,
   /** 存量语言重蒸馏脏标携带的目标语言（显式语言重排场景）；缺省按常规记录戳投票。 */
   langOverride?: OutputLanguage,
+  /** 触发本批整合的归属会话 id(#78);缺省回落到记录携带值或静态兜底。 */
+  ownerSessionId?: string,
 ): Promise<SceneResult> {
   if (!cfg.l2.enabled || newMemories.length === 0) {
     return { changed: 0 };
@@ -36,10 +39,10 @@ export async function runSceneConsolidation(
   const summaries = await scenes.list();
   const lang = isOutputLanguage(langOverride) ? langOverride : layerLanguage(cfg, newMemories);
 
-  // 任务8:LLM 调用的会话归属提示(取新记忆里第一条携带的 sessionId;无值则不传)。
-  const sessionIdHint: string | undefined = newMemories
+  // 任务8 + #78:显式归属优先,其次新记忆携带值;都无则静态兜底,保证归属头非空。
+  const sessionIdHint: string = ownerSessionId ?? newMemories
     .map((m) => m.sessionId)
-    .find((s) => typeof s === 'string' && s !== '');
+    .find((s): s is string => typeof s === 'string' && s !== '') ?? GRAPH_FALLBACK_SESSION_ID;
 
   // 跨块共享的上下文：相关场景全文只选一次（BM25 按全量新记忆选），各块复用。
   const sceneSummaries = formatSceneSummaries(summaries);
@@ -91,8 +94,8 @@ export async function runSceneConsolidation(
         user: userPrompt,
         maxTokens: resolveLayerTokens(cfg, 'l2'),
         layer: 'l2',
-        // 任务8:来源会话透传(LLM 调用归属);无值时不传,不伪造。
-        ...(sessionIdHint !== undefined ? { sessionId: sessionIdHint } : {}),
+        // 任务8 + #78:来源会话透传(LLM 调用归属),保证非空。
+        sessionId: sessionIdHint,
         logger,
       });
       // 解析:先取 PERSONA_UPDATE_REQUEST 标记,再解析操作数组

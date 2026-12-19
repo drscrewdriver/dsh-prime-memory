@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#78 Pertença de sessão no grafo/L2**: os trabalhos de projeção do grafo registram o id de sessão real ao enfileirar, e bancos existentes recebem automaticamente a coluna `session_id`. As chamadas LLM do grafo e do L2 sempre enviam o cabeçalho de pertença, preferem o id real e recorrem a `dsh-memory-distill`, corrigindo erros `400 MissingSessionID` do gateway.
+
 ## 0.36.0 — 2026-12-19
 
 - **UI completa em dez idiomas**: seis novos dicionários completos (`de` / `es` / `fr` / `it` / `ja` / `ko`, 1483 chaves cada) juntam-se a `en` / `ru` / `pt` e ao mapa de identidade chinês em tempo de execução para cobrir dez idiomas do painel; registro, merge, auditoria e guardas de dicionário agora abrangem nove dicionários. O japonês usa kanji normalmente, então a guarda de Han residual cobre os outros oito idiomas e usa amostras de «tradução ≠ origem» para `ja`. O pacote de idioma do host precisa registrar o idioma antes de ele aparecer no seletor.

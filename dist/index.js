@@ -907,8 +907,8 @@ export async function apply(ctx, config) {
     const toolSeals = registerMemoryTools(ctx, config, stores, logger, modes, live, ruminate, storageOk ? roomRegistry : undefined, {
         // 确定性写面钩子(graph-write-plane R2/R3):runner 公开方法直连,工具三路径与
         // distill 分支共用同一个入队实现,不存在第二套优先级/去重逻辑。
-        enqueueGraph: (ids) => runner.enqueueGraphFor(ids),
-        reprojectGraph: (ids) => runner.reprojectGraph(ids),
+        enqueueGraph: (ids, sessionId) => runner.enqueueGraphFor(ids, sessionId),
+        reprojectGraph: (ids, sessionId) => runner.reprojectGraph(ids, sessionId),
         rebuildGraph: () => runner.rebuildGraph(),
         sweepGraph: (dryRun) => runner.sweepGraph(dryRun),
     });

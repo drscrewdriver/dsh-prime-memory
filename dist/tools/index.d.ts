@@ -27,8 +27,8 @@ export interface ToolSealRegistry {
  * 显式拒答(不开静默半功能:模型看到"已写入图谱会跟随"而实际没入队,比拒答更糟)。
  */
 export interface GraphWriteHooks {
-    enqueueGraph: (recordIds: readonly string[]) => void;
-    reprojectGraph: (recordIds: readonly string[]) => {
+    enqueueGraph: (recordIds: readonly string[], sessionId?: string) => void;
+    reprojectGraph: (recordIds: readonly string[], sessionId?: string) => {
         queued: number;
         jobIds: string[];
     };

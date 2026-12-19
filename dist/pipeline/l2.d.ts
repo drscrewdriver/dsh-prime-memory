@@ -13,4 +13,6 @@ export interface SceneResult {
 }
 export declare function runSceneConsolidation(ctx: Context, cfg: MemoryConfig, scenes: SceneStore, newMemories: MemoryRecord[], logger: MemoryLogger, family: MemoryFamily, 
 /** 存量语言重蒸馏脏标携带的目标语言（显式语言重排场景）；缺省按常规记录戳投票。 */
-langOverride?: OutputLanguage): Promise<SceneResult>;
+langOverride?: OutputLanguage, 
+/** 触发本批整合的归属会话 id(#78);缺省回落到记录携带值或静态兜底。 */
+ownerSessionId?: string): Promise<SceneResult>;
