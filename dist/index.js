@@ -17,6 +17,7 @@ import { SessionRecalledStore } from './store/session-recalled.js';
 import { MemoryRunner } from './pipeline/runner.js';
 import { RebuildController } from './pipeline/rebuild.js';
 import { RuminateController } from './pipeline/ruminate.js';
+import { backfillGraphVectors } from './pipeline/graph.js';
 import { registerMemoryRpc, PLUGIN_VERSION } from './stats.js';
 import { readStartupTrustedHosts } from './trusted-hosts.js';
 import { buildExtAssembly } from './ext-memory/assembly.js';
@@ -516,6 +517,11 @@ export async function apply(ctx, config) {
                         const shouldCancel = () => disposed || !!embedManagerRef?.isBusy();
                         // T8.4:l0 向量腿随写停退役(表清空后无缺失,无需重建)
                         const r1 = await stores.l1.reindex({ shouldCancel });
+                        // #80：启动重嵌同样补图谱向量(维度变化时 vec 表已按新维度重建为空)。
+                        const gv = await backfillGraphVectors(stores.graph, (t) => stores.l1.embedText(t), logger);
+                        if (gv.nodes > 0 || gv.concepts > 0) {
+                            logger.info(`[memory] 图谱向量回填:节点 ${gv.nodes} 条,概念 ${gv.concepts} 条`);
+                        }
                         // missing 复查:嵌入服务未就绪时 reindex 短路 0/0/0——那是"没跑"不是"成功",
                         // 不得标记 meta(否则启动链不再补,补齐被无限推迟到 backfill)
                         const missingAfter = db.countL1VecMissing(db.getVecSkipSet('l1'));
@@ -561,11 +567,20 @@ export async function apply(ctx, config) {
                         if (embedManagerRef?.isBusy())
                             return;
                         const l1Missing = db.countL1VecMissing(db.getVecSkipSet('l1')) > 0;
-                        if (!l1Missing)
+                        // #80：判据 = L1 缺 或 图谱 vec 覆盖有缺(表重建后/上次嵌入失败)。
+                        const cov = stores.graph.vecCoverage();
+                        const graphMissing = cov.nodes.missing > 0 || cov.concepts.missing > 0;
+                        if (!l1Missing && !graphMissing)
                             return;
                         const shouldCancel = () => disposed || !!embedManagerRef?.isBusy();
                         // T8.4:l0 向量腿随写停退役
                         const r1 = await stores.l1.reindex({ shouldCancel });
+                        if (graphMissing) {
+                            const gv = await backfillGraphVectors(stores.graph, (t) => stores.l1.embedText(t), logger);
+                            if (gv.nodes > 0 || gv.concepts > 0) {
+                                logger.info(`[memory] 图谱向量补齐:节点 ${gv.nodes} 条,概念 ${gv.concepts} 条`);
+                            }
+                        }
                         const missingAfter = db.countL1VecMissing(db.getVecSkipSet('l1'));
                         if (r1.failed === 0 && missingAfter === 0) {
                             db.markEmbeddingSynced(infoNow);

@@ -5,7 +5,7 @@
 # @bdd-anchor: GraphClaim
 # @bdd-anchor: CompleteOptions
 # @bdd-anchor: GraphStore
-# @bdd-hash: e9669ed80aff
+# @bdd-hash: 7476bf6517d6
 
 Feature: store/graph-store
   作为本仓维护者

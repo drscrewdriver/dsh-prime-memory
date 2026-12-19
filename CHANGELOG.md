@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#80 图谱向量维度重建**：嵌入模型/维度变化后，`graph_node_vec` / `graph_concept_vec` 按配置维度重建（启动比对物理 `float[N]`，活切换 `swapProvider` 同步重置）；存量 active/disputed 节点与概念在重嵌与周期补齐时按覆盖缺口自动回填向量，修复换模型后的维度不匹配。
+
 ## 0.36.1 (2026-12-19)
 
 - **#78 图谱/L2 会话归属**：图谱投影作业入队时记录真实会话 id，旧库自动补 `session_id` 列；图谱与 L2 的 LLM 调用始终携带归属头，真实归属优先，缺失时回落到 `dsh-memory-distill`，修复网关 `400 MissingSessionID`。

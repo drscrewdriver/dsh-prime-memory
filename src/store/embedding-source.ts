@@ -25,6 +25,7 @@ import { LocalEmbeddingService } from './local-embedding.js';
 import { ModelDownloadQueue } from './download-queue.js';
 import { RuntimeInstaller } from './runtime-installer.js';
 import type { MemoryDb } from './sqlite.js';
+import { backfillGraphVectors } from '../pipeline/graph.js';
 
 // EmbeddingSourceKind/ApplyPhase/ReindexProgressState/EmbeddingStateView 来自契约
 // 单一事实源(src/contract.ts)——embedding-state-get 端点与 client 嵌入区块共享
@@ -626,6 +627,16 @@ export class EmbeddingManager {
         shouldCancel: () => this.reindexCancel,
       });
       failedTotal += r1.failed;
+      // #80：换嵌入维度后图谱 vec 表随 swapProvider 重建为空，存量节点/概念向量在此回填。
+      // 回填自身失败隔离(单条跳过、不抛)，这里再兜一层，绝不让图谱旁路拖垮 L1 重嵌。
+      try {
+        const gv = await backfillGraphVectors(this.deps.db.graphStore, (t) => this.deps.l1.embedText(t), this.deps.logger);
+        if (gv.nodes > 0 || gv.concepts > 0) {
+          this.deps.logger.info(`[memory] 图谱向量回填:节点 ${gv.nodes} 条,概念 ${gv.concepts} 条`);
+        }
+      } catch (err) {
+        this.deps.logger.warn(`[memory] 图谱向量回填失败: ${err instanceof Error ? err.message : String(err)}`);
+      }
       // T8.4:l0 向量腿随写停退役(表清空后无缺失,无需重建);契约的
       // l0Done/l0Total 字段保留恒 0,client 进度面零改动。
       const cancelled = !!r1.cancelled;

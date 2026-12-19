@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#80 Neuaufbau der Graph-Vektordimensionen**: Ändert sich Embedding-Modell oder -Dimension, werden `graph_node_vec` / `graph_concept_vec` in der konfigurierten Dimension neu angelegt (Init vergleicht das physische `float[N]`, der Live-`swapProvider` setzt beide Tabellen zurück). Bestehende aktive/strittige Knoten und Konzepte erhalten ihre Vektoren beim Reindex und im periodischen Abgleich fehlender Abdeckung neu eingebettet, sodass Dimensionsfehler nach einem Modellwechsel entfallen.
+
 ## 0.36.1 (2026-12-19)
 
 - **#78 Sitzungszuordnung für Graph/L2**: Graph-Projektionsjobs erfassen beim Einreihen die echte Sitzungs-ID; bestehende Datenbanken erhalten automatisch eine Spalte `session_id`. LLM-Aufrufe von Graph und L2 senden stets den Zuordnungskopf, bevorzugen die echte ID und fallen auf `dsh-memory-distill` zurück, um Gateway-Fehler `400 MissingSessionID` zu beheben.

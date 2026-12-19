@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#80 Ricostruzione della dimensione dei vettori del grafo**: quando cambiano modello o dimensione di embedding, `graph_node_vec` / `graph_concept_vec` vengono ricostruite alla dimensione configurata (l'inizializzazione confronta il `float[N]` fisico e lo `swapProvider` a caldo azzera entrambe le tabelle). I nodi e i concetti attivi/contestati esistenti ricevono i vettori tramite backfill durante la reindicizzazione e il passaggio periodico di copertura mancante, correggendo gli errori di dimensione dopo il cambio di modello.
+
 ## 0.36.1 (2026-12-19)
 
 - **#78 Proprietà della sessione per grafo/L2**: i job di proiezione del grafo registrano l'id di sessione reale all'accodamento, e i database esistenti ricevono automaticamente la colonna `session_id`. Le chiamate LLM di grafo e L2 inviano sempre l'intestazione di proprietà, preferiscono l'id reale e ricadono su `dsh-memory-distill`, correggendo gli errori `400 MissingSessionID` del gateway.
