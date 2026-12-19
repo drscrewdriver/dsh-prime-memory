@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#80 Graph vector dimension rebuild**: when the embedding model or dimension changes, `graph_node_vec` / `graph_concept_vec` are rebuilt at the configured dimension (init compares the physical `float[N]`, and the live `swapProvider` resets both tables). Existing active/disputed nodes and concepts have their vectors backfilled on reindex and on the periodic coverage-gap pass, fixing dimension mismatch errors after switching models.
+
 ## 0.36.1 (2026-12-19)
 
 - **#78 Graph/L2 session ownership**: graph projection jobs now capture the real session id at enqueue time, with an automatic `session_id` column migration for existing databases. Graph and L2 LLM calls always send an ownership header, preferring the real id and falling back to `dsh-memory-distill`, fixing gateway `400 MissingSessionID` failures.

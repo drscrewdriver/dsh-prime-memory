@@ -325,6 +325,9 @@ export class MemoryDb {
       physical === info.dimensions;
     if (unchanged) return { ok: true, needsReindex: false };
     this.dropVectorTables();
+    // #80：图谱向量表不在 dropVectorTables 的 l1/l0 范围内，必须同步按新维度重建，
+    // 否则换维度后 graph_node_vec/graph_concept_vec 仍留旧 float[N]，读写抛维度不匹配。
+    this.graphStore.resetVecTables(info.dimensions);
     return { ok: true, needsReindex: true };
   }
 

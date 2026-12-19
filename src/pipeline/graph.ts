@@ -187,6 +187,54 @@ export async function writeConceptVectorsAfterComplete(
 }
 
 /**
+ * 全量回填图谱向量(#80)：换嵌入模型/维度后两张 vec 表被重建为空，投影收尾只补当次
+ * touched 的节点/概念，存量 active/disputed 条目由此处逐条重嵌补上。
+ * 失败隔离同 writeNodeVectorsAfterComplete：单条嵌入失败/返回 undefined 只 warn 跳过，
+ * 绝不抛；返回实际写入行数 { nodes, concepts }。
+ */
+export async function backfillGraphVectors(
+  graphs: GraphStore,
+  embed: ((text: string) => Promise<Float32Array | undefined>) | undefined,
+  logger: MemoryLogger,
+): Promise<{ nodes: number; concepts: number }> {
+  const out = { nodes: 0, concepts: 0 };
+  if (!graphs.ready || !embed) return out;
+  if (!graphs.nodeVecReady && !graphs.conceptVecReady) return out;
+  const { nodes, concepts } = graphs.loadGraph();
+  if (graphs.nodeVecReady) {
+    for (const n of nodes) {
+      if (n.status !== 'active' && n.status !== 'disputed') continue;
+      try {
+        const v = await embed(nodeEmbedText(n));
+        if (!v || v.length === 0) {
+          logger.warn(`[memory] 图谱向量回填:节点 ${n.id} 嵌入为空,跳过`);
+          continue;
+        }
+        out.nodes += graphs.upsertNodeVectors([{ nodeId: n.id, embedding: v, updatedAt: n.updatedAt }]);
+      } catch (err) {
+        logger.warn(`[memory] 图谱向量回填:节点 ${n.id} 嵌入失败,跳过: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+  }
+  if (graphs.conceptVecReady) {
+    for (const c of concepts) {
+      if (c.status !== 'active' && c.status !== 'disputed') continue;
+      try {
+        const v = await embed(conceptEmbedText(c));
+        if (!v || v.length === 0) {
+          logger.warn(`[memory] 图谱向量回填:概念 ${c.id} 嵌入为空,跳过`);
+          continue;
+        }
+        out.concepts += graphs.upsertConceptVectors([{ conceptId: c.id, embedding: v, updatedAt: c.updatedAt }]);
+      } catch (err) {
+        logger.warn(`[memory] 图谱向量回填:概念 ${c.id} 嵌入失败,跳过: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+  }
+  return out;
+}
+
+/**
  * 执行一次图谱投影(claim 一个 job → LLM → 校验落库;无 job 时静默返回)。
  * 返回是否实际认领了任务(泵据此决定是否续排)。失败转 fail(退避/封顶由
  * GraphStore 管),不向 runner 上抛。

@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#80 Reconstruction de la dimension des vecteurs du graphe** : lorsque le modèle ou la dimension d'embedding change, `graph_node_vec` / `graph_concept_vec` sont reconstruites à la dimension configurée (l'initialisation compare le `float[N]` physique, et le `swapProvider` en direct réinitialise les deux tables). Les nœuds et concepts actifs/contestés existants voient leurs vecteurs réinjectés lors de la réindexation et de la passe périodique de couverture manquante, corrigeant les erreurs de dimension après un changement de modèle.
+
 ## 0.36.1 (2026-12-19)
 
 - **#78 Rattachement de session pour le graphe/L2** : les tâches de projection du graphe enregistrent l'identifiant de session réel à la mise en file, et les bases existantes reçoivent automatiquement une colonne `session_id`. Les appels LLM du graphe et de L2 envoient toujours l'en-tête de rattachement, privilégient l'identifiant réel et retombent sur `dsh-memory-distill`, corrigeant les erreurs `400 MissingSessionID` de la passerelle.

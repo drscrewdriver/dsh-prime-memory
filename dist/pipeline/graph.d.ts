@@ -62,6 +62,16 @@ export declare function writeNodeVectorsAfterComplete(graphs: GraphStore, touche
  */
 export declare function writeConceptVectorsAfterComplete(graphs: GraphStore, touched: readonly GraphConcept[], embed: ((text: string) => Promise<Float32Array | undefined>) | undefined, logger: MemoryLogger): Promise<number>;
 /**
+ * 全量回填图谱向量(#80)：换嵌入模型/维度后两张 vec 表被重建为空，投影收尾只补当次
+ * touched 的节点/概念，存量 active/disputed 条目由此处逐条重嵌补上。
+ * 失败隔离同 writeNodeVectorsAfterComplete：单条嵌入失败/返回 undefined 只 warn 跳过，
+ * 绝不抛；返回实际写入行数 { nodes, concepts }。
+ */
+export declare function backfillGraphVectors(graphs: GraphStore, embed: ((text: string) => Promise<Float32Array | undefined>) | undefined, logger: MemoryLogger): Promise<{
+    nodes: number;
+    concepts: number;
+}>;
+/**
  * 执行一次图谱投影(claim 一个 job → LLM → 校验落库;无 job 时静默返回)。
  * 返回是否实际认领了任务(泵据此决定是否续排)。失败转 fail(退避/封顶由
  * GraphStore 管),不向 runner 上抛。

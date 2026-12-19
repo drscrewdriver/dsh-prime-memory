@@ -353,6 +353,14 @@ export class GraphStore {
         if (dimensions <= 0)
             return;
         try {
+            // #80：换嵌入模型/维度后旧 vec0 表仍是 float[旧维度]——CREATE IF NOT EXISTS 不会改列，
+            // 后续 upsert/search 因维度不匹配整体失效。建表前比对物理 DDL 的 float[N]，不一致就
+            // DROP 后按配置维度重建（向量是可重建投影，重建后由回填/投影收尾补齐）。
+            const physicalDims = this.vecDimsOf(db, 'graph_node_vec');
+            if (physicalDims !== null && physicalDims !== dimensions) {
+                db.exec('DROP TABLE IF EXISTS graph_node_vec');
+                logger?.info(`${TAG} 图谱节点向量表维度不匹配(物理 ${physicalDims} ≠ 配置 ${dimensions}),重建`);
+            }
             db.exec(`
         CREATE VIRTUAL TABLE IF NOT EXISTS graph_node_vec USING vec0(
           node_id TEXT PRIMARY KEY,
@@ -447,6 +455,11 @@ export class GraphStore {
         if (dimensions <= 0)
             return; // 部署未启用向量:该路结构性不存在
         try {
+            const physicalDims = this.vecDimsOf(db, 'graph_concept_vec');
+            if (physicalDims !== null && physicalDims !== dimensions) {
+                db.exec('DROP TABLE IF EXISTS graph_concept_vec');
+                logger?.info(`${TAG} 图谱概念向量表维度不匹配(物理 ${physicalDims} ≠ 配置 ${dimensions}),重建`);
+            }
             db.exec(`
         CREATE VIRTUAL TABLE IF NOT EXISTS graph_concept_vec USING vec0(
           concept_id TEXT PRIMARY KEY,
@@ -471,6 +484,64 @@ export class GraphStore {
     /** 概念向量路是否可用(未就绪时下列方法自身 no-op,调用方无需分支)。 */
     get conceptVecReady() {
         return this.stmtSearchConceptVec !== undefined;
+    }
+    /** 物理向量表的维度(sqlite_master DDL 里的 float[N]);表不存在返回 null。 */
+    vecDimsOf(db, table) {
+        try {
+            const row = db
+                .prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?")
+                .get(table);
+            if (!row?.sql)
+                return null;
+            const m = /float\[(\d+)\]/.exec(row.sql);
+            return m ? Number(m[1]) : 0;
+        }
+        catch {
+            return null;
+        }
+    }
+    /**
+     * 活切换嵌入源后按新维度重建两张图谱向量表(#80)。与 l1/l0 的 dropVectorTables 同步调用：
+     * swapProvider 里 l1_vec 已按新维度重建，图谱表若仍留旧维度，首次向量读写即抛维度不匹配。
+     */
+    resetVecTables(dimensions) {
+        const db = this.db;
+        if (!db)
+            return;
+        try {
+            db.exec('DROP TABLE IF EXISTS graph_node_vec');
+            db.exec('DROP TABLE IF EXISTS graph_concept_vec');
+        }
+        catch (err) {
+            this.logger?.warn(`${TAG} 图谱向量表清理失败: ${err instanceof Error ? err.message : String(err)}`);
+        }
+        this.prepareNodeVec(db, this.logger, { dimensions });
+        this.prepareConceptVec(db, this.logger, { dimensions });
+    }
+    /**
+     * 图谱向量覆盖缺口(active/disputed 节点/概念应有行数 vs 向量表实有行数)。
+     * 供周期补齐判据：表刚重建/上次嵌入失败时 missing > 0，回填即可补齐。
+     */
+    vecCoverage() {
+        const none = () => ({ expected: 0, actual: 0, missing: 0 });
+        if (!this.db)
+            return { nodes: none(), concepts: none() };
+        const count = (sql) => {
+            try {
+                return numberOr(this.db.prepare(sql).get());
+            }
+            catch {
+                return 0;
+            }
+        };
+        const nodesExpected = count("SELECT COUNT(*) AS n FROM graph_nodes WHERE status IN ('active','disputed')");
+        const conceptsExpected = count("SELECT COUNT(*) AS n FROM graph_concepts WHERE status IN ('active','disputed')");
+        const nodesActual = this.stmtInsertNodeVec ? count('SELECT COUNT(*) AS n FROM graph_node_vec') : 0;
+        const conceptsActual = this.stmtInsertConceptVec ? count('SELECT COUNT(*) AS n FROM graph_concept_vec') : 0;
+        return {
+            nodes: { expected: nodesExpected, actual: nodesActual, missing: Math.max(0, nodesExpected - nodesActual) },
+            concepts: { expected: conceptsExpected, actual: conceptsActual, missing: Math.max(0, conceptsExpected - conceptsActual) },
+        };
     }
     /** 写入/覆盖概念向量(先删后插;未就绪/零向量/单条失败静默跳过,绝不抛)。 */
     upsertConceptVectors(rows) {

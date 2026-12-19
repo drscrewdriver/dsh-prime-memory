@@ -124,6 +124,29 @@ export declare class GraphStore {
     private prepareConceptVec;
     /** 概念向量路是否可用(未就绪时下列方法自身 no-op,调用方无需分支)。 */
     get conceptVecReady(): boolean;
+    /** 物理向量表的维度(sqlite_master DDL 里的 float[N]);表不存在返回 null。 */
+    private vecDimsOf;
+    /**
+     * 活切换嵌入源后按新维度重建两张图谱向量表(#80)。与 l1/l0 的 dropVectorTables 同步调用：
+     * swapProvider 里 l1_vec 已按新维度重建，图谱表若仍留旧维度，首次向量读写即抛维度不匹配。
+     */
+    resetVecTables(dimensions: number): void;
+    /**
+     * 图谱向量覆盖缺口(active/disputed 节点/概念应有行数 vs 向量表实有行数)。
+     * 供周期补齐判据：表刚重建/上次嵌入失败时 missing > 0，回填即可补齐。
+     */
+    vecCoverage(): {
+        nodes: {
+            expected: number;
+            actual: number;
+            missing: number;
+        };
+        concepts: {
+            expected: number;
+            actual: number;
+            missing: number;
+        };
+    };
     /** 写入/覆盖概念向量(先删后插;未就绪/零向量/单条失败静默跳过,绝不抛)。 */
     upsertConceptVectors(rows: ReadonlyArray<{
         conceptId: string;
