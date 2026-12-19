@@ -270,6 +270,11 @@ export class L1Store {
       const records = await readJsonl<MemoryRecord>(this.legacyFile);
       const valid = records.filter((r) => r && typeof r.id === 'string' && r.content);
       const badCount = records.length - valid.length;
+      // 与 `appendNew` 同一条规矩：进库前先起名。旧文件里既可能有多条同 name 的行，
+      // 也可能有与库里现有记录撞名的行——直接 upsert 会撞 `l1_records_name_uidx`，
+      // 整批回滚后逐条回退只落第一条，其余行留在 `.jsonl` 里却永远进不了检索库。
+      // 只算名字不落库（记录还没进库），由下面的 upsert 一并写。
+      if (valid.length > 0) this.assignMissingNames(valid, { persist: false });
       let n = 0;
       if (valid.length > 0 && this.db.upsertL1Batch(valid)) n = valid.length;
       // 只有确实导入成功才改名,避免把未入库的数据改名带走;判据按 valid 数——
@@ -486,6 +491,24 @@ export class L1Store {
     for (const r of records) {
       if (foreignName(r) || (fillEmpty && emptyName(r))) needSet.add(r);
     }
+    // 批内同名：同一次抽取里的两条新记录拿到同一个 name 时，库里**还没有**任何一条，
+    // `findRecordIdByName` 两边都查不到持有者 → 谁都不算「名字属于别人」，于是两条
+    // 带着同一个 name 去写库，必然撞 `l1_records_name_uidx`：整批回滚 → 逐条回退只落
+    // 第一条，其余连同 JSONL 事实源一起与检索面脱节。
+    // 这里把**本批内已出现的 name** 也当作占用：按 id 排序后最小 id 保留裸名，其余进
+    // needSet，走下面同一个分配器加 `-2`/`-3` 后缀（与库里已有重名同一条路径）。
+    const localBase = new Map<MemoryRecord, string>();
+    const claimedInBatch = new Map<string, string>();
+    for (const r of [...records].sort((a, b) => a.id.localeCompare(b.id))) {
+      const n = (r.name ?? '').trim();
+      if (n.length === 0) continue;
+      const holder = claimedInBatch.get(n);
+      if (holder === undefined) claimedInBatch.set(n, r.id);
+      else if (holder !== r.id) {
+        localBase.set(r, n);
+        needSet.add(r);
+      }
+    }
     const need = records.filter((r) => needSet.has(r)).sort((a, b) => a.id.localeCompare(b.id));
     if (need.length === 0) return { named: 0, failed: 0 };
 
@@ -505,8 +528,8 @@ export class L1Store {
 
     const items: Array<{ id: string; name: string }> = [];
     for (const r of need) {
-      // 基底始终取正文，而不是取那个“属于别人的旧名字”。
-      const name = allocUniqueName(deriveName(r.content), r.id, isFree, reserved);
+      // 基底默认取正文；批内被同名占过的那条沿用自己那个名字（分配器再补后缀）。
+      const name = allocUniqueName(localBase.get(r) ?? deriveName(r.content), r.id, isFree, reserved);
       r.name = name;
       items.push({ id: r.id, name });
     }
