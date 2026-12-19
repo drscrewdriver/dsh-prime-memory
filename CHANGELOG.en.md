@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#81 Graph pump fairness and wake-up**: after a live task, a queued graph task runs next (bounded wait of one live pipeline). The startup, hot-enable and 30-minute periodic triggers now enqueue the graph pump even when `queueMissing()` enqueues nothing; when a claim finds no eligible job but failed jobs are still in backoff, a timer wakes the pump at `nextWakeAt()`, and `stop()` clears that timer.
+
 ## 0.36.2 (2026-12-19)
 
 - **#80 Graph vector dimension rebuild**: when the embedding model or dimension changes, `graph_node_vec` / `graph_concept_vec` are rebuilt at the configured dimension (init compares the physical `float[N]`, and the live `swapProvider` resets both tables). Existing active/disputed nodes and concepts have their vectors backfilled on reindex and on the periodic coverage-gap pass, fixing dimension mismatch errors after switching models.

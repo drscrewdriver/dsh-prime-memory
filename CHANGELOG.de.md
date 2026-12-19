@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#81 Fairness und Aufwecken der Graph-Pumpe**: Nach einem Live-Task läuft ein in der Warteschlange stehender Graph-Task als nächstes (Wartezeit höchstens eine Live-Pipeline). Die Auslöser für Start, Hot-Enable und den 30-Minuten-Zyklus reihen die Graph-Pumpe jetzt auch dann ein, wenn `queueMissing()` nichts einreiht; findet ein Claim keinen fälligen Job, aber es gibt noch fehlgeschlagene Jobs im Backoff, weckt ein Timer die Pumpe zu `nextWakeAt()`, und `stop()` löscht den Timer.
+
 ## 0.36.2 (2026-12-19)
 
 - **#80 Neuaufbau der Graph-Vektordimensionen**: Ändert sich Embedding-Modell oder -Dimension, werden `graph_node_vec` / `graph_concept_vec` in der konfigurierten Dimension neu angelegt (Init vergleicht das physische `float[N]`, der Live-`swapProvider` setzt beide Tabellen zurück). Bestehende aktive/strittige Knoten und Konzepte erhalten ihre Vektoren beim Reindex und im periodischen Abgleich fehlender Abdeckung neu eingebettet, sodass Dimensionsfehler nach einem Modellwechsel entfallen.

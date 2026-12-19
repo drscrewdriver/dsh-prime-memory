@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#81 Equidad y despertar de la bomba del grafo**: tras una tarea live, una tarea graph en cola se ejecuta a continuación (espera acotada a una pipeline live). Los disparadores de inicio, activación en caliente y ciclo de 30 minutos ahora encolan la bomba del grafo aunque `queueMissing()` no encole nada; si una reclamación no encuentra trabajo elegible pero hay trabajos failed en espera, un temporizador despierta la bomba en `nextWakeAt()`, y `stop()` lo limpia.
+
 ## 0.36.2 (2026-12-19)
 
 - **#80 Reconstrucción de la dimensión de los vectores del grafo**: al cambiar el modelo o la dimensión de embeddings, `graph_node_vec` / `graph_concept_vec` se reconstruyen con la dimensión configurada (la inicialización compara el `float[N]` físico y el `swapProvider` en vivo reinicia ambas tablas). Los nodos y conceptos activos/en disputa existentes reciben sus vectores mediante relleno en la reindexación y en la pasada periódica de cobertura faltante, corrigiendo los errores de dimensión tras cambiar de modelo.

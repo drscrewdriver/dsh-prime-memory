@@ -1379,6 +1379,39 @@ export class GraphStore {
         }
     }
     /**
+     * 下一次图谱泵应该被唤醒的时刻(#81):与 `claimNext()` 同一 WHERE。
+     * - 有可立即认领的行(pending,或 failed 且 next_attempt_at IS NULL/<=now)→ 返回 `now`;
+     * - 否则只剩 failed 退避中的行 → 返回 `MIN(next_attempt_at)`;
+     * - 无候选行(空队列 / 仅 dead / attempts 已封顶)→ `null`。
+     * 只读,不改状态;查询失败按无候选(null)处理,不影响主流程。
+     */
+    nextWakeAt(now = Date.now()) {
+        if (!this.db)
+            return null;
+        try {
+            const db = this.db;
+            const ready = db
+                .prepare(`SELECT 1 AS ok FROM graph_projection_jobs
+           WHERE projector_version = ? AND attempts < ?
+             AND status IN ('pending', 'failed')
+             AND (next_attempt_at IS NULL OR next_attempt_at <= ?)
+           LIMIT 1`)
+                .get(GRAPH_PROJECTOR_VERSION, GRAPH_JOB_TRANSIENT_MAX_ATTEMPTS, now);
+            if (ready)
+                return now;
+            const row = db
+                .prepare(`SELECT MIN(next_attempt_at) AS at FROM graph_projection_jobs
+           WHERE projector_version = ? AND attempts < ?
+             AND status IN ('pending', 'failed')`)
+                .get(GRAPH_PROJECTOR_VERSION, GRAPH_JOB_TRANSIENT_MAX_ATTEMPTS);
+            return typeof row?.at === 'number' && Number.isFinite(row.at) ? row.at : null;
+        }
+        catch (err) {
+            this.logger?.warn(`${TAG} nextWakeAt 查询失败(本轮不排唤醒): ${err instanceof Error ? err.message : String(err)}`);
+            return null;
+        }
+    }
+    /**
      * 提交投影结果(单事务,BEGIN IMMEDIATE):读全图 scope → 纯函数 apply(硬
      * 校验)→ 写回 touched 行 → job 置 completed + 登记已投影记录 + 放掉 mapping。
      * job 非 running 态(已完成/已 dead/已回收)一律幂等 no-op;任何一步抛错整体

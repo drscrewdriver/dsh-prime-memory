@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#81 Equità e risveglio della pompa del grafo**: dopo un task live, un task graph in coda viene eseguito subito dopo (attesa limitata a una pipeline live). I trigger di avvio, abilitazione a caldo e ciclo di 30 minuti ora accodano la pompa del grafo anche quando `queueMissing()` non accoda nulla; se una claim non trova lavori eleggibili ma ci sono job failed ancora in backoff, un timer risveglia la pompa a `nextWakeAt()` e `stop()` lo cancella.
+
 ## 0.36.2 (2026-12-19)
 
 - **#80 Ricostruzione della dimensione dei vettori del grafo**: quando cambiano modello o dimensione di embedding, `graph_node_vec` / `graph_concept_vec` vengono ricostruite alla dimensione configurata (l'inizializzazione confronta il `float[N]` fisico e lo `swapProvider` a caldo azzera entrambe le tabelle). I nodi e i concetti attivi/contestati esistenti ricevono i vettori tramite backfill durante la reindicizzazione e il passaggio periodico di copertura mancante, correggendo gli errori di dimensione dopo il cambio di modello.

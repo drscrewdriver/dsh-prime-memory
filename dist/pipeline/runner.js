@@ -19,8 +19,17 @@ import { runPersona } from './l3.js';
  * 选取下一个要执行的任务下标:最早的 live 优先,其次 graph(图谱投影单批短、
  * 让位用户轮次但优先于重建分块),再次 ext-sync(外部推送单批有界、同样让位
  * 重建分块之上的短任务),否则队首(重建分块)。
+ *
+ * #81 交替:上一轮刚跑过 live 且队里有 graph 时,下一个取第一个 graph——否则连续
+ * 入队的 live 会把图谱泵无限推迟(单条 live 管线实测可达 ~300s)。单参调用行为不变。
  */
-export function pickNextTaskIndex(tasks) {
+export function pickNextTaskIndex(tasks, lastKind) {
+    if (lastKind === 'live') {
+        for (let i = 0; i < tasks.length; i++) {
+            if (tasks[i].kind === 'graph')
+                return i;
+        }
+    }
     for (let i = 0; i < tasks.length; i++) {
         if (tasks[i].kind === 'live')
             return i;
@@ -251,6 +260,8 @@ export class MemoryRunner {
     extractFailures = new Map();
     /** 图谱泵在队列中的占位标志(同一时刻至多一个 graph 任务;护栏四件套之一)。 */
     graphPumpQueued = false;
+    /** 图谱泵退避唤醒定时器(#81):failed 作业 next_attempt_at 到点后重新入队泵。 */
+    graphWakeTimer;
     /** R7：已入队、尚未消费的 force-flush 键集（`session:mode`），同键不重复入队（治积压刷屏）。 */
     flushQueued = new Set();
     pendingFile;
@@ -315,8 +326,9 @@ export class MemoryRunner {
                     const jobs = graphs.queueMissing(9000);
                     if (jobs > 0) {
                         this.logger.info(`[memory] 图谱存量补投影:${jobs} 个任务入队`);
-                        this.maybeQueueGraphTask();
                     }
+                    // #81:即使没有新入队(存量 pending/failed 作业已带 mapping),也要把泵拉起来。
+                    this.maybeQueueGraphTask();
                 }, STARTUP_RETRY_DELAY_MS);
                 return () => clearTimeout(timer);
             });
@@ -440,6 +452,10 @@ export class MemoryRunner {
     /** 停止取新任务(插件 dispose 序调用;进行中任务照常跑完但不 await)。 */
     stop() {
         this.stopped = true;
+        if (this.graphWakeTimer !== undefined) {
+            clearTimeout(this.graphWakeTimer);
+            this.graphWakeTimer = undefined;
+        }
     }
     /** 启动闲置兜底定时器(index.ts 装配;idleSeconds=0 关闭)。 */
     startIdleTimer() {
@@ -527,8 +543,8 @@ export class MemoryRunner {
             const jobs = graphs.queueMissing(500);
             if (jobs > 0) {
                 this.logger.info(`[memory] 图谱热开启补投影:${jobs} 个任务入队`);
-                this.maybeQueueGraphTask();
             }
+            this.maybeQueueGraphTask();
         });
         this.ctx.effect(() => {
             const timer = setInterval(() => {
@@ -539,8 +555,8 @@ export class MemoryRunner {
                 const jobs = graphs.queueMissing(500);
                 if (jobs > 0) {
                     this.logger.debug?.(`[memory] 图谱周期补投影:${jobs} 个任务入队`);
-                    this.maybeQueueGraphTask();
                 }
+                this.maybeQueueGraphTask();
             }, 30 * 60_000);
             return () => clearInterval(timer);
         });
@@ -675,6 +691,10 @@ export class MemoryRunner {
         const liveNow = this.live.get();
         if (!(liveNow.enabled && liveNow.distill))
             return;
+        if (this.graphWakeTimer !== undefined) {
+            clearTimeout(this.graphWakeTimer);
+            this.graphWakeTimer = undefined;
+        }
         this.graphPumpQueued = true;
         this.pushTask({
             kind: 'graph',
@@ -690,18 +710,42 @@ export class MemoryRunner {
                 // 缺席/抛错 = 空提示;只进 prompt 不落库。
                 this.extGraphHints);
                 // 有实际投影(说明队列还有积压)才续排;claim 落空则停泵,等下一个触发源
+                // #81:claim 落空但仍有 failed 退避中的作业 → 按 nextWakeAt 排一次到点唤醒。
                 if (had)
                     this.maybeQueueGraphTask();
+                else
+                    this.scheduleGraphWake(graphs.nextWakeAt());
             },
         });
+    }
+    /**
+     * 图谱泵唤醒定时器(#81):claim 落空但仍有 failed 退避中的作业时,按 nextWakeAt
+     * 排一次到点唤醒;已有定时器先清掉(只保留最近一次)。at=null 表示无作业,不排。
+     */
+    scheduleGraphWake(at) {
+        if (this.graphWakeTimer !== undefined) {
+            clearTimeout(this.graphWakeTimer);
+            this.graphWakeTimer = undefined;
+        }
+        if (at === null || this.stopped)
+            return;
+        this.graphWakeTimer = setTimeout(() => {
+            this.graphWakeTimer = undefined;
+            if (this.stopped)
+                return;
+            this.maybeQueueGraphTask();
+        }, Math.max(0, at - Date.now()) + 50);
+        this.graphWakeTimer.unref?.();
     }
     async drain() {
         if (this.draining)
             return;
         this.draining = true;
         try {
+            let lastKind;
             while (!this.stopped && this.tasks.length > 0) {
-                const [task] = this.tasks.splice(pickNextTaskIndex(this.tasks), 1);
+                const [task] = this.tasks.splice(pickNextTaskIndex(this.tasks, lastKind), 1);
+                lastKind = task.kind;
                 try {
                     const result = await task.run();
                     // 回调失败不得影响管线
