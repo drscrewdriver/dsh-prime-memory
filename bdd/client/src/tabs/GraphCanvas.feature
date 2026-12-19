@@ -1,6 +1,6 @@
 # @bdd-source: client/src/tabs/GraphCanvas.tsx
 # @bdd-anchor: GraphCanvas
-# @bdd-hash: aa40d6e8e279
+# @bdd-hash: e1b60c59a8a1
 
 Feature: tabs/GraphCanvas
   作为本仓维护者

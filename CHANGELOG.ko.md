@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#75 그래프 뷰 터치 제스처**: 3D 그래프가 한 손가락 터치 팬을 지원합니다(`touchstart`/`touchmove`를 `passive:false`로 등록하고, 한 손가락은 `preventDefault()` 후 `touchPanDelta`로 카메라를 이동하며 두 손가락은 브라우저 확대/축소에 맡깁니다. `touchend`/`touchcancel`/캔버스 이탈 시 상태를 지우고 리스너는 쌍으로 제거합니다). 2D 그래프의 `zoom-canvas`는 이제 `trigger: ['pinch', 'wheel']`을 선언해 핀치 확대/축소를 활성화합니다. 3D/2D 힌트에 터치 제스처를 추가하고 9개 언어 사전을 갱신했습니다.
+
 ## 0.36.4 (2026-12-19)
 
 - **#83 세션 필의 캡처된 턴**: 세션 필 정보는 L0 쓰기 중지 후 항상 0인 폐기된 L0 "세션 메시지" 수 대신 로컬의 I/O 없는 `l0_watermark.max_turn`에서 가져온 "캡처된 턴"을 표시합니다(session-stats 응답에 `capturedTurns` 추가, `l0Count`는 호환성을 위해 유지). 9개 언어 사전에 새 문구를 추가했습니다.

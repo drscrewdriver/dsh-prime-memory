@@ -1,6 +1,6 @@
 # @bdd-source: client/src/tabs/GraphTab.tsx
 # @bdd-anchor: GraphTab
-# @bdd-hash: c7253c0edf7c
+# @bdd-hash: 477d983eef23
 
 Feature: tabs/GraphTab
   作为本仓维护者

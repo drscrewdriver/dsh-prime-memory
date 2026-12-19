@@ -1,6 +1,6 @@
 # @bdd-source: client/src/locales/it.ts
 # @bdd-anchor: it
-# @bdd-hash: 581ad1a74f3a
+# @bdd-hash: d6bb604aca7f
 
 Feature: locales/it
   作为本仓维护者

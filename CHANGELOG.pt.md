@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#75 Gestos de toque nas vistas de grafo**: o grafo 3D agora aceita arrastar com um dedo (`touchstart`/`touchmove` registrados com `passive:false`; um dedo chama `preventDefault()` e desloca a câmara via `touchPanDelta`, dois dedos ficam com o navegador para o zoom; `touchend`/`touchcancel`/sair da tela limpa o estado e os listeners são removidos em pares). O `zoom-canvas` 2D passa a declarar `trigger: ['pinch', 'wheel']`, ativando o zoom com pinça. As dicas em 3D/2D mencionam gestos de toque, com traduções nos nove dicionários.
+
 ## 0.36.4 (2026-12-19)
 
 - **#83 Turnos capturados na pílula de sessão**: as informações de sessão da pílula deixam de mostrar a contagem L0 retirada de «mensagens de sessão» (sempre 0 após a parada das escritas L0) e passam a mostrar «Turnos capturados», obtidos de `l0_watermark.max_turn`, local e sem E/S (a resposta session-stats ganha `capturedTurns`; `l0Count` permanece por compatibilidade); traduções adicionadas nos nove dicionários.

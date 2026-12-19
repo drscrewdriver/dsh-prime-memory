@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#75 Touch-Gesten in den Graph-Ansichten**: Der 3D-Graph unterstützt jetzt Ein-Finger-Touch-Verschieben (`touchstart`/`touchmove` mit `passive:false`; ein Finger ruft `preventDefault()` auf und verschiebt die Kamera über `touchPanDelta`, zwei Finger bleiben fürs Browser-Zoomen frei; `touchend`/`touchcancel`/Verlassen der Zeichenfläche leeren den Zustand, Listener werden paarweise entfernt). Das 2D-`zoom-canvas` deklariert jetzt `trigger: ['pinch', 'wheel']` für Pinch-Zoom. Die Hinweise in 3D/2D erwähnen Touch-Gesten; Übersetzungen in allen neun Wörterbüchern.
+
 ## 0.36.4 (2026-12-19)
 
 - **#83 Erfasste Runden in der Sitzungs-Pille**: Die Sitzungsinfo der Pille zeigt nicht mehr die stillgelegte L0-Zahl „Sitzungsnachrichten" (nach dem L0-Schreibstopp immer 0), sondern „Erfasste Runden" aus dem lokalen, I/O-freien `l0_watermark.max_turn` (die Sitzungsstatistik-Antwort erhält `capturedTurns`; `l0Count` bleibt kompatibel erhalten). Neue Texte in allen neun Wörterbüchern ergänzt.

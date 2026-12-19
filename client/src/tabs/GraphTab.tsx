@@ -277,7 +277,7 @@ export function GraphTab(props: { rpc: RpcFn }) {
         <div style={{ marginBottom: 10 }}>
           <GraphCanvas full={fullBlock} onPick={openEgo} height={FULL_H} />
           <div style={{ ...S.muted, marginTop: 4 }}>
-            {tr("拖动空白平移 · 滚轮缩放")} {' '}
+            {tr("拖动空白平移 · 滚轮/双指缩放")} {' '}
             {allowForceDrag(fullBlock.nodes.length) ? tr("· 拖节点可钉住") : tr("· 大图拖拽仅临时移位(钉位请用邻域视图)")} {' '}
             {tr("· 悬停点亮邻域并在浮层里看全名 · 单击星点即以它为中心展开邻域")} {fullBlock.truncated ? tr("· 已达绘制上限,核心实体打样仅画 {p1} 个(点搜索或单击星点看邻域细节)", { p1: fullBlock.nodes.length }) : ''}{' '}
             {allowForceDrag(fullBlock.nodes.length) ? '' : tr("· 大图已简化绘制(无箭头/边标签)")} {' '}
