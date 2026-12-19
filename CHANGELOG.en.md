@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.2 (2026-12-19)
 
 - **#80 Graph vector dimension rebuild**: when the embedding model or dimension changes, `graph_node_vec` / `graph_concept_vec` are rebuilt at the configured dimension (init compares the physical `float[N]`, and the live `swapProvider` resets both tables). Existing active/disputed nodes and concepts have their vectors backfilled on reindex and on the periodic coverage-gap pass, fixing dimension mismatch errors after switching models.
 

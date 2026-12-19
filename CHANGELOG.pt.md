@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.2 (2026-12-19)
 
 - **#80 Reconstrução da dimensão dos vetores do grafo**: quando o modelo ou a dimensão de embedding muda, `graph_node_vec` / `graph_concept_vec` são reconstruídas na dimensão configurada (a inicialização compara o `float[N]` físico e o `swapProvider` ao vivo reinicia as duas tabelas). Nós e conceitos ativos/em disputa existentes recebem os vetores por backfill na reindexação e na passagem periódica de cobertura em falta, corrigindo erros de dimensão após trocar de modelo.
 

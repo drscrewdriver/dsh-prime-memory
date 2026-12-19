@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.2 (2026-12-19)
 
 - **#80 Ricostruzione della dimensione dei vettori del grafo**: quando cambiano modello o dimensione di embedding, `graph_node_vec` / `graph_concept_vec` vengono ricostruite alla dimensione configurata (l'inizializzazione confronta il `float[N]` fisico e lo `swapProvider` a caldo azzera entrambe le tabelle). I nodi e i concetti attivi/contestati esistenti ricevono i vettori tramite backfill durante la reindicizzazione e il passaggio periodico di copertura mancante, correggendo gli errori di dimensione dopo il cambio di modello.
 

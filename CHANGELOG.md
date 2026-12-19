@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.2 (2026-12-19)
 
 - **#80 图谱向量维度重建**：嵌入模型/维度变化后，`graph_node_vec` / `graph_concept_vec` 按配置维度重建（启动比对物理 `float[N]`，活切换 `swapProvider` 同步重置）；存量 active/disputed 节点与概念在重嵌与周期补齐时按覆盖缺口自动回填向量，修复换模型后的维度不匹配。
 
