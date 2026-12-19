@@ -1,3 +1,7 @@
+## 0.36.6 (2026-12-19)
+
+- **#70 볼륨을 넘는 아카이브 이동** (외부 PR #70 흡수, @raydoomed 감사합니다): `moveProjectionFiles`는 프로젝션 파일을 스냅샷 디렉터리로 옮길 때 `rename`만 사용했는데, 스냅샷 디렉터리는 `dataDir` 아래에 있고 프로젝션 파일은 사용자 워크스페이스에 있어 Windows에서는 흔히 드라이브가 다릅니다. 볼륨을 넘는 `rename`은 `EXDEV`를 던지고, 바깥 catch가 이를 `failed`로 세어 "라이브러리는 삭제됐고 파일은 제자리에 남음"을 경고했기에, 아카이브가 가장 필요한 상황에서 조용히 실패했습니다. 이제 `EXDEV`를 만나면 `copyFile` + `unlink(원본)`으로 물러서고 여전히 `moved`로 셉니다. `copyFile` 자체가 실패하면 일부만 기록됐을 수 있는 대상을 먼저 지운 뒤 오류를 바깥 catch로 다시 던집니다. 그 밖의 errno(예: `EACCES`)는 이전과 똑같이 동작합니다 — 여전히 `failed`, 여전히 경고만, 삭제 롤백 없음. 새 `tests/memory-md-archive-exdev.test.ts`가 세 가지 경우를 고정합니다 — 폴백 성공, EXDEV가 아닌 오류는 원본을 그대로 둔 채 실패, 복사 실패 시 부분 대상 정리. 폴백을 주석 처리하면 첫 사례가 빨강이 되고, 되돌리면 11개 모두 통과합니다. 호환성: 아카이브 디렉터리 구조, `manifest.json` / `retired.md` 형식, `engines.dsh`, 도구 계약, 내보내기 표면 모두 변경 없음.
+
 ## 0.36.5 (2026-12-19)
 
 - **#75 그래프 뷰 터치 제스처**: 3D 그래프가 한 손가락 터치 팬을 지원합니다(`touchstart`/`touchmove`를 `passive:false`로 등록하고, 한 손가락은 `preventDefault()` 후 `touchPanDelta`로 카메라를 이동하며 두 손가락은 브라우저 확대/축소에 맡깁니다. `touchend`/`touchcancel`/캔버스 이탈 시 상태를 지우고 리스너는 쌍으로 제거합니다). 2D 그래프의 `zoom-canvas`는 이제 `trigger: ['pinch', 'wheel']`을 선언해 핀치 확대/축소를 활성화합니다. 3D/2D 힌트에 터치 제스처를 추가하고 9개 언어 사전을 갱신했습니다.

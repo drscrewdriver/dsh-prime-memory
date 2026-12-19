@@ -5,7 +5,7 @@
 # @bdd-anchor: ProjectionFile
 # @bdd-anchor: FilesByRecord
 # @bdd-anchor: ArchiveFileOutcome
-# @bdd-hash: c53b49cfdb71
+# @bdd-hash: 63aef46dfb96
 
 Feature: store/memory-md-archive
   作为本仓维护者

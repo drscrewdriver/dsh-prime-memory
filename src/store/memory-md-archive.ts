@@ -12,10 +12,12 @@
  *
  * ② **搬运在物理删除之后**，且失败只 warn。库删了是既成事实，文件留在原地是可修的不对称
  *    （下一次导出会按 `retired` 把它们重写回去）；反过来先搬文件再删库，一旦删除中止就变成
- *    "记录还活着、文件已经不见了"，那才是真的说不清。
+ *    "记录还活着、文件已经不见了"，那才是真的说不清。跨卷（EXDEV）不算失败：快照目录在
+ *    `dataDir` 下、投射文件在用户工作区，Windows 上常在两个盘，`rename` 无法跨卷，退化为
+ *    `copyFile` + `unlink` 后仍计入 `moved`。
  */
 
-import { mkdir, rename, stat, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, rename, stat, unlink, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { disablePathOf, renderRecord, targetFor } from './memory-md.js';
 import type { MemoryLogger, MemoryRecord } from '../types.js';
@@ -186,7 +188,21 @@ export async function moveProjectionFiles(
       const toDir = join(dir, ARCHIVE_FILES_DIR, side, type);
       try {
         await mkdir(toDir, { recursive: true });
-        await rename(f.absPath, join(toDir, basename(f.absPath)));
+        const toPath = join(toDir, basename(f.absPath));
+        try {
+          await rename(f.absPath, toPath);
+        } catch (err) {
+          // 快照目录与投射文件通常不在同一个卷（Windows 跨盘符、Linux 跨挂载点），
+          // rename 会以 EXDEV 整批拒绝。退到「复制 + 删源」，语义仍是搬运而不是失败。
+          if ((err as NodeJS.ErrnoException | undefined)?.code !== 'EXDEV') throw err;
+          try {
+            await copyFile(f.absPath, toPath);
+          } catch (copyErr) {
+            await unlink(toPath).catch(() => undefined);
+            throw copyErr;
+          }
+          await unlink(f.absPath);
+        }
         out.moved += 1;
       } catch (err) {
         out.failed += 1;

@@ -1,3 +1,7 @@
+## 0.36.6 (2026-12-19)
+
+- **#70 归档跨卷搬运**（吸收外部 PR #70，Thanks @raydoomed）：`moveProjectionFiles` 原先只用 `rename` 把投射文件搬进快照目录，而快照目录在 `dataDir` 下、投射文件在用户工作区，Windows 上常在两个盘符；`rename` 跨卷报 `EXDEV`，被外层 catch 计成 `failed` 并 warn「库已删，文件留在原地」，归档在最需要它的场景下静默失效。现改为命中 `EXDEV` 时退到 `copyFile` + `unlink(源)`，语义仍是搬运并计入 `moved`；`copyFile` 自身失败则先删掉可能写了一半的目标文件，再把错误抛给外层统一计 `failed`。其它 errno（如 `EACCES`）行为逐字不变，仍然「失败只 warn、不回滚删除」。新增 `tests/memory-md-archive-exdev.test.ts` 三例钉住回退成功、非 EXDEV 仍失败且源不动、复制失败清理半截文件；注释掉回退分支后首例变红，恢复后 11 例全绿。兼容性：归档目录结构、`manifest.json` / `retired.md` 格式、`engines.dsh`、工具契约与导出面均未改动。
+
 ## 0.36.5 (2026-12-19)
 
 - **#75 触屏图谱操作**：3D 图谱新增单指触屏平移（`touchstart`/`touchmove` 以 `passive:false` 监听，单指 `preventDefault()` 后按 `touchPanDelta` 平移相机，双指留给浏览器缩放，`touchend`/`touchcancel`/离开画布清理状态并成对移除监听）；2D 图谱 `zoom-canvas` 显式配置 `trigger: ['pinch', 'wheel']`，双指捏合可缩放；3D/2D 提示文案更新为含触屏说明并补齐九语字典。
