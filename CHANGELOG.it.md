@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#83 Turni catturati nella pillola di sessione**: le informazioni di sessione nella pillola non mostrano più il conteggio L0 dismesso «messaggi di sessione» (sempre 0 dopo l'arresto delle scritture L0), ma «Turni catturati» da `l0_watermark.max_turn`, locale e senza I/O (la risposta session-stats aggiunge `capturedTurns`; `l0Count` resta per compatibilità); traduzioni aggiunte nei nove dizionari.
+
 ## 0.36.3 (2026-12-19)
 
 - **#81 Equità e risveglio della pompa del grafo**: dopo un task live, un task graph in coda viene eseguito subito dopo (attesa limitata a una pipeline live). I trigger di avvio, abilitazione a caldo e ciclo di 30 minuti ora accodano la pompa del grafo anche quando `queueMissing()` non accoda nulla; se una claim non trova lavori eleggibili ma ci sono job failed ancora in backoff, un timer risveglia la pompa a `nextWakeAt()` e `stop()` lo cancella.

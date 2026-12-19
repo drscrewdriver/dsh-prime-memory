@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#83 Erfasste Runden in der Sitzungs-Pille**: Die Sitzungsinfo der Pille zeigt nicht mehr die stillgelegte L0-Zahl „Sitzungsnachrichten" (nach dem L0-Schreibstopp immer 0), sondern „Erfasste Runden" aus dem lokalen, I/O-freien `l0_watermark.max_turn` (die Sitzungsstatistik-Antwort erhält `capturedTurns`; `l0Count` bleibt kompatibel erhalten). Neue Texte in allen neun Wörterbüchern ergänzt.
+
 ## 0.36.3 (2026-12-19)
 
 - **#81 Fairness und Aufwecken der Graph-Pumpe**: Nach einem Live-Task läuft ein in der Warteschlange stehender Graph-Task als nächstes (Wartezeit höchstens eine Live-Pipeline). Die Auslöser für Start, Hot-Enable und den 30-Minuten-Zyklus reihen die Graph-Pumpe jetzt auch dann ein, wenn `queueMissing()` nichts einreiht; findet ein Claim keinen fälligen Job, aber es gibt noch fehlgeschlagene Jobs im Backoff, weckt ein Timer die Pumpe zu `nextWakeAt()`, und `stop()` löscht den Timer.

@@ -1,6 +1,6 @@
 # @bdd-source: client/src/locales/ko.ts
 # @bdd-anchor: ko
-# @bdd-hash: 888c82d12451
+# @bdd-hash: 9433c72b363c
 
 Feature: locales/ko
   作为本仓维护者

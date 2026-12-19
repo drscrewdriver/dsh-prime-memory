@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#83 Turnos capturados na pílula de sessão**: as informações de sessão da pílula deixam de mostrar a contagem L0 retirada de «mensagens de sessão» (sempre 0 após a parada das escritas L0) e passam a mostrar «Turnos capturados», obtidos de `l0_watermark.max_turn`, local e sem E/S (a resposta session-stats ganha `capturedTurns`; `l0Count` permanece por compatibilidade); traduções adicionadas nos nove dicionários.
+
 ## 0.36.3 (2026-12-19)
 
 - **#81 Justiça e despertar da bomba do grafo**: após uma tarefa live, uma tarefa graph na fila é executada em seguida (espera limitada a um pipeline live). Os gatilhos de arranque, ativação a quente e ciclo de 30 minutos passam a enfileirar a bomba do grafo mesmo quando `queueMissing()` não enfileira nada; se um claim não encontrar trabalho elegível mas houver jobs failed em backoff, um temporizador desperta a bomba em `nextWakeAt()` e `stop()` limpa o temporizador.

@@ -1,6 +1,6 @@
 # @bdd-source: client/src/pill/SessionInfoArea.tsx
 # @bdd-anchor: SessionInfoArea
-# @bdd-hash: 74d252da2b7f
+# @bdd-hash: 810b8f32b35a
 
 Feature: pill/SessionInfoArea
   作为本仓维护者

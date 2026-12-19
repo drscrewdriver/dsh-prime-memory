@@ -326,6 +326,34 @@ describe('SessionInfoArea：四格指标与降级注记', () => {
     h.unmount()
   })
 
+  it('悬浮卡显示「已捕获轮次」= capturedTurns（5），不再显示已退役的「会话消息」；缺省回退 0 不崩', async () => {
+    const makeRpc = (value: Record<string, unknown>) => fakeRpc({ 'dsh-memory/session-stats': () => ({ ok: true, value }) }, [])
+    const base = {
+      supported: true,
+      mode: 'auto',
+      recall: { enabled: true, hitTurns: 1, injectedTurns: 2, totalHits: 3, lastHits: 1, lastDurationMs: 5, timeouts: 0 },
+      distill: { pendingSlice: 0, threshold: 10, parkedSlices: 0, producedRecords: 2, lastDistillAt: null },
+      global: { pendingTotal: 0, lastExtractAt: null, degraded: false },
+      l0Count: 0,
+      retrieval: 'keyword',
+    }
+    const h = mount(createElement(SessionInfoArea, { rpc: makeRpc({ ...base, capturedTurns: 5 }), sessionId: 's-wm' }))
+    await h.settle()
+    expect(h.text()).toContain('已捕获轮次')
+    expect(h.text()).toContain('5')
+    expect(h.text()).not.toContain('会话消息')
+    expect(h.container.querySelector('[title="本会话已捕获的对话轮次（原文由 DRSC 承接）"]')).not.toBeNull()
+    h.unmount()
+
+    // 旧宿主/旧桩没有 capturedTurns → 显示 0，不显示占位符、不崩
+    const h2 = mount(createElement(SessionInfoArea, { rpc: makeRpc(base), sessionId: 's-old' }))
+    await h2.settle()
+    expect(h2.text()).toContain('已捕获轮次')
+    expect(h2.text()).not.toContain('会话消息')
+    expect(h2.text()).not.toContain('…')
+    h2.unmount()
+  })
+
   it('宿主不支持时整体隐藏（不显示误导性 0/0）', async () => {
     const rpc = fakeRpc({
       'dsh-memory/session-stats': () => ({ ok: true, value: { supported: false } }),

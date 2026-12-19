@@ -36153,6 +36153,7 @@ var __create = Object.create;
 		  "本会话记忆域与档位（点击切换）": "Erinnerungsdomäne und Stufe dieser Sitzung (zum Wechseln klicken)",
 		  "本会话强制注入记忆": "Erinnerungsinjektion in dieser Sitzung erzwingen",
 		  "本会话尚未蒸馏": "Diese Sitzung ist noch nicht destilliert",
+		  "本会话已捕获的对话轮次（原文由 DRSC 承接）": "In dieser Sitzung erfasste Dialogrunden (der Originaltext wird von DRSC übernommen)",
 		  "本会话正常捕获/蒸馏/注入记忆": "Diese Sitzung erfasst/destilliert/injiziert Erinnerungen normal",
 		  "本记录取代掉的旧行，点击查看": "Alte Zeilen, die dieser Datensatz ersetzt hat, zum Ansehen klicken",
 		  "本人": "selbst",
@@ -36501,7 +36502,6 @@ var __create = Object.create;
 		  "会话，已蒸馏部分保留）": "Sitzung, destillierter Teil bleibt erhalten)",
 		  "会话，已重建部分保留）": "Sitzung, neu aufgebauter Teil bleibt erhalten)",
 		  "会话（": "Sitzung ( ",
-		  "会话消息": "Sitzungsnachrichten",
 		  "会话只写": "Sitzung nur schreibend",
 		  "活动": "Aktivität",
 		  "活跃": "Aktiv",
@@ -37077,6 +37077,7 @@ var __create = Object.create;
 		  "移除只改 profile 里的接入项：{p1}重载后不再装配。id={p2}": "Das Entfernen ändert nur den Anbindungseintrag im Profil: {p1}nach dem Neuladen nicht mehr eingebunden. id={p2}",
 		  "遗忘不复发": "Vergessenes taucht nicht wieder auf",
 		  "已搬 {p1} · 失败 {p2} · 仍被认领 {p3}": "verschoben {p1} · fehlgeschlagen {p2} · weiterhin beansprucht {p3}",
+		  "已捕获轮次": "Erfasste Runden",
 		  "已不在已注册路由中：该路由调用会失败并被链跳过（不阻止保存）。": "nicht mehr unter den registrierten Routen: Aufrufe dieser Route schlagen fehl und werden von der Kette übersprungen (das Speichern wird nicht blockiert).",
 		  "已裁决 {p1}：{p2}{p3}": "entschieden {p1}: {p2}{p3}",
 		  "已从 profile 移除": "aus dem Profil entfernt",
@@ -37417,8 +37418,7 @@ var __create = Object.create;
 		  "slug(如 dsh-plugin 或 dsh-plugin/merge)": "slug (z. B. dsh-plugin oder dsh-plugin/merge)",
 		  "type（9 家之一）": "type (einer der 9 Dienste)",
 		  "wing 回填": "wing-Nachtrag",
-		  "お役に立っていますか？": "Ist es nützlich für dich?",
-		  "ご意見・不具合報告": "Feedback / Fehlerberichte"
+		  "お役に立っていますか？": "Ist es nützlich für dich?"
 		};
 		
 		// client/src/locales/en.ts
@@ -37640,6 +37640,7 @@ var __create = Object.create;
 		  "本会话记忆域与档位（点击切换）": "This session's memory domain and tier (click to switch)",
 		  "本会话强制注入记忆": "Force memory injection in this session",
 		  "本会话尚未蒸馏": "This session is not distilled yet",
+		  "本会话已捕获的对话轮次（原文由 DRSC 承接）": "Conversation turns captured in this session (raw text is handled by DRSC)",
 		  "本会话正常捕获/蒸馏/注入记忆": "This session captures/distills/injects memory normally",
 		  "本记录取代掉的旧行，点击查看": "Old rows superseded by this record, click to view",
 		  "本人": "self",
@@ -37988,7 +37989,6 @@ var __create = Object.create;
 		  "会话，已蒸馏部分保留）": "session, distilled part kept)",
 		  "会话，已重建部分保留）": "session, rebuilt part kept)",
 		  "会话（": "Session ( ",
-		  "会话消息": "Session messages",
 		  "会话只写": "Session write-only",
 		  "活动": "activity",
 		  "活跃": "Active",
@@ -38564,6 +38564,7 @@ var __create = Object.create;
 		  "移除只改 profile 里的接入项：{p1}重载后不再装配。id={p2}": "removal only changes the connection entry in the profile: {p1}it will no longer be mounted after reload. id={p2}",
 		  "遗忘不复发": "forgotten items do not resurface",
 		  "已搬 {p1} · 失败 {p2} · 仍被认领 {p3}": "moved {p1} · failed {p2} · still claimed {p3}",
+		  "已捕获轮次": "Captured turns",
 		  "已不在已注册路由中：该路由调用会失败并被链跳过（不阻止保存）。": "no longer among the registered routes: calls to this route will fail and be skipped by the chain (saving is not blocked).",
 		  "已裁决 {p1}：{p2}{p3}": "resolved {p1}: {p2}{p3}",
 		  "已从 profile 移除": "removed from profile",
@@ -38904,8 +38905,7 @@ var __create = Object.create;
 		  "slug(如 dsh-plugin 或 dsh-plugin/merge)": "slug (e.g. dsh-plugin or dsh-plugin/merge)",
 		  "type（9 家之一）": "type (one of the 9 services)",
 		  "wing 回填": "wing backfill",
-		  "お役に立っていますか？": "Is it being useful to you?",
-		  "ご意見・不具合報告": "Feedback / bug reports"
+		  "お役に立っていますか？": "Is it being useful to you?"
 		};
 		
 		// client/src/locales/es.ts
@@ -39127,6 +39127,7 @@ var __create = Object.create;
 		  "本会话记忆域与档位（点击切换）": "Dominio y nivel de memoria de esta sesión (clic para cambiar)",
 		  "本会话强制注入记忆": "Forzar la inyección de memoria en esta sesión",
 		  "本会话尚未蒸馏": "Esta sesión aún no se ha destilado",
+		  "本会话已捕获的对话轮次（原文由 DRSC 承接）": "Turnos de conversación capturados en esta sesión (el texto original lo gestiona DRSC)",
 		  "本会话正常捕获/蒸馏/注入记忆": "Esta sesión captura/destila/inyecta memoria con normalidad",
 		  "本记录取代掉的旧行，点击查看": "Filas antiguas reemplazadas por este registro; haz clic para ver",
 		  "本人": "yo",
@@ -39475,7 +39476,6 @@ var __create = Object.create;
 		  "会话，已蒸馏部分保留）": "sesión, se conserva la parte destilada)",
 		  "会话，已重建部分保留）": "sesión, se conserva la parte reconstruida)",
 		  "会话（": "Sesión ( ",
-		  "会话消息": "Mensajes de la sesión",
 		  "会话只写": "Escritura solo de sesión",
 		  "活动": "actividad",
 		  "活跃": "Activa",
@@ -40051,6 +40051,7 @@ var __create = Object.create;
 		  "移除只改 profile 里的接入项：{p1}重载后不再装配。id={p2}": "eliminar solo cambia la entrada de conexión en el profile: {p1}ya no se montará tras recargar. id={p2}",
 		  "遗忘不复发": "lo olvidado no resurge",
 		  "已搬 {p1} · 失败 {p2} · 仍被认领 {p3}": "movidos {p1} · fallidos {p2} · aún reclamados {p3}",
+		  "已捕获轮次": "Turnos capturados",
 		  "已不在已注册路由中：该路由调用会失败并被链跳过（不阻止保存）。": "ya no está entre las rutas registradas: las llamadas a esta ruta fallarán y la cadena la omitirá (no impide guardar).",
 		  "已裁决 {p1}：{p2}{p3}": "resueltos {p1}: {p2}{p3}",
 		  "已从 profile 移除": "eliminado del profile",
@@ -40391,8 +40392,7 @@ var __create = Object.create;
 		  "slug(如 dsh-plugin 或 dsh-plugin/merge)": "slug (p. ej. dsh-plugin o dsh-plugin/merge)",
 		  "type（9 家之一）": "type (uno de los 9 servicios)",
 		  "wing 回填": "relleno de wing",
-		  "お役に立っていますか？": "¿Te está resultando útil?",
-		  "ご意見・不具合報告": "Comentarios / informes de errores"
+		  "お役に立っていますか？": "¿Te está resultando útil?"
 		};
 		
 		// client/src/locales/fr.ts
@@ -40614,6 +40614,7 @@ var __create = Object.create;
 		  "本会话记忆域与档位（点击切换）": "Domaine mémoire et niveau de cette session (cliquer pour changer)",
 		  "本会话强制注入记忆": "Forcer l'injection de mémoire dans cette session",
 		  "本会话尚未蒸馏": "Cette session n'est pas encore distillée",
+		  "本会话已捕获的对话轮次（原文由 DRSC 承接）": "Tours de conversation capturés dans cette session (le texte brut est pris en charge par DRSC)",
 		  "本会话正常捕获/蒸馏/注入记忆": "Cette session capture/distille/injecte la mémoire normalement",
 		  "本记录取代掉的旧行，点击查看": "Anciennes lignes remplacées par cet enregistrement, cliquez pour voir",
 		  "本人": "soi",
@@ -40962,7 +40963,6 @@ var __create = Object.create;
 		  "会话，已蒸馏部分保留）": "session, la partie distillée est conservée)",
 		  "会话，已重建部分保留）": "session, la partie reconstruite est conservée)",
 		  "会话（": "Session ( ",
-		  "会话消息": "Messages de session",
 		  "会话只写": "Session en écriture seule",
 		  "活动": "activité",
 		  "活跃": "Actif",
@@ -41538,6 +41538,7 @@ var __create = Object.create;
 		  "移除只改 profile 里的接入项：{p1}重载后不再装配。id={p2}": "la suppression ne modifie que l'entrée de connexion dans le profil : {p1}ne sera plus monté après rechargement. id={p2}",
 		  "遗忘不复发": "les éléments oubliés ne réapparaissent pas",
 		  "已搬 {p1} · 失败 {p2} · 仍被认领 {p3}": "déplacés {p1} · échecs {p2} · encore réclamés {p3}",
+		  "已捕获轮次": "Tours capturés",
 		  "已不在已注册路由中：该路由调用会失败并被链跳过（不阻止保存）。": "ne figure plus parmi les routes enregistrées : les appels à cette route échoueront et seront sautés par la chaîne (n'empêche pas l'enregistrement).",
 		  "已裁决 {p1}：{p2}{p3}": "résolu {p1} : {p2}{p3}",
 		  "已从 profile 移除": "retiré du profil",
@@ -41878,8 +41879,7 @@ var __create = Object.create;
 		  "slug(如 dsh-plugin 或 dsh-plugin/merge)": "slug (ex. dsh-plugin ou dsh-plugin/merge)",
 		  "type（9 家之一）": "type (l'un des 9 services)",
 		  "wing 回填": "rétro-remplissage wing",
-		  "お役に立っていますか？": "Est-ce utile pour vous ?",
-		  "ご意見・不具合報告": "Avis / rapports de bug"
+		  "お役に立っていますか？": "Est-ce utile pour vous ?"
 		};
 		
 		// client/src/locales/it.ts
@@ -42101,6 +42101,7 @@ var __create = Object.create;
 		  "本会话记忆域与档位（点击切换）": "Dominio e modalità di memoria di questa sessione (clic per cambiare)",
 		  "本会话强制注入记忆": "Forza l'iniezione di memoria in questa sessione",
 		  "本会话尚未蒸馏": "Questa sessione non è ancora stata distillata",
+		  "本会话已捕获的对话轮次（原文由 DRSC 承接）": "Turni di conversazione catturati in questa sessione (il testo originale è gestito da DRSC)",
 		  "本会话正常捕获/蒸馏/注入记忆": "Questa sessione cattura/distilla/inietta la memoria normalmente",
 		  "本记录取代掉的旧行，点击查看": "Le vecchie righe sostituite da questo record; clicca per vederle",
 		  "本人": "Io",
@@ -42449,7 +42450,6 @@ var __create = Object.create;
 		  "会话，已蒸馏部分保留）": "sessioni, la parte già distillata resta)",
 		  "会话，已重建部分保留）": "sessioni, la parte già ricostruita resta)",
 		  "会话（": "sessioni ( ",
-		  "会话消息": "Messaggi della sessione",
 		  "会话只写": "Sessione: solo scrittura",
 		  "活动": "Attività",
 		  "活跃": "Attivi",
@@ -43025,6 +43025,7 @@ var __create = Object.create;
 		  "移除只改 profile 里的接入项：{p1}重载后不再装配。id={p2}": "La rimozione modifica solo la voce di collegamento nel profile: {p1}dopo il ricaricamento non verrà più montato. id={p2}",
 		  "遗忘不复发": "Dimenticanza senza ricadute",
 		  "已搬 {p1} · 失败 {p2} · 仍被认领 {p3}": "Spostati {p1} · falliti {p2} · ancora rivendicati {p3}",
+		  "已捕获轮次": "Turni catturati",
 		  "已不在已注册路由中：该路由调用会失败并被链跳过（不阻止保存）。": "Non è più tra le rotte registrate: la chiamata a questa rotta fallirà e verrà saltata dalla catena (non impedisce il salvataggio).",
 		  "已裁决 {p1}：{p2}{p3}": "Decise {p1}: {p2}{p3}",
 		  "已从 profile 移除": "Rimosso dal profile",
@@ -43365,8 +43366,7 @@ var __create = Object.create;
 		  "slug(如 dsh-plugin 或 dsh-plugin/merge)": "slug (ad es. dsh-plugin o dsh-plugin/merge)",
 		  "type（9 家之一）": "type (uno dei 9 fornitori)",
 		  "wing 回填": "Backfill wing",
-		  "お役に立っていますか？": "Ti è utile?",
-		  "ご意見・不具合報告": "Feedback e segnalazioni di bug"
+		  "お役に立っていますか？": "Ti è utile?"
 		};
 		
 		// client/src/locales/ja.ts
@@ -43588,6 +43588,7 @@ var __create = Object.create;
 		  "本会话记忆域与档位（点击切换）": "このセッションのメモリドメインとモード（クリックで切替）",
 		  "本会话强制注入记忆": "このセッションでメモリを強制注入",
 		  "本会话尚未蒸馏": "このセッションはまだ蒸留されていません",
+		  "本会话已捕获的对话轮次（原文由 DRSC 承接）": "このセッションでキャプチャされた会話ターン（原文は DRSC が引き受けます）",
 		  "本会话正常捕获/蒸馏/注入记忆": "このセッションは通常どおりメモリをキャプチャ／蒸留／注入",
 		  "本记录取代掉的旧行，点击查看": "このレコードに置き換えられた旧行、クリックで表示",
 		  "本人": "本人",
@@ -43936,7 +43937,6 @@ var __create = Object.create;
 		  "会话，已蒸馏部分保留）": "セッション、蒸留済み部分は保持）",
 		  "会话，已重建部分保留）": "セッション、再構築済み部分は保持）",
 		  "会话（": "セッション（ ",
-		  "会话消息": "セッションメッセージ",
 		  "会话只写": "セッションは書き込み専用",
 		  "活动": "アクティビティ",
 		  "活跃": "アクティブ",
@@ -44512,6 +44512,7 @@ var __create = Object.create;
 		  "移除只改 profile 里的接入项：{p1}重载后不再装配。id={p2}": "削除は profile の接続項目のみ変更：{p1}再読み込み後はマウントされません。id={p2}",
 		  "遗忘不复发": "忘却は再発しない",
 		  "已搬 {p1} · 失败 {p2} · 仍被认领 {p3}": "移動済み {p1} · 失敗 {p2} · 依然クレームあり {p3}",
+		  "已捕获轮次": "キャプチャ済みターン",
 		  "已不在已注册路由中：该路由调用会失败并被链跳过（不阻止保存）。": "登録済みルートにありません：このルートの呼び出しは失敗しチェーンでスキップされます（保存は妨げません）。",
 		  "已裁决 {p1}：{p2}{p3}": "裁定済み {p1}：{p2}{p3}",
 		  "已从 profile 移除": "profile から削除済み",
@@ -44852,8 +44853,7 @@ var __create = Object.create;
 		  "slug(如 dsh-plugin 或 dsh-plugin/merge)": "slug（例：dsh-plugin または dsh-plugin/merge）",
 		  "type（9 家之一）": "type（9 社のいずれか）",
 		  "wing 回填": "wing バックフィル",
-		  "お役に立っていますか？": "役に立っていますか？",
-		  "ご意見・不具合報告": "フィードバック・不具合報告"
+		  "お役に立っていますか？": "役に立っていますか？"
 		};
 		
 		// client/src/locales/ko.ts
@@ -45075,6 +45075,7 @@ var __create = Object.create;
 		  "本会话记忆域与档位（点击切换）": "이 세션의 메모리 도메인과 모드(클릭하여 전환)",
 		  "本会话强制注入记忆": "이 세션에서 메모리 강제 주입",
 		  "本会话尚未蒸馏": "이 세션은 아직 증류되지 않음",
+		  "本会话已捕获的对话轮次（原文由 DRSC 承接）": "이 세션에서 캡처된 대화 턴(원문은 DRSC가 담당)",
 		  "本会话正常捕获/蒸馏/注入记忆": "이 세션은 메모리를 정상적으로 캡처/증류/주입합니다",
 		  "本记录取代掉的旧行，点击查看": "이 기록이 대체한 이전 행, 클릭하여 보기",
 		  "本人": "본인",
@@ -45423,7 +45424,6 @@ var __create = Object.create;
 		  "会话，已蒸馏部分保留）": "세션, 증류된 부분은 보존)",
 		  "会话，已重建部分保留）": "세션, 재빌드된 부분은 보존)",
 		  "会话（": "세션( ",
-		  "会话消息": "세션 메시지",
 		  "会话只写": "세션 쓰기 전용",
 		  "活动": "활동",
 		  "活跃": "활성",
@@ -45999,6 +45999,7 @@ var __create = Object.create;
 		  "移除只改 profile 里的接入项：{p1}重载后不再装配。id={p2}": "제거는 profile의 연결 항목만 바꿉니다: {p1}재로드 후 더 이상 마운트되지 않습니다. id={p2}",
 		  "遗忘不复发": "잊힌 항목은 재발하지 않음",
 		  "已搬 {p1} · 失败 {p2} · 仍被认领 {p3}": "이동 {p1} · 실패 {p2} · 여전히 소유 주장 {p3}",
+		  "已捕获轮次": "캡처된 턴",
 		  "已不在已注册路由中：该路由调用会失败并被链跳过（不阻止保存）。": "더 이상 등록된 라우트에 없습니다: 이 라우트 호출은 실패하고 체인에서 건너뛰어집니다(저장은 막지 않음).",
 		  "已裁决 {p1}：{p2}{p3}": "판정 완료 {p1}: {p2}{p3}",
 		  "已从 profile 移除": "profile에서 제거됨",
@@ -46339,8 +46340,7 @@ var __create = Object.create;
 		  "slug(如 dsh-plugin 或 dsh-plugin/merge)": "slug(예: dsh-plugin 또는 dsh-plugin/merge)",
 		  "type（9 家之一）": "type(9개 서비스 중 하나)",
 		  "wing 回填": "wing 백필",
-		  "お役に立っていますか？": "도움이 되고 있나요?",
-		  "ご意見・不具合報告": "의견·버그 신고"
+		  "お役に立っていますか？": "도움이 되고 있나요?"
 		};
 		
 		// client/src/locales/pt.ts
@@ -46562,6 +46562,7 @@ var __create = Object.create;
 		  "本会话记忆域与档位（点击切换）": "Domínio e modo de memória desta sessão (clique para alternar)",
 		  "本会话强制注入记忆": "Forçar injeção de memória nesta sessão",
 		  "本会话尚未蒸馏": "Esta sessão ainda não foi destilada",
+		  "本会话已捕获的对话轮次（原文由 DRSC 承接）": "Turnos de conversa capturados nesta sessão (o texto original é mantido pelo DRSC)",
 		  "本会话正常捕获/蒸馏/注入记忆": "Esta sessão captura/destila/injeta memória normalmente",
 		  "本记录取代掉的旧行，点击查看": "Linhas antigas substituídas por este registro; clique para ver",
 		  "本人": "próprio",
@@ -46910,7 +46911,6 @@ var __create = Object.create;
 		  "会话，已蒸馏部分保留）": "sessões; a parte destilada foi mantida)",
 		  "会话，已重建部分保留）": "sessões; a parte reconstruída foi mantida)",
 		  "会话（": "Sessão ( ",
-		  "会话消息": "Mensagens da sessão",
 		  "会话只写": "Sessão somente escrita",
 		  "活动": "atividade",
 		  "活跃": "Ativas",
@@ -47486,6 +47486,7 @@ var __create = Object.create;
 		  "移除只改 profile 里的接入项：{p1}重载后不再装配。id={p2}": "remover muda só a entrada de conexão no profile: {p1}não será mais montado após recarregar. id={p2}",
 		  "遗忘不复发": "o esquecido não volta a aparecer",
 		  "已搬 {p1} · 失败 {p2} · 仍被认领 {p3}": "movidos {p1} · falhas {p2} · ainda reivindicados {p3}",
+		  "已捕获轮次": "Turnos capturados",
 		  "已不在已注册路由中：该路由调用会失败并被链跳过（不阻止保存）。": "já não está entre as rotas registradas: chamadas a esta rota falham e são puladas pela cadeia (não bloqueia salvar).",
 		  "已裁决 {p1}：{p2}{p3}": "resolvidos {p1}: {p2}{p3}",
 		  "已从 profile 移除": "removido do profile",
@@ -47826,8 +47827,7 @@ var __create = Object.create;
 		  "slug(如 dsh-plugin 或 dsh-plugin/merge)": "slug (ex.: dsh-plugin ou dsh-plugin/merge)",
 		  "type（9 家之一）": "type (um dos 9 serviços)",
 		  "wing 回填": "retroalimentação de wing",
-		  "お役に立っていますか？": "Está sendo útil para você?",
-		  "ご意見・不具合報告": "Feedback e relatórios de bugs"
+		  "お役に立っていますか？": "Está sendo útil para você?"
 		};
 		
 		// client/src/locales/ru.ts
@@ -48049,6 +48049,7 @@ var __create = Object.create;
 		  "本会话记忆域与档位（点击切换）": "Домен и режим памяти этой сессии (нажмите, чтобы переключить)",
 		  "本会话强制注入记忆": "Принудительная инъекция памяти в этой сессии",
 		  "本会话尚未蒸馏": "Эта сессия ещё не дистиллирована",
+		  "本会话已捕获的对话轮次（原文由 DRSC 承接）": "Захваченные ходы диалога в этой сессии (исходный текст обрабатывается DRSC)",
 		  "本会话正常捕获/蒸馏/注入记忆": "Эта сессия нормально захватывает/дистиллирует/внедряет память",
 		  "本记录取代掉的旧行，点击查看": "Старые строки, заменённые этой записью; нажмите, чтобы посмотреть",
 		  "本人": "сам",
@@ -48397,7 +48398,6 @@ var __create = Object.create;
 		  "会话，已蒸馏部分保留）": "сессия, дистиллированная часть сохранена)",
 		  "会话，已重建部分保留）": "сессия, перестроенная часть сохранена)",
 		  "会话（": "Сессия ( ",
-		  "会话消息": "Сообщения сессии",
 		  "会话只写": "Только запись сессии",
 		  "活动": "активность",
 		  "活跃": "Активные",
@@ -48973,6 +48973,7 @@ var __create = Object.create;
 		  "移除只改 profile 里的接入项：{p1}重载后不再装配。id={p2}": "удаление меняет только запись подключения в profile: {p1}после перезагрузки она больше не будет смонтирована. id={p2}",
 		  "遗忘不复发": "забытое не всплывает снова",
 		  "已搬 {p1} · 失败 {p2} · 仍被认领 {p3}": "перенесено {p1} · ошибок {p2} · всё ещё занято {p3}",
+		  "已捕获轮次": "Захваченные ходы",
 		  "已不在已注册路由中：该路由调用会失败并被链跳过（不阻止保存）。": "больше нет среди зарегистрированных маршрутов: вызов этого маршрута завершится ошибкой и будет пропущен цепочкой (сохранение не блокируется).",
 		  "已裁决 {p1}：{p2}{p3}": "решено {p1}: {p2}{p3}",
 		  "已从 profile 移除": "удалено из profile",
@@ -49313,8 +49314,7 @@ var __create = Object.create;
 		  "slug(如 dsh-plugin 或 dsh-plugin/merge)": "slug (например, dsh-plugin или dsh-plugin/merge)",
 		  "type（9 家之一）": "type (один из 9 сервисов)",
 		  "wing 回填": "Заполнение wing",
-		  "お役に立っていますか？": "Приносится пользу?",
-		  "ご意見・不具合報告": "Отзывы и сообщения об ошибках"
+		  "お役に立っていますか？": "Приносится пользу?"
 		};
 		
 		// client/src/i18n.ts
@@ -59188,7 +59188,7 @@ var __create = Object.create;
 		      sinfoCell("…", tr("召回命中")),
 		      sinfoCell("…", tr("攒批进度")),
 		      sinfoCell("…", tr("本会话记忆")),
-		      sinfoCell("…", tr("会话消息"))
+		      sinfoCell("…", tr("已捕获轮次"))
 		    ] }) });
 		  }
 		  const rc = stats.recall || {};
@@ -59239,7 +59239,7 @@ var __create = Object.create;
 		      sinfoCell(rcVal, rcLabel, rcTitle),
 		      sinfoCell(dVal, dLabel, dTitle),
 		      sinfoCell(String(di.producedRecords || 0), tr("本会话记忆"), pTitle),
-		      sinfoCell(stats.l0Count != null ? String(stats.l0Count) : "…", tr("会话消息"))
+		      sinfoCell(String(stats.capturedTurns ?? 0), tr("已捕获轮次"), tr("本会话已捕获的对话轮次（原文由 DRSC 承接）"))
 		    ] }),
 		    note ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "dsh-mem-sinfo-note", children: note }) : null,
 		    /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "dsh-mem-sinfo-sum", children: tr("待蒸馏") + (gl.pendingTotal || 0) + tr("· 上次蒸馏") + (ago || tr("尚未蒸馏")) })
