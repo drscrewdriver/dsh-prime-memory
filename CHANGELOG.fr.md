@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#81 Équité et réveil de la pompe du graphe** : après une tâche live, une tâche graph en file s'exécute ensuite (attente bornée à un pipeline live). Les déclencheurs de démarrage, d'activation à chaud et de cycle de 30 minutes mettent désormais la pompe du graphe en file même quand `queueMissing()` n'ajoute rien ; si une prise ne trouve aucun travail éligible mais que des tâches failed sont encore en backoff, un minuteur réveille la pompe à `nextWakeAt()`, et `stop()` l'efface.
+
 ## 0.36.2 (2026-12-19)
 
 - **#80 Reconstruction de la dimension des vecteurs du graphe** : lorsque le modèle ou la dimension d'embedding change, `graph_node_vec` / `graph_concept_vec` sont reconstruites à la dimension configurée (l'initialisation compare le `float[N]` physique, et le `swapProvider` en direct réinitialise les deux tables). Les nœuds et concepts actifs/contestés existants voient leurs vecteurs réinjectés lors de la réindexation et de la passe périodique de couverture manquante, corrigeant les erreurs de dimension après un changement de modèle.

@@ -396,6 +396,14 @@ export declare class GraphStore {
      */
     claimNext(): GraphClaim | null;
     /**
+     * 下一次图谱泵应该被唤醒的时刻(#81):与 `claimNext()` 同一 WHERE。
+     * - 有可立即认领的行(pending,或 failed 且 next_attempt_at IS NULL/<=now)→ 返回 `now`;
+     * - 否则只剩 failed 退避中的行 → 返回 `MIN(next_attempt_at)`;
+     * - 无候选行(空队列 / 仅 dead / attempts 已封顶)→ `null`。
+     * 只读,不改状态;查询失败按无候选(null)处理,不影响主流程。
+     */
+    nextWakeAt(now?: number): number | null;
+    /**
      * 提交投影结果(单事务,BEGIN IMMEDIATE):读全图 scope → 纯函数 apply(硬
      * 校验)→ 写回 touched 行 → job 置 completed + 登记已投影记录 + 放掉 mapping。
      * job 非 running 态(已完成/已 dead/已回收)一律幂等 no-op;任何一步抛错整体

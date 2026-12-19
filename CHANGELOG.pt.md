@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#81 Justiça e despertar da bomba do grafo**: após uma tarefa live, uma tarefa graph na fila é executada em seguida (espera limitada a um pipeline live). Os gatilhos de arranque, ativação a quente e ciclo de 30 minutos passam a enfileirar a bomba do grafo mesmo quando `queueMissing()` não enfileira nada; se um claim não encontrar trabalho elegível mas houver jobs failed em backoff, um temporizador desperta a bomba em `nextWakeAt()` e `stop()` limpa o temporizador.
+
 ## 0.36.2 (2026-12-19)
 
 - **#80 Reconstrução da dimensão dos vetores do grafo**: quando o modelo ou a dimensão de embedding muda, `graph_node_vec` / `graph_concept_vec` são reconstruídas na dimensão configurada (a inicialização compara o `float[N]` físico e o `swapProvider` ao vivo reinicia as duas tabelas). Nós e conceitos ativos/em disputa existentes recebem os vetores por backfill na reindexação e na passagem periódica de cobertura em falta, corrigindo erros de dimensão após trocar de modelo.

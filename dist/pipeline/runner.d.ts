@@ -70,8 +70,11 @@ export interface PipelineTask {
  * 选取下一个要执行的任务下标:最早的 live 优先,其次 graph(图谱投影单批短、
  * 让位用户轮次但优先于重建分块),再次 ext-sync(外部推送单批有界、同样让位
  * 重建分块之上的短任务),否则队首(重建分块)。
+ *
+ * #81 交替:上一轮刚跑过 live 且队里有 graph 时,下一个取第一个 graph——否则连续
+ * 入队的 live 会把图谱泵无限推迟(单条 live 管线实测可达 ~300s)。单参调用行为不变。
  */
-export declare function pickNextTaskIndex(tasks: PipelineTask[]): number;
+export declare function pickNextTaskIndex(tasks: PipelineTask[], lastKind?: PipelineTask['kind']): number;
 /**
  * 运行时调参视图:设置页运行时链(distillChain)与旧单路由/档位键、分层输出预算、
  * 蒸馏通道覆盖、远程嵌入覆盖可临时覆盖静态 config。浅拷贝只覆盖 llm/embedding
@@ -115,6 +118,8 @@ export declare class MemoryRunner {
     private extractFailures;
     /** 图谱泵在队列中的占位标志(同一时刻至多一个 graph 任务;护栏四件套之一)。 */
     private graphPumpQueued;
+    /** 图谱泵退避唤醒定时器(#81):failed 作业 next_attempt_at 到点后重新入队泵。 */
+    private graphWakeTimer;
     /** R7：已入队、尚未消费的 force-flush 键集（`session:mode`），同键不重复入队（治积压刷屏）。 */
     private flushQueued;
     private readonly pendingFile;
@@ -258,6 +263,11 @@ export declare class MemoryRunner {
      *   退避窗口内的 claim 是廉价空转,不在此重复实现。
      */
     private maybeQueueGraphTask;
+    /**
+     * 图谱泵唤醒定时器(#81):claim 落空但仍有 failed 退避中的作业时,按 nextWakeAt
+     * 排一次到点唤醒;已有定时器先清掉(只保留最近一次)。at=null 表示无作业,不排。
+     */
+    private scheduleGraphWake;
     private drain;
     /** 该会话是否处于抽取退避窗口内。 */
     private inExtractBackoff;

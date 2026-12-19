@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#81 图谱泵公平与唤醒**：live 任务之后若队列里有 graph 任务则下一个执行（最长等待 1 条 live 管线）；启动补跑、热开启与 30 分钟周期三处触发点在 `queueMissing()` 返回 0 时仍会拉起图谱泵；claim 落空但仍有 failed 退避作业时按 `nextWakeAt()` 定时到点唤醒，`stop()` 清理定时器。
+
 ## 0.36.2 (2026-12-19)
 
 - **#80 图谱向量维度重建**：嵌入模型/维度变化后，`graph_node_vec` / `graph_concept_vec` 按配置维度重建（启动比对物理 `float[N]`，活切换 `swapProvider` 同步重置）；存量 active/disputed 节点与概念在重嵌与周期补齐时按覆盖缺口自动回填向量，修复换模型后的维度不匹配。
