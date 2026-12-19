@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.5 (2026-12-19)
 
 - **#75 Gestos de toque nas vistas de grafo**: o grafo 3D agora aceita arrastar com um dedo (`touchstart`/`touchmove` registrados com `passive:false`; um dedo chama `preventDefault()` e desloca a câmara via `touchPanDelta`, dois dedos ficam com o navegador para o zoom; `touchend`/`touchcancel`/sair da tela limpa o estado e os listeners são removidos em pares). O `zoom-canvas` 2D passa a declarar `trigger: ['pinch', 'wheel']`, ativando o zoom com pinça. As dicas em 3D/2D mencionam gestos de toque, com traduções nos nove dicionários.
 

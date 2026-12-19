@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.5 (2026-12-19)
 
 - **#75 그래프 뷰 터치 제스처**: 3D 그래프가 한 손가락 터치 팬을 지원합니다(`touchstart`/`touchmove`를 `passive:false`로 등록하고, 한 손가락은 `preventDefault()` 후 `touchPanDelta`로 카메라를 이동하며 두 손가락은 브라우저 확대/축소에 맡깁니다. `touchend`/`touchcancel`/캔버스 이탈 시 상태를 지우고 리스너는 쌍으로 제거합니다). 2D 그래프의 `zoom-canvas`는 이제 `trigger: ['pinch', 'wheel']`을 선언해 핀치 확대/축소를 활성화합니다. 3D/2D 힌트에 터치 제스처를 추가하고 9개 언어 사전을 갱신했습니다.
 

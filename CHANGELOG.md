@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.5 (2026-12-19)
 
 - **#75 触屏图谱操作**：3D 图谱新增单指触屏平移（`touchstart`/`touchmove` 以 `passive:false` 监听，单指 `preventDefault()` 后按 `touchPanDelta` 平移相机，双指留给浏览器缩放，`touchend`/`touchcancel`/离开画布清理状态并成对移除监听）；2D 图谱 `zoom-canvas` 显式配置 `trigger: ['pinch', 'wheel']`，双指捏合可缩放；3D/2D 提示文案更新为含触屏说明并补齐九语字典。
 

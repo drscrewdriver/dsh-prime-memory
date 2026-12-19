@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.5 (2026-12-19)
 
 - **#75 Gestes tactiles dans les vues graphe** : le graphe 3D gère désormais le déplacement au doigt (`touchstart`/`touchmove` enregistrés avec `passive:false` ; un doigt appelle `preventDefault()` et déplace la caméra via `touchPanDelta`, deux doigts restent au navigateur pour le zoom ; `touchend`/`touchcancel`/quitter le canevas effacent l'état et les listeners sont retirés par paires). Le `zoom-canvas` 2D déclare maintenant `trigger: ['pinch', 'wheel']`, activant le zoom par pincement. Les aides en 3D/2D mentionnent les gestes tactiles, avec traductions dans les neuf dictionnaires.
 

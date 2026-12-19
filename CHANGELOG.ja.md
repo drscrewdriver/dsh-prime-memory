@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.5 (2026-12-19)
 
 - **#75 グラフ表示のタッチ操作**：3D グラフが 1 本指タッチでのパンをサポートしました（`touchstart`/`touchmove` を `passive:false` で登録し、1 本指では `preventDefault()` のうえ `touchPanDelta` でカメラを移動、2 本指はブラウザのズームに委ねます。`touchend`/`touchcancel`/キャンバス外に出た場合は状態をクリアし、リスナーは対で解除します）。2D グラフの `zoom-canvas` は `trigger: ['pinch', 'wheel']` を明示し、ピンチズームを有効にしました。3D/2D のヒント文にタッチ操作を追記し、9 言語辞書を更新しました。
 

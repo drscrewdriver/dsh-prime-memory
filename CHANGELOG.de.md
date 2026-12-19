@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.5 (2026-12-19)
 
 - **#75 Touch-Gesten in den Graph-Ansichten**: Der 3D-Graph unterstützt jetzt Ein-Finger-Touch-Verschieben (`touchstart`/`touchmove` mit `passive:false`; ein Finger ruft `preventDefault()` auf und verschiebt die Kamera über `touchPanDelta`, zwei Finger bleiben fürs Browser-Zoomen frei; `touchend`/`touchcancel`/Verlassen der Zeichenfläche leeren den Zustand, Listener werden paarweise entfernt). Das 2D-`zoom-canvas` deklariert jetzt `trigger: ['pinch', 'wheel']` für Pinch-Zoom. Die Hinweise in 3D/2D erwähnen Touch-Gesten; Übersetzungen in allen neun Wörterbüchern.
 

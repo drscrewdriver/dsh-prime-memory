@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.5 (2026-12-19)
 
 - **#75 Gesti touch nelle viste grafo**: il grafo 3D ora supporta lo spostamento con un dito (`touchstart`/`touchmove` registrati con `passive:false`; un dito chiama `preventDefault()` e sposta la camera tramite `touchPanDelta`, due dita restano al browser per lo zoom; `touchend`/`touchcancel`/uscita dalla tela azzerano lo stato e i listener vengono rimossi a coppie). Il `zoom-canvas` 2D dichiara ora `trigger: ['pinch', 'wheel']`, abilitando lo zoom a pizzico. I suggerimenti in 3D/2D citano i gesti touch, con traduzioni nei nove dizionari.
 

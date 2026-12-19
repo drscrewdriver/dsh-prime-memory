@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.5 (2026-12-19)
 
 - **#75 Gestos táctiles en las vistas de grafo**: el grafo 3D ahora admite desplazamiento con un dedo (`touchstart`/`touchmove` registrados con `passive:false`; un dedo llama a `preventDefault()` y desplaza la cámara mediante `touchPanDelta`, dos dedos se dejan al navegador para el zoom; `touchend`/`touchcancel`/salir del lienzo limpian el estado y los listeners se quitan por pares). El `zoom-canvas` 2D declara ahora `trigger: ['pinch', 'wheel']`, habilitando el zoom con pinza. Las pistas de 3D/2D mencionan los gestos táctiles, con traducciones en los nueve diccionarios.
 
