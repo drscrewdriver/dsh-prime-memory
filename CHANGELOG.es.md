@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.3 (2026-12-19)
 
 - **#81 Equidad y despertar de la bomba del grafo**: tras una tarea live, una tarea graph en cola se ejecuta a continuación (espera acotada a una pipeline live). Los disparadores de inicio, activación en caliente y ciclo de 30 minutos ahora encolan la bomba del grafo aunque `queueMissing()` no encole nada; si una reclamación no encuentra trabajo elegible pero hay trabajos failed en espera, un temporizador despierta la bomba en `nextWakeAt()`, y `stop()` lo limpia.
 

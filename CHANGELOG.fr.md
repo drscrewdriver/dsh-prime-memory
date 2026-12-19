@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.3 (2026-12-19)
 
 - **#81 Équité et réveil de la pompe du graphe** : après une tâche live, une tâche graph en file s'exécute ensuite (attente bornée à un pipeline live). Les déclencheurs de démarrage, d'activation à chaud et de cycle de 30 minutes mettent désormais la pompe du graphe en file même quand `queueMissing()` n'ajoute rien ; si une prise ne trouve aucun travail éligible mais que des tâches failed sont encore en backoff, un minuteur réveille la pompe à `nextWakeAt()`, et `stop()` l'efface.
 

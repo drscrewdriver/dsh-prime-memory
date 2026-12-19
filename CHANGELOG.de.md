@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.3 (2026-12-19)
 
 - **#81 Fairness und Aufwecken der Graph-Pumpe**: Nach einem Live-Task läuft ein in der Warteschlange stehender Graph-Task als nächstes (Wartezeit höchstens eine Live-Pipeline). Die Auslöser für Start, Hot-Enable und den 30-Minuten-Zyklus reihen die Graph-Pumpe jetzt auch dann ein, wenn `queueMissing()` nichts einreiht; findet ein Claim keinen fälligen Job, aber es gibt noch fehlgeschlagene Jobs im Backoff, weckt ein Timer die Pumpe zu `nextWakeAt()`, und `stop()` löscht den Timer.
 

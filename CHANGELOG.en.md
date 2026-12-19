@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.3 (2026-12-19)
 
 - **#81 Graph pump fairness and wake-up**: after a live task, a queued graph task runs next (bounded wait of one live pipeline). The startup, hot-enable and 30-minute periodic triggers now enqueue the graph pump even when `queueMissing()` enqueues nothing; when a claim finds no eligible job but failed jobs are still in backoff, a timer wakes the pump at `nextWakeAt()`, and `stop()` clears that timer.
 

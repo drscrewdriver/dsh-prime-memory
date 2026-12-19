@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.3 (2026-12-19)
 
 - **#81 Justiça e despertar da bomba do grafo**: após uma tarefa live, uma tarefa graph na fila é executada em seguida (espera limitada a um pipeline live). Os gatilhos de arranque, ativação a quente e ciclo de 30 minutos passam a enfileirar a bomba do grafo mesmo quando `queueMissing()` não enfileira nada; se um claim não encontrar trabalho elegível mas houver jobs failed em backoff, um temporizador desperta a bomba em `nextWakeAt()` e `stop()` limpa o temporizador.
 
