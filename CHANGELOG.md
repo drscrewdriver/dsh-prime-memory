@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.1 (2026-12-19)
 
 - **#78 图谱/L2 会话归属**：图谱投影作业入队时记录真实会话 id，旧库自动补 `session_id` 列；图谱与 L2 的 LLM 调用始终携带归属头，真实归属优先，缺失时回落到 `dsh-memory-distill`，修复网关 `400 MissingSessionID`。
 

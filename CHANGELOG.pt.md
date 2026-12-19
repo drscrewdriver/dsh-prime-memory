@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.1 (2026-12-19)
 
 - **#78 Pertença de sessão no grafo/L2**: os trabalhos de projeção do grafo registram o id de sessão real ao enfileirar, e bancos existentes recebem automaticamente a coluna `session_id`. As chamadas LLM do grafo e do L2 sempre enviam o cabeçalho de pertença, preferem o id real e recorrem a `dsh-memory-distill`, corrigindo erros `400 MissingSessionID` do gateway.
 

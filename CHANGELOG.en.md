@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.1 (2026-12-19)
 
 - **#78 Graph/L2 session ownership**: graph projection jobs now capture the real session id at enqueue time, with an automatic `session_id` column migration for existing databases. Graph and L2 LLM calls always send an ownership header, preferring the real id and falling back to `dsh-memory-distill`, fixing gateway `400 MissingSessionID` failures.
 

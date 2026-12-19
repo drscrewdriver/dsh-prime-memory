@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.1 (2026-12-19)
 
 - **#78 Pertenencia de sesión en grafo/L2**: los trabajos de proyección del grafo registran el id de sesión real al encolarse, y las bases existentes reciben automáticamente la columna `session_id`. Las llamadas LLM del grafo y de L2 siempre envían la cabecera de pertenencia, prefieren el id real y recurren a `dsh-memory-distill`, corrigiendo los errores `400 MissingSessionID` de la pasarela.
 

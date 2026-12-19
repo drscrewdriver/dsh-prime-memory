@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.1 (2026-12-19)
 
 - **#78 Sitzungszuordnung für Graph/L2**: Graph-Projektionsjobs erfassen beim Einreihen die echte Sitzungs-ID; bestehende Datenbanken erhalten automatisch eine Spalte `session_id`. LLM-Aufrufe von Graph und L2 senden stets den Zuordnungskopf, bevorzugen die echte ID und fallen auf `dsh-memory-distill` zurück, um Gateway-Fehler `400 MissingSessionID` zu beheben.
 

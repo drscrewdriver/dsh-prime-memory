@@ -1,4 +1,4 @@
-## [Unreleased]
+## 0.36.1 (2026-12-19)
 
 - **#78 Proprietà della sessione per grafo/L2**: i job di proiezione del grafo registrano l'id di sessione reale all'accodamento, e i database esistenti ricevono automaticamente la colonna `session_id`. Le chiamate LLM di grafo e L2 inviano sempre l'intestazione di proprietà, preferiscono l'id reale e ricadono su `dsh-memory-distill`, correggendo gli errori `400 MissingSessionID` del gateway.
 
