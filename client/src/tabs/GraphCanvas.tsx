@@ -274,7 +274,9 @@ export function GraphCanvas(props: {
       },
       behaviors: [
         'drag-canvas',
-        'zoom-canvas',
+        // #75：G6 的 zoom-canvas 默认 trigger=[]（只按库默认绑滚轮）；显式列出 pinch 才会
+        // 绑定双指缩放，手机触屏可用。
+        { type: 'zoom-canvas', trigger: ['pinch', 'wheel'] },
         // 钉位仅小图（≤FORCE_DRAG_NODE_MAX）：drag-element-force 拖完会重加热整图模拟，
         // 千级节点拖一下 = 全图重启；大图降级普通 drag-element（可拖不持久，下次重挂载复位）。
         forceDrag ? { type: 'drag-element-force', fixed: true } : { type: 'drag-element' },

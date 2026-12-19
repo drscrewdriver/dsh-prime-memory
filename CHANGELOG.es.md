@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#75 Gestos táctiles en las vistas de grafo**: el grafo 3D ahora admite desplazamiento con un dedo (`touchstart`/`touchmove` registrados con `passive:false`; un dedo llama a `preventDefault()` y desplaza la cámara mediante `touchPanDelta`, dos dedos se dejan al navegador para el zoom; `touchend`/`touchcancel`/salir del lienzo limpian el estado y los listeners se quitan por pares). El `zoom-canvas` 2D declara ahora `trigger: ['pinch', 'wheel']`, habilitando el zoom con pinza. Las pistas de 3D/2D mencionan los gestos táctiles, con traducciones en los nueve diccionarios.
+
 ## 0.36.4 (2026-12-19)
 
 - **#83 Turnos capturados en la píldora de sesión**: la información de sesión de la píldora ya no muestra el retirado recuento L0 de «mensajes de sesión» (siempre 0 tras detener las escrituras L0), sino «Turnos capturados» tomado de `l0_watermark.max_turn` local y sin E/S (la respuesta de estadísticas de sesión añade `capturedTurns`; `l0Count` se conserva por compatibilidad); se añadieron traducciones en los nueve diccionarios.

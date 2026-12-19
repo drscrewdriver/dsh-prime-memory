@@ -1,3 +1,7 @@
+## [Unreleased]
+
+- **#75 Touch gestures on graph views**: the 3D graph now supports one-finger touch panning (`touchstart`/`touchmove` registered with `passive:false`; a single finger calls `preventDefault()` and pans the camera via `touchPanDelta`, two fingers are left to the browser for zooming; `touchend`/`touchcancel`/leaving the canvas clears state and listeners are removed in pairs). The 2D graph's `zoom-canvas` now declares `trigger: ['pinch', 'wheel']`, enabling pinch zoom. Hints in 3D/2D mention touch gestures, with translations in all nine dictionaries.
+
 ## 0.36.4 (2026-12-19)
 
 - **#83 Captured turns in the session pill**: the pill's session info no longer shows the retired L0 "session messages" count that is always 0 after L0 writes stopped. It now shows "Captured turns" from the local, zero-I/O `l0_watermark.max_turn` (the session-stats response gains `capturedTurns`; `l0Count` stays for compatibility), with translations added for all nine dictionaries.

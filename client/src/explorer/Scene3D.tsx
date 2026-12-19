@@ -49,6 +49,7 @@ import {
   zoomBy,
 } from './projection.js';
 import type { ClusterAxis, DiskStyle, ClusterShape, EightOrbit, EightStyle, Projected, Vec3 } from './projection.js';
+import { touchPanDelta } from './touch-pan.js';
 import { HALL_FALLBACK, HALL_ORDER, hallLabel, defaultHallToken, HALL_GALAXY_COLORS, variantOf } from './hall-palette.js';
 import { CHART_SERIES_DARK, CHART_SERIES_LIGHT, ensureThemeStyle } from '../theme.js';
 import { NButton } from '../ui/primitives.js';
@@ -261,6 +262,8 @@ export function Scene3D(props: {
   const [hoverInfo, setHoverInfo] = useState<{ id: string; x: number; y: number } | null>(null);
   const [mode, setMode] = useState<'cluster' | 'ego'>('cluster');
   const dragRef = useRef<{ btn: number; x: number; y: number; panning: boolean } | null>(null);
+  /** #75 触屏单指平移起点(client 坐标);双指/抬起后清空。 */
+  const touchRef = useRef<{ x: number; y: number } | null>(null);
   const clickRef = useRef<{ id: string; at: number } | null>(null);
   /** emphasisId 用 ref 读取，不进主循环 deps——否则每次点击都重建 rAF 导致闪烁。 */
   const emphasisRef = useRef(emphasisId);
@@ -988,10 +991,45 @@ export function Scene3D(props: {
         camRef.current.dist = CAM_DEFAULT.dist;
       }
     };
+    // ── #75 触屏:单指平移(双指留给浏览器缩放,不 preventDefault) ──
+    const onTouchStart = (ev: TouchEvent) => {
+      if (ev.touches.length !== 1) {
+        touchRef.current = null; // 双指:放行浏览器缩放,不进入平移
+        return;
+      }
+      ev.preventDefault(); // 阻止浏览器补发 mousedown → 避免同时旋转
+      const t = ev.touches[0];
+      if (!t) return;
+      touchRef.current = { x: t.clientX, y: t.clientY };
+    };
+    const onTouchMove = (ev: TouchEvent) => {
+      if (ev.touches.length !== 1) return;
+      const prev = touchRef.current;
+      if (!prev) return;
+      ev.preventDefault();
+      const t = ev.touches[0];
+      if (!t) return;
+      const next = { x: t.clientX, y: t.clientY };
+      const cam = camRef.current;
+      const d = touchPanDelta(prev, next, cam.dist);
+      cam.panX += d.dx;
+      cam.panY += d.dy;
+      touchRef.current = next;
+      edgeDirty = true;
+      nodeDirty = true;
+      wake();
+    };
+    const onTouchEnd = () => {
+      touchRef.current = null;
+    };
+    const onTouchCancel = () => {
+      touchRef.current = null;
+    };
     const onLeave = () => {
       hoverRef.current = null;
       setHoverInfo(null);
       dragRef.current = null;
+      touchRef.current = null;
     };
 
     canvas.addEventListener('mousedown', onDown);
@@ -999,6 +1037,10 @@ export function Scene3D(props: {
     window.addEventListener('mouseup', onUp);
     canvas.addEventListener('wheel', onWheel, { passive: false });
     canvas.addEventListener('mouseleave', onLeave);
+    canvas.addEventListener('touchstart', onTouchStart, { passive: false });
+    canvas.addEventListener('touchmove', onTouchMove, { passive: false });
+    canvas.addEventListener('touchend', onTouchEnd);
+    canvas.addEventListener('touchcancel', onTouchCancel);
     window.addEventListener('keydown', onKey);
 
     return () => {
@@ -1011,6 +1053,10 @@ export function Scene3D(props: {
       window.removeEventListener('mouseup', onUp);
       canvas.removeEventListener('wheel', onWheel);
       canvas.removeEventListener('mouseleave', onLeave);
+      canvas.removeEventListener('touchstart', onTouchStart);
+      canvas.removeEventListener('touchmove', onTouchMove);
+      canvas.removeEventListener('touchend', onTouchEnd);
+      canvas.removeEventListener('touchcancel', onTouchCancel);
       window.removeEventListener('keydown', onKey);
     };
     // clusterLayout 进依赖：数据换了循环要拿到新布局闭包；starry/driftOn/nodeKeySeed 变了循环要重烘背景/改漂移。
@@ -1062,7 +1108,7 @@ export function Scene3D(props: {
             {tr("ego 壳层 ·")} <b style={{ color: ui.accent }}>{(focusRef.current ? nodeById.get(focusRef.current)?.name : null) ?? tr("焦点")}</b> {tr("在第 0 层，第 k 跳在第 k 层")} <br />
             {tr("点焦点/Esc 回全图 · 双击/Enter 打开记录")} </span>
         ) : (
-          <span>{tr("左拖旋转 · shift 拖平移 · 滚轮缩放 · 单击聚焦成 ego · 双击开记录")}</span>
+          <span>{tr("左拖旋转 · shift 拖平移 · 单指触屏平移 · 滚轮/双指缩放 · 单击聚焦成 ego · 双击开记录")}</span>
         )}
       </div>
 

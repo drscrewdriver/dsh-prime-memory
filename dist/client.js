@@ -36953,7 +36953,7 @@ var __create = Object.create;
 		  "退役并退场该 Room 下全部记忆(软删,可在「已退场」区恢复)": "Außer Betrieb nehmen und alle Erinnerungen unter diesem Room ausmustern (Soft-Delete; im Bereich „Ausgemustert“ wiederherstellbar)",
 		  "退役该 Room(存量 tags 不动)": "Diesen Room außer Betrieb nehmen (Bestands-Tags bleiben unberührt)",
 		  "拖动调整详情宽度": "Ziehen, um die Breite der Detailansicht anzupassen",
-		  "拖动空白平移 · 滚轮缩放": "Leerraum ziehen zum Verschieben · Scrollen zum Zoomen",
+		  "拖动空白平移 · 滚轮/双指缩放": "Leerraum ziehen zum Verschieben · Scrollen/zwei Finger zum Zoomen",
 		  "拖入 room 归类到该 hall 下(major/minor;记录随迁,旧名进别名,预览后确认)": "In einen Room ziehen, um unter diesem Hall zu kategorisieren (major/minor; Datensätze wandern mit, der alte Name wird zum Alias, nach Vorschau bestätigen)",
 		  "外部存档（markdown 投射）": "Externes Archiv (Markdown-Projektion)",
 		  "外部记忆": "Externe Erinnerung",
@@ -37360,7 +37360,7 @@ var __create = Object.create;
 		  "最近错误:": "letzter Fehler: ",
 		  "最近一轮命中": "Treffer der letzten Runde",
 		  "最近蒸馏": "Letzte Destillation",
-		  "左拖旋转 · shift 拖平移 · 滚轮缩放 · 单击聚焦成 ego · 双击开记录": "Links ziehen zum Drehen · Shift-Ziehen zum Verschieben · Scrollen zum Zoomen · Klick fokussiert als ego · Doppelklick öffnet den Datensatz",
+		  "左拖旋转 · shift 拖平移 · 单指触屏平移 · 滚轮/双指缩放 · 单击聚焦成 ego · 双击开记录": "Links ziehen zum Drehen · Shift-Ziehen zum Verschieben · Ein-Finger-Tippen zum Verschieben · Scrollen/zwei Finger zum Zoomen · Klick fokussiert als ego · Doppelklick öffnet den Datensatz",
 		  "作用范围:": "Geltungsbereich:",
 		  "作用范围：用户默认（global，任何工作区可见）": "Geltungsbereich: Benutzerstandard (global, in jedem Arbeitsbereich sichtbar)",
 		  "作用范围：指定工作区（仅归属工作区可见）": "Geltungsbereich: bestimmter Arbeitsbereich (nur im eigenen Arbeitsbereich sichtbar)",
@@ -38440,7 +38440,7 @@ var __create = Object.create;
 		  "退役并退场该 Room 下全部记忆(软删,可在「已退场」区恢复)": 'Decommission and retire all memories under this Room (soft delete; restorable in the "retired" section)',
 		  "退役该 Room(存量 tags 不动)": "Decommission this Room (existing tags untouched)",
 		  "拖动调整详情宽度": "Drag to resize the detail panel",
-		  "拖动空白平移 · 滚轮缩放": "Drag empty space to pan · scroll to zoom",
+		  "拖动空白平移 · 滚轮/双指缩放": "Drag empty space to pan · scroll/pinch to zoom",
 		  "拖入 room 归类到该 hall 下(major/minor;记录随迁,旧名进别名,预览后确认)": "Drag into a room to classify under that hall (major/minor; records move along, the old name becomes an alias, confirm after preview)",
 		  "外部存档（markdown 投射）": "External archive (Markdown projection)",
 		  "外部记忆": "External memory",
@@ -38847,7 +38847,7 @@ var __create = Object.create;
 		  "最近错误:": "last error: ",
 		  "最近一轮命中": "Latest round hits",
 		  "最近蒸馏": "Latest distillation",
-		  "左拖旋转 · shift 拖平移 · 滚轮缩放 · 单击聚焦成 ego · 双击开记录": "Left-drag to rotate · shift-drag to pan · scroll to zoom · click to focus as ego · double-click to open the record",
+		  "左拖旋转 · shift 拖平移 · 单指触屏平移 · 滚轮/双指缩放 · 单击聚焦成 ego · 双击开记录": "Left-drag to rotate · shift-drag to pan · one-finger touch to pan · scroll/pinch to zoom · click to focus as ego · double-click to open the record",
 		  "作用范围:": "Scope:",
 		  "作用范围：用户默认（global，任何工作区可见）": "Scope: user default (global, visible in any workspace)",
 		  "作用范围：指定工作区（仅归属工作区可见）": "Scope: specific workspace (visible only in its own workspace)",
@@ -39927,7 +39927,7 @@ var __create = Object.create;
 		  "退役并退场该 Room 下全部记忆(软删,可在「已退场」区恢复)": "Dar de baja y retirar todas las memorias de este Room (borrado lógico; restaurables en la sección «Retiradas»)",
 		  "退役该 Room(存量 tags 不动)": "Dar de baja este Room (los tags existentes no se tocan)",
 		  "拖动调整详情宽度": "Arrastrar para ajustar el ancho de los detalles",
-		  "拖动空白平移 · 滚轮缩放": "Arrastrar el fondo vacío para desplazar · rueda para acercar",
+		  "拖动空白平移 · 滚轮/双指缩放": "Arrastrar el fondo vacío para desplazar · rueda/dos dedos para acercar",
 		  "拖入 room 归类到该 hall 下(major/minor;记录随迁,旧名进别名,预览后确认)": "Arrastrar a un room para clasificar bajo ese hall (major/minor; los registros se mueven con él, el nombre antiguo pasa a alias; confirmar tras la vista previa)",
 		  "外部存档（markdown 投射）": "Archivo externo (proyección Markdown)",
 		  "外部记忆": "Memoria externa",
@@ -40334,7 +40334,7 @@ var __create = Object.create;
 		  "最近错误:": "último error:",
 		  "最近一轮命中": "Aciertos de la última ronda",
 		  "最近蒸馏": "Última destilación",
-		  "左拖旋转 · shift 拖平移 · 滚轮缩放 · 单击聚焦成 ego · 双击开记录": "Arrastrar con el botón izquierdo para rotar · arrastrar con shift para desplazar · rueda para acercar · clic para enfocar como ego · doble clic para abrir el registro",
+		  "左拖旋转 · shift 拖平移 · 单指触屏平移 · 滚轮/双指缩放 · 单击聚焦成 ego · 双击开记录": "Arrastrar con el botón izquierdo para rotar · arrastrar con shift para desplazar · un dedo para desplazar · rueda/dos dedos para acercar · clic para enfocar como ego · doble clic para abrir el registro",
 		  "作用范围:": "Ámbito:",
 		  "作用范围：用户默认（global，任何工作区可见）": "Ámbito: predeterminado del usuario (global, visible en cualquier espacio de trabajo)",
 		  "作用范围：指定工作区（仅归属工作区可见）": "Ámbito: espacio de trabajo concreto (visible solo en su propio espacio de trabajo)",
@@ -41414,7 +41414,7 @@ var __create = Object.create;
 		  "退役并退场该 Room 下全部记忆(软删,可在「已退场」区恢复)": "Mettre hors service et retirer toutes les mémoires de ce Room (suppression douce ; restaurables dans la section « Retirées »)",
 		  "退役该 Room(存量 tags 不动)": "Mettre ce Room hors service (tags existants inchangés)",
 		  "拖动调整详情宽度": "Glisser pour ajuster la largeur du panneau de détails",
-		  "拖动空白平移 · 滚轮缩放": "Glisser le vide pour déplacer · molette pour zoomer",
+		  "拖动空白平移 · 滚轮/双指缩放": "Glisser le vide pour déplacer · molette/deux doigts pour zoomer",
 		  "拖入 room 归类到该 hall 下(major/minor;记录随迁,旧名进别名,预览后确认)": "Glisser dans un room pour classer sous ce hall (major/minor ; les enregistrements suivent, l'ancien nom devient un alias, confirmer après aperçu)",
 		  "外部存档（markdown 投射）": "Archive externe (projection Markdown)",
 		  "外部记忆": "Mémoire externe",
@@ -41821,7 +41821,7 @@ var __create = Object.create;
 		  "最近错误:": "dernière erreur : ",
 		  "最近一轮命中": "Correspondances du dernier tour",
 		  "最近蒸馏": "Dernière distillation",
-		  "左拖旋转 · shift 拖平移 · 滚轮缩放 · 单击聚焦成 ego · 双击开记录": "Glisser à gauche pour pivoter · Maj+glisser pour déplacer · molette pour zoomer · clic pour centrer en ego · double-clic pour ouvrir l'enregistrement",
+		  "左拖旋转 · shift 拖平移 · 单指触屏平移 · 滚轮/双指缩放 · 单击聚焦成 ego · 双击开记录": "Glisser à gauche pour pivoter · Maj+glisser pour déplacer · un doigt pour déplacer · molette/deux doigts pour zoomer · clic pour centrer en ego · double-clic pour ouvrir l'enregistrement",
 		  "作用范围:": "Portée :",
 		  "作用范围：用户默认（global，任何工作区可见）": "Portée : défaut utilisateur (global, visible dans tout espace de travail)",
 		  "作用范围：指定工作区（仅归属工作区可见）": "Portée : espace de travail spécifié (visible uniquement dans son espace de travail)",
@@ -42901,7 +42901,7 @@ var __create = Object.create;
 		  "退役并退场该 Room 下全部记忆(软删,可在「已退场」区恢复)": "Ritira dal registro e ritira tutti i ricordi di questa Room (eliminazione soft, recuperabili dalla sezione «Ritirati»)",
 		  "退役该 Room(存量 tags 不动)": "Ritira dal registro questa Room (i tag esistenti restano)",
 		  "拖动调整详情宽度": "Trascina per regolare la larghezza dei dettagli",
-		  "拖动空白平移 · 滚轮缩放": "Trascina lo sfondo per spostarti · rotellina per lo zoom",
+		  "拖动空白平移 · 滚轮/双指缩放": "Trascina lo sfondo per spostarti · rotellina/due dita per lo zoom",
 		  "拖入 room 归类到该 hall 下(major/minor;记录随迁,旧名进别名,预览后确认)": "Trascina una room per classificarla sotto quel hall (major/minor; i record si spostano, il vecchio nome diventa alias, conferma dopo l'anteprima)",
 		  "外部存档（markdown 投射）": "Archivio esterno (proiezione markdown)",
 		  "外部记忆": "Memoria esterna",
@@ -43308,7 +43308,7 @@ var __create = Object.create;
 		  "最近错误:": "Ultimo errore:",
 		  "最近一轮命中": "Hit dell'ultimo ciclo",
 		  "最近蒸馏": "Ultima distillazione",
-		  "左拖旋转 · shift 拖平移 · 滚轮缩放 · 单击聚焦成 ego · 双击开记录": "Trascina a sinistra per ruotare · Shift+trascina per spostare · rotella per lo zoom · clic per concentrarti su ego · doppio clic per aprire il record",
+		  "左拖旋转 · shift 拖平移 · 单指触屏平移 · 滚轮/双指缩放 · 单击聚焦成 ego · 双击开记录": "Trascina a sinistra per ruotare · Shift+trascina per spostare · un dito per spostarti · rotella/due dita per lo zoom · clic per concentrarti su ego · doppio clic per aprire il record",
 		  "作用范围:": "Ambito:",
 		  "作用范围：用户默认（global，任何工作区可见）": "Ambito: predefinito utente (global, visibile in qualsiasi workspace)",
 		  "作用范围：指定工作区（仅归属工作区可见）": "Ambito: workspace specifico (visibile solo nel workspace di appartenenza)",
@@ -44388,7 +44388,7 @@ var __create = Object.create;
 		  "退役并退场该 Room 下全部记忆(软删,可在「已退场」区恢复)": "この Room を廃止し、その下の全記憶を退役（ソフト削除、「退役済み」で復元可）",
 		  "退役该 Room(存量 tags 不动)": "この Room を廃止（既存 tags は変更なし）",
 		  "拖动调整详情宽度": "ドラッグで詳細幅を調整",
-		  "拖动空白平移 · 滚轮缩放": "空白をドラッグでパン · ホイールでズーム",
+		  "拖动空白平移 · 滚轮/双指缩放": "空白をドラッグでパン · ホイール/2 本指でズーム",
 		  "拖入 room 归类到该 hall 下(major/minor;记录随迁,旧名进别名,预览后确认)": "room へドラッグしてその hall の下に分類（major/minor；レコードは追従し、旧名は別名に。プレビュー後に確認）",
 		  "外部存档（markdown 投射）": "外部アーカイブ（markdown 投射）",
 		  "外部记忆": "外部メモリ",
@@ -44795,7 +44795,7 @@ var __create = Object.create;
 		  "最近错误:": "最近のエラー:",
 		  "最近一轮命中": "直近ラウンドの命中",
 		  "最近蒸馏": "直近の蒸留",
-		  "左拖旋转 · shift 拖平移 · 滚轮缩放 · 单击聚焦成 ego · 双击开记录": "左ドラッグで回転 · shift ドラッグでパン · ホイールでズーム · クリックで ego フォーカス · ダブルクリックでレコードを開く",
+		  "左拖旋转 · shift 拖平移 · 单指触屏平移 · 滚轮/双指缩放 · 单击聚焦成 ego · 双击开记录": "左ドラッグで回転 · shift ドラッグでパン · 1 本指タッチでパン · ホイール/2 本指でズーム · クリックで ego フォーカス · ダブルクリックでレコードを開く",
 		  "作用范围:": "適用範囲:",
 		  "作用范围：用户默认（global，任何工作区可见）": "適用範囲：ユーザー既定（global、どのワークスペースからも可視）",
 		  "作用范围：指定工作区（仅归属工作区可见）": "適用範囲：指定ワークスペース（所属ワークスペースのみ可視）",
@@ -45875,7 +45875,7 @@ var __create = Object.create;
 		  "退役并退场该 Room 下全部记忆(软删,可在「已退场」区恢复)": "이 Room을 퇴역하고 그 아래 모든 메모리를 퇴장(소프트 삭제, '퇴장됨' 영역에서 복구 가능)",
 		  "退役该 Room(存量 tags 不动)": "이 Room 퇴역(기존 tags는 그대로)",
 		  "拖动调整详情宽度": "드래그하여 상세 폭 조정",
-		  "拖动空白平移 · 滚轮缩放": "빈 곳을 드래그해 이동 · 스크롤로 확대/축소",
+		  "拖动空白平移 · 滚轮/双指缩放": "빈 곳을 드래그해 이동 · 스크롤/두 손가락으로 확대·축소",
 		  "拖入 room 归类到该 hall 下(major/minor;记录随迁,旧名进别名,预览后确认)": "room으로 드래그하면 해당 hall 아래로 분류(major/minor; 기록도 함께 이동, 이전 이름은 별칭으로, 미리보기 후 확인)",
 		  "外部存档（markdown 投射）": "외부 아카이브(Markdown 프로젝션)",
 		  "外部记忆": "외부 메모리",
@@ -46282,7 +46282,7 @@ var __create = Object.create;
 		  "最近错误:": "마지막 오류: ",
 		  "最近一轮命中": "최근 회차 적중",
 		  "最近蒸馏": "최근 증류",
-		  "左拖旋转 · shift 拖平移 · 滚轮缩放 · 单击聚焦成 ego · 双击开记录": "좌측 드래그 회전 · shift 드래그 이동 · 스크롤 확대/축소 · 클릭하면 ego로 포커스 · 더블클릭하면 기록 열기",
+		  "左拖旋转 · shift 拖平移 · 单指触屏平移 · 滚轮/双指缩放 · 单击聚焦成 ego · 双击开记录": "좌측 드래그 회전 · shift 드래그 이동 · 한 손가락 터치 이동 · 스크롤/두 손가락 확대·축소 · 클릭하면 ego로 포커스 · 더블클릭하면 기록 열기",
 		  "作用范围:": "적용 범위:",
 		  "作用范围：用户默认（global，任何工作区可见）": "적용 범위: 사용자 기본(global, 모든 워크스페이스에서 보임)",
 		  "作用范围：指定工作区（仅归属工作区可见）": "적용 범위: 지정 워크스페이스(소속 워크스페이스에서만 보임)",
@@ -47362,7 +47362,7 @@ var __create = Object.create;
 		  "退役并退场该 Room 下全部记忆(软删,可在「已退场」区恢复)": 'Descomissionar e retirar todas as memórias deste Room (exclusão suave; recuperável na seção "retiradas")',
 		  "退役该 Room(存量 tags 不动)": "Descomissionar este Room (tags existentes intactas)",
 		  "拖动调整详情宽度": "Arraste para redimensionar o painel de detalhes",
-		  "拖动空白平移 · 滚轮缩放": "Arraste o espaço vazio para mover · roda para zoom",
+		  "拖动空白平移 · 滚轮/双指缩放": "Arraste o espaço vazio para mover · roda/dois dedos para zoom",
 		  "拖入 room 归类到该 hall 下(major/minor;记录随迁,旧名进别名,预览后确认)": "Arraste para um room para categorizar sob esse hall (major/minor; registros acompanham, nome antigo vira alias; confirme após a prévia)",
 		  "外部存档（markdown 投射）": "Arquivo externo (projeção Markdown)",
 		  "外部记忆": "Memória externa",
@@ -47769,7 +47769,7 @@ var __create = Object.create;
 		  "最近错误:": "último erro: ",
 		  "最近一轮命中": "Acertos da última rodada",
 		  "最近蒸馏": "Última destilação",
-		  "左拖旋转 · shift 拖平移 · 滚轮缩放 · 单击聚焦成 ego · 双击开记录": "Arraste à esquerda para girar · shift+arrastar para mover · roda para zoom · clique para focar como ego · duplo clique abre o registro",
+		  "左拖旋转 · shift 拖平移 · 单指触屏平移 · 滚轮/双指缩放 · 单击聚焦成 ego · 双击开记录": "Arraste à esquerda para girar · shift+arrastar para mover · um dedo para mover · roda/dois dedos para zoom · clique para focar como ego · duplo clique abre o registro",
 		  "作用范围:": "Escopo:",
 		  "作用范围：用户默认（global，任何工作区可见）": "Escopo: padrão do usuário (global, visível em qualquer espaço de trabalho)",
 		  "作用范围：指定工作区（仅归属工作区可见）": "Escopo: espaço de trabalho específico (visível só no próprio)",
@@ -48849,7 +48849,7 @@ var __create = Object.create;
 		  "退役并退场该 Room 下全部记忆(软删,可在「已退场」区恢复)": "Вывести из эксплуатации и отозвать все записи этого Room (мягкое удаление; восстановимы в разделе «отозвано»)",
 		  "退役该 Room(存量 tags 不动)": "Вывести Room из эксплуатации (существующие теги не меняются)",
 		  "拖动调整详情宽度": "Перетащите, чтобы изменить ширину панели деталей",
-		  "拖动空白平移 · 滚轮缩放": "Тяните пустое место для панорамирования · колесо — масштаб",
+		  "拖动空白平移 · 滚轮/双指缩放": "Тяните пустое место для панорамирования · колесо/двумя пальцами — масштаб",
 		  "拖入 room 归类到该 hall 下(major/minor;记录随迁,旧名进别名,预览后确认)": "Перетащите в room, чтобы отнести к этому hall (major/minor; записи переносятся, старое имя становится псевдонимом, подтвердите после предпросмотра)",
 		  "外部存档（markdown 投射）": "Внешний архив (проекция Markdown)",
 		  "外部记忆": "Внешняя память",
@@ -49256,7 +49256,7 @@ var __create = Object.create;
 		  "最近错误:": "последняя ошибка: ",
 		  "最近一轮命中": "Попадания последнего раунда",
 		  "最近蒸馏": "Последняя дистилляция",
-		  "左拖旋转 · shift 拖平移 · 滚轮缩放 · 单击聚焦成 ego · 双击开记录": "Перетаскивание мышью — вращение · shift + перетаскивание — панорама · колесо — масштаб · клик — фокус на ego · двойной клик — открыть запись",
+		  "左拖旋转 · shift 拖平移 · 单指触屏平移 · 滚轮/双指缩放 · 单击聚焦成 ego · 双击开记录": "Перетаскивание мышью — вращение · shift + перетаскивание — панорама · одним пальцем — панорама · колесо/двумя пальцами — масштаб · клик — фокус на ego · двойной клик — открыть запись",
 		  "作用范围:": "Область:",
 		  "作用范围：用户默认（global，任何工作区可见）": "Область: по умолчанию (global, видно в любой рабочей области)",
 		  "作用范围：指定工作区（仅归属工作区可见）": "Область: указанная рабочая область (видно только в ней)",
@@ -57865,7 +57865,9 @@ var __create = Object.create;
 		      },
 		      behaviors: [
 		        "drag-canvas",
-		        "zoom-canvas",
+		        // #75：G6 的 zoom-canvas 默认 trigger=[]（只按库默认绑滚轮）；显式列出 pinch 才会
+		        // 绑定双指缩放，手机触屏可用。
+		        { type: "zoom-canvas", trigger: ["pinch", "wheel"] },
 		        // 钉位仅小图（≤FORCE_DRAG_NODE_MAX）：drag-element-force 拖完会重加热整图模拟，
 		        // 千级节点拖一下 = 全图重启；大图降级普通 drag-element（可拖不持久，下次重挂载复位）。
 		        forceDrag ? { type: "drag-element-force", fixed: true } : { type: "drag-element" },
@@ -58213,7 +58215,7 @@ var __create = Object.create;
 		    view === "full" && fullBlock && fullBlock.nodes.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { style: { marginBottom: 10 }, children: [
 		      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(GraphCanvas, { full: fullBlock, onPick: openEgo, height: FULL_H }),
 		      /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { style: { ...S.muted, marginTop: 4 }, children: [
-		        tr("拖动空白平移 · 滚轮缩放"),
+		        tr("拖动空白平移 · 滚轮/双指缩放"),
 		        " ",
 		        " ",
 		        allowForceDrag(fullBlock.nodes.length) ? tr("· 拖节点可钉住") : tr("· 大图拖拽仅临时移位(钉位请用邻域视图)"),
@@ -61064,6 +61066,12 @@ var __create = Object.create;
 		  return Math.min(DIST_MAX, Math.max(DIST_MIN, next));
 		}
 		
+		// client/src/explorer/touch-pan.ts
+		function touchPanDelta(prev, next, dist) {
+		  const k = dist / CAM_DEFAULT.dist;
+		  return { dx: (next.x - prev.x) * k, dy: (next.y - prev.y) * k };
+		}
+		
 		// client/src/explorer/Scene3D.tsx
 		var import_jsx_runtime35 = require("react/jsx-runtime");
 		var TYPE_TOKENS2 = {
@@ -61189,6 +61197,7 @@ var __create = Object.create;
 		  const [hoverInfo, setHoverInfo] = (0, import_react36.useState)(null);
 		  const [mode, setMode] = (0, import_react36.useState)("cluster");
 		  const dragRef = (0, import_react36.useRef)(null);
+		  const touchRef = (0, import_react36.useRef)(null);
 		  const clickRef = (0, import_react36.useRef)(null);
 		  const emphasisRef = (0, import_react36.useRef)(emphasisId);
 		  emphasisRef.current = emphasisId;
@@ -61774,16 +61783,54 @@ var __create = Object.create;
 		        camRef.current.dist = CAM_DEFAULT.dist;
 		      }
 		    };
+		    const onTouchStart = (ev) => {
+		      if (ev.touches.length !== 1) {
+		        touchRef.current = null;
+		        return;
+		      }
+		      ev.preventDefault();
+		      const t = ev.touches[0];
+		      if (!t) return;
+		      touchRef.current = { x: t.clientX, y: t.clientY };
+		    };
+		    const onTouchMove = (ev) => {
+		      if (ev.touches.length !== 1) return;
+		      const prev = touchRef.current;
+		      if (!prev) return;
+		      ev.preventDefault();
+		      const t = ev.touches[0];
+		      if (!t) return;
+		      const next = { x: t.clientX, y: t.clientY };
+		      const cam = camRef.current;
+		      const d = touchPanDelta(prev, next, cam.dist);
+		      cam.panX += d.dx;
+		      cam.panY += d.dy;
+		      touchRef.current = next;
+		      edgeDirty = true;
+		      nodeDirty = true;
+		      wake();
+		    };
+		    const onTouchEnd = () => {
+		      touchRef.current = null;
+		    };
+		    const onTouchCancel = () => {
+		      touchRef.current = null;
+		    };
 		    const onLeave = () => {
 		      hoverRef.current = null;
 		      setHoverInfo(null);
 		      dragRef.current = null;
+		      touchRef.current = null;
 		    };
 		    canvas.addEventListener("mousedown", onDown);
 		    window.addEventListener("mousemove", onMove);
 		    window.addEventListener("mouseup", onUp);
 		    canvas.addEventListener("wheel", onWheel, { passive: false });
 		    canvas.addEventListener("mouseleave", onLeave);
+		    canvas.addEventListener("touchstart", onTouchStart, { passive: false });
+		    canvas.addEventListener("touchmove", onTouchMove, { passive: false });
+		    canvas.addEventListener("touchend", onTouchEnd);
+		    canvas.addEventListener("touchcancel", onTouchCancel);
 		    window.addEventListener("keydown", onKey);
 		    return () => {
 		      disposed = true;
@@ -61795,6 +61842,10 @@ var __create = Object.create;
 		      window.removeEventListener("mouseup", onUp);
 		      canvas.removeEventListener("wheel", onWheel);
 		      canvas.removeEventListener("mouseleave", onLeave);
+		      canvas.removeEventListener("touchstart", onTouchStart);
+		      canvas.removeEventListener("touchmove", onTouchMove);
+		      canvas.removeEventListener("touchend", onTouchEnd);
+		      canvas.removeEventListener("touchcancel", onTouchCancel);
 		      window.removeEventListener("keydown", onKey);
 		    };
 		  }, [full, edgeList, adj, clusterLayout, glowOn, edgesOn, labelsOn, agingOn, driftOn, twinkleOn, starry, nodeKeySeed, pointSize, height, onPick]);
@@ -61837,7 +61888,7 @@ var __create = Object.create;
 		          /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("br", {}),
 		          tr("点焦点/Esc 回全图 · 双击/Enter 打开记录"),
 		          " "
-		        ] }) : /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("span", { children: tr("左拖旋转 · shift 拖平移 · 滚轮缩放 · 单击聚焦成 ego · 双击开记录") })
+		        ] }) : /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("span", { children: tr("左拖旋转 · shift 拖平移 · 单指触屏平移 · 滚轮/双指缩放 · 单击聚焦成 ego · 双击开记录") })
 		      }
 		    ),
 		    axis === "hall" ? /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)(
