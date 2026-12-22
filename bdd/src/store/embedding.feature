@@ -5,7 +5,7 @@
 # @bdd-anchor: NoopEmbeddingService
 # @bdd-anchor: RemoteEmbeddingOptions
 # @bdd-anchor: RemoteEmbeddingService
-# @bdd-hash: c8fb8ad99c28
+# @bdd-hash: 4084bfb71b21
 
 Feature: store/embedding
   作为本仓维护者

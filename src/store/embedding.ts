@@ -67,6 +67,12 @@ export interface RemoteEmbeddingOptions {
   /** 全局并发信号量上限(默认 4)。 */
   concurrency?: number;
   /**
+   * 单个 /embeddings 请求的输入条数上限(默认 32)。有些兼容服务商对 batch size
+   * 有更小的硬上限(如阿里云百炼 text-embedding-v3/v4 只收 ≤10 条);首次撞上
+   * batch-size 类 400 时自动减半重试，并记住更小的上限供后续请求复用。
+   */
+  maxBatchSize?: number;
+  /**
    * 非对称检索 input_type(#62):''/缺省 = 请求体**不含**该字段(存量行为逐字不变)；
    * 'query'/'document' 随请求发送。**不进** EmbeddingProviderInfo——那个结构参与
    * swapProvider 维度/模型比对，塞进去会让「只改 input_type」触发整表重建。
@@ -108,18 +114,30 @@ function isRetryable(err: unknown): boolean {
   return !/HTTP 4\d\d/.test(msg) && !/不匹配/.test(msg);
 }
 
+/** 服务商对单次 input 条数的 400(如 "batch size ... should not be larger than 10")。 */
+function isBatchSizeError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  if (!/HTTP 400/.test(msg)) return false;
+  return /batch\s*size|batch\s*limit|too many (?:inputs|items|texts|documents)|max(?:imum)?\s+(?:batch|inputs|items)|at most \d+\s+(?:inputs|items|texts)/i.test(msg);
+}
+
+const DEFAULT_REMOTE_BATCH_SIZE = 32;
+
 /**
  * OpenAI 兼容远程 embedding:POST {baseUrl}/embeddings。
  * 向量在客户端做 L2 归一化(与余弦度量配套)。
  */
 export class RemoteEmbeddingService implements EmbeddingService {
-  private readonly opts: Required<Pick<RemoteEmbeddingOptions, 'maxInputChars' | 'timeoutMs' | 'maxRetries' | 'concurrency'>> &
+  private readonly opts: Required<Pick<RemoteEmbeddingOptions, 'maxInputChars' | 'timeoutMs' | 'maxRetries' | 'concurrency' | 'maxBatchSize'>> &
     RemoteEmbeddingOptions;
   private readonly sem: Semaphore;
+  /** 当前已知的请求批上限:只在服务商拒绝 batch size 时向下收缩(并发调用只会收敛到更小值)。 */
+  private batchLimit: number;
 
   constructor(opts: RemoteEmbeddingOptions) {
-    this.opts = { maxInputChars: 5000, timeoutMs: 10_000, maxRetries: 2, concurrency: 4, ...opts };
+    this.opts = { maxInputChars: 5000, timeoutMs: 10_000, maxRetries: 2, concurrency: 4, maxBatchSize: DEFAULT_REMOTE_BATCH_SIZE, ...opts };
     this.sem = new Semaphore(Math.max(1, this.opts.concurrency));
+    this.batchLimit = Math.max(1, Math.floor(this.opts.maxBatchSize));
   }
 
   getDimensions(): number {
@@ -143,7 +161,23 @@ export class RemoteEmbeddingService implements EmbeddingService {
     if (texts.length === 0) return [];
     const release = await this.sem.acquire();
     try {
-      return await this.callWithRetry(texts, callOpts);
+      const out: Float32Array[] = [];
+      let offset = 0;
+      while (offset < texts.length) {
+        const size = Math.min(this.batchLimit, texts.length - offset);
+        const part = texts.slice(offset, offset + size);
+        try {
+          const rows = await this.callWithRetry(part, callOpts);
+          for (const row of rows) out.push(row);
+          offset += size;
+        } catch (err) {
+          // 只对「批太大」造成的 400 拆小;鉴权/模型/维度等其它 400 仍是立即失败。
+          // 减半后继续同一 offset,本次整套输入仍按原顺序返回。
+          if (part.length <= 1 || !isBatchSizeError(err)) throw err;
+          this.batchLimit = Math.max(1, Math.floor(part.length / 2));
+        }
+      }
+      return out;
     } finally {
       release();
     }
