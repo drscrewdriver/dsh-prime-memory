@@ -9,7 +9,11 @@
  * 设计取舍：
  * - `ok` 态完全不占版面（`return null`），首帧未拿到也不渲染（避免正常用户看到闪烁）；
  * - `empty`（空库）是中性态：库能打开但没有数据，如实说「尚无数据 + 怎么让它有」，
- *   不冒充故障（判定语义四值档位：无据不当异常）；
+ *   不冒充故障（判定语义四值档位：无据不当异常）；下一步指引复用 `not-running` 的
+ *   「先查 enabled 再完全重启」——探针在「collector 装了但未装载」的部署里也落
+ *   `empty`（门面永远 undefined，见 drsc-inproc 模块注释），此时「先重启等首轮同步」
+ *   是空头支票：collector 不在 bundles 里，重启多少次都不会有首轮同步，
+ *   enabled 检查必须先于重启；
  * - 安装指引（GUIDE）**只在 `missing` 态渲染**——装了包的部署里看它只会误导
  *   （历史事故：包已是 0.2.12，指引还教人装 ^0.2.5，照做等于没做）；
  * - 其余态各给一句可执行的下一步；只展示不执行：改 profile 是高危动作
@@ -144,7 +148,7 @@ export function DrscHealthBanner({ rpc }: { rpc: RpcFn }) {
           {schemaDrift
             ? tr("投影库 schema {p1} / 期望 {p2} —— collector 未完成首轮建库，重启宿主后自动迁移。",
                  { p1: health.schemaVersion, p2: health.expectedSchemaVersion })
-            : tr("重启 DSH Desktop 让 collector 完成首轮同步；重启后仍为空再检查 collector 是否 enabled。")}
+            : tr("检查插件列表里 dsh-reference-session-collector 是否 enabled，然后完全重启 DSH Desktop（浏览器刷新不重载宿主半）。")}
         </div>
       ) : null}
       {health.state === 'not-running' || health.state === 'stale' ? (
