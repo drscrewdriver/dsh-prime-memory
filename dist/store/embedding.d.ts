@@ -52,6 +52,12 @@ export interface RemoteEmbeddingOptions {
     /** 全局并发信号量上限(默认 4)。 */
     concurrency?: number;
     /**
+     * 单个 /embeddings 请求的输入条数上限(默认 32)。有些兼容服务商对 batch size
+     * 有更小的硬上限(如阿里云百炼 text-embedding-v3/v4 只收 ≤10 条);首次撞上
+     * batch-size 类 400 时自动减半重试，并记住更小的上限供后续请求复用。
+     */
+    maxBatchSize?: number;
+    /**
      * 非对称检索 input_type(#62):''/缺省 = 请求体**不含**该字段(存量行为逐字不变)；
      * 'query'/'document' 随请求发送。**不进** EmbeddingProviderInfo——那个结构参与
      * swapProvider 维度/模型比对，塞进去会让「只改 input_type」触发整表重建。
@@ -65,6 +71,8 @@ export interface RemoteEmbeddingOptions {
 export declare class RemoteEmbeddingService implements EmbeddingService {
     private readonly opts;
     private readonly sem;
+    /** 当前已知的请求批上限:只在服务商拒绝 batch size 时向下收缩(并发调用只会收敛到更小值)。 */
+    private batchLimit;
     constructor(opts: RemoteEmbeddingOptions);
     getDimensions(): number;
     getProviderInfo(): EmbeddingProviderInfo;

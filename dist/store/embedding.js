@@ -51,6 +51,14 @@ function isRetryable(err) {
         return true;
     return !/HTTP 4\d\d/.test(msg) && !/不匹配/.test(msg);
 }
+/** 服务商对单次 input 条数的 400(如 "batch size ... should not be larger than 10")。 */
+function isBatchSizeError(err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (!/HTTP 400/.test(msg))
+        return false;
+    return /batch\s*size|batch\s*limit|too many (?:inputs|items|texts|documents)|max(?:imum)?\s+(?:batch|inputs|items)|at most \d+\s+(?:inputs|items|texts)/i.test(msg);
+}
+const DEFAULT_REMOTE_BATCH_SIZE = 32;
 /**
  * OpenAI 兼容远程 embedding:POST {baseUrl}/embeddings。
  * 向量在客户端做 L2 归一化(与余弦度量配套)。
@@ -58,9 +66,12 @@ function isRetryable(err) {
 export class RemoteEmbeddingService {
     opts;
     sem;
+    /** 当前已知的请求批上限:只在服务商拒绝 batch size 时向下收缩(并发调用只会收敛到更小值)。 */
+    batchLimit;
     constructor(opts) {
-        this.opts = { maxInputChars: 5000, timeoutMs: 10_000, maxRetries: 2, concurrency: 4, ...opts };
+        this.opts = { maxInputChars: 5000, timeoutMs: 10_000, maxRetries: 2, concurrency: 4, maxBatchSize: DEFAULT_REMOTE_BATCH_SIZE, ...opts };
         this.sem = new Semaphore(Math.max(1, this.opts.concurrency));
+        this.batchLimit = Math.max(1, Math.floor(this.opts.maxBatchSize));
     }
     getDimensions() {
         return this.opts.dimensions;
@@ -80,7 +91,26 @@ export class RemoteEmbeddingService {
             return [];
         const release = await this.sem.acquire();
         try {
-            return await this.callWithRetry(texts, callOpts);
+            const out = [];
+            let offset = 0;
+            while (offset < texts.length) {
+                const size = Math.min(this.batchLimit, texts.length - offset);
+                const part = texts.slice(offset, offset + size);
+                try {
+                    const rows = await this.callWithRetry(part, callOpts);
+                    for (const row of rows)
+                        out.push(row);
+                    offset += size;
+                }
+                catch (err) {
+                    // 只对「批太大」造成的 400 拆小;鉴权/模型/维度等其它 400 仍是立即失败。
+                    // 减半后继续同一 offset,本次整套输入仍按原顺序返回。
+                    if (part.length <= 1 || !isBatchSizeError(err))
+                        throw err;
+                    this.batchLimit = Math.max(1, Math.floor(part.length / 2));
+                }
+            }
+            return out;
         }
         finally {
             release();

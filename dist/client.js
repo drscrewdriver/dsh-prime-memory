@@ -50270,7 +50270,7 @@ var __create = Object.create;
 		    health.state === "empty" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { style: { color: "var(--dsh-mem-text-3)", marginTop: 2 }, children: schemaDrift ? tr(
 		      "投影库 schema {p1} / 期望 {p2} —— collector 未完成首轮建库，重启宿主后自动迁移。",
 		      { p1: health.schemaVersion, p2: health.expectedSchemaVersion }
-		    ) : tr("重启 DSH Desktop 让 collector 完成首轮同步；重启后仍为空再检查 collector 是否 enabled。") }) : null,
+		    ) : tr("检查插件列表里 dsh-reference-session-collector 是否 enabled，然后完全重启 DSH Desktop（浏览器刷新不重载宿主半）。") }) : null,
 		    health.state === "not-running" || health.state === "stale" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { style: { color: "var(--dsh-mem-text-3)", marginTop: 2 }, children: tr("检查插件列表里 dsh-reference-session-collector 是否 enabled，然后完全重启 DSH Desktop（浏览器刷新不重载宿主半）。") }) : null,
 		    health.state === "missing" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
 		      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8 }, children: [
@@ -61071,6 +61071,9 @@ var __create = Object.create;
 		  const k = dist / CAM_DEFAULT.dist;
 		  return { dx: (next.x - prev.x) * k, dy: (next.y - prev.y) * k };
 		}
+		function isTouchTap(start, end, maxPx = 4) {
+		  return Math.hypot(end.x - start.x, end.y - start.y) <= maxPx;
+		}
 		
 		// client/src/explorer/Scene3D.tsx
 		var import_jsx_runtime35 = require("react/jsx-runtime");
@@ -61722,14 +61725,7 @@ var __create = Object.create;
 		        setHoverInfo({ id: hit, x: pt2.x, y: pt2.y });
 		      }
 		    };
-		    const onUp = (ev) => {
-		      const drag = dragRef.current;
-		      dragRef.current = null;
-		      if (!drag || drag.panning || ev.button !== 0) return;
-		      const pt2 = toLocal(ev);
-		      if (Math.hypot(pt2.x - drag.x, pt2.y - drag.y) > 4) return;
-		      const hit = pickNearest(lastProjected, pt2.x, pt2.y, PICK_PX);
-		      if (!hit) return;
+		    const activateHit = (hit) => {
 		      const now = Date.now();
 		      const prev = clickRef.current;
 		      if (prev && prev.id === hit && now - prev.at < 380) {
@@ -61766,6 +61762,16 @@ var __create = Object.create;
 		        startTransition(egoL);
 		      }
 		    };
+		    const onUp = (ev) => {
+		      const drag = dragRef.current;
+		      dragRef.current = null;
+		      if (!drag || drag.panning || ev.button !== 0) return;
+		      const pt2 = toLocal(ev);
+		      if (Math.hypot(pt2.x - drag.x, pt2.y - drag.y) > 4) return;
+		      const hit = pickNearest(lastProjected, pt2.x, pt2.y, PICK_PX);
+		      if (!hit) return;
+		      activateHit(hit);
+		    };
 		    const onWheel = (ev) => {
 		      ev.preventDefault();
 		      camRef.current.dist = zoomBy(camRef.current.dist, ev.deltaY);
@@ -61791,7 +61797,7 @@ var __create = Object.create;
 		      ev.preventDefault();
 		      const t = ev.touches[0];
 		      if (!t) return;
-		      touchRef.current = { x: t.clientX, y: t.clientY };
+		      touchRef.current = { startX: t.clientX, startY: t.clientY, x: t.clientX, y: t.clientY };
 		    };
 		    const onTouchMove = (ev) => {
 		      if (ev.touches.length !== 1) return;
@@ -61802,16 +61808,23 @@ var __create = Object.create;
 		      if (!t) return;
 		      const next = { x: t.clientX, y: t.clientY };
 		      const cam = camRef.current;
-		      const d = touchPanDelta(prev, next, cam.dist);
+		      const d = touchPanDelta({ x: prev.x, y: prev.y }, next, cam.dist);
 		      cam.panX += d.dx;
 		      cam.panY += d.dy;
-		      touchRef.current = next;
+		      touchRef.current = { ...prev, x: next.x, y: next.y };
 		      edgeDirty = true;
 		      nodeDirty = true;
 		      wake();
 		    };
-		    const onTouchEnd = () => {
+		    const onTouchEnd = (ev) => {
+		      const prev = touchRef.current;
 		      touchRef.current = null;
+		      if (!prev) return;
+		      const t = ev.changedTouches[0];
+		      if (!t || !isTouchTap({ x: prev.startX, y: prev.startY }, { x: t.clientX, y: t.clientY })) return;
+		      const rect = canvas.getBoundingClientRect();
+		      const hit = pickNearest(lastProjected, t.clientX - rect.left, t.clientY - rect.top, PICK_PX);
+		      if (hit) activateHit(hit);
 		    };
 		    const onTouchCancel = () => {
 		      touchRef.current = null;
