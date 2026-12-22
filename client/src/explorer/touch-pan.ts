@@ -14,3 +14,11 @@ export function touchPanDelta(prev: TouchPoint, next: TouchPoint, dist: number):
   const k = dist / CAM_DEFAULT.dist;
   return { dx: (next.x - prev.x) * k, dy: (next.y - prev.y) * k };
 }
+
+/**
+ * 单指抬指是否算「轻点」：起止位移不超过阈值（与鼠标 up 的 4px 同口径）。
+ * 只有轻点才触发节点 pick；拖过的平移收尾不算点击。
+ */
+export function isTouchTap(start: TouchPoint, end: TouchPoint, maxPx = 4): boolean {
+  return Math.hypot(end.x - start.x, end.y - start.y) <= maxPx;
+}

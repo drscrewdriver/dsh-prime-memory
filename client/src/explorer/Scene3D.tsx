@@ -49,7 +49,7 @@ import {
   zoomBy,
 } from './projection.js';
 import type { ClusterAxis, DiskStyle, ClusterShape, EightOrbit, EightStyle, Projected, Vec3 } from './projection.js';
-import { touchPanDelta } from './touch-pan.js';
+import { isTouchTap, touchPanDelta } from './touch-pan.js';
 import { HALL_FALLBACK, HALL_ORDER, hallLabel, defaultHallToken, HALL_GALAXY_COLORS, variantOf } from './hall-palette.js';
 import { CHART_SERIES_DARK, CHART_SERIES_LIGHT, ensureThemeStyle } from '../theme.js';
 import { NButton } from '../ui/primitives.js';
@@ -262,8 +262,8 @@ export function Scene3D(props: {
   const [hoverInfo, setHoverInfo] = useState<{ id: string; x: number; y: number } | null>(null);
   const [mode, setMode] = useState<'cluster' | 'ego'>('cluster');
   const dragRef = useRef<{ btn: number; x: number; y: number; panning: boolean } | null>(null);
-  /** #75 触屏单指平移起点(client 坐标);双指/抬起后清空。 */
-  const touchRef = useRef<{ x: number; y: number } | null>(null);
+  /** #75 触屏单指平移:起点与当前点(client 坐标);#92 抬指时用起止位移判轻点。双指/抬起后清空。 */
+  const touchRef = useRef<{ startX: number; startY: number; x: number; y: number } | null>(null);
   const clickRef = useRef<{ id: string; at: number } | null>(null);
   /** emphasisId 用 ref 读取，不进主循环 deps——否则每次点击都重建 rAF 导致闪烁。 */
   const emphasisRef = useRef(emphasisId);
@@ -925,15 +925,8 @@ export function Scene3D(props: {
         setHoverInfo({ id: hit, x: pt.x, y: pt.y });
       }
     };
-    const onUp = (ev: MouseEvent) => {
-      const drag = dragRef.current;
-      dragRef.current = null;
-      if (!drag || drag.panning || ev.button !== 0) return;
-      const pt = toLocal(ev);
-      // 位移小于 4px 才算点击（拖了 200px 再松手不是"想选中"）
-      if (Math.hypot(pt.x - drag.x, pt.y - drag.y) > 4) return;
-      const hit = pickNearest(lastProjected, pt.x, pt.y, PICK_PX);
-      if (!hit) return;
+    /** 命中节点后的共用激活路径：鼠标单击与触屏轻点行为一致（详情 + ego 切换）。 */
+    const activateHit = (hit: string): void => {
       const now = Date.now();
       const prev = clickRef.current;
       if (prev && prev.id === hit && now - prev.at < 380) {
@@ -974,6 +967,17 @@ export function Scene3D(props: {
         startTransition(egoL);
       }
     };
+    const onUp = (ev: MouseEvent) => {
+      const drag = dragRef.current;
+      dragRef.current = null;
+      if (!drag || drag.panning || ev.button !== 0) return;
+      const pt = toLocal(ev);
+      // 位移小于 4px 才算点击（拖了 200px 再松手不是"想选中"）
+      if (Math.hypot(pt.x - drag.x, pt.y - drag.y) > 4) return;
+      const hit = pickNearest(lastProjected, pt.x, pt.y, PICK_PX);
+      if (!hit) return;
+      activateHit(hit);
+    };
     const onWheel = (ev: WheelEvent) => {
       ev.preventDefault();
       camRef.current.dist = zoomBy(camRef.current.dist, ev.deltaY);
@@ -991,7 +995,7 @@ export function Scene3D(props: {
         camRef.current.dist = CAM_DEFAULT.dist;
       }
     };
-    // ── #75 触屏:单指平移(双指留给浏览器缩放,不 preventDefault) ──
+    // ── #75 触屏:单指平移(双指留给浏览器缩放,不 preventDefault);#92 单指轻点命中节点 ──
     const onTouchStart = (ev: TouchEvent) => {
       if (ev.touches.length !== 1) {
         touchRef.current = null; // 双指:放行浏览器缩放,不进入平移
@@ -1000,7 +1004,7 @@ export function Scene3D(props: {
       ev.preventDefault(); // 阻止浏览器补发 mousedown → 避免同时旋转
       const t = ev.touches[0];
       if (!t) return;
-      touchRef.current = { x: t.clientX, y: t.clientY };
+      touchRef.current = { startX: t.clientX, startY: t.clientY, x: t.clientX, y: t.clientY };
     };
     const onTouchMove = (ev: TouchEvent) => {
       if (ev.touches.length !== 1) return;
@@ -1011,16 +1015,23 @@ export function Scene3D(props: {
       if (!t) return;
       const next = { x: t.clientX, y: t.clientY };
       const cam = camRef.current;
-      const d = touchPanDelta(prev, next, cam.dist);
+      const d = touchPanDelta({ x: prev.x, y: prev.y }, next, cam.dist);
       cam.panX += d.dx;
       cam.panY += d.dy;
-      touchRef.current = next;
+      touchRef.current = { ...prev, x: next.x, y: next.y };
       edgeDirty = true;
       nodeDirty = true;
       wake();
     };
-    const onTouchEnd = () => {
+    const onTouchEnd = (ev: TouchEvent) => {
+      const prev = touchRef.current;
       touchRef.current = null;
+      if (!prev) return; // 双指或已取消:不算轻点
+      const t = ev.changedTouches[0];
+      if (!t || !isTouchTap({ x: prev.startX, y: prev.startY }, { x: t.clientX, y: t.clientY })) return;
+      const rect = canvas.getBoundingClientRect();
+      const hit = pickNearest(lastProjected, t.clientX - rect.left, t.clientY - rect.top, PICK_PX);
+      if (hit) activateHit(hit);
     };
     const onTouchCancel = () => {
       touchRef.current = null;

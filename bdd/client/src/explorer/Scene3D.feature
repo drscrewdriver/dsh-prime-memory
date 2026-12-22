@@ -1,6 +1,6 @@
 # @bdd-source: client/src/explorer/Scene3D.tsx
 # @bdd-anchor: Scene3D
-# @bdd-hash: 5d1de52069f6
+# @bdd-hash: 53a27fbccfaf
 
 Feature: explorer/Scene3D
   作为本仓维护者

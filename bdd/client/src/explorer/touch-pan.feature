@@ -1,7 +1,8 @@
 # @bdd-source: client/src/explorer/touch-pan.ts
 # @bdd-anchor: TouchPoint
 # @bdd-anchor: touchPanDelta
-# @bdd-hash: f151164bb5c1
+# @bdd-anchor: isTouchTap
+# @bdd-hash: 52f24847ffb7
 
 Feature: explorer/touch-pan
   作为本仓维护者
@@ -10,7 +11,7 @@ Feature: explorer/touch-pan
 
   Scenario: 【现状】explorer/touch-pan 的导出面与锚点一致
     Given 源码文件 "client/src/explorer/touch-pan.ts" 存在于当前工作树
-    And 其导出面包含 `TouchPoint`、`touchPanDelta`
+    And 其导出面包含 `TouchPoint`、`touchPanDelta`、`isTouchTap`
     When 运行本仓门禁测试（含 bdd-anchors 核对）
     Then 镜像 bdd/client/src/explorer/touch-pan.feature 的锚点与源码导出一一对应
 
