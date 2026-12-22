@@ -1,3 +1,9 @@
+## 0.36.7 (2026-12-23)
+
+- **#94 DRSC 빈 라이브러리 안내** (외부 PR #94 흡수, @bellteresa409 감사합니다): `DrscHealthBanner`의 `empty` 상태(스키마 드리프트 제외)는 이제 `dsh-reference-session-collector`가 enabled인지 먼저 확인한 뒤 DSH Desktop을 완전히 재시작하라고 안내합니다. collector가 설치돼 있지만 `dsh.profile.bundles`에 없으면 기존 문구는 재시작을 반복해도 첫 동기화에 도달하지 못했습니다. 새 문구는 `not-running` 분기의 기존 문장과 열 개 언어 사전을 재사용하고 BDD 미러도 갱신합니다.
+- **#91 원격 임베딩 배치 상한**: `RemoteEmbeddingService.embedBatch`는 기본적으로 요청당 최대 32개 입력만 보냅니다. 공급자가 배치 과대로 HTTP 400을 반환하면(예: Aliyun Bailian text-embedding-v3/v4는 최대 10개) 해당 요청을 절반으로 나눠 재시도하고 더 작은 상한을 이후 호출에 기억합니다. 인증·모델 등 다른 400은 기존처럼 즉시 실패합니다. 16개 재임베딩 배치가 전부 400으로 실패해 벡터가 비고 주기 보충이 수렴하지 않던 문제를 고칩니다. 입력 순서와 `written`/`failed`/`skipped` 집계는 그대로입니다. `tests/embedding-batch-limit.test.ts` 추가.
+- **#92 3D 그래프 터치 탭**: PR #90의 터치 패닝은 `touchstart`에서 `preventDefault`하므로 브라우저가 더 이상 `mouseup`을 합성하지 않고, `touchend`는 상태만 비웠기에 터치로 노드를 눌러도 상세가 열리지 않았습니다. 마우스와 터치 활성화가 이제 `activateHit` 경로(상세 + ego 전환)를 공유합니다. 한 손가락을 4px 이내로 떼면 `isTouchTap`이 탭으로 판정하고 `pickNearest`가 노드를 골라 활성화합니다. 드래그와 핀치 줌은 트리거하지 않습니다. `tests/client-graph-touch.test.ts` 확장.
+
 ## 0.36.6 (2026-12-19)
 
 - **#70 볼륨을 넘는 아카이브 이동** (외부 PR #70 흡수, @raydoomed 감사합니다): `moveProjectionFiles`는 프로젝션 파일을 스냅샷 디렉터리로 옮길 때 `rename`만 사용했는데, 스냅샷 디렉터리는 `dataDir` 아래에 있고 프로젝션 파일은 사용자 워크스페이스에 있어 Windows에서는 흔히 드라이브가 다릅니다. 볼륨을 넘는 `rename`은 `EXDEV`를 던지고, 바깥 catch가 이를 `failed`로 세어 "라이브러리는 삭제됐고 파일은 제자리에 남음"을 경고했기에, 아카이브가 가장 필요한 상황에서 조용히 실패했습니다. 이제 `EXDEV`를 만나면 `copyFile` + `unlink(원본)`으로 물러서고 여전히 `moved`로 셉니다. `copyFile` 자체가 실패하면 일부만 기록됐을 수 있는 대상을 먼저 지운 뒤 오류를 바깥 catch로 다시 던집니다. 그 밖의 errno(예: `EACCES`)는 이전과 똑같이 동작합니다 — 여전히 `failed`, 여전히 경고만, 삭제 롤백 없음. 새 `tests/memory-md-archive-exdev.test.ts`가 세 가지 경우를 고정합니다 — 폴백 성공, EXDEV가 아닌 오류는 원본을 그대로 둔 채 실패, 복사 실패 시 부분 대상 정리. 폴백을 주석 처리하면 첫 사례가 빨강이 되고, 되돌리면 11개 모두 통과합니다. 호환성: 아카이브 디렉터리 구조, `manifest.json` / `retired.md` 형식, `engines.dsh`, 도구 계약, 내보내기 표면 모두 변경 없음.

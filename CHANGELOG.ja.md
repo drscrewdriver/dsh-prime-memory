@@ -1,3 +1,9 @@
+## 0.36.7 (2026-12-23)
+
+- **#94 DRSC 空ライブラリの案内**（外部 PR #94 を取り込み、@bellteresa409 に感謝）: `DrscHealthBanner` の `empty` 状態（スキーマずれ以外）は、`dsh-reference-session-collector` が有効か確認してから DSH Desktop を完全に再起動する順序に変更。collector がインストール済みでも `dsh.profile.bundles` にない場合、旧文案では何度再起動しても初回同期に到達できなかった。`not-running` 分岐の既存文と十言語辞書を再利用し、BDD ミラーも更新。
+- **#91 リモート埋め込みのバッチ上限**: `RemoteEmbeddingService.embedBatch` は既定で 1 リクエストあたり最大 32 件。事業者がバッチ過大として HTTP 400 を返した場合（Aliyun Bailian text-embedding-v3/v4 は上限 10 など）、そのリクエストを半分に分割して再試行し、より小さい上限を以後の呼び出しに記憶。認証・モデル等のその他の 400 は従来どおり即失敗。16 件単位の再埋め込みが全件 400 になり、ベクトルが空のまま定期補完が収束しない問題を修正。入力順と `written`/`failed`/`skipped` の集計は不変。`tests/embedding-batch-limit.test.ts` を追加。
+- **#92 3D グラフのタッチタップ**: PR #90 のタッチパンは `touchstart` で `preventDefault` するためブラウザが `mouseup` を合成せず、`touchend` は状態を消すだけだったため、タッチでノードを軽く押しても詳細が開かなかった。マウスとタッチは `activateHit` の共通有効化経路（詳細 + ego 切替）を通るように。単指の指離しが 4px 以内なら `isTouchTap` が軽点と判定し、`pickNearest` でノードを選んで有効化。ドラッグとピンチズームは発火しない。`tests/client-graph-touch.test.ts` を拡張。
+
 ## 0.36.6 (2026-12-19)
 
 - **#70 ボリュームを跨ぐアーカイブ移動**（外部 PR #70 を取り込み、@raydoomed に感謝）: `moveProjectionFiles` は投影ファイルをスナップショットディレクトリへ `rename` だけで移動していましたが、スナップショットディレクトリは `dataDir` 配下、投影ファイルはユーザーのワークスペース配下にあり、Windows では多くの場合ドライブが異なります。ボリュームを跨ぐ `rename` は `EXDEV` を投げ、外側の catch がそれを `failed` として数え「ライブラリは削除済み、ファイルは元の場所に残る」と警告していたため、アーカイブが最も必要な場面で静かに失敗していました。`EXDEV` のときは `copyFile` + `unlink(元ファイル)` に切り替え、引き続き `moved` として数えます。`copyFile` 自体が失敗した場合は、書きかけの可能性がある移動先を削除してから外側の catch にエラーを再送出します。その他の errno（`EACCES` など）の挙動は従来どおりで、`failed` として数え、警告のみ、削除のロールバックは行いません。新規の `tests/memory-md-archive-exdev.test.ts` が三つのケースを固定します — フォールバック成功、EXDEV 以外は元ファイルを残したまま失敗、コピー失敗時は部分的な移動先を掃除。フォールバックをコメントアウトすると最初のケースが赤になり、戻すと 11 件すべて緑になります。互換性: アーカイブのディレクトリ構造、`manifest.json` / `retired.md` の形式、`engines.dsh`、ツール契約、エクスポート面はいずれも変更ありません。

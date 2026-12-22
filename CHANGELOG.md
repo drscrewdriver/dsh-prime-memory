@@ -1,3 +1,9 @@
+## 0.36.7 (2026-12-23)
+
+- **#94 DRSC 空库指引**（吸收外部 PR #94，Thanks @bellteresa409）：`DrscHealthBanner` 的 `empty` 态（非 schema 漂移）改为先检查 `dsh-reference-session-collector` 是否 enabled、再完全重启 DSH Desktop。collector 已安装但未进 `dsh.profile.bundles` 时，旧文案让人反复重启却永远等不来首轮同步；新文案复用 `not-running` 分支的现成十语字典，BDD 镜像同步。
+- **#91 远程嵌入批大小**：`RemoteEmbeddingService.embedBatch` 默认每请求最多 32 条输入；服务商以 400 拒绝批大小时（如阿里云百炼 text-embedding-v3/v4 上限 10 条）自动减半重试并记住更小上限，后续请求复用；鉴权/模型等其它 400 仍立即失败。修复 16 条重嵌入批次全部 400、向量为空且周期补齐不收敛；返回顺序与 `written`/`failed`/`skipped` 统计不变。新增 `tests/embedding-batch-limit.test.ts`。
+- **#92 3D 图谱触屏轻点**：PR #90 的触屏平移在 `touchstart` 上 `preventDefault` 后浏览器不再补发 `mouseup`，而 `touchend` 只清状态，触屏轻点节点无法打开详情。现抽出 `activateHit` 共用激活路径（鼠标单击与触控轻点一致：详情 + ego 切换）；单指起止位移 ≤4px 的抬指经 `isTouchTap` 判定后由 `pickNearest` 命中并激活，拖动/双指缩放不触发；补 `tests/client-graph-touch.test.ts`。
+
 ## 0.36.6 (2026-12-19)
 
 - **#70 归档跨卷搬运**（吸收外部 PR #70，Thanks @raydoomed）：`moveProjectionFiles` 原先只用 `rename` 把投射文件搬进快照目录，而快照目录在 `dataDir` 下、投射文件在用户工作区，Windows 上常在两个盘符；`rename` 跨卷报 `EXDEV`，被外层 catch 计成 `failed` 并 warn「库已删，文件留在原地」，归档在最需要它的场景下静默失效。现改为命中 `EXDEV` 时退到 `copyFile` + `unlink(源)`，语义仍是搬运并计入 `moved`；`copyFile` 自身失败则先删掉可能写了一半的目标文件，再把错误抛给外层统一计 `failed`。其它 errno（如 `EACCES`）行为逐字不变，仍然「失败只 warn、不回滚删除」。新增 `tests/memory-md-archive-exdev.test.ts` 三例钉住回退成功、非 EXDEV 仍失败且源不动、复制失败清理半截文件；注释掉回退分支后首例变红，恢复后 11 例全绿。兼容性：归档目录结构、`manifest.json` / `retired.md` 格式、`engines.dsh`、工具契约与导出面均未改动。
