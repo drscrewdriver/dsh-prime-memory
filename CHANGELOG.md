@@ -1,3 +1,7 @@
+## 0.36.8 (2026-12-23)
+
+- **#95 3D 图谱触屏双指缩放与轻点**：0.36.7 在真机上双指仍无法缩放、轻点仍不跳转（4px 阈值过严且双指只 return 依赖浏览器原生缩放）。现把触屏手势抽成纯 TS 状态机 `createSceneTouchController`（`client/src/explorer/scene3d-touch.ts`）：单指平移/轻点行为保持；双指捏合不再依赖浏览器原生缩放，按两指间距比自算 `cam.dist = clamp(dist * prevSpan / nextSpan, DIST_MIN=380, DIST_MAX=3200)`，双指 `touchstart`/`touchmove` 均 `preventDefault`；`isTouchTap` 触屏默认阈值 4→10px（鼠标 onUp 仍 4px 不变）。捏合收尾用 `tapBlocked` 阻断轻点直到所有手指抬起，避免报告人补丁「剩一指原地抬起被当轻点」的误触；双指后剩一指以当前位置为新基准继续平移无跳变；`cancel`/`leave` 清理全部手势状态。`Scene3D` 只保留事件桥接；新增行为级 `tests/client-scene3d-touch.test.ts`（重放 start/move/end 断言 dist/pan/activate 副作用）并更新 `tests/client-graph-touch.test.ts` 纯函数用例。
+
 ## 0.36.7 (2026-12-23)
 
 - **#94 DRSC 空库指引**（吸收外部 PR #94，Thanks @bellteresa409）：`DrscHealthBanner` 的 `empty` 态（非 schema 漂移）改为先检查 `dsh-reference-session-collector` 是否 enabled、再完全重启 DSH Desktop。collector 已安装但未进 `dsh.profile.bundles` 时，旧文案让人反复重启却永远等不来首轮同步；新文案复用 `not-running` 分支的现成十语字典，BDD 镜像同步。
