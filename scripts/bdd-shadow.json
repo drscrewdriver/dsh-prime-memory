@@ -13,9 +13,9 @@
     ".cjs"
   ],
   "expect": {
-    "files": 270,
-    "mirrors": 270,
-    "anchors": 1077
+    "files": 271,
+    "mirrors": 271,
+    "anchors": 1086
   },
   "mirrors": [
     {
@@ -77,6 +77,10 @@
     {
       "src": "client/src/explorer/projection.ts",
       "mirror": "bdd/client/src/explorer/projection.feature"
+    },
+    {
+      "src": "client/src/explorer/scene3d-touch.ts",
+      "mirror": "bdd/client/src/explorer/scene3d-touch.feature"
     },
     {
       "src": "client/src/explorer/touch-pan.ts",

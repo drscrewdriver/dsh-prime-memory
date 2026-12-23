@@ -61067,12 +61067,117 @@ var __create = Object.create;
 		}
 		
 		// client/src/explorer/touch-pan.ts
+		var TOUCH_TAP_MAX_PX = 10;
 		function touchPanDelta(prev, next, dist) {
 		  const k = dist / CAM_DEFAULT.dist;
 		  return { dx: (next.x - prev.x) * k, dy: (next.y - prev.y) * k };
 		}
-		function isTouchTap(start, end, maxPx = 4) {
+		function isTouchTap(start, end, maxPx = TOUCH_TAP_MAX_PX) {
 		  return Math.hypot(end.x - start.x, end.y - start.y) <= maxPx;
+		}
+		function pinchZoomDistance(currentDist, prevSpan, nextSpan) {
+		  if (!Number.isFinite(prevSpan) || !Number.isFinite(nextSpan) || prevSpan <= 0 || nextSpan <= 0) return currentDist;
+		  return Math.min(DIST_MAX, Math.max(DIST_MIN, currentDist * (prevSpan / nextSpan)));
+		}
+		
+		// client/src/explorer/scene3d-touch.ts
+		function createSceneTouchController(host) {
+		  let pan = null;
+		  let pinchSpan = null;
+		  let tapBlocked = false;
+		  const point = (t) => t ? { x: t.clientX, y: t.clientY } : null;
+		  const spanOf = (touches) => {
+		    const a = point(touches[0]);
+		    const b = point(touches[1]);
+		    if (!a || !b) return null;
+		    const d = Math.hypot(a.x - b.x, a.y - b.y);
+		    return d > 0 ? d : null;
+		  };
+		  const start = (touches) => {
+		    const n = touches.length;
+		    if (n >= 2) {
+		      pinchSpan = n === 2 ? spanOf(touches) : null;
+		      pan = null;
+		      tapBlocked = true;
+		      return true;
+		    }
+		    if (n === 1) {
+		      const p = point(touches[0]);
+		      if (!p) return false;
+		      pinchSpan = null;
+		      tapBlocked = false;
+		      pan = { start: p, last: p };
+		      return true;
+		    }
+		    return false;
+		  };
+		  const move = (touches) => {
+		    const n = touches.length;
+		    if (n === 2) {
+		      const d = spanOf(touches);
+		      if (d === null) {
+		        pinchSpan = null;
+		        return true;
+		      }
+		      if (pinchSpan === null) {
+		        pinchSpan = d;
+		        return true;
+		      }
+		      if (Math.abs(d - pinchSpan) >= 1) {
+		        const cam = host.cam();
+		        const next = pinchZoomDistance(cam.dist, pinchSpan, d);
+		        if (next !== cam.dist) {
+		          cam.dist = next;
+		          host.changed();
+		        }
+		        pinchSpan = d;
+		      }
+		      return true;
+		    }
+		    if (n === 1) {
+		      pinchSpan = null;
+		      const p = point(touches[0]);
+		      const prev = pan;
+		      if (!p || !prev) return true;
+		      const cam = host.cam();
+		      const delta = touchPanDelta(prev.last, p, cam.dist);
+		      cam.panX += delta.dx;
+		      cam.panY += delta.dy;
+		      pan = { start: prev.start, last: p };
+		      host.changed();
+		      return true;
+		    }
+		    if (n > 2) {
+		      pinchSpan = null;
+		      return true;
+		    }
+		    return false;
+		  };
+		  const end = (touches, changed) => {
+		    pinchSpan = null;
+		    if (touches.length > 0) {
+		      tapBlocked = true;
+		      const p = point(touches[0]);
+		      pan = p ? { start: p, last: p } : null;
+		      return;
+		    }
+		    const wasBlocked = tapBlocked;
+		    const prev = pan;
+		    pan = null;
+		    tapBlocked = false;
+		    if (wasBlocked || !prev) return;
+		    const t = changed[0];
+		    if (!t) return;
+		    if (!isTouchTap(prev.start, { x: t.clientX, y: t.clientY })) return;
+		    const hit = host.pick(host.toLocal(t));
+		    if (hit) host.activate(hit);
+		  };
+		  const reset = () => {
+		    pan = null;
+		    pinchSpan = null;
+		    tapBlocked = false;
+		  };
+		  return { start, move, end, cancel: reset, leave: reset };
 		}
 		
 		// client/src/explorer/Scene3D.tsx
@@ -61200,7 +61305,6 @@ var __create = Object.create;
 		  const [hoverInfo, setHoverInfo] = (0, import_react36.useState)(null);
 		  const [mode, setMode] = (0, import_react36.useState)("cluster");
 		  const dragRef = (0, import_react36.useRef)(null);
-		  const touchRef = (0, import_react36.useRef)(null);
 		  const clickRef = (0, import_react36.useRef)(null);
 		  const emphasisRef = (0, import_react36.useRef)(emphasisId);
 		  emphasisRef.current = emphasisId;
@@ -61762,6 +61866,20 @@ var __create = Object.create;
 		        startTransition(egoL);
 		      }
 		    };
+		    const sceneTouch = createSceneTouchController({
+		      cam: () => camRef.current,
+		      toLocal: (t) => {
+		        const r = canvas.getBoundingClientRect();
+		        return { x: t.clientX - r.left, y: t.clientY - r.top };
+		      },
+		      pick: (pt2) => pickNearest(lastProjected, pt2.x, pt2.y, PICK_PX),
+		      activate: activateHit,
+		      changed: () => {
+		        edgeDirty = true;
+		        nodeDirty = true;
+		        wake();
+		      }
+		    });
 		    const onUp = (ev) => {
 		      const drag = dragRef.current;
 		      dragRef.current = null;
@@ -61790,50 +61908,22 @@ var __create = Object.create;
 		      }
 		    };
 		    const onTouchStart = (ev) => {
-		      if (ev.touches.length !== 1) {
-		        touchRef.current = null;
-		        return;
-		      }
-		      ev.preventDefault();
-		      const t = ev.touches[0];
-		      if (!t) return;
-		      touchRef.current = { startX: t.clientX, startY: t.clientY, x: t.clientX, y: t.clientY };
+		      if (sceneTouch.start(ev.touches)) ev.preventDefault();
 		    };
 		    const onTouchMove = (ev) => {
-		      if (ev.touches.length !== 1) return;
-		      const prev = touchRef.current;
-		      if (!prev) return;
-		      ev.preventDefault();
-		      const t = ev.touches[0];
-		      if (!t) return;
-		      const next = { x: t.clientX, y: t.clientY };
-		      const cam = camRef.current;
-		      const d = touchPanDelta({ x: prev.x, y: prev.y }, next, cam.dist);
-		      cam.panX += d.dx;
-		      cam.panY += d.dy;
-		      touchRef.current = { ...prev, x: next.x, y: next.y };
-		      edgeDirty = true;
-		      nodeDirty = true;
-		      wake();
+		      if (sceneTouch.move(ev.touches)) ev.preventDefault();
 		    };
 		    const onTouchEnd = (ev) => {
-		      const prev = touchRef.current;
-		      touchRef.current = null;
-		      if (!prev) return;
-		      const t = ev.changedTouches[0];
-		      if (!t || !isTouchTap({ x: prev.startX, y: prev.startY }, { x: t.clientX, y: t.clientY })) return;
-		      const rect = canvas.getBoundingClientRect();
-		      const hit = pickNearest(lastProjected, t.clientX - rect.left, t.clientY - rect.top, PICK_PX);
-		      if (hit) activateHit(hit);
+		      sceneTouch.end(ev.touches, ev.changedTouches);
 		    };
 		    const onTouchCancel = () => {
-		      touchRef.current = null;
+		      sceneTouch.cancel();
 		    };
 		    const onLeave = () => {
 		      hoverRef.current = null;
 		      setHoverInfo(null);
 		      dragRef.current = null;
-		      touchRef.current = null;
+		      sceneTouch.leave();
 		    };
 		    canvas.addEventListener("mousedown", onDown);
 		    window.addEventListener("mousemove", onMove);

@@ -49,7 +49,7 @@ import {
   zoomBy,
 } from './projection.js';
 import type { ClusterAxis, DiskStyle, ClusterShape, EightOrbit, EightStyle, Projected, Vec3 } from './projection.js';
-import { isTouchTap, touchPanDelta } from './touch-pan.js';
+import { createSceneTouchController } from './scene3d-touch.js';
 import { HALL_FALLBACK, HALL_ORDER, hallLabel, defaultHallToken, HALL_GALAXY_COLORS, variantOf } from './hall-palette.js';
 import { CHART_SERIES_DARK, CHART_SERIES_LIGHT, ensureThemeStyle } from '../theme.js';
 import { NButton } from '../ui/primitives.js';
@@ -262,8 +262,6 @@ export function Scene3D(props: {
   const [hoverInfo, setHoverInfo] = useState<{ id: string; x: number; y: number } | null>(null);
   const [mode, setMode] = useState<'cluster' | 'ego'>('cluster');
   const dragRef = useRef<{ btn: number; x: number; y: number; panning: boolean } | null>(null);
-  /** #75 触屏单指平移:起点与当前点(client 坐标);#92 抬指时用起止位移判轻点。双指/抬起后清空。 */
-  const touchRef = useRef<{ startX: number; startY: number; x: number; y: number } | null>(null);
   const clickRef = useRef<{ id: string; at: number } | null>(null);
   /** emphasisId 用 ref 读取，不进主循环 deps——否则每次点击都重建 rAF 导致闪烁。 */
   const emphasisRef = useRef(emphasisId);
@@ -967,6 +965,21 @@ export function Scene3D(props: {
         startTransition(egoL);
       }
     };
+    // ── #95 3D 触屏手势:单指平移+轻点、双指自算缩放,状态机在 scene3d-touch.ts ──
+    const sceneTouch = createSceneTouchController({
+      cam: () => camRef.current,
+      toLocal: (t) => {
+        const r = canvas.getBoundingClientRect();
+        return { x: t.clientX - r.left, y: t.clientY - r.top };
+      },
+      pick: (pt) => pickNearest(lastProjected, pt.x, pt.y, PICK_PX),
+      activate: activateHit,
+      changed: () => {
+        edgeDirty = true;
+        nodeDirty = true;
+        wake();
+      },
+    });
     const onUp = (ev: MouseEvent) => {
       const drag = dragRef.current;
       dragRef.current = null;
@@ -995,52 +1008,24 @@ export function Scene3D(props: {
         camRef.current.dist = CAM_DEFAULT.dist;
       }
     };
-    // ── #75 触屏:单指平移(双指留给浏览器缩放,不 preventDefault);#92 单指轻点命中节点 ──
+    // ── #95 触屏:单指平移/轻点、双指自算缩放(controller 统一 preventDefault 与收尾防误触) ──
     const onTouchStart = (ev: TouchEvent) => {
-      if (ev.touches.length !== 1) {
-        touchRef.current = null; // 双指:放行浏览器缩放,不进入平移
-        return;
-      }
-      ev.preventDefault(); // 阻止浏览器补发 mousedown → 避免同时旋转
-      const t = ev.touches[0];
-      if (!t) return;
-      touchRef.current = { startX: t.clientX, startY: t.clientY, x: t.clientX, y: t.clientY };
+      if (sceneTouch.start(ev.touches)) ev.preventDefault();
     };
     const onTouchMove = (ev: TouchEvent) => {
-      if (ev.touches.length !== 1) return;
-      const prev = touchRef.current;
-      if (!prev) return;
-      ev.preventDefault();
-      const t = ev.touches[0];
-      if (!t) return;
-      const next = { x: t.clientX, y: t.clientY };
-      const cam = camRef.current;
-      const d = touchPanDelta({ x: prev.x, y: prev.y }, next, cam.dist);
-      cam.panX += d.dx;
-      cam.panY += d.dy;
-      touchRef.current = { ...prev, x: next.x, y: next.y };
-      edgeDirty = true;
-      nodeDirty = true;
-      wake();
+      if (sceneTouch.move(ev.touches)) ev.preventDefault();
     };
     const onTouchEnd = (ev: TouchEvent) => {
-      const prev = touchRef.current;
-      touchRef.current = null;
-      if (!prev) return; // 双指或已取消:不算轻点
-      const t = ev.changedTouches[0];
-      if (!t || !isTouchTap({ x: prev.startX, y: prev.startY }, { x: t.clientX, y: t.clientY })) return;
-      const rect = canvas.getBoundingClientRect();
-      const hit = pickNearest(lastProjected, t.clientX - rect.left, t.clientY - rect.top, PICK_PX);
-      if (hit) activateHit(hit);
+      sceneTouch.end(ev.touches, ev.changedTouches);
     };
     const onTouchCancel = () => {
-      touchRef.current = null;
+      sceneTouch.cancel();
     };
     const onLeave = () => {
       hoverRef.current = null;
       setHoverInfo(null);
       dragRef.current = null;
-      touchRef.current = null;
+      sceneTouch.leave();
     };
 
     canvas.addEventListener('mousedown', onDown);
