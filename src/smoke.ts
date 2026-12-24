@@ -38,7 +38,7 @@ async function exists(p: string): Promise<boolean> {
 async function main(): Promise<void> {
   // ── dist 产物就位 ──
   const dist = path.join(root, 'dist');
-  for (const f of ['index.js', 'index.d.ts', 'client.js', 'embedding-worker.cjs', 'embedding-child.cjs', 'embedding-token-guard.cjs', 'runtime-package-lock.json', 'contract.d.ts', 'store/sqlite.js']) {
+  for (const f of ['index.js', 'index.d.ts', 'client.js', 'embedding-worker.cjs', 'embedding-child.cjs', 'embedding-token-guard.cjs', 'embedding-session-options.cjs', 'runtime-package-lock.json', 'contract.d.ts', 'store/sqlite.js']) {
     check(`dist/${f} 存在`, await exists(path.join(dist, f)));
   }
 
@@ -77,11 +77,19 @@ async function main(): Promise<void> {
   // 实现一改（导出多一个辅助函数、递降量变公式）这两条就误报。导出与「实测预算」才是契约。
   check('guard: 导出 shrinkToBudget', /module\.exports\s*=\s*\{[^}]*\bshrinkToBudget\b[^}]*\}/.test(guard));
   check('guard: 按实测序列长度约束预算(不只看 id 数)', /seqLenOf\(/.test(guard) && /maxTokens/.test(guard));
+  // #100:两条本地嵌入通道使用同一份纯 helper;darwin 额外关 CPU arena,其他平台保持原选项。
+  const sessionOptions = await readFile(path.join(dist, 'embedding-session-options.cjs'), 'utf-8');
+  check('session-options: 导出 embeddingSessionOptions', /module\.exports\s*=\s*\{\s*embeddingSessionOptions\s*\}/.test(sessionOptions));
+  check('session-options: darwin 关 CPU arena', sessionOptions.includes("platform === 'darwin'") && /enableCpuMemArena:\s*false/.test(sessionOptions) && /enableMemPattern:\s*false/.test(sessionOptions));
+  const helperCall = `require('./embedding-session-options.cjs')`;
+  const helperUse = 'session_options: embeddingSessionOptions()';
+  check('worker: session options 经共享 helper', worker.includes(helperCall) && worker.includes(helperUse));
+  check('child: session options 经共享 helper', child.includes(helperCall) && child.includes(helperUse));
   // 主线程侧默认通道必须是子进程(fix #11):local-embedding.js 不得只剩 worker 路径
   const localEmbed = await readFile(path.join(dist, 'store', 'local-embedding.js'), 'utf-8');
   check('child: 主线程默认走 RealChildChannel', localEmbed.includes('RealChildChannel') && localEmbed.includes('embedding-child.cjs'));
-  // #22 机理刀装机双断言:child 关 memPattern(降峰)、主线程侧带 respawn 自愈代码(与发布前 grep 同口径)
-  check('child: 关 memPattern(session_options enableMemPattern:false)', /enableMemPattern:\s*false/.test(child));
+  // #22 机理刀装机双断言:child 经 helper 关 memPattern(降峰)、主线程侧带 respawn 自愈代码(与发布前 grep 同口径)
+  check('child: 关 memPattern(session_options 经共享 helper)', sessionOptions.includes('enableMemPattern: false') && child.includes(helperUse));
   check('#22 自愈:local-embedding 带 respawnChannel 与 respawnOnCrash', localEmbed.includes('respawnChannel') && localEmbed.includes('respawnOnCrash'));
 
   // ── 包入口可加载 + 导出面(名字/inject/Config schema 形状) ──

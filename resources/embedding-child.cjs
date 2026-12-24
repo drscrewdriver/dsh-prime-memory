@@ -31,6 +31,7 @@ const { createRequire } = require('node:module');
 // token 精截放在独立无副作用模块(而非本文件):本文件是 fork 入口,顶层有进程监听与
 // 「无 IPC 就 exit」守卫,被测试 require 会把副作用带进来。截断逻辑本身必须零模型可验。
 const { shrinkToBudget } = require('./embedding-token-guard.cjs');
+const { embeddingSessionOptions } = require('./embedding-session-options.cjs');
 
 /**
  * 本文件是 **fork 专用入口**：顶层的 `process.on('message'/'disconnect'/'uncaughtException')`
@@ -92,9 +93,11 @@ function ensureLoaded() {
       // 稳态 infer 零代价、输出 12 位小数全同(不触发重嵌)。传参链已实证:
       // pipelines.js:111/167 → onnx.js:286-293 摊进 InferenceSession.create。
       // **边界**:对 macOS 分配器 trap 的消除效果本机不可证,不得据此宣称「不再崩」。
+      // #100:darwin 上同时关 CPU arena,避免 BFCArena::Extend 走到
+      // malloc_zone_memalign 触发 SIGTRAP;其他平台保持原选项。共享纯函数统一两条通道口径。
       extractor = await mod.pipeline('feature-extraction', MODEL_DIR, {
         dtype: DTYPE,
-        session_options: { enableMemPattern: false },
+        session_options: embeddingSessionOptions(),
       });
       // token 截断要用到 pipeline 内部的 tokenizer（未单独暴露 AutoTokenizer,4.x 形态）
       tokenizer = extractor && extractor.tokenizer ? extractor.tokenizer : null;

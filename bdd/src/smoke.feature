@@ -1,6 +1,6 @@
 # @bdd-source: src/smoke.ts
 # @bdd-anchor: module
-# @bdd-hash: 5f045ff55647
+# @bdd-hash: 6f6e21b4c87c
 
 Feature: smoke
   作为本仓维护者

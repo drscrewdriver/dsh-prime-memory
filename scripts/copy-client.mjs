@@ -10,6 +10,8 @@
  * - resources/embedding-token-guard.cjs:#22 token 精截。**必须与 child 同目录落盘**:
  *   child 以 `require('./embedding-token-guard.cjs')` 相对引用,两者均拷到 dist/ 根。
  *   漏拷不是「护栏不生效」而是「子进程起不来」——属硬故障,改 child 时勿挪。
+ * - resources/embedding-session-options.cjs:#100 本地嵌入会话选项;child/worker 均以
+ *   `require('./embedding-session-options.cjs')` 相对引用,漏拷同样会让两个通道起不来。
  * (client bundle 由 scripts/build-client.mjs 单独产出,不再走拷贝。)
  */
 import { copyFile, mkdir } from 'node:fs/promises';
@@ -39,3 +41,9 @@ await copyFile(
   path.join(root, 'dist', 'embedding-token-guard.cjs'),
 );
 console.log('embedding token guard copied → dist/embedding-token-guard.cjs');
+// #100:两条本地嵌入通道相对 require 本件,必须与它们同级落盘
+await copyFile(
+  path.join(root, 'resources', 'embedding-session-options.cjs'),
+  path.join(root, 'dist', 'embedding-session-options.cjs'),
+);
+console.log('embedding session options copied → dist/embedding-session-options.cjs');

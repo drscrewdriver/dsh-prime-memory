@@ -29,6 +29,7 @@
 const { parentPort, workerData } = require('node:worker_threads');
 const path = require('node:path');
 const { createRequire } = require('node:module');
+const { embeddingSessionOptions } = require('./embedding-session-options.cjs');
 
 /** 错误消息归一化(Error 取 message,其余 String 化)。 */
 function errMsg(err) {
@@ -64,9 +65,10 @@ function ensureLoaded() {
       }
       // #22 机理面:关 memPattern(与 embedding-child.cjs 同口径,峰值 m:2→1 方向、输出等价;
       // 本逃生门无 token 护栏是既有限制,注明不在机理刀里扩面)
+      // #100:两条通道共用 session options;darwin 额外关 CPU arena,其他平台不变。
       extractor = await mod.pipeline('feature-extraction', MODEL_DIR, {
         dtype: DTYPE,
-        session_options: { enableMemPattern: false },
+        session_options: embeddingSessionOptions(),
       });
       loadState = 'ready';
     } catch (err) {

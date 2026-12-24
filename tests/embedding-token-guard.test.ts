@@ -245,13 +245,13 @@ describe('#22 接线契约(哨兵级,非运行时证明)', () => {
     expect(childSrc).toMatch(/cut\.seq > job\.request\.tokensMax/u); // 上报用实测值
   });
 
-  // #22 机理面哨兵:两条推理通道都关 memPattern。改前/改后向量 bit 级全同(不触发重嵌)由
-  // verify 脚本 --equivalence 真 bge-m3 实测(本机 maxAbsDiff=0);本哨兵只钉「选项确实写进了
-  // pipeline 调用」——删掉即红(macOS trap 消除未证,不得据此声称不再崩)。
-  it('两条推理通道都把 enableMemPattern:false 写进 pipeline session_options', () => {
-    expect(childSrc).toMatch(/session_options:\s*\{\s*enableMemPattern:\s*false\s*\}/u);
-    const workerSrc = readFileSync(new URL('../resources/embedding-worker.cjs', import.meta.url), 'utf-8');
-    expect(workerSrc).toMatch(/session_options:\s*\{\s*enableMemPattern:\s*false\s*\}/u);
+  // #100 接线契约:两条推理通道都通过共享 helper 传入 session options;helper 的具体平台分支
+  // 由 tests/embedding-session-options.test.ts 直接 require 验证。这里只钉「调用点确实接线」。
+  it('两条推理通道都使用共享 embeddingSessionOptions', () => {
+    for (const src of [childSrc, readFileSync(new URL('../resources/embedding-worker.cjs', import.meta.url), 'utf-8')]) {
+      expect(src).toMatch(/require\('\.\/embedding-session-options\.cjs'\)/u);
+      expect(src).toMatch(/session_options:\s*embeddingSessionOptions\(\)/u);
+    }
   });
 
   it('子进程必须载到纯模块,且构建拷贝清单含它(漏拷 = 子进程起不来的硬故障)', () => {
