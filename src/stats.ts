@@ -464,6 +464,26 @@ export function buildEndpointDeps(
   return { ...base, ...injected };
 }
 
+/**
+ * 进程内只读门面（issue #5）：宿主开启认证时 HTTP 面会被 401 挡在路由之前，
+ * 同进程插件（dsh-spirit）需要绕开 HTTP、直接复用同一套端点处理器读取这四项。
+ * 白名单写死四个读端点，不暴露任意 invoke。
+ */
+export interface PrimeReadFacade {
+  graphPreview(payload?: Record<string, unknown>): Promise<Record<string, unknown>>;
+  graphSearch(payload?: Record<string, unknown>): Promise<Record<string, unknown>>;
+  graphNodeGet(payload?: Record<string, unknown>): Promise<Record<string, unknown>>;
+  embeddingStateGet(payload?: Record<string, unknown>): Promise<Record<string, unknown>>;
+}
+
+/** 当前有效实例的只读门面（未注册/已清理 ⇒ undefined；由 registerMemoryRpc 发布）。 */
+let activeReadFacade: PrimeReadFacade | undefined;
+
+/** 同进程插件读取当前有效的只读门面。 */
+export function primeReadFacade(): PrimeReadFacade | undefined {
+  return activeReadFacade;
+}
+
 export function registerMemoryRpc(
   ctx: Context,
   cfg: MemoryConfig,
@@ -511,6 +531,36 @@ export function registerMemoryRpc(
   /** 围栏拒绝只记一条现场,避免面板轮询把日志刷满。 */
   let fenceRejected = false;
 
+  // 端点 deps 只构造一次：HTTP 分发与进程内只读门面共用同一份 sources/deps 口径。
+  // roomRegistry 必须随 sources 下发——漏带 = 面板侧 room-* 恒"未装配"。
+  const endpointSources: MemoryRpcSources = {
+    status, live, modes, dataDir, rebuild, embedManager, sessionInfo, roomRegistry,
+    memorySources, skillStore, skillProducer, extAssembly, importer,
+  };
+  const facadeDeps = buildEndpointDeps({ ctx, cfg, stores, logger }, endpointSources, ruminate);
+  const readFacade: PrimeReadFacade = {
+    async graphPreview(payload = {}) {
+      return (await handleEndpoint('dsh-memory/graph-preview', payload, facadeDeps)) as Record<string, unknown>;
+    },
+    async graphSearch(payload = {}) {
+      return (await handleEndpoint('dsh-memory/graph-search', payload, facadeDeps)) as Record<string, unknown>;
+    },
+    async graphNodeGet(payload = {}) {
+      return (await handleEndpoint('dsh-memory/graph-node-get', payload, facadeDeps)) as Record<string, unknown>;
+    },
+    async embeddingStateGet(payload = {}) {
+      return (await handleEndpoint('dsh-memory/embedding-state-get', payload, facadeDeps)) as Record<string, unknown>;
+    },
+  };
+  // 发布不依赖 webServer 是否存在或路由是否注册成功：headless/路由失败也必须可用。
+  // 清理时仅清自己这个实例；新实例已发布时旧实例清理不得把它清空。
+  ctx.effect(() => {
+    activeReadFacade = readFacade;
+    return () => {
+      if (activeReadFacade === readFacade) activeReadFacade = undefined;
+    };
+  });
+
   const tryRegister = (): void => {
     if (holding) return;
     const webServer = ctx.get('webServer') as WebServerFace | undefined;
@@ -524,13 +574,7 @@ export function registerMemoryRpc(
       // 端点处理器:HTTP 层与旧 connection.rpc 的 handler 共用同一分发。
       const rpcHandler = async (endpoint: string, payload: unknown) => {
         try {
-          const value = await handleEndpoint(endpoint, payload, buildEndpointDeps(
-            { ctx, cfg, stores, logger },
-            // roomRegistry 必须随 sources 下发——漏带 = 面板侧 room-* 恒"未装配"
-            // (工具面直传不受影响;2026-10-02 beta.9 实测回归)
-            { status, live, modes, dataDir, rebuild, embedManager, sessionInfo, roomRegistry, memorySources, skillStore, skillProducer, extAssembly, importer },
-            ruminate,
-          ));
+          const value = await handleEndpoint(endpoint, payload, facadeDeps);
           return { ok: true, value };
         } catch (err) {
           return {

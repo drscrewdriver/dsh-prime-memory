@@ -109,6 +109,19 @@ export type EndpointDepsInput = Omit<EndpointDeps, 'ctx' | 'cfg' | 'stores' | 'l
  * @param controller - 反刍控制器;由 index.ts 在存储可用时装配,降级时为 undefined。
  */
 export declare function buildEndpointDeps(base: Pick<EndpointDeps, 'ctx' | 'cfg' | 'stores' | 'logger'>, sources: MemoryRpcSources, controller: RuminateController | undefined): EndpointDeps;
+/**
+ * 进程内只读门面（issue #5）：宿主开启认证时 HTTP 面会被 401 挡在路由之前，
+ * 同进程插件（dsh-spirit）需要绕开 HTTP、直接复用同一套端点处理器读取这四项。
+ * 白名单写死四个读端点，不暴露任意 invoke。
+ */
+export interface PrimeReadFacade {
+    graphPreview(payload?: Record<string, unknown>): Promise<Record<string, unknown>>;
+    graphSearch(payload?: Record<string, unknown>): Promise<Record<string, unknown>>;
+    graphNodeGet(payload?: Record<string, unknown>): Promise<Record<string, unknown>>;
+    embeddingStateGet(payload?: Record<string, unknown>): Promise<Record<string, unknown>>;
+}
+/** 同进程插件读取当前有效的只读门面。 */
+export declare function primeReadFacade(): PrimeReadFacade | undefined;
 export declare function registerMemoryRpc(ctx: Context, cfg: MemoryConfig, stores: {
     l0: L0Store;
     l1: L1Store;

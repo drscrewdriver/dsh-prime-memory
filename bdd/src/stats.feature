@@ -5,7 +5,7 @@
 # @bdd-anchor: SessionInfoSource
 # @bdd-anchor: EndpointDepsInput
 # @bdd-anchor: buildEndpointDeps
-# @bdd-hash: 9b0123a9329f
+# @bdd-hash: 781427e6a4bb
 
 Feature: stats
   作为本仓维护者

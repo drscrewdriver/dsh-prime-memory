@@ -1,5 +1,7 @@
 import type { Context } from '@deepseek-ai/cordis';
 import { type MemoryConfig } from './config.js';
+export { primeReadFacade } from './stats.js';
+export type { PrimeReadFacade } from './stats.js';
 export declare const name = "dsh-memory-plugin";
 /**
  * 硬依赖:蒸馏要用 llm,工具注册要用 tools,召回注入要用 systemPrompt。

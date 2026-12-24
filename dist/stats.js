@@ -280,6 +280,12 @@ export function buildEndpointDeps(base, sources, controller) {
     };
     return { ...base, ...injected };
 }
+/** 当前有效实例的只读门面（未注册/已清理 ⇒ undefined；由 registerMemoryRpc 发布）。 */
+let activeReadFacade;
+/** 同进程插件读取当前有效的只读门面。 */
+export function primeReadFacade() {
+    return activeReadFacade;
+}
 export function registerMemoryRpc(ctx, cfg, stores, logger, status, live, modes, dataDir, rebuild, embedManager, sessionInfo, 
 /** 反刍控制器(存储降级时为 undefined):经 buildEndpointDeps 落入 deps.ruminate。 */
 ruminate, 
@@ -301,6 +307,36 @@ importer) {
     let registeredImpl;
     /** 围栏拒绝只记一条现场,避免面板轮询把日志刷满。 */
     let fenceRejected = false;
+    // 端点 deps 只构造一次：HTTP 分发与进程内只读门面共用同一份 sources/deps 口径。
+    // roomRegistry 必须随 sources 下发——漏带 = 面板侧 room-* 恒"未装配"。
+    const endpointSources = {
+        status, live, modes, dataDir, rebuild, embedManager, sessionInfo, roomRegistry,
+        memorySources, skillStore, skillProducer, extAssembly, importer,
+    };
+    const facadeDeps = buildEndpointDeps({ ctx, cfg, stores, logger }, endpointSources, ruminate);
+    const readFacade = {
+        async graphPreview(payload = {}) {
+            return (await handleEndpoint('dsh-memory/graph-preview', payload, facadeDeps));
+        },
+        async graphSearch(payload = {}) {
+            return (await handleEndpoint('dsh-memory/graph-search', payload, facadeDeps));
+        },
+        async graphNodeGet(payload = {}) {
+            return (await handleEndpoint('dsh-memory/graph-node-get', payload, facadeDeps));
+        },
+        async embeddingStateGet(payload = {}) {
+            return (await handleEndpoint('dsh-memory/embedding-state-get', payload, facadeDeps));
+        },
+    };
+    // 发布不依赖 webServer 是否存在或路由是否注册成功：headless/路由失败也必须可用。
+    // 清理时仅清自己这个实例；新实例已发布时旧实例清理不得把它清空。
+    ctx.effect(() => {
+        activeReadFacade = readFacade;
+        return () => {
+            if (activeReadFacade === readFacade)
+                activeReadFacade = undefined;
+        };
+    });
     const tryRegister = () => {
         if (holding)
             return;
@@ -316,10 +352,7 @@ importer) {
             // 端点处理器:HTTP 层与旧 connection.rpc 的 handler 共用同一分发。
             const rpcHandler = async (endpoint, payload) => {
                 try {
-                    const value = await handleEndpoint(endpoint, payload, buildEndpointDeps({ ctx, cfg, stores, logger }, 
-                    // roomRegistry 必须随 sources 下发——漏带 = 面板侧 room-* 恒"未装配"
-                    // (工具面直传不受影响;2026-10-02 beta.9 实测回归)
-                    { status, live, modes, dataDir, rebuild, embedManager, sessionInfo, roomRegistry, memorySources, skillStore, skillProducer, extAssembly, importer }, ruminate));
+                    const value = await handleEndpoint(endpoint, payload, facadeDeps);
                     return { ok: true, value };
                 }
                 catch (err) {

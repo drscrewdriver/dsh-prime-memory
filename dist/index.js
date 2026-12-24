@@ -70,6 +70,7 @@ import { registerSlotsProjection } from './projection/slots.js';
 import { registerRecallProjection } from './projection/recall.js';
 import { DrscClient } from './clients/drsc.js';
 import { readWebServerOrigin } from './clients/web-server-origin.js';
+export { primeReadFacade } from './stats.js';
 import { normWorkspaceIdentity } from './types.js';
 import { legacyWorkspaceKeysFor } from './workspace.js';
 import { errDetail, withFileLog } from './util/filelog.js';

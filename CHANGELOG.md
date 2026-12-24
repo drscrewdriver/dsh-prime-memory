@@ -1,3 +1,7 @@
+## 0.37.0 (2026-12-25)
+
+- **#5 进程内只读门面（供 dsh-spirit 0.13.138 使用）**：宿主认证开启时，插件对 `/dsh-memory/rpc/*` 的 HTTP 请求会在路由之前被 401 挡在 prime-memory `apiFence` 之外，导致 dsh-spirit 的主人档案同步整段跳过。新增 `PrimeReadFacade` 与 `primeReadFacade()`（`src/stats.ts`，并从 `src/index.ts` 重导出）：白名单四方法 `graphPreview` / `graphSearch` / `graphNodeGet` / `embeddingStateGet`，全部复用 `registerMemoryRpc` 内构造的同一份 `buildEndpointDeps` 与 `handleEndpoint`（HTTP 分发与门面共用同一 deps 口径），不暴露任意 invoke。门面由独立的 `ctx.effect` 发布与清理，不依赖 `webServer` 存在或路由注册成功；清理时只清自己这个实例，新实例发布后旧实例清理不会清空新句柄。新增 `tests/read-facade.test.ts` 4 例：注册前 undefined、四方法与 `handleEndpoint` 对同 stores 的返回（含 graph 未启用零值降级与 `mode:'full'`）deep-equal、dispose 后 undefined、无 webServer/路由注册抛错仍发布、新实例不被旧清理清掉、仅四方法无任意 invoke。BDD 镜像 `bdd/src/stats.feature` 与 `bdd/src/index.feature` 同步；写端点、工具契约、配置面与既有行形状均未改动。
+
 ## 0.36.10 (2026-12-25)
 
 - **#96 并发同名 L1 写入丢检索记录**：两条并发 `memory_write(add)`（同一 scene、同一 `# shared` 标题、`memExport.enabled=true`）都会在落库前被分到相同 `name`；第二条撞上 `l1_records_name_uidx` 唯一索引，但两次调用都已返回成功并留下同名 JSONL 行。现把嵌入计算移到锁外，并在 `appendNew`/`upsert` 的临界区复用 `withFileLock`（`l1-write`），串行执行「命名 → JSONL 追加 → SQLite upsert → 同步钩子」：第二个调用进锁时能看到第一个名字，自动分配 `shared-2`。同进程并发由队列串行，同机共享同一 `dataDir` 的多进程由文件锁串行；不承诺 NFS/跨主机写锁，JSONL 先行与嵌入失败降级语义不变。新增真库 barrier 用例 `tests/l1-concurrent-name-write.test.ts`：两条均入库、name 唯一且为 `shared`/`shared-2`、分别可检索、JSONL 两行、两份投射不串、重启后仍均可检索。

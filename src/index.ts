@@ -78,6 +78,8 @@ import { registerRecallProjection } from './projection/recall.js';
 import { DrscClient } from './clients/drsc.js';
 import { readWebServerOrigin } from './clients/web-server-origin.js';
 import type { MemoryLogger } from './types.js';
+export { primeReadFacade } from './stats.js';
+export type { PrimeReadFacade } from './stats.js';
 import { normWorkspaceIdentity } from './types.js';
 import { legacyWorkspaceKeysFor } from './workspace.js';
 import { errDetail, withFileLog } from './util/filelog.js';
