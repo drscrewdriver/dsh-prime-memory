@@ -20,6 +20,7 @@ import { appendJsonl, dayKey, ensureDir, readJsonl } from '../util/io.js';
 import { allocUniqueName, deriveName } from '../util/md-name.js';
 import { applyDecayWeight, normalizeRrf, rrfMerge , markDedupPath, assertNotDedupPath } from './search-utils.js';
 import { appendRetireJournal, appendRestoreJournal } from './retire-journal.js';
+import { withFileLock } from '../util/lock.js';
 import { isZeroVector, type L1MetaLite, type MemoryDb } from './sqlite.js';
 import type { L1FileSyncHook } from './memory-md-sync.js';
 
@@ -240,6 +241,23 @@ export class L1Store {
   /** 晚绑定外部同步钩子(runner/推送泵晚于 stores.l1 创建,构造期拿不到)。 */
   setExtSyncHook(hook: L1ExtSyncHook): void {
     this.extSync = hook;
+  }
+
+  /**
+   * Serialize L1 name allocation with the JSONL append and SQLite upsert (#96).
+   *
+   * Two concurrent add calls could both observe a free heading, then race at
+   * the unique name index: both returned ids, but only one row survived. The
+   * existing same-process queue + same-host file lock covers Promise.all and
+   * multiple processes sharing one dataDir. Embedding stays outside the critical
+   * section so slow model/network calls never block another writer.
+   */
+  private withL1NameWriteLock<T>(fn: () => Promise<T>): Promise<T> {
+    return withFileLock(path.join(this.dataDir, 'l1-write'), fn, {
+      logger: this.logger,
+      timeoutMs: 30_000,
+      purpose: 'l1-name-write',
+    }).then((result) => result.value);
   }
 
   /** 外部同步点火(旁路:入队失败/未注入都不影响库侧结果;实现侧自己判双闸/族白名单)。 */
@@ -773,19 +791,8 @@ export class L1Store {
       if (!r.family) r.family = familyForType(r.type);
       stampValidity(r, stampNow);
     }
-    // 起名必须在**追加事实源之前**：名字是文件身份键，进了 JSONL 才能跟记录一起重生。
-    // 这批还没进库，所以只算名字不落库（persist=false），由下面的 upsert 一并写。
-    this.assignMissingNames(records, { persist: false });
-    const byDay = new Map<string, MemoryRecord[]>();
-    for (const r of records) {
-      const k = dayKey(r.createdAt || Date.now());
-      const arr = byDay.get(k) ?? [];
-      arr.push(r);
-      byDay.set(k, arr);
-    }
-    for (const [day, list] of byDay) {
-      await appendJsonl(path.join(this.recordsDir, `${day}.jsonl`), list);
-    }
+    // #96:计算嵌入可能很慢(本地模型/远程网络),放在名字写锁外;锁内只做
+    // 命名 → JSONL → SQLite → 旁路钩子,避免第二个并发写拿到已被占用的名字。
     const reuse = opts?.vectors;
     let vecs: Array<Float32Array | undefined>;
     if (reuse && reuse.length === records.length && reuse.some((v) => v !== undefined)) {
@@ -798,20 +805,35 @@ export class L1Store {
     } else {
       vecs = await this.helper.batch(records.map((r) => r.content));
     }
-    // 单事务批量写:逐条开事务在 WAL FULL 下每条一次 fsync。
-    // 双写失败闭环:JSONL 事实源已先行追加,DB 缺行 = 这批记忆检索不可见、
-    // 去重候选缺失(重复记忆会累积)。upsert 内部已有逐条 warn,这里升 error
-    // 并给出自愈指引——检索库可由「重建记忆」从事实源全量重导修复。
-    if (!this.db.upsertL1Batch(records, vecs)) {
-      this.logger?.error(
-        `[memory] L1 检索库批量写入失败(${records.length} 条,JSONL 事实源完好),` +
-          '这批记忆暂不可检索;可在设置页运行「重建记忆」修复',
-      );
-    }
-    // 写对称:新增也即时上盘(不阻塞、失败只 warn)——否则「文件树 = 库当前状态」只对删成立。
-    this.fireFileSync(records.map((r) => r.id), 'appendNew');
-    // 外部同步同一收口(Phase 2):新记录入出站队列(钩子侧按双闸/族白名单/驱动集扇出)。
-    this.fireExtSync(records, 'add', 'appendNew');
+    await this.withL1NameWriteLock(async () => {
+      // 起名必须在**追加事实源之前**：名字是文件身份键，进了 JSONL 才能跟记录一起重生。
+      // 这批还没进库，所以只算名字不落库（persist=false），由下面的 upsert 一并写。
+      this.assignMissingNames(records, { persist: false });
+      const byDay = new Map<string, MemoryRecord[]>();
+      for (const r of records) {
+        const k = dayKey(r.createdAt || Date.now());
+        const arr = byDay.get(k) ?? [];
+        arr.push(r);
+        byDay.set(k, arr);
+      }
+      for (const [day, list] of byDay) {
+        await appendJsonl(path.join(this.recordsDir, `${day}.jsonl`), list);
+      }
+      // 单事务批量写:逐条开事务在 WAL FULL 下每条一次 fsync。
+      // 双写失败闭环:JSONL 事实源已先行追加,DB 缺行 = 这批记忆检索不可见、
+      // 去重候选缺失(重复记忆会累积)。upsert 内部已有逐条 warn,这里升 error
+      // 并给出自愈指引——检索库可由「重建记忆」从事实源全量重导修复。
+      if (!this.db.upsertL1Batch(records, vecs)) {
+        this.logger?.error(
+          `[memory] L1 检索库批量写入失败(${records.length} 条,JSONL 事实源完好),` +
+            '这批记忆暂不可检索;可在设置页运行「重建记忆」修复',
+        );
+      }
+      // 写对称:新增也即时上盘(不阻塞、失败只 warn)——否则「文件树 = 库当前状态」只对删成立。
+      this.fireFileSync(records.map((r) => r.id), 'appendNew');
+      // 外部同步同一收口(Phase 2):新记录入出站队列(钩子侧按双闸/族白名单/驱动集扇出)。
+      this.fireExtSync(records, 'add', 'appendNew');
+    });
   }
 
   /** 去重 update/merge 产出的记录:只更新检索库(JSONL 事实源不改写,官方语义)。
@@ -821,15 +843,17 @@ export class L1Store {
     // 写侧标注汇流口(与 appendNew 同口径):merge 分支会继承胜方的 name；
     // 两边都没名字时在这里补上，别让新铸的行继续带空名。
     stampValidity(record, Date.now());
-    this.assignMissingNames([record], { persist: false });
     const vec = opts?.vector ?? (await this.helper.batch([record.content]))[0];
-    if (!this.db.upsertL1(record, vec)) {
-      this.logger?.error(
-        `[memory] L1 检索库写入失败 id=${record.id}(JSONL 事实源完好),该记忆暂不可检索,重建可修复`,
-      );
-    }
-    // 去重 update/merge 产出的新行同样入队(旧行 retire 已在 retire 汇流口另入 forget 队)。
-    this.fireExtSync([record], 'add', 'upsert');
+    await this.withL1NameWriteLock(async () => {
+      this.assignMissingNames([record], { persist: false });
+      if (!this.db.upsertL1(record, vec)) {
+        this.logger?.error(
+          `[memory] L1 检索库写入失败 id=${record.id}(JSONL 事实源完好),该记忆暂不可检索,重建可修复`,
+        );
+      }
+      // 去重 update/merge 产出的新行同样入队(旧行 retire 已在 retire 汇流口另入 forget 队)。
+      this.fireExtSync([record], 'add', 'upsert');
+    });
   }
 
   /** 活切换嵌入源:同步换底层服务(嵌入源三态切换用)。 */

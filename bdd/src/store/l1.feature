@@ -5,7 +5,7 @@
 # @bdd-anchor: GraphLaneProvider
 # @bdd-anchor: L1SearchOptions
 # @bdd-anchor: SnapshotRestoreOutcome
-# @bdd-hash: 5a9d736c7a02
+# @bdd-hash: 018da6e8fea8
 
 Feature: store/l1
   作为本仓维护者

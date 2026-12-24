@@ -62,7 +62,7 @@ async function mkDeps(
 
 const now = Date.now();
 async function seed(l1: L1Store, id: string, tags: string[]): Promise<void> {
-  l1.upsert({
+  await l1.upsert({
     id,
     content: `内容 ${id}`,
     type: 'work_fact',

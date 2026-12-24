@@ -162,6 +162,16 @@ export declare class L1Store {
     setFileSyncHook(hook: L1FileSyncHook): void;
     /** 晚绑定外部同步钩子(runner/推送泵晚于 stores.l1 创建,构造期拿不到)。 */
     setExtSyncHook(hook: L1ExtSyncHook): void;
+    /**
+     * Serialize L1 name allocation with the JSONL append and SQLite upsert (#96).
+     *
+     * Two concurrent add calls could both observe a free heading, then race at
+     * the unique name index: both returned ids, but only one row survived. The
+     * existing same-process queue + same-host file lock covers Promise.all and
+     * multiple processes sharing one dataDir. Embedding stays outside the critical
+     * section so slow model/network calls never block another writer.
+     */
+    private withL1NameWriteLock;
     /** 外部同步点火(旁路:入队失败/未注入都不影响库侧结果;实现侧自己判双闸/族白名单)。 */
     private fireExtSync;
     /** 有效性变更点火(增/退场/恢复共用一个入口:钩子内部自己跑「导出→后缀收敛」)。 */

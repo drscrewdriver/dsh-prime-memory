@@ -131,7 +131,7 @@ async function mkEnv(opts: { corruptRegistry?: boolean } = {}): Promise<Env> {
 
 const now = Date.now();
 async function seed(l1: L1Store, id: string, tags: string[], over: Partial<MemoryRecord> = {}): Promise<void> {
-  l1.upsert({
+  await l1.upsert({
     id,
     content: `内容 ${id}`,
     type: 'work_fact',
