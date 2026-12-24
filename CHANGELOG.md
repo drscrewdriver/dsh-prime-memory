@@ -1,3 +1,7 @@
+## 0.36.10 (2026-12-25)
+
+- **#96 并发同名 L1 写入丢检索记录**：两条并发 `memory_write(add)`（同一 scene、同一 `# shared` 标题、`memExport.enabled=true`）都会在落库前被分到相同 `name`；第二条撞上 `l1_records_name_uidx` 唯一索引，但两次调用都已返回成功并留下同名 JSONL 行。现把嵌入计算移到锁外，并在 `appendNew`/`upsert` 的临界区复用 `withFileLock`（`l1-write`），串行执行「命名 → JSONL 追加 → SQLite upsert → 同步钩子」：第二个调用进锁时能看到第一个名字，自动分配 `shared-2`。同进程并发由队列串行，同机共享同一 `dataDir` 的多进程由文件锁串行；不承诺 NFS/跨主机写锁，JSONL 先行与嵌入失败降级语义不变。新增真库 barrier 用例 `tests/l1-concurrent-name-write.test.ts`：两条均入库、name 唯一且为 `shared`/`shared-2`、分别可检索、JSONL 两行、两份投射不串、重启后仍均可检索。
+
 ## 0.36.9 (2026-12-25)
 
 - **#100 macOS 本地嵌入 SIGTRAP**：`embeddinggemma-300m` 走本地嵌入子进程或 worker 时，除既有 `enableMemPattern:false` 外，darwin 上同时关闭 ONNX Runtime 的 `enableCpuMemArena`。会话选项抽成无副作用纯 CJS helper `resources/embedding-session-options.cjs`，child/worker 共用并随构建拷入 `dist/`；Windows/Linux 返回值不变，不新增配置键，不改 IPC、token 预算、自愈或模型目录。新增 `tests/embedding-session-options.test.ts`（darwin/linux/win32 形状、双通道接线、构建拷贝），并更新 token 护栏与 smoke 的接线断言。报告人在 macOS M4 按同补丁实机运行 11 批 0 SIGTRAP；本仓 Windows 侧只验证选项构造、接线与构建产物，崩溃消除仍以报告人复验为准。
