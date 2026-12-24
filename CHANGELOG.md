@@ -1,3 +1,7 @@
+## 0.36.9 (2026-12-25)
+
+- **#100 macOS 本地嵌入 SIGTRAP**：`embeddinggemma-300m` 走本地嵌入子进程或 worker 时，除既有 `enableMemPattern:false` 外，darwin 上同时关闭 ONNX Runtime 的 `enableCpuMemArena`。会话选项抽成无副作用纯 CJS helper `resources/embedding-session-options.cjs`，child/worker 共用并随构建拷入 `dist/`；Windows/Linux 返回值不变，不新增配置键，不改 IPC、token 预算、自愈或模型目录。新增 `tests/embedding-session-options.test.ts`（darwin/linux/win32 形状、双通道接线、构建拷贝），并更新 token 护栏与 smoke 的接线断言。报告人在 macOS M4 按同补丁实机运行 11 批 0 SIGTRAP；本仓 Windows 侧只验证选项构造、接线与构建产物，崩溃消除仍以报告人复验为准。
+
 ## 0.36.8 (2026-12-23)
 
 - **#95 3D 图谱触屏双指缩放与轻点**：0.36.7 在真机上双指仍无法缩放、轻点仍不跳转（4px 阈值过严且双指只 return 依赖浏览器原生缩放）。现把触屏手势抽成纯 TS 状态机 `createSceneTouchController`（`client/src/explorer/scene3d-touch.ts`）：单指平移/轻点行为保持；双指捏合不再依赖浏览器原生缩放，按两指间距比自算 `cam.dist = clamp(dist * prevSpan / nextSpan, DIST_MIN=380, DIST_MAX=3200)`，双指 `touchstart`/`touchmove` 均 `preventDefault`；`isTouchTap` 触屏默认阈值 4→10px（鼠标 onUp 仍 4px 不变）。捏合收尾用 `tapBlocked` 阻断轻点直到所有手指抬起，避免报告人补丁「剩一指原地抬起被当轻点」的误触；双指后剩一指以当前位置为新基准继续平移无跳变；`cancel`/`leave` 清理全部手势状态。`Scene3D` 只保留事件桥接；新增行为级 `tests/client-scene3d-touch.test.ts`（重放 start/move/end 断言 dist/pan/activate 副作用）并更新 `tests/client-graph-touch.test.ts` 纯函数用例。
