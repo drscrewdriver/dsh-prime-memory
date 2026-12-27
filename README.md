@@ -10,6 +10,8 @@
 <p align="center" dir="auto">
   <a href="https://dshfind.com/zh/plugins/drscrewdriver/dsh-prime-memory?ref=badge" rel="nofollow"><img src="https://raw.githubusercontent.com/drscrewdriver/dsh-prime-memory/HEAD/assets/dshfind-card.svg" alt="dshfind - dsh-prime-memory" data-canonical-src="https://dshfind.com/api/badge/drscrewdriver/dsh-prime-memory" style="max-width: 100%;"></a>
 </p>
+<a href="https://www.dsh.so/zh/artifact/dsh-prime-memory/"><img src="https://www.dsh.so/zh/embed/trend/dsh-prime-memory.svg" alt="@drscrewdriver/dsh-prime-memory 趋势：GitHub 星标与 npm 下载" width="880" height="368" /></a>
+
 
 [![npm version](https://img.shields.io/npm/v/dsh-prime-memory?color=6f83ff\&style=flat-square\&label=npm)](https://www.npmjs.com/package/dsh-prime-memory)
 [![DSH 0.2.0-rc.1](https://img.shields.io/badge/DSH-0.2.0--rc.1-8b5cf6?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
