@@ -1,4 +1,6 @@
-## 0.37.1-rc.2 (2026-12-27)
+## 0.37.1 (2026-12-27)
+
+**正式版**：与 `0.37.1-rc.2` 同构建转正（代码一致，经 rc 通道验证）。
 
 - **0.37.1-rc.2 修正**：恢复 CHANGELOG 中 0.37.0 的版本标题行（0.37.1-rc.1 误将其并入本节）。
 - **DSH 0.4.0-alpha.3+ 类型适配**：`src/types.ts` 的 `declare module '@deepseek-ai/dsh-llm'` 改为 `'@deepseek-ai/dsh-llm/types'` 并补 `import type {} from '@deepseek-ai/dsh-llm/types'`；`MessageSourceMap` 的 `'plugin:memory'` 登记（`ContextFormed` 仍从包根类型导入）在 rc.1 宿主类型下有效。`engines.dsh` 与 `@deepseek-ai/dsh-*` peer 上界抬到 `<0.5.0-0`。
