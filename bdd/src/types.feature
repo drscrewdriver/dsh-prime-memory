@@ -5,7 +5,7 @@
 # @bdd-anchor: WingDef
 # @bdd-anchor: WING_CATALOG
 # @bdd-anchor: WING_FALLBACK
-# @bdd-hash: c441bfd8f731
+# @bdd-hash: ee8642c28896
 
 Feature: types
   作为本仓维护者

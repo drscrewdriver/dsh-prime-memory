@@ -293,17 +293,7 @@ export interface L1Hit {
     /** hybrid 融合命中的来源路集合(可选;缺省=未归因,序列化面零漂移)。 */
     lanes?: RecallLane[];
 }
-/**
- * dsh-llm ≥0.1.7-rc.1(会话格式 v4)的 producer-owned source kind 登记。
- *
- * v4 移除了 `MessageSourceMap` 的 catch-all `plugin` kind(message.d.ts 注释明言
- * "each producer declares its own `kind` in its own module"),各生产者须在自己的
- * 模块里以 declaration merging 登记自有 kind;未登记则 `createUserMessage({ source })`
- * 在类型层报 TS2345(封闭联合,无 index signature)。本仓两处写侧(recall 注入 /
- * 槽位常驻注入)使用 `plugin:memory` + `form:'recall'`(ContextFormed 的 recall
- * 变体无伴随字段,0.1.7-rc.2 message.d.ts:75-93 实证)。
- */
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepseek-ai/dsh-llm/types' {
     interface MessageSourceMap {
         'plugin:memory': {
             kind: 'plugin:memory';

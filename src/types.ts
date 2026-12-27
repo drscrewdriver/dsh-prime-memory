@@ -392,7 +392,11 @@ export interface L1Hit {
  * 槽位常驻注入)使用 `plugin:memory` + `form:'recall'`(ContextFormed 的 recall
  * 变体无伴随字段,0.1.7-rc.2 message.d.ts:75-93 实证)。
  */
-declare module '@deepseek-ai/dsh-llm' {
+// DSH 0.4.0-alpha.3 moved the LLM augmentation maps to the `./types` entry.
+// The root entry still re-exports `ContextFormed` as a type.
+import type {} from '@deepseek-ai/dsh-llm/types';
+
+declare module '@deepseek-ai/dsh-llm/types' {
   interface MessageSourceMap {
     // ContextFormed 经包入口的类型导出(dsh-llm index re-export message.ts)以
     // import() 类型位置引用;本文件无顶层 import,直接写 `ContextFormed` 会报 TS2304。

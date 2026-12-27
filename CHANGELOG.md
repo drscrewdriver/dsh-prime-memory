@@ -1,4 +1,8 @@
-## 0.37.0 (2026-12-25)
+## 0.37.1-rc.1 (2026-12-27)
+
+- **DSH 0.4.0-alpha.3+ 类型适配**：`src/types.ts` 的 `declare module '@deepseek-ai/dsh-llm'` 改为 `'@deepseek-ai/dsh-llm/types'` 并补 `import type {} from '@deepseek-ai/dsh-llm/types'`；`MessageSourceMap` 的 `'plugin:memory'` 登记（`ContextFormed` 仍从包根类型导入）在 rc.1 宿主类型下有效。`engines.dsh` 与 `@deepseek-ai/dsh-*` peer 上界抬到 `<0.5.0-0`。
+
+
 
 - **#5 进程内只读门面（供 dsh-spirit 0.13.138 使用）**：宿主认证开启时，插件对 `/dsh-memory/rpc/*` 的 HTTP 请求会在路由之前被 401 挡在 prime-memory `apiFence` 之外，导致 dsh-spirit 的主人档案同步整段跳过。新增 `PrimeReadFacade` 与 `primeReadFacade()`（`src/stats.ts`，并从 `src/index.ts` 重导出）：白名单四方法 `graphPreview` / `graphSearch` / `graphNodeGet` / `embeddingStateGet`，全部复用 `registerMemoryRpc` 内构造的同一份 `buildEndpointDeps` 与 `handleEndpoint`（HTTP 分发与门面共用同一 deps 口径），不暴露任意 invoke。门面由独立的 `ctx.effect` 发布与清理，不依赖 `webServer` 存在或路由注册成功；清理时只清自己这个实例，新实例发布后旧实例清理不会清空新句柄。新增 `tests/read-facade.test.ts` 4 例：注册前 undefined、四方法与 `handleEndpoint` 对同 stores 的返回（含 graph 未启用零值降级与 `mode:'full'`）deep-equal、dispose 后 undefined、无 webServer/路由注册抛错仍发布、新实例不被旧清理清掉、仅四方法无任意 invoke。BDD 镜像 `bdd/src/stats.feature` 与 `bdd/src/index.feature` 同步；写端点、工具契约、配置面与既有行形状均未改动。
 
