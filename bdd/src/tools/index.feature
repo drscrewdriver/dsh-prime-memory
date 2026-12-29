@@ -2,7 +2,7 @@
 # @bdd-anchor: ToolSealRegistry
 # @bdd-anchor: GraphWriteHooks
 # @bdd-anchor: registerMemoryTools
-# @bdd-hash: b9b68c4f16f2
+# @bdd-hash: c068c691df8a
 
 Feature: tools/index
   作为本仓维护者

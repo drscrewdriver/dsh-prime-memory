@@ -14,6 +14,7 @@ import type { LayerRouteKey, MemoryLiveSettings, StaticFallbackEntry } from './c
 import type { ExtractMode, ScopeMode, WorkspaceIdentityMode } from './types.js';
 import type { WorkspaceRoute } from './workspace-route.js';
 import { type OutputLanguageSetting } from './language.js';
+import type { CaptureSourcePolicy } from './hooks/session-source.js';
 /**
  * 蒸馏思考档位全词汇表(唯一事实源):'' = 自动(模型默认档 → high),
  * 其余为各适配器通用档位词汇(deepseek 认 'off',OpenAI 系是 'none')。
@@ -47,6 +48,8 @@ export interface MemoryConfig {
          * 逐轮召回注入的危害大于偶发误脱敏;注意开启后 L0 原文自此改变(重建不可得原文)。
          * 决策记录见计划 spec §C;`false` 一键回到明文行为。 */
         redactSecrets?: boolean;
+        /** issue #97 会话来源准入：子代理默认排除/可继承父档位；agentPreset 名单排除自动化。 */
+        sources: CaptureSourcePolicy;
     };
     /** §F 结构化追踪(memorax-absorb):recall/distill 事件按天 JSONL。 */
     trace: {

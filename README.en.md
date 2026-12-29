@@ -221,6 +221,14 @@ trajectory view):
   should absorb without interference. Orthogonal to the off mode: off remains full
   stealth (capture off too), while write-only keeps the "in" and gates the "out".
 
+### Session source admission (#97)
+
+- **Subagents are excluded from capture/distillation by default**: sessions whose `SessionHeader.origin === 'subagent'` or `delegationDepth > 0` are persisted as `excluded:true` when source admission hits in `agent/created`, startup `agents.list()` and the `session/event` fallback — no buffering, no watermark, no enqueue; `resume` reconciliation and `rebuild`/`ruminate` read the same `isExcluded` gate. User forks (`parentSession` + `isSeeded` without a subagent marker) are not treated as subagents.
+- **`capture.sources.subagent: 'inherit'`**: do not exclude subagents by source; walk `session.header.parentSession` up to the nearest ancestor with an explicit mode/exclusion (`resolveModeOwner`). An ancestor in `off` or `excluded` blocks capture; otherwise capture/distill with the owner's mode (`auto`/`chat`/`work`) while the watermark and queue keep the actual child session id.
+- **`capture.sources.excludeAgentPresets: []` (empty by default)**: automation/headless sessions whose `SessionHeader.agentPreset` matches the list are persisted as excluded, taking priority over `inherit`. No title/content guessing; missing headers or unknown fields fail open.
+- **Automation/headless boundary**: sessions created by DSH `schedule` carry no dedicated `origin` marker and cannot be recognised automatically. Give such automation a dedicated `agentPreset` and add it to `excludeAgentPresets`, or set `excluded: true` for an existing session via `dsh-memory/session-mode-set`.
+- **Historical residue**: source admission only applies to sessions observed after upgrading. Existing DRSC projections and records already written to L0/L1/L2/L3/graph are **not deleted automatically**. To clean up, explicitly set `excluded: true` on the affected sessions first, then use "Memory Retirement, Recovery, and Cleanup" for L1 retirement/physical cleanup; L2/L3 scenes/personas and external DRSC projections must be reviewed on their own data planes and are not claimed to be auto-cleared here.
+
 ## UI Preview
 
 <p align="center">
@@ -313,6 +321,8 @@ the bundle layer appends and causes `duplicate loader entry id` startup failure)
 | `capture.stripCodeBlocks` | `true` | Strip code blocks from assistant messages |
 | `capture.maxMessageChars` | `4000` | Max characters per message |
 | `capture.redactSecrets` | `true` | Payload redaction: 8 secret classes (PEM/Bearer/JWT/Cookie/vendor API keys/emails/long numbers/high-entropy IDs) become `[REDACTED:<KIND>]` placeholders at capture time — covers L0, distill input and manual writes; `false` restores plaintext (irreversible once enabled) |
+| `capture.sources.subagent` | `exclude` | #97 source admission: `exclude` (default) persists sessions with `origin:'subagent'` or `delegationDepth>0` as excluded (no capture/distillation); `inherit` follows the nearest explicit ancestor mode/exclusion via `parentSession` (parent `off`/excluded blocks capture) |
+| `capture.sources.excludeAgentPresets` | `[]` | #97 explicit `SessionHeader.agentPreset` list for automation/headless; any match is excluded (takes priority over `inherit`; empty = no collateral) |
 | `trace.enabled` | `true` | Structured trace: recall/distill events as daily JSONL under `<dataDir>/trace/`; switch sources in the Log tab |
 | `trace.retentionDays` | `14` | Trace retention in days (`0` = forever) |
 | `trace.captureContent` | `false` | `true` stores recall query text (default: length + sha256 only) |

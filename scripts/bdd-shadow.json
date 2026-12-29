@@ -13,9 +13,9 @@
     ".cjs"
   ],
   "expect": {
-    "files": 271,
-    "mirrors": 271,
-    "anchors": 1086
+    "files": 273,
+    "mirrors": 273,
+    "anchors": 1096
   },
   "mirrors": [
     {
@@ -539,6 +539,10 @@
       "mirror": "bdd/src/hooks/recall.feature"
     },
     {
+      "src": "src/hooks/session-source.ts",
+      "mirror": "bdd/src/hooks/session-source.feature"
+    },
+    {
       "src": "src/hooks/skill-recall.ts",
       "mirror": "bdd/src/hooks/skill-recall.feature"
     },
@@ -949,6 +953,10 @@
     {
       "src": "src/store/search-utils.ts",
       "mirror": "bdd/src/store/search-utils.feature"
+    },
+    {
+      "src": "src/store/session-mode-owner.ts",
+      "mirror": "bdd/src/store/session-mode-owner.feature"
     },
     {
       "src": "src/store/session-modes.ts",

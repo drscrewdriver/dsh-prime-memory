@@ -29,6 +29,7 @@ import type { MemoryConfig } from '../config.js';
 import type { LiveSettingsHandle } from '../settings.js';
 import type { L1Store } from '../store/l1.js';
 import { filterInjectCandidates } from '../store/validity.js';
+import { resolveModeOwner as resolveSessionModeOwner } from '../store/session-mode-owner.js';
 import type { PersonaStore } from '../store/persona.js';
 import { RecallDedupeStore } from '../store/recall-dedupe.js';
 import type { SessionRecalledStore } from '../store/session-recalled.js';
@@ -419,37 +420,13 @@ export function registerRecall(
     }
   });
 
-  /** 取某个 agent 的父会话 id(结构鸭子类型,服务/字段缺失一律 undefined)。 */
-  const parentSessionOf = (agent: unknown): string | undefined =>
-    (agent as { session?: { header?: { parentSession?: string } } } | undefined)?.session?.header
-      ?.parentSession;
-
-  /**
-   * **档位/锁域的会话所有者**解析:子代理会话自身没设过显式条目时,沿
-   * `session.header.parentSession` 上溯到最近的祖先——与 `src/tools/index.ts` 的
-   * `resolveModeOwner` **同一套语义**。
-   *
-   * 为什么必须上溯:修复前召回路直接读 `payload.agent.id`,于是父会话显式设的
-   * `off` 档 / 锁定域 / 注入覆盖在**子代理的 pre-step 里全部不生效**(工具路修过
-   * "用户显式 off 被绕过",召回与注入路漏了同一修) —— 表现为子代理照旧跨域召回。
-   *
-   * 降级(全 fail-open,不新增拒绝路径):`agents` 服务缺失 / 链断 → 用自身 id
-   * (与修复前一致);环检测保证自环与成环都能终止。
-   */
-  const resolveModeOwner = (agentId: string, agent: unknown): string => {
-    if (modes.hasEntry(agentId)) return agentId;
-    const seen = new Set<string>([agentId]);
-    let cur = parentSessionOf(agent);
-    while (cur !== undefined && !seen.has(cur)) {
-      if (modes.hasEntry(cur)) return cur;
-      seen.add(cur);
-      const upstream = ctx.get?.('agents') as
-        | { get?: (id: string) => unknown }
-        | undefined;
-      cur = parentSessionOf(upstream?.get?.(cur));
-    }
-    return agentId;
-  };
+  /** 档位/锁域 owner 解析统一走共享 helper（issue #97：recall/tools/capture 同源）。 */
+  const resolveModeOwner = (agentId: string, agent: unknown): string =>
+    resolveSessionModeOwner(agentId, agent, {
+      hasEntry: (id) => modes.hasEntry(id),
+      getAgent: (id) =>
+        (ctx.get?.('agents') as { get?: (id: string) => unknown } | undefined)?.get?.(id),
+    });
 
   // ── 1. pre-step 消息侧注入:记忆先行于每一条新的用户输入(ADR-0001) ──
   // prepend 注册 + 先 next() 再改写:不劫持其他监听器(dsh-time-context 官方范式)。

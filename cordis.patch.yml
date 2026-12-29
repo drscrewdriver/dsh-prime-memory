@@ -13,6 +13,9 @@
       #   dataDir: ''                #   默认 $DSH_HOME/memory
       #   capture:
       #     redactSecrets: true      #   §C 脱敏：8 类密钥→[REDACTED:KIND] 占位符（false 回明文）
+      #     sources:                 #   #97 会话来源准入（默认只排除带子代理标记的会话）
+      #       subagent: exclude      #     子代理：exclude（默认，不捕获）| inherit（沿父链取显式档位）
+      #       excludeAgentPresets: [] #    命中 SessionHeader.agentPreset 的自动化/headless 会话一律排除
       #   trace:
       #     enabled: true            #   §F 追踪：recall/distill 事件按天 JSONL
       #     retentionDays: 14        #     事件保留天数（0 = 永久）

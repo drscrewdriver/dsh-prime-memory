@@ -3,7 +3,7 @@
 # @bdd-anchor: CaptureBuffers
 # @bdd-anchor: registerCapture
 # @bdd-anchor: trimBuffer
-# @bdd-hash: 0bc06d190283
+# @bdd-hash: 68e17a1e1bb3
 
 Feature: hooks/capture
   作为本仓维护者

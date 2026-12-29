@@ -222,6 +222,14 @@ audit:
   「跟随全局」即清除、跟随设置页召回开关；适合调试/评测/敏感会话「只吸收不干扰」。
   与 off 档正交：off 仍是完全隐身（连捕获都关），只写保留「进」关「出」。
 
+### 会话来源准入（#97）
+
+- **子代理默认不进入捕获/蒸馏**：`SessionHeader.origin === 'subagent'` 或 `delegationDepth > 0` 的会话，在 `agent/created`、启动 `agents.list()` 与 `session/event` 兜底入口被来源策略命中后写入持久 `excluded:true`——实时事件不缓冲、不写水位、不 enqueue；`resume` 对账与 `rebuild`/`ruminate` 走同一 `isExcluded` 闸门。用户 fork（有 `parentSession` + `isSeeded`、无子代理标记）不按子代理处理。
+- **`capture.sources.subagent: 'inherit'`**：不按来源排除子代理，改为沿 `session.header.parentSession` 上溯到最近有显式档位/排除的祖先（`resolveModeOwner`）；祖先为 `off` 或被 `excluded` 时不捕获，否则用 owner 的档位（`auto`/`chat`/`work`）捕获并蒸馏，水位与排队仍记实际子会话 id。
+- **`capture.sources.excludeAgentPresets: []`（默认空）**：`SessionHeader.agentPreset` 命中名单的自动化/headless 会话一律持久排除，优先于 `inherit`；不按标题/内容猜测来源，缺 header 或未知字段 fail-open。
+- **自动化/headless 边界**：DSH `schedule` 新建的自动化会话不带专用 `origin` 标记，无法自动识别；请给该自动化会话配置专用 `agentPreset` 并加入 `excludeAgentPresets`，或对已有会话调用 `dsh-memory/session-mode-set` 写 `excluded: true`。
+- **历史残留**：来源准入只对升级后观察到的会话生效；既有 DRSC 投影残留与已写入 L0/L1/L2/L3/图谱的记录**不会自动删除**。需要清理时先对相关会话显式 `excluded: true` 阻止继续捕获，再按「记忆退场、恢复与清理」处理 L1 退场/物理清理；L2/L3 场景块/画像与外部 DRSC 投影须按各自数据面单独复核，本文不承诺自动清除。
+
 ## 界面预览
 
 <p align="center">
@@ -360,6 +368,8 @@ ONNX 量化 **CPU 推理**——无需 API Key，数据不出本机）。本地�
 | `capture.stripCodeBlocks`    | `true`                  | 助手消息剥离代码块                                                                                                                                                                                                                                                                                                                        |
 | `capture.maxMessageChars`    | `4000`                  | 单条消息最大字符数                                                                                                                                                                                                                                                                                                                        |
 | `capture.redactSecrets`      | `true`                  | 载荷脱敏：捕获写入即把 8 类密钥（PEM/Bearer/JWT/Cookie/厂商 API key/邮箱/长号/高熵 ID）替换为 `[REDACTED:<KIND>]` 占位符，覆盖 L0、蒸馏输入与手动写入；`false` 回明文（开启后 L0 原文不再可逆）                                                                                                                                                                       |
+| `capture.sources.subagent`   | `exclude`               | #97 会话来源准入：`exclude`（默认）把 `origin:'subagent'` 或 `delegationDepth>0` 的会话持久排除，不捕获不入蒸馏；`inherit` 沿父链取最近显式档位/排除（父 `off`/excluded 不捕获） |
+| `capture.sources.excludeAgentPresets` | `[]`           | #97 自动化/headless 的显式 `SessionHeader.agentPreset` 名单；命中一律排除（优先于 `inherit`；空 = 不误伤） |
 | `trace.enabled`              | `true`                  | 结构化追踪：召回/蒸馏事件按天 JSONL（`<dataDir>/trace/`），设置页"日志"Tab 可切换查看                                                                                                                                                                                                                                                              |
 | `trace.retentionDays`        | `14`                    | 追踪事件保留天数（`0` 永久）                                                                                                                                                                                                                                                                                                              |
 | `trace.captureContent`       | `false`                 | `true` 才存召回 query 原文（默认只存长度 + sha256）                                                                                                                                                                                                                                                                                          |

@@ -20,6 +20,14 @@ import { redactSecrets } from '../util/redact.js';
 import { sanitizeText, shouldCaptureL0, stripCodeBlocks } from '../util/sanitize.js';
 import { foldRecoverableTurns, readPersistedEventsViaServices } from './capture-recovery.js';
 import { confirmInjectionByMessageId } from './recall-ack.js';
+import {
+  DEFAULT_CAPTURE_SOURCE_POLICY,
+  isSubagentHeader,
+  shouldExcludeBySource,
+  type CaptureSourcePolicy,
+  type SessionSourceHeader,
+} from './session-source.js';
+import { resolveModeOwner } from '../store/session-mode-owner.js';
 
 /** §C 一次性告警标记:脱敏自身异常时放行原文,只提示一次(不阻断捕获)。 */
 let redactWarnedOnce = false;
@@ -146,11 +154,53 @@ export function registerCapture(
       ? modes.isExcluded(sessionId) === true
       : false;
 
+  // ── issue #97 会话来源准入 ──
+  // 子代理默认排除（设持久 excluded，rebuild/ruminate 既有 isExcluded 闸门自动生效）；
+  // inherit 时子代理的档位/排除沿父链取 owner；agentPreset 名单命中一律排除。
+  const sourcePolicy = (): CaptureSourcePolicy => cfg.capture.sources ?? DEFAULT_CAPTURE_SOURCE_POLICY;
+  const headerOf = (session: unknown): SessionSourceHeader | undefined =>
+    (session as { header?: SessionSourceHeader } | undefined)?.header;
+  const lookupAgent = (id: string): unknown => {
+    const agents = (ctx as { get?: (name: string) => unknown }).get?.('agents') as
+      | { get?: (id: string) => unknown }
+      | undefined;
+    return agents?.get?.(id);
+  };
+  const admitSource = (session: unknown, sidHint?: string): boolean => {
+    const rawId = sidHint ?? (session as { id?: unknown } | undefined)?.id;
+    const id = rawId === undefined || rawId === null ? '' : String(rawId);
+    if (id === '') return true;
+    if (!shouldExcludeBySource(headerOf(session), sourcePolicy())) return true;
+    if (!isExcluded(id)) modes.setExcluded(id, true);
+    return false;
+  };
+  const modeOf = (sid: string, session: unknown) => {
+    if (sourcePolicy().subagent === 'inherit' && isSubagentHeader(headerOf(session))) {
+      const ownerId = resolveModeOwner(sid, session, {
+        hasEntry: (id) => modes.hasEntry(id),
+        getAgent: lookupAgent,
+      });
+      return { mode: modes.get(ownerId), excluded: isExcluded(ownerId), ownerId };
+    }
+    return { mode: modes.get(sid), excluded: isExcluded(sid), ownerId: sid };
+  };
+  // 启动时已在运行的 agent：先做来源准入（命中即持久排除）。
+  const startupAgents = (ctx as { get?: (name: string) => unknown }).get?.('agents') as
+    | { list?: () => unknown[] }
+    | undefined;
+  if (typeof startupAgents?.list === 'function') {
+    for (const agent of startupAgents.list() ?? []) {
+      const session = (agent as { session?: unknown } | undefined)?.session;
+      if (session) admitSource(session);
+    }
+  }
+
   ctx.on('session/event', (session: Session, event: SessionEvent) => {
     try {
       const s = live.get();
       if (!s.enabled || !s.capture) return;
       const sid = String(session.id ?? session);
+      if (!admitSource(session, sid)) return;
       // §D 日志回执(memorax-absorb):注入消息以原样 user/message 入日志时在此确认,
       // 才真正 dedupe.mark。**必须置于 source.kind 过滤之前**——过滤在
       // turnEventsToMessages 内且只放行 kind='user',注入消息(kind='plugin:memory')
@@ -161,7 +211,9 @@ export function registerCapture(
       }
       // off 档 / 持久排除:本会话对记忆系统完全隐身(不缓冲、不写 L0、不蒸馏)。
       // 排除是独立判据:档位仍是 auto 也照拦(切档不会解除排除)。
-      if (modes.get(sid) === 'off' || isExcluded(sid)) return;
+      // inherit 子代理用父链 owner 的档位/排除；其余用自身。
+      const entryScope = modeOf(sid, session);
+      if (entryScope.mode === 'off' || entryScope.excluded) return;
       if (!isCaptureRelevant(event.type)) return;
       if (event.time < startFloor) {
         // 冷启动保护拦截的 user 消息记 info(罕见,但正是"整轮只剩 assistant"现象的线索)
@@ -183,11 +235,11 @@ export function registerCapture(
             acc[m.role] = (acc[m.role] ?? 0) + 1;
             return acc;
           }, {});
-          // 轮末档位生效(中途切档:本轮按 turn/end 时的档位蒸馏)
-          const mode = modes.get(sid);
-          if (mode === 'off' || isExcluded(sid)) {
+          // 轮末档位生效(中途切档:本轮按 turn/end 时的档位/owner 蒸馏)
+          const { mode, excluded, ownerId } = modeOf(sid, session);
+          if (mode === 'off' || excluded) {
             logger.info(
-              `[memory] turn=${turn} 结束时档位为关闭/已持久排除,本轮不落盘不蒸馏(session=${sid},excluded=${isExcluded(sid)})`,
+              `[memory] turn=${turn} 结束时档位为关闭/已持久排除,本轮不落盘不蒸馏(session=${sid},excluded=${excluded},owner=${ownerId})`,
             );
             return;
           }
@@ -215,14 +267,16 @@ export function registerCapture(
     'agent/created',
     async (payload) => {
       try {
+        const session = payload.agent?.session;
+        const sid = session?.id !== undefined && session.id !== null ? String(session.id) : '';
+        // 来源准入最前：命中即持久 excluded 并返回（resume 对账不绕过排除）。
+        if (sid && session && !admitSource(session, sid)) return;
         if (payload.source !== 'resume') return;
         const s = live.get();
         if (!s.enabled || !s.capture) return;
-        const session = payload.agent?.session;
-        const sid = session?.id !== undefined && session.id !== null ? String(session.id) : '';
         if (!sid) return;
-        const mode = modes.get(sid);
-        if (mode === 'off' || isExcluded(sid)) return; // off 档/持久排除对记忆系统完全隐身,对齐现行为
+        const { mode, excluded } = modeOf(sid, session);
+        if (mode === 'off' || excluded) return; // off 档/持久排除对记忆系统完全隐身,对齐现行为
           let events: readonly SessionEvent[] | undefined =
             typeof session?.snapshotEvents === 'function' ? session.snapshotEvents() : undefined;
         if (!events || events.length === 0) {

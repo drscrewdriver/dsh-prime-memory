@@ -29,6 +29,7 @@ import { persistReceiptsSafely } from '../store/receipts.js';
 import { classifyValidity, isExitedState, passesValidityGate, stampValidity, stateOfRecord, stripValidity, validToSourceOf } from '../store/validity.js';
 import { isRetired, readSupersedeMarker, stripSupersedeMarker } from '../store/supersede.js';
 import { listConflictPairs, renderConflictResolution, renderConflicts, resolveConflictPair } from '../conflict-service.js';
+import { resolveModeOwner as resolveSessionModeOwner } from '../store/session-mode-owner.js';
 import { WING_CATALOG, WING_FALLBACK, normPersistence, normScope, resolveRecordScope } from '../types.js';
 import { scopeFilterOf, workspaceIdOf } from '../workspace.js';
 import { annotateOrphanCandidates, confirmReview, mergeRoom, nextReview, pendingReviewCount, mergeRoomCatalog, renameRoom, skipReview, } from '../room-review.js';
@@ -144,44 +145,18 @@ graphWrite) {
         }
     };
     /**
-     * 沿父链解析**有效档位归属会话**(§A 修复)。
-     *
-     * 子代理以新 session id 调用工具时,其自身通常不在档位表里——原实现直接回落
-     * 全局默认档(auto),于是父会话被用户显式设为 `off`/只写时,**子代理仍能读到
-     * 用户明确关闭的记忆**,构成"用户显式指令被绕过"(P0)。
-     *
-     * 现改为沿 `session.header.parentSession` 上溯至**首个有显式档位的祖先**。
-     * 同步通路由 task_4 spike 实测确认(`findings.md §8`):子代理会话的 header
-     * **无条件**携带父会话 id(`dsh-subagent/.../child-agent.js:111-125`)。
-     *
-     * 多级链(孙代理等)需要按 id 取某个会话的 header → 走 `ctx.get('agents')`
-     * 的**宽容路径**(cordis 属性访问对未 inject 的服务会抛 "without inject";
-     * 同款先例见 `src/hooks/recall.ts:402-407,461`)。
-     *
-     * 降级(全部不抛错、不新增拒绝路径):
-     * - `exec.agent` 缺失 → 返回 undefined(保持既有 fail-open);
-     * - 服务缺失 / 链断 → 停止上溯,用自身 id(= 默认档,与修复前一致);
-     * - 链上做环检测,自环或成环都能终止。
+     * 沿父链解析**有效档位归属会话**(§A 修复)——共享 helper `store/session-mode-owner.ts`
+     * （issue #97 起 recall/tools/capture 同源）。exec.agent 缺失返回 undefined（fail-open）。
      */
     const resolveModeOwner = (exec) => {
         const agent = exec.agent;
         const selfId = agent?.id;
         if (selfId === undefined)
             return undefined;
-        // 自身有显式档位 → 自己说了算(子代理会话也可被单独设置)
-        if (modes.hasEntry(selfId))
-            return selfId;
-        const seen = new Set([selfId]);
-        let cur = agent?.session?.header?.parentSession;
-        while (cur !== undefined && !seen.has(cur)) {
-            if (modes.hasEntry(cur))
-                return cur;
-            seen.add(cur);
-            // 继续上溯:取该会话的 header(服务缺失时返回 undefined → 循环自然结束)
-            const upstream = ctx.get?.('agents');
-            cur = upstream?.get?.(cur)?.session?.header?.parentSession;
-        }
-        return selfId; // 无祖先设过 → 自身(= 默认档,行为与修复前一致)
+        return resolveSessionModeOwner(selfId, agent, {
+            hasEntry: (id) => modes.hasEntry(id),
+            getAgent: (id) => ctx.get?.('agents')?.get?.(id),
+        });
     };
     /**
      * 调用会话的检索族(auto → undefined 不过滤;off/只写 → null 表示整体禁用)。

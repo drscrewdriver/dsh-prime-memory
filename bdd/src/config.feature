@@ -5,7 +5,7 @@
 # @bdd-anchor: liveSettingsSchema
 # @bdd-anchor: ExtMemoryValue
 # @bdd-anchor: readExtMemory
-# @bdd-hash: a91ec079db68
+# @bdd-hash: 05760d946979
 
 Feature: config
   作为本仓维护者

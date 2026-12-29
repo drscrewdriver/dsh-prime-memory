@@ -220,6 +220,12 @@ export const memorySchema = Schema.object({
         maxMessageChars: Schema.number().min(200).max(200_000).default(4000),
         // §C 默认开启:本地存储也不落明文密钥(决策记录见计划 spec §C)
         redactSecrets: Schema.boolean().default(true),
+        // issue #97 会话来源准入。默认只排除带子代理标记的会话；自动化/headless 无稳定
+        // 来源标记 → 不猜测，只按显式 agentPreset 名单排除（默认空 = 不误伤）。
+        sources: Schema.object({
+            subagent: Schema.union(['exclude', 'inherit']).default('exclude'),
+            excludeAgentPresets: Schema.array(Schema.string()).default([]),
+        }),
     }),
     trace: Schema.object({
         enabled: Schema.boolean().default(true),

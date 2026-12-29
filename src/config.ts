@@ -23,6 +23,7 @@ import type { ExtractMode, ScopeMode, WorkspaceIdentityMode } from './types.js';
 import type { WorkspaceRoute } from './workspace-route.js';
 import { WING_DEFAULT_ENABLED, WING_FALLBACK } from './types.js';
 import { OUTPUT_LANGUAGES, type OutputLanguageSetting } from './language.js';
+import type { CaptureSourcePolicy } from './hooks/session-source.js';
 
 /**
  * 蒸馏思考档位全词汇表(唯一事实源):'' = 自动(模型默认档 → high),
@@ -58,6 +59,8 @@ export interface MemoryConfig {
      * 逐轮召回注入的危害大于偶发误脱敏;注意开启后 L0 原文自此改变(重建不可得原文)。
      * 决策记录见计划 spec §C;`false` 一键回到明文行为。 */
     redactSecrets?: boolean;
+    /** issue #97 会话来源准入：子代理默认排除/可继承父档位；agentPreset 名单排除自动化。 */
+    sources: CaptureSourcePolicy;
   };
   /** §F 结构化追踪(memorax-absorb):recall/distill 事件按天 JSONL。 */
   trace: {
@@ -831,6 +834,12 @@ export const memorySchema: ConfigSchema = Schema.object({
     maxMessageChars: Schema.number().min(200).max(200_000).default(4000),
     // §C 默认开启:本地存储也不落明文密钥(决策记录见计划 spec §C)
     redactSecrets: Schema.boolean().default(true),
+    // issue #97 会话来源准入。默认只排除带子代理标记的会话；自动化/headless 无稳定
+    // 来源标记 → 不猜测，只按显式 agentPreset 名单排除（默认空 = 不误伤）。
+    sources: Schema.object({
+      subagent: Schema.union(['exclude', 'inherit']).default('exclude'),
+      excludeAgentPresets: Schema.array(Schema.string()).default([]),
+    }),
   }),
   trace: Schema.object({
     enabled: Schema.boolean().default(true),
