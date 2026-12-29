@@ -1,3 +1,7 @@
+## 0.37.2 (2026-12-29)
+
+- **#102 Agent 销毁后 context disposer 强引用泄漏**：`registerRecall` 旧实现用插件级 `Array<() => void>` 保存每个 Agent 的 `systemPrompt.context()` disposer，画像 `text()` 回调闭包捕获整个 `agent`；`agent/disposed` 只清统计而不释放注册，已销毁的 Agent/Session 因而无法被 GC。现改为以 Agent 对象身份为 key 的 `WeakMap<object, { dispose, disposed }>` + `WeakRef` 存活表：`agent/disposed` 时 `releaseAgent` 恰好释放一次且不误伤同 sessionId 的新实例，插件热卸载 cleanup 遍历存活表释放，画像回调只捕获 `agent.id`。新增 `tests/recall-disposer-lifecycle.test.ts` 8 例（含两条无 skip 的真实 GC 用例：不卸载插件也可回收；旧实现 4 failed / 修复后 8 passed）。隔离 GC 测试只证明引用链修复，不构成报告人多 Agent 实机 OOM 全归因的结论，仍需报告人复验。
+
 ## 0.37.1 (2026-12-27)
 
 **正式版**：与 `0.37.1-rc.2` 同构建转正（代码一致，经 rc 通道验证）。
