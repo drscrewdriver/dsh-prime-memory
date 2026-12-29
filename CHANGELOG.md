@@ -1,3 +1,7 @@
+## 0.38.0 (2026-12-29)
+
+- **#97 会话来源准入（子代理/automation 默认不进入捕获与蒸馏）**：新增 `capture.sources` 配置面——`subagent: 'exclude'`（默认）在 `agent/created`、启动 `agents.list()` 与 `session/event` 兜底入口把带 `origin:'subagent'` 或 `delegationDepth>0` 的会话写入持久 `excluded:true`（不缓冲、不写水位、不 enqueue；`resume` 对账与 `rebuild`/`ruminate` 共用既有 `isExcluded` 闸门）。`subagent: 'inherit'` 沿 `session.header.parentSession` 上溯到最近显式档位/排除的祖先（共享 `src/store/session-mode-owner.ts` 的 `resolveModeOwner`，recall/tools/capture 同源），祖先 `off`/excluded 不捕获，否则用 owner 档位且水位/排队仍记实际子会话 id。`excludeAgentPresets`（默认 `[]`）按 `SessionHeader.agentPreset` 名单排除自动化/headless 会话，优先于 `inherit`；用户 fork（`parentSession`+`isSeeded`）不误判为子代理；缺 header fail-open，不猜测无稳定标记的自动化来源。新增 `tests/session-source-policy.test.ts`、`tests/session-mode-owner.test.ts`、`tests/capture-source-policy.test.ts`（29 例）。README/README.en 配置表、来源策略与历史 DRSC/L2/L3 残留清理说明及 `cordis.patch.yml` 注释同步；历史记录不自动删除，需显式 `excluded:true` 后按既有退场/清理路径处理。
+
 ## 0.37.2 (2026-12-29)
 
 - **#102 Agent 销毁后 context disposer 强引用泄漏**：`registerRecall` 旧实现用插件级 `Array<() => void>` 保存每个 Agent 的 `systemPrompt.context()` disposer，画像 `text()` 回调闭包捕获整个 `agent`；`agent/disposed` 只清统计而不释放注册，已销毁的 Agent/Session 因而无法被 GC。现改为以 Agent 对象身份为 key 的 `WeakMap<object, { dispose, disposed }>` + `WeakRef` 存活表：`agent/disposed` 时 `releaseAgent` 恰好释放一次且不误伤同 sessionId 的新实例，插件热卸载 cleanup 遍历存活表释放，画像回调只捕获 `agent.id`。新增 `tests/recall-disposer-lifecycle.test.ts` 8 例（含两条无 skip 的真实 GC 用例：不卸载插件也可回收；旧实现 4 failed / 修复后 8 passed）。隔离 GC 测试只证明引用链修复，不构成报告人多 Agent 实机 OOM 全归因的结论，仍需报告人复验。
