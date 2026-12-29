@@ -5,7 +5,7 @@
 # @bdd-anchor: ownInjectionFromEvent
 # @bdd-anchor: readSessionEvents
 # @bdd-anchor: buildRecallQuery
-# @bdd-hash: 6eef3d37592e
+# @bdd-hash: 98b69a6454c6
 
 Feature: hooks/recall
   作为本仓维护者

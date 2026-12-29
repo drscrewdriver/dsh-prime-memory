@@ -242,6 +242,7 @@ usage) {
     };
     // agent 销毁时清掉召回统计槽(去重记录不随 agent 清——持久化语义:会话恢复后继续压制)
     ctx.on('agent/disposed', (payload) => {
+        releaseAgent(payload.agent);
         recallStats.delete(payload.agent.id);
         occupancyByAgent.delete(payload.agent.id);
     });
@@ -716,16 +717,32 @@ usage) {
             return null; // 服务缺失/形状异常:回填隐藏,不扰动主流程
         }
     };
-    const registered = new WeakSet();
-    // context() 的 disposer 必须挂到插件自身生命周期:agent.ctx 比插件实例活得久,
-    // 不主动清理会导致热重载后旧注册泄漏、新实例撞名("already registered")
-    const contextDisposers = [];
-    const registerForAgent = (agent) => {
-        if (registered.has(agent))
+    const registrations = new WeakMap();
+    const liveRegistrations = new Set();
+    const pruneRegistrations = () => {
+        for (const ref of liveRegistrations)
+            if (ref.deref() === undefined)
+                liveRegistrations.delete(ref);
+    };
+    const releaseAgent = (agent) => {
+        const entry = registrations.get(agent);
+        if (!entry || entry.disposed)
             return;
-        registered.add(agent);
+        entry.disposed = true;
+        registrations.delete(agent);
         try {
-            contextDisposers.push(agent.ctx.systemPrompt.context({
+            entry.dispose();
+        }
+        catch {
+            /* agent 可能已先一步销毁 */
+        }
+    };
+    const registerForAgent = (agent) => {
+        if (registrations.has(agent))
+            return;
+        try {
+            const agentId = agent.id;
+            const dispose = agent.ctx.systemPrompt.context({
                 name: 'memory:profile',
                 order: 510,
                 // issue #24:正文由蒸馏产出(L3 画像),库里可能存着宿主自己发的字面
@@ -734,17 +751,23 @@ usage) {
                 // 文本从来不含宿主变量,插值只有风险没有收益,故显式关闭按原文注入。
                 interpolate: false,
                 text: () => {
-                    const final = composeStableText(agent.id);
-                    const ledger = ledgerFor(agent.id);
+                    const final = composeStableText(agentId);
+                    const ledger = ledgerFor(agentId);
                     // 空串即物理离场(停用/OFF/门控全空):份额同边界清零;否则按实际长度入账
                     if (final === '')
                         clearProfileShare(ledger);
                     else
                         recordProfileShare(ledger, final.length);
-                    occupancyStore.save(agent.id, ledger);
+                    occupancyStore.save(agentId, ledger);
                     return final;
                 },
-            }));
+            });
+            if (typeof dispose === 'function') {
+                const entry = { dispose, disposed: false };
+                registrations.set(agent, entry);
+                pruneRegistrations();
+                liveRegistrations.add(new WeakRef(entry));
+            }
         }
         catch (err) {
             logger.warn(`[memory] 召回上下文注册失败: ${err instanceof Error ? err.message : String(err)}`);
@@ -759,14 +782,19 @@ usage) {
         registerForAgent(payload.agent);
     });
     ctx.effect(() => () => {
-        for (const dispose of contextDisposers.splice(0)) {
+        for (const ref of liveRegistrations) {
+            const entry = ref.deref();
+            if (entry === undefined || entry.disposed)
+                continue;
+            entry.disposed = true;
             try {
-                dispose();
+                entry.dispose();
             }
             catch {
                 /* agent 可能已先一步销毁 */
             }
         }
+        liveRegistrations.clear();
     });
     return {
         invalidateProfile,
