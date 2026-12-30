@@ -41,3 +41,6 @@ _tmp-*/
 memory.db
 memory.db-shm
 memory.db-wal
+
+# 本地验证/发布取证产物（tarball 解包、构建日志、registry 快照、签名探针，绝不入库）
+.local/
