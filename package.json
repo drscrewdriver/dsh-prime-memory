@@ -20,6 +20,30 @@
     "./package.json": "./package.json"
   },
   "dsh": {
+    "dataDirsVersion": 3,
+    "dataDirs": [
+      {
+        "id": "dsh-prime-memory-data",
+        "root": "dshHome",
+        "path": "memory",
+        "resolve": {
+          "fromSetting": "dataDir"
+        },
+        "allowOutsideHome": true,
+        "role": "config",
+        "consistency": "sqlite-wal",
+        "label": {
+          "zh": "Prime Memory 记忆库",
+          "en": "Prime Memory data"
+        },
+        "exclude": [
+          "*.lock",
+          "*.tmp",
+          "logs",
+          "models"
+        ]
+      }
+    ],
     "bundle": {
       "patch": "./cordis.patch.yml"
     },
