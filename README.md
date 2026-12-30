@@ -23,8 +23,7 @@
 </div>
 
 
-<img src="./assets/img/Hero.png" width="100%"
-alt="DeepSeek Harness hero 横幅：对话自动分层蒸馏成记忆，模型每步前自动召回注入——右侧对话气泡逐层溶解为三层渐亮光带，流入带发光圆球与渐变轨道的玻璃胶囊（下有 日常·工作·智能·关闭 四档刻度），光丝回流示意召回注入">
+
 <details open>
 <summary>🌐 语言 / Language</summary>
 
