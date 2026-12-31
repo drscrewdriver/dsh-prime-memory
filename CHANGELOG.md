@@ -1,3 +1,23 @@
+## Unreleased — 0.4-only (official sessions; legacy L0 cleanup)
+
+- **Official session fact source**: `OfficialFactSource` streams
+  `sessionQuery.listSessions()` / `readSession()`; message IDs are
+  `session:<sid>:<seq>`, with redaction at the exit. `rebuild.factSource`
+  defaults to `official`; legacy `drsc` maps to `official`, and `local` is kept
+  only for the frozen legacy L0. Missing official services abort rebuild without
+  touching data.
+- **DRSC removal**: deleted `src/clients/drsc*.ts` / `DrscFactSource`, web-server
+  origin helper and DRSC dependencies/pluginDependencies; runners and
+  `conversation_search` use the official gateway. `engines.dsh` and peers are
+  `>=0.4.0-rc.1 <0.5.0-0`.
+- **Legacy L0 cleanup**: added `legacyL0Stats()` / `retireLegacyL0()` and RPCs
+  `dsh-memory/legacy-l0-stats` / `legacy-l0-retire` (mutating RPC requires
+  `memoryMutate`). Cleanup clears `l0_conversations`, `l0_fts` and `l0_vec` in
+  one transaction then VACUUMs, leaving L1/L2/L3, vectors and graph untouched.
+- **Client cleanup**: removed `DrscHealthBanner` and DRSC install/upgrade/disable
+  guidance from `LlmNotice` and all ten locale dictionaries; added the legacy-L0
+  maintenance card (dry-run → confirm modal).
+
 ## 0.38.0 (2026-12-29)
 
 - **#97 会话来源准入（子代理/automation 默认不进入捕获与蒸馏）**：新增 `capture.sources` 配置面——`subagent: 'exclude'`（默认）在 `agent/created`、启动 `agents.list()` 与 `session/event` 兜底入口把带 `origin:'subagent'` 或 `delegationDepth>0` 的会话写入持久 `excluded:true`（不缓冲、不写水位、不 enqueue；`resume` 对账与 `rebuild`/`ruminate` 共用既有 `isExcluded` 闸门）。`subagent: 'inherit'` 沿 `session.header.parentSession` 上溯到最近显式档位/排除的祖先（共享 `src/store/session-mode-owner.ts` 的 `resolveModeOwner`，recall/tools/capture 同源），祖先 `off`/excluded 不捕获，否则用 owner 档位且水位/排队仍记实际子会话 id。`excludeAgentPresets`（默认 `[]`）按 `SessionHeader.agentPreset` 名单排除自动化/headless 会话，优先于 `inherit`；用户 fork（`parentSession`+`isSeeded`）不误判为子代理；缺 header fail-open，不猜测无稳定标记的自动化来源。新增 `tests/session-source-policy.test.ts`、`tests/session-mode-owner.test.ts`、`tests/capture-source-policy.test.ts`（29 例）。README/README.en 配置表、来源策略与历史 DRSC/L2/L3 残留清理说明及 `cordis.patch.yml` 注释同步；历史记录不自动删除，需显式 `excluded:true` 后按既有退场/清理路径处理。

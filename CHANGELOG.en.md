@@ -1,3 +1,23 @@
+## Unreleased — 0.4-only (official sessions; legacy L0 cleanup)
+
+- **Official session fact source**: `OfficialFactSource` streams
+  `sessionQuery.listSessions()` / `readSession()`; message IDs are
+  `session:<sid>:<seq>`, with redaction at the exit. `rebuild.factSource`
+  defaults to `official`; legacy `drsc` maps to `official`, and `local` is kept
+  only for the frozen legacy L0. Missing official services abort rebuild without
+  touching data.
+- **DRSC removal**: deleted `src/clients/drsc*.ts` / `DrscFactSource`, the
+  web-server origin helper and DRSC dependencies/pluginDependencies; runners and
+  `conversation_search` use the official gateway. `engines.dsh` and peers are
+  `>=0.4.0-rc.1 <0.5.0-0`.
+- **Legacy L0 cleanup**: added `legacyL0Stats()` / `retireLegacyL0()` and RPCs
+  `dsh-memory/legacy-l0-stats` / `legacy-l0-retire` (mutating RPC requires
+  `memoryMutate`). Cleanup clears `l0_conversations`, `l0_fts` and `l0_vec` in
+  one transaction then VACUUMs, leaving L1/L2/L3, vectors and graph untouched.
+- **Client cleanup**: removed `DrscHealthBanner` and DRSC install/upgrade/disable
+  guidance from `LlmNotice` and all ten locale dictionaries; added the legacy-L0
+  maintenance card (dry-run → confirm modal).
+
 ## 0.37.0 (2026-12-25)
 
 - **#5 In-process read-only facade (consumed by dsh-spirit 0.13.138):** with host authentication enabled, plugin HTTP requests to `/dsh-memory/rpc/*` receive 401 before reaching prime-memory's `apiFence`, so dsh-spirit skips owner-profile sync wholesale. Adds `PrimeReadFacade` and `primeReadFacade()` (`src/stats.ts`, re-exported from `src/index.ts`): a four-method whitelist — `graphPreview` / `graphSearch` / `graphNodeGet` / `embeddingStateGet` — all reusing the same `buildEndpointDeps` and `handleEndpoint` constructed inside `registerMemoryRpc` (HTTP dispatch and the facade share one deps shape), with no arbitrary invoke. The facade is published and cleaned up by an independent `ctx.effect` and does not depend on `webServer` existing or route registration succeeding; cleanup only clears its own instance, so an old instance cannot clear a newer one. Adds four cases in `tests/read-facade.test.ts`: undefined before registration; the four methods deep-equal `handleEndpoint` on the same stores (covering graph-disabled zero degradation and `mode:'full'`); undefined after dispose; still published without webServer or when registration throws; old cleanup does not clear a newer instance; only the four methods, no arbitrary invoke. BDD mirrors `bdd/src/stats.feature` and `bdd/src/index.feature` are refreshed; write endpoints, tool contracts, config surface and existing row shapes are unchanged.

@@ -51,6 +51,16 @@
 
 </details>
 
+> **0.4-only branch (`feat/0.4-only`)**: targets DSH 0.4.0-rc.1+. The default
+> rebuild fact source is now `official` via the host's
+> `sessionQuery.listSessions()` / `readSession()`; legacy `drsc` config maps to
+> `official`, and `local` remains only for the frozen legacy L0. This branch
+> removes the DRSC dependency, HTTP client and client health banner. Legacy L0
+> body copies are removed only through the explicit maintenance preview/confirm
+> action (`dsh-memory/legacy-l0-stats` / `legacy-l0-retire`), which clears
+> `l0_conversations`, `l0_fts` and `l0_vec` without touching L1/L2/L3/graph.
+> DSH 0.3 and below stay on `main` / 0.38.x with DRSC 0.2.
+
 ## DSH Version Compatibility Matrix
 
 | DSH version | settings registration API | Status |
@@ -60,11 +70,12 @@
 | 0.1.3-rc.1 | `settings.register()` (fallback available) | ⚠️ Not field-tested (0.1.3+ namespaces became plain strings; this plugin is compatible) |
 | 0.1.5-rc.2 | `settings.register()` (fallback available) | ⚠️ Not field-tested; Session V3 surface semantics and input-bar/settings slots pending regression |
 | 0.2.0-rc.1 | `settings.register()` (live scope) | ✅ Current adaptation line (event wiring agent/session-start → agent/created) |
+| 0.4.0-rc.1 | official `sessionSearch` / `sessionQuery` | ✅ 0.4-only branch (`engines.dsh >=0.4.0-rc.1 <0.5.0-0`) |
 
 > Compatibility mechanism: settings registration uses a three-way runtime branch
 > (`register` → `installSection` bridge → always-on degradation); see the 0.11.0 entry
 > in [CHANGELOG.md](./CHANGELOG.md). `dsh.plugin.json` declares
-> `engines.dsh` 与全部 dsh peer 同串为有界区间 `>=0.1.0-rc.2 <0.4.0-0`（20 档 rc 均在区间内，上限 `-0` 挡住未验证线）.
+> `engines.dsh` and all DSH peers share the bounded range `>=0.4.0-rc.1 <0.5.0-0` on this 0.4-only branch; see `main` for 0.3 and below.
 
 ## Getting Started
 

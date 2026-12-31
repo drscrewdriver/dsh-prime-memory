@@ -60,6 +60,12 @@
 
 </details>
 
+> **0.4-only 分支（`feat/0.4-only`）**：面向 DSH 0.4.0-rc.1+。默认事实源改为
+> `official`，经官方 `sessionQuery.listSessions()` / `readSession()` 按会话流式重建；
+> 旧 `drsc` 配置显式映射为 `official`，`local` 仅保留给旧冻结 L0。本分支移除 DRSC
+> 依赖、HTTP 客户端与客户端健康横幅；历史 L0 正文副本需在维护区显式预演并确认清理，
+> 不会自动删除。0.3 及以下继续使用 `main` 的 0.38.x 与 DRSC 0.2 线。
+
 ## DSH 版本兼容矩阵
 
 | DSH 版本 | settings 注册 API | 状态 |
@@ -69,10 +75,11 @@
 | 0.1.3-rc.1 | `settings.register()`（回退可用） | ⚠️ 未实测（0.1.3+ 命名空间已改字符串，本插件已兼容） |
 | 0.1.5-rc.2 | `settings.register()`（回退可用） | ⚠️ 未实测；Session V3 surface 语义与输入栏/设置槽位待回归 |
 | 0.2.0-rc.1 | `settings.register()`（live scope） | ✅ 本次适配线（事件接线 agent/session-start → agent/created） |
+| 0.4.0-rc.1 | 官方 `sessionSearch` / `sessionQuery` | ✅ 0.4-only 分支（`engines.dsh >=0.4.0-rc.1 <0.5.0-0`） |
 
 > 兼容机制：settings 注册走运行时三分支（`register` → `installSection` 桥接 → 恒开降级），
 > 详见 [CHANGELOG.md](./CHANGELOG.md) 的 0.11.0 条目。`dsh.plugin.json` 声明
-> `engines.dsh` 与全部 `@deepseek-ai/dsh-*` peer 同串为**有界区间** `>=0.1.0-rc.2 <0.4.0-0`（下限＝0.1.0 线起点；上限带 `-0`，避免放进未验证的下一条宿主线）。
+> `engines.dsh` 与全部 `@deepseek-ai/dsh-*` peer 同串为**有界区间** `>=0.4.0-rc.1 <0.5.0-0`（0.4-only 分支）；0.3 及以下见 `main`。
 
 ## 快速开始
 
@@ -515,10 +522,11 @@ fsync），断电等极端崩溃最多丢最后一小段尾部，检索库可用
 
 > **重建的事实源边界（0.26.11 起要说清楚）**：重建只能重蒸**事实源覆盖到的那一刻之前**的记忆。L0 正文自 T8.4 起已停写（历史面由 DRSC 供给），所以水位之后新增的记忆**不会被重新蒸馏**——它们会被**原样保留**（保留理由 `post-watermark`：来源消息不在本次快照内），不会丢。确认弹窗会直接写出「事实源覆盖到 X」与「可重造 N 条 / 原样保留 M 条」；若晚于水位的记录超过一半，启动需要二次确认（`force`）——这是**提示**而非永久拒绝（否则停写的库上重建会被永久锁死）。
 
-> **重建的事实源可切换（`rebuild.factSource`，默认 `local`）**：
-> - `local`：本地 `l0_conversations`（已停写的冻结存量），**按会话流式读**——峰值只占单会话，不再把全量正文（3 万条量级约 88MB）驻留整个重建期；
-> - `drsc`（实验性）：`reference-session-collector` 的投影——先枚举会话、再逐会话拉全量，**恒带 `redact=1`**（collector 的 `session` 缺省是原文臂，而捕获侧是写前脱敏）。选了 drsc 但 collector 未装配会**显式报错中止**，不静默回退本地表。
-> - 注意：DRSC 无法枚举消息 id（`drsc:<sid>:<seq>` 与事实源的 `source_message_ids` 不同域），所以 `drsc` 模式下所有有来源的记忆都会被判为**不可重蒸并原样保留**（保守侧失败，不丢数据）。
+> **重建的事实源（`rebuild.factSource`，0.4 线默认 `official`）**：
+> - `official`：经官方 `sessionQuery.listSessions()` / `readSession()` 按会话流式读取原始事件，消息 ID 为 `session:<sid>:<seq>`；出口统一脱敏。官方服务未装配时显式报错中止且不动任何数据。
+> - `local`：仅旧冻结 `l0_conversations`（已停写），**按会话流式读**——峰值只占单会话。
+> - `drsc`：旧配置别名，生效时显式映射为 `official`，不再走 DRSC HTTP/正文投影；旧 `drsc:<sid>:<seq>` 来源记忆由保留逻辑保守对待，不丢数据。
+> - 旧 L0 正文/FTS/vec 副本通过维护区的 `dsh-memory/legacy-l0-stats` 预演、`dsh-memory/legacy-l0-retire` 显式清理；执行只清空三张 L0 表并 VACUUM，不触碰 L1/L2/L3/图谱。
 
 ## 与 MemoryCore 的差异
 
