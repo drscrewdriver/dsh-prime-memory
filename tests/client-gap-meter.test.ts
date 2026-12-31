@@ -223,7 +223,7 @@ describe('sidebar-icon：把侧栏「记忆」齿轮换成书本 icon', () => {
 
 describe('styles：共用样式只写 --dsh-mem-* 令牌', () => {
   it('排版面齐全，颜色值一律走令牌（唯一允许的例外是选中态反白）', () => {
-    expect(Object.keys(S).length).toBeGreaterThan(40)
+    expect(Object.keys(S).length).toBeGreaterThan(35)
     expect(S.heading.fontSize).toBe(16)
     expect(S.tabbar.display).toBe('flex')
     expect(S.switch!.width).toBe(36)

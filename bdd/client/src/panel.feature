@@ -1,6 +1,6 @@
 # @bdd-source: client/src/panel.tsx
 # @bdd-anchor: MemoryPanel
-# @bdd-hash: 0e8141b6cbd1
+# @bdd-hash: f9f14d99b6c0
 
 Feature: panel
   作为本仓维护者

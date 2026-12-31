@@ -15,6 +15,7 @@ import { EmbeddingSection } from './EmbeddingSection.js';
 import { RebuildPanel } from './RebuildPanel.js';
 import { RuminatePanel } from './RuminatePanel.js';
 import { BackfillSection } from './BackfillSection.js';
+import { LegacyL0Section } from './LegacyL0Section.js';
 import { explorerEntryState } from '../explorer/entry-state.js';
 
 /** 可通过开关切换的 settings 键。 */
@@ -480,6 +481,7 @@ export function OverviewTab(props: { rpc: RpcFn }) {
       <RebuildPanel rpc={rpc} />
       <RuminatePanel rpc={rpc} />
       <BackfillSection rpc={rpc} />
+      <LegacyL0Section rpc={rpc} />
       {degraded ? (
         <div style={{ ...S.error, marginBottom: 10 }}>
           {'⚠ ' + stats!.message + tr("。上方数据为最后一次成功读取的值，记忆功能当前未工作。")}

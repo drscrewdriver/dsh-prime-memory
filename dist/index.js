@@ -19,7 +19,6 @@ import { RebuildController } from './pipeline/rebuild.js';
 import { RuminateController } from './pipeline/ruminate.js';
 import { backfillGraphVectors } from './pipeline/graph.js';
 import { registerMemoryRpc, PLUGIN_VERSION } from './stats.js';
-import { readStartupTrustedHosts } from './trusted-hosts.js';
 import { buildExtAssembly } from './ext-memory/assembly.js';
 import { makeExtPusher } from './ext-memory/pusher.js';
 import { makeExtPuller } from './ext-memory/puller.js';
@@ -68,8 +67,7 @@ import { makeFileSyncHook } from './store/memory-md-sync.js';
 import { ObsoleteNoticeStore } from './store/obsolete-notices.js';
 import { registerSlotsProjection } from './projection/slots.js';
 import { registerRecallProjection } from './projection/recall.js';
-import { DrscClient } from './clients/drsc.js';
-import { readWebServerOrigin } from './clients/web-server-origin.js';
+import { createOfficialSessionGateway } from './official/session.js';
 export { primeReadFacade } from './stats.js';
 import { normWorkspaceIdentity } from './types.js';
 import { legacyWorkspaceKeysFor } from './workspace.js';
@@ -82,8 +80,6 @@ import { getTraceStore, initTraceStore, resetTraceStore } from './store/trace.js
 import { ShutdownSeq, TeardownChain } from './shutdown.js';
 import { registerPersonaAuditTimer } from './persona-audit-wiring.js';
 export const name = 'dsh-memory-plugin';
-// issue #20:DrscClient 的第三档兜底。取数逻辑已抽到 clients/web-server-origin.ts
-// (两条取数路径 + 三个抛错入口,需要被单测钉住而不是靠人肉真机核对),此处只接线。
 /**
  * 硬依赖:蒸馏要用 llm,工具注册要用 tools,召回注入要用 systemPrompt。
  * 0.1.5 起 connection.rpc.handle() 把 /rpc 路由登记到 webServer 时按**调用方
@@ -417,12 +413,9 @@ export async function apply(ctx, config) {
         routeHealth: undefined, // R9 路由健康学习，装配于下方
         // 轨2 技能结晶生产者（issue #15 的缺失环节）：装配于下方（依赖 skillStore 就绪）。
         skills: undefined,
-        // DRSC 客户端(T8.4 读切):蒸馏背景窗 + conversation_search 工具面的历史供给。
-        // 硬依赖无本地回退(l0 表退役);trustedHosts 与宿主 origin 均惰性读取(两者可能晚于本插件就绪)。
-        drsc: new DrscClient({
-            trustedHosts: () => readStartupTrustedHosts(ctx),
-            origin: () => readWebServerOrigin(ctx),
-        }),
+        // 官方会话网关(0.4 线):蒸馏背景窗 + conversation_search 工具面的历史供给。
+        // 每次调用重新取服务(宿主服务可能晚于本插件就绪);缺席显式降级,不静默回退。
+        official: createOfficialSessionGateway(ctx),
         l0: new L0Store(db),
         l1: new L1Store(dataDir, db, embed, config.recall.strategy, logger, config.recall.decayHalfLifeDays, 
         // §D 第 3 路:图谱回链(声明于 stores 之前,embed 查询在下方接线)。

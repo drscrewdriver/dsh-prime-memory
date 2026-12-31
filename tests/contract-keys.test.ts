@@ -119,7 +119,8 @@ const ENDPOINTS = [
   'dsh-memory/llm-providers',
   'dsh-memory/llm-models',
   'dsh-memory/embedding-state-get',
-  'dsh-memory/drsc-health',
+  'dsh-memory/legacy-l0-stats',
+  'dsh-memory/legacy-l0-retire',
   'dsh-memory/embedding-source-set',
   'dsh-memory/embedding-download-start',
   'dsh-memory/embedding-download-cancel',
@@ -202,7 +203,7 @@ describe('wing catalog', () => {
 });
 
 describe('endpoint surface', () => {
-  it('exposes exactly the 80 contracted endpoints, records-delete and graph included', () => {
+  it('exposes exactly the 81 contracted endpoints, records-delete and graph included', () => {
     // 80 = 77 + 首次全量导入三端点(ext-import-start / -status / -cancel，计划 ext-to-l1-import：
     // 导入走 scope:'import' 分票，不写 profile 所以不要求 configWritable)。
     // 77 = 76 + 外部记忆总闸开关(ext-config-enable)：总闸此前无任何面板入口（不在 live 键集，
@@ -213,10 +214,12 @@ describe('endpoint surface', () => {
     // 71 = 68 + 外部记忆驱动三端点(ext-drivers-list / ext-driver-probe / ext-sync-status,
     // 计划 ext-mem-drivers-sync T0.8)。
     // 上一阶 68 = 67 + `record-links`（记忆库入口的关联跳转：记录 → 实体 → 关系 → 其它记录）。
-    // 67 = 66 + `drsc-health`（设置面板 DRSC 依赖 banner 的探针端点）；
-    // 66 = 65 + `skills-detect`；65 = 64 + `graph-cleanup-dead`。
-    expect(ENDPOINTS.length).toBe(80);
-    expect(ENDPOINTS.filter((e) => e.startsWith('dsh-memory/')).length).toBe(80);
+    // 81 = 80 - `drsc-health` + 旧 L0 清理两端点（legacy-l0-stats / legacy-l0-retire）。
+    // 80 = 77 + 外部记忆导入三端点；77 = 76 + ext-config-enable；76 = 73 + 驱动配置写入口三端点；
+    // 73 = 71 + 冲突面板两端点；71 = 68 + 外部记忆驱动三端点；68 = 67 + record-links；
+    // 67 = 66 + drsc-health（本版移除）；66 = 65 + skills-detect；65 = 64 + graph-cleanup-dead。
+    expect(ENDPOINTS.length).toBe(81);
+    expect(ENDPOINTS.filter((e) => e.startsWith('dsh-memory/')).length).toBe(81);
   });
 
   it('本地清单与 src/stats.ts 的 MEMORY_ENDPOINTS **逐项一致**', () => {

@@ -1,11 +1,11 @@
 # @bdd-source: src/pipeline/rebuild.ts
-# @bdd-anchor: DrscFactSource
+# @bdd-anchor: OfficialFactSource
 # @bdd-anchor: groupL0Sessions
 # @bdd-anchor: LocalL0FactSource
 # @bdd-anchor: RebuildStores
 # @bdd-anchor: estimateCalls
 # @bdd-anchor: STALE_RATIO_THRESHOLD
-# @bdd-hash: fe6781c6ab56
+# @bdd-hash: c1af3b4fec76
 
 Feature: pipeline/rebuild
   作为本仓维护者
@@ -14,7 +14,7 @@ Feature: pipeline/rebuild
 
   Scenario: 【现状】pipeline/rebuild 的导出面与锚点一致
     Given 源码文件 "src/pipeline/rebuild.ts" 存在于当前工作树
-    And 其导出面包含 `DrscFactSource`、`groupL0Sessions`、`LocalL0FactSource`、`RebuildStores`、`estimateCalls`、`STALE_RATIO_THRESHOLD`
+    And 其导出面包含 `OfficialFactSource`、`groupL0Sessions`、`LocalL0FactSource`、`RebuildStores`、`estimateCalls`、`STALE_RATIO_THRESHOLD`
     When 运行本仓门禁测试（含 bdd-anchors 核对）
     Then 镜像 bdd/src/pipeline/rebuild.feature 的锚点与源码导出一一对应
 

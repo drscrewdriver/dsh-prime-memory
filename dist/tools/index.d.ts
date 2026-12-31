@@ -4,7 +4,7 @@ import type { LiveSettingsHandle } from '../settings.js';
 import type { RuminateController } from '../pipeline/ruminate.js';
 import type { GraphStore } from '../store/graph-store.js';
 import type { GraphSweepReport } from '../graph/sweep.js';
-import type { DrscClient } from '../clients/drsc.js';
+import type { OfficialSessionGateway } from '../official/session.js';
 import type { L1Store } from '../store/l1.js';
 import type { PersonaStore } from '../store/persona.js';
 import type { SceneStore } from '../store/scenes.js';
@@ -48,8 +48,8 @@ export interface GraphWriteHooks {
     sweepGraph: (dryRun: boolean) => GraphSweepReport;
 }
 export declare function registerMemoryTools(ctx: Context, cfg: MemoryConfig, stores: {
-    /** DRSC 客户端(T8.4 读切):conversation_search 的历史供给面;缺席=显式报错。 */
-    drsc?: DrscClient;
+    /** 官方会话网关(0.4 线):conversation_search 的历史供给面;缺席=显式报错。 */
+    official?: OfficialSessionGateway;
     l1: L1Store;
     scenes: Record<MemoryFamily, SceneStore>;
     persona: Record<MemoryFamily, PersonaStore>;

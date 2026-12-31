@@ -36065,7 +36065,6 @@ var __create = Object.create;
 		  "（暂无可用路由）": "(keine Route verfügbar)",
 		  "（值不回显）": " (Wert wird nicht zurückgezeigt)",
 		  "(只在 tags 里涌现,不在词表 —— 收编后标注器才会优先挂靠)": "(erscheint nur in Tags, nicht im Vokabular — erst nach der Übernahme hängt der Annotator bevorzugt daran)",
-		  "（滞后约 {p1} 小时）": "(liegt etwa {p1} Stunden zurück)",
 		  "（重新切换嵌入源可重试）": "(Einbettungsquelle erneut wechseln, um es noch einmal zu versuchen)",
 		  "（注意：这里指的是「{p1}」开关，不是「{p2}」——后者只管模型能不能读图）": "(Hinweis: gemeint ist der Schalter „{p1}“, nicht „{p2}“ — letzterer steuert nur, ob das Modell Bilder lesen kann)",
 		  "(自生长未注册)": "(selbst gewachsen, nicht registriert)",
@@ -36153,17 +36152,15 @@ var __create = Object.create;
 		  "本会话记忆域与档位（点击切换）": "Erinnerungsdomäne und Stufe dieser Sitzung (zum Wechseln klicken)",
 		  "本会话强制注入记忆": "Erinnerungsinjektion in dieser Sitzung erzwingen",
 		  "本会话尚未蒸馏": "Diese Sitzung ist noch nicht destilliert",
-		  "本会话已捕获的对话轮次（原文由 DRSC 承接）": "In dieser Sitzung erfasste Dialogrunden (der Originaltext wird von DRSC übernommen)",
+		  "本会话已捕获的对话轮次（原文由官方会话日志承接）": "Erfasste Gesprächsrunden dieser Sitzung (Rohtext stammt aus dem offiziellen Sitzungsprotokoll)",
 		  "本会话正常捕获/蒸馏/注入记忆": "Diese Sitzung erfasst/destilliert/injiziert Erinnerungen normal",
 		  "本记录取代掉的旧行，点击查看": "Alte Zeilen, die dieser Datensatz ersetzt hat, zum Ansehen klicken",
 		  "本人": "selbst",
 		  "本条目：": "Dieser Eintrag:",
 		  "本月": "Diesen Monat",
 		  "本周": "Diese Woche",
-		  "必需：本插件的 npm 依赖，跨会话检索的数据源；缺失时蒸馏与召回会静默为空（上方 DRSC 横幅有逐步手工安装指引）。": "Erforderlich: npm-Abhängigkeit dieses Plugins und Datenquelle für sitzungsübergreifendes Retrieval; fehlt sie, sind Destillation und Recall stillschweigend leer (das DRSC-Banner oben enthält eine schrittweise Anleitung zur manuellen Installation).",
 		  "边": "Kante",
 		  "编辑": "Bearbeiten",
-		  "编辑 ~/.dsh/profiles/desktop/package.json": "~/.dsh/profiles/desktop/package.json bearbeiten",
 		  "编辑驱动：": "Treiber bearbeiten: ",
 		  "编辑为运行时链": "Als Laufzeitkette bearbeiten",
 		  "编辑显示名/归类说明": "Anzeigename/Kategoriehinweis bearbeiten",
@@ -36198,7 +36195,6 @@ var __create = Object.create;
 		  "裁决退场": "Durch Entscheidung ausgemustert",
 		  "裁决这一对？ 将要退场的记忆： 「{p1}」": "Dieses Paar entscheiden? Auszumusternde Erinnerung: „{p1}“",
 		  "裁决中…": "Entscheidung läuft…",
-		  "参考会话库暂无数据": "Referenz-Sitzungsspeicher enthält noch keine Daten",
 		  "参与": "beteiligt an",
 		  "操作失败": "Vorgang fehlgeschlagen",
 		  "侧栏「记忆库」入口": "Seitenleisten-Eintrag „Speicher“",
@@ -36270,6 +36266,7 @@ var __create = Object.create;
 		  "待 L2 新记忆": "Ausstehende neue L2-Erinnerungen",
 		  "待 L3 新记忆": "Ausstehende neue L3-Erinnerungen",
 		  "待裁决 {p1} 对": "{p1} Paare warten auf Entscheidung",
+		  "待清理 {p1} 条消息 · FTS {p2} 行 · 向量 {p3} 行；估算可回收 {p4} 字节（未删除任何东西）": "Zu bereinigen: {p1} Nachrichten · FTS {p2} Zeilen · Vektoren {p3} Zeilen; geschätzt zurückgewinnbar {p4} Bytes (nichts gelöscht)",
 		  "待删 {p1} 条（预览了前 {p2} 条）——未删除任何东西": "{p1} Einträge zu löschen (die ersten {p2} in der Vorschau) — es wurde nichts gelöscht",
 		  "待投影记忆": "Erinnerungen warten auf Projektion",
 		  "待蒸馏": "Ausstehende Destillation",
@@ -36289,6 +36286,7 @@ var __create = Object.create;
 		  "当前复用宿主 ctx.llm（": "Derzeit wird der Host-ctx.llm wiederverwendet (",
 		  "当前会话": "aktuelle Sitzung",
 		  "当前将直连端点：": "Verbindet jetzt direkt mit Endpunkt:",
+		  "当前旧 L0：{p1} 条消息 · FTS {p2} 行 · 向量 {p3} 行": "Aktuelles altes L0: {p1} Nachrichten · FTS {p2} Zeilen · Vektoren {p3} Zeilen",
 		  "当前没有待投影的记忆，开启后新蒸馏的记忆会陆续进图。": "Derzeit warten keine Erinnerungen auf Projektion; nach dem Einschalten wandern neu destillierte Erinnerungen nach und nach in den Graphen.",
 		  "当前宿主不支持运行时写入（仅部署配置生效）": "Der aktuelle Host unterstützt keine Laufzeitschreibvorgänge (nur die Deployment-Konfiguration greift)",
 		  "当前无层使用": "Derzeit von keiner Schicht genutzt",
@@ -36367,7 +36365,6 @@ var __create = Object.create;
 		  "复用宿主": "Host wiederverwenden",
 		  "复用宿主 ctx.llm（与付费供应商同路）": "Host-ctx.llm wiederverwenden (gleicher Weg wie der kostenpflichtige Anbieter)",
 		  "复制": "Kopieren",
-		  "复制修复指引": "Reparaturanleitung kopieren",
 		  "该 Room 暂无记录。": "Dieser Room hat noch keine Datensätze.",
 		  "该 Room 暂无记忆条目。": "Dieser Room hat noch keine Erinnerungseinträge.",
 		  "该服务不提供遍历端点，本次未导入任何条目": "dieser Dienst bietet keinen Traversierungsendpunkt; in diesem Lauf wurde nichts importiert",
@@ -36536,11 +36533,11 @@ var __create = Object.create;
 		  "加载中…": "Wird geladen…",
 		  "架构设计": "Architektur",
 		  "间接相连": "Indirekt verbunden",
-		  "检查插件列表里 dsh-reference-session-collector 是否 enabled，然后完全重启 DSH Desktop（浏览器刷新不重载宿主半）。": "Prüfen, ob dsh-reference-session-collector in der Plugin-Liste aktiviert ist, dann DSH Desktop vollständig neu starten (ein Browser-Refresh lädt die Host-Hälfte nicht neu).",
 		  "检索不可用（FTS 与向量均失效）": "Suche nicht verfügbar (FTS und Vektor beide ausgefallen)",
 		  "检索降级：纯关键词（向量不可用）": "Suche degradiert: nur Keywords (Vektor nicht verfügbar)",
 		  "健康": "Zustand",
 		  "将 ext_memory.enabled=true 写入 profile（重载后装配生效）": "ext_memory.enabled=true ins Profil schreiben (nach dem Neuladen eingebunden und wirksam)",
+		  "将清空旧冻结 L0 的三个正文表并 VACUUM 回收空间，不可恢复；L1/L2/L3 记忆、图谱与外部同步表不受影响。": "Dadurch werden die drei alten eingefrorenen L0-Texttabellen geleert und VACUUM ausgeführt, um Speicher zurückzugewinnen. Nicht umkehrbar; L1/L2/L3-Erinnerungen, Graph und externe Synchronisationstabellen bleiben unberührt.",
 		  "将扫描未蒸馏缓冲，按会话逐个跑蒸馏管线，完成后强制 L2 场景整合与 L3 画像更新。": "Scannt den nicht destillierten Puffer, führt die Destillationspipeline Sitzung für Sitzung aus und erzwingt danach die L2-Szenenkonsolidierung und ein L3-Persona-Update.",
 		  "将随装配一并停下：{p1}；profile 里的配置与本地账本不删。": "wird zusammen mit dem Einbinden beendet: {p1}; die Konfiguration im Profil und die lokale Buchhaltung werden nicht gelöscht.",
 		  "将以 L0 原始对话为事实源重新蒸馏：": "Destilliert neu, mit den L0-Rohgesprächen als Faktenquelle:",
@@ -36563,6 +36560,7 @@ var __create = Object.create;
 		  "晋升": "Befördern",
 		  "竞争": "Konkurrenz",
 		  "静态 · YAML": "Statisch · YAML",
+		  "旧 L0 清理": "Bereinigung des alten L0",
 		  "居家": "Zuhause",
 		  "绝对路径(目录或 .mem)": "Absoluter Pfad (Verzeichnis oder .mem)",
 		  "觉得好用？": "Gefällt es dir?",
@@ -36725,7 +36723,10 @@ var __create = Object.create;
 		  "清空失败：": "Leeren fehlgeschlagen:",
 		  "清空选择": "Auswahl aufheben",
 		  "清理并归档": "Bereinigen und archivieren",
+		  "清理旧 L0": "Altes L0 bereinigen",
+		  "清理旧冻结 L0 正文三表（l0_conversations / l0_fts / l0_vec），不触碰 L1/L2/L3、图谱与外部同步表。": "Die alten eingefrorenen L0-Texttabellen (l0_conversations / l0_fts / l0_vec) bereinigen, ohne L1/L2/L3, Graph oder externe Synchronisationstabellen zu berühren.",
 		  "清理失败": "Bereinigung fehlgeschlagen",
+		  "清理失败：{p1}": "Bereinigung fehlgeschlagen: {p1}",
 		  "清理已中止（未删任何记录）：{p1}": "Bereinigung abgebrochen (keine Datensätze gelöscht): {p1}",
 		  "清理预览（干跑）": "Bereinigungsvorschau (Probelauf)",
 		  "情境:": "Kontext:",
@@ -36766,6 +36767,8 @@ var __create = Object.create;
 		  "确认反刍整理？": "Rumination bestätigen?",
 		  "确认关闭隔离": "Deaktivierung bestätigen",
 		  "确认开始导入": "Importstart bestätigen",
+		  "确认清理旧 L0": "Bereinigung des alten L0 bestätigen",
+		  "确认清理旧 L0？": "Bereinigung des alten L0 bestätigen?",
 		  "确认删除": "Löschen bestätigen",
 		  "确认物理删除": "Endgültiges Löschen bestätigen",
 		  "确认执行": "Ausführung bestätigen",
@@ -36883,7 +36886,6 @@ var __create = Object.create;
 		  "锁定 Wing 时排除未打标记忆": "Ungetaggte Erinnerungen ausschließen, wenn ein Wing gesperrt ist",
 		  "它会移出检索面（不再被召回），但记录仍保留 —— 可在「记忆」页的「已退场」区恢复。": "Sie wird aus der Retrieval-Oberfläche entfernt (wird nicht mehr abgerufen), der Datensatz bleibt aber erhalten — im Bereich „Ausgemustert“ der Seite „Erinnerung“ wiederherstellbar.",
 		  "探活": "Probe",
-		  "探针：": "Prüfsonde: ",
 		  "提取的状态记忆": "Extrahierte Erinnerung",
 		  "提示：登记/退役需先在面板开启「高权限模式」。": "Hinweis: Registrieren/Außerbetriebnahme erfordert zuerst das Einschalten von „Modus mit erhöhten Rechten“ im Panel.",
 		  "提示：晋升/归档/固定/检测历史需在面板开启「高权限模式」。": "Hinweis: Befördern/Archivieren/Anheften/Verlaufsprüfung erfordert zuerst das Einschalten von „Modus mit erhöhten Rechten“ im Panel.",
@@ -36922,7 +36924,6 @@ var __create = Object.create;
 		  "同步开关（运行时）": "Sync-Schalter (Laufzeit)",
 		  "统计未到": "Statistik noch nicht verfügbar",
 		  "投射根：": "Projektionswurzel:",
-		  "投影库 schema {p1} / 期望 {p2} —— collector 未完成首轮建库，重启宿主后自动迁移。": "Schema des Projektionsspeichers {p1} / erwartet {p2} — der Collector hat den ersten Aufbau nicht abgeschlossen; nach einem Neustart des Hosts wird automatisch migriert.",
 		  "投影在后台串行跑，不会阻断对话（新蒸馏的记录优先级恒高于存量补投影）；进度可在「图谱」页看，随时可关开关停下来。": "Die Projektion läuft seriell im Hintergrund und blockiert den Dialog nie (neu destillierte Datensätze haben immer Vorrang vor dem Nachprojizieren des Bestands); der Fortschritt ist auf der Seite „Graph“ sichtbar, der Schalter lässt sich jederzeit ausschalten.",
 		  "图": "Graph",
 		  "图加载中…": "Graph wird geladen…",
@@ -36971,7 +36972,6 @@ var __create = Object.create;
 		  "维护方": "Betreuer",
 		  "维护者": "Maintainer",
 		  "为缺 dsh_keywords 的存量记忆补检索关键词，喂 FTS 关键词轴（需先开关键词回填开关）": "Fehlende Retrieval-Keywords für Bestandserinnerungen ohne dsh_keywords nachtragen und die FTS-Keyword-Achse speisen (zuerst den Schalter für den Keyword-Nachtrag einschalten)",
-		  "未安装参考会话库（DRSC）": "Referenz-Sitzungsspeicher (DRSC) ist nicht installiert",
 		  "未打标": "Ungetaggt",
 		  "未打标计数加载中…": "Zähler ungetaggter Einträge wird geladen…",
 		  "未打标记忆默认包含": "Ungetaggte Erinnerungen sind standardmäßig enthalten",
@@ -37006,7 +37006,6 @@ var __create = Object.create;
 		  "无（这些实体目前没有 active 关系的邻居）。": "keine (diese Entitäten haben derzeit keine Nachbarn mit aktiven Beziehungen).",
 		  "无绑定": "ohne Bindung",
 		  "无绑定 ·": "ohne Bindung ·",
-		  "无法读取 DRSC 投影库": "DRSC-Projektionsspeicher kann nicht gelesen werden",
 		  "无匹配的 hall/room。": "kein passender Hall/Room.",
 		  "无匹配的 Room。": "Kein passender Room.",
 		  "无启用来源，或来源下未发现 .mem。": "Keine aktivierte Quelle oder unter der Quelle wurde keine .mem gefunden.",
@@ -37061,7 +37060,6 @@ var __create = Object.create;
 		  "行重复": "doppelte Zeile",
 		  "性能": "Leistung",
 		  "修复了": "behoben",
-		  "修复指引（可复制）": "Reparaturanleitung (kopierbar)",
 		  "悬臂": "Spiralarm",
 		  "悬停星点 = 在浮层里看完整名称与类型 · 单击星点 = 改起点继续展开 · 拖拽钉位与全图一致": "Sternpunkt hovern = vollständigen Namen und Typ im Popover sehen · Sternpunkt klicken = Ursprung ändern und weiter aufklappen · Ziehen heftet an, wie im Gesamtgraphen",
 		  "选 hall…": "Hall wählen…",
@@ -37113,6 +37111,7 @@ var __create = Object.create;
 		  "已配置不回显；留空 = 保留原值；推荐 secret://ref": "konfigurierte Werte werden nicht zurückgezeigt; leer = aktuellen Wert behalten; secret://ref wird empfohlen",
 		  "已配置密钥:": "konfigurierter Schlüssel: ",
 		  "已嵌入 L1": "In L1 eingebettet",
+		  "已清理旧 L0：回收 {p1} 字节（库 {p2} → {p3} 字节）": "Altes L0 bereinigt: {p1} Bytes zurückgewonnen (Datenbank {p2} → {p3} Bytes)",
 		  "已删 {p1} 条 · 归档正文 {p2} · 文件搬家 {p3}(失败 {p4}) · 图索引 {p5}": "{p1} gelöscht · {p2} Texte archiviert · {p3} Dateien verschoben (fehlgeschlagen {p4}) · Graphindex {p5}",
 		  "已设为每次最多 {p1} 个文件，下一次点击生效": "Auf höchstens {p1} Dateien pro Lauf gesetzt, wirkt beim nächsten Klick",
 		  "已设置": "Gesetzt",
@@ -37139,7 +37138,6 @@ var __create = Object.create;
 		  "以此为新起点": "Dies als neuen Startpunkt verwenden",
 		  "因为": "wegen",
 		  "引用": "Referenz",
-		  "影响：蒸馏背景参考与跨会话检索会为空（记忆本身仍可捕获与检索本库）。": "Auswirkung: Hintergrundreferenz für die Destillation und sitzungsübergreifender Recall bleiben leer (Erinnerungen selbst lassen sich weiterhin erfassen und in diesem Speicher durchsuchen).",
 		  "影子账本：": "Schattenbuch: ",
 		  "硬冲突（占额度）": "Harter Konflikt (verbraucht Kontingent)",
 		  "用": "Verwenden",
@@ -37201,7 +37199,6 @@ var __create = Object.create;
 		  "再点一下确认停用": "Noch einmal klicken, um die Deaktivierung zu bestätigen",
 		  "再改改": "Weiter bearbeiten",
 		  "在第 0 层，第 k 跳在第 k 层": "Auf Ebene 0, der k-te Hop liegt auf Ebene k",
-		  "在该目录执行 pnpm install": "In diesem Verzeichnis pnpm install ausführen",
 		  "在设置页「概览 → {p1}」打开开关后，存量记忆会逐批投影成实体与关系。": "Nach dem Einschalten unter Einstellungen „Übersicht → {p1}“ werden Bestandserinnerungen in Batches zu Entitäten und Beziehungen projiziert.",
 		  "在图上强调该节点": "Diesen Knoten im Graphen hervorheben",
 		  "在图中定位本条目的实体：": "Die Entität dieses Eintrags im Graphen lokalisieren:",
@@ -37257,6 +37254,7 @@ var __create = Object.create;
 		  "整形": "Umformen",
 		  "整形完成": "Umformen abgeschlossen",
 		  "整形已中止": "Umformen abgebrochen",
+		  "正在读取…": "Wird geladen…",
 		  "正在读取记忆状态…": "Erinnerungsstatus wird gelesen…",
 		  "知识图谱": "Wissensgraph",
 		  "执行人": "Ausführender",
@@ -37330,13 +37328,11 @@ var __create = Object.create;
 		  "注入设置失败：": "Injektion konnte nicht gesetzt werden:",
 		  "注释规范": "Kommentarrichtlinien",
 		  "注意：部署配置已停用": "Hinweis: die Deployment-Konfiguration ist deaktiviert",
-		  "注意：只开启「记忆」不会自动启用参考会话库 —— 记忆插件只是它的消费者，无权挂载它。": "Hinweis: Nur „Erinnerung“ einzuschalten aktiviert nicht automatisch den Referenz-Sitzungsspeicher — das Erinnerungs-Plugin ist nur dessen Konsument und darf ihn nicht einbinden.",
 		  "专家经验": "Expertenwissen",
 		  "转速": "Drehzahl",
 		  "状态": "Status",
 		  "状态:": "Status:",
 		  "准备中（归档旧数据 · 清空检索库）": "Wird vorbereitet (alte Daten archivieren · Retrievalspeicher leeren)",
-		  "桌面版（DSH Desktop）不能用 `dsh plugin --profile desktop add`（宿主独占管理，会被拒绝），只能手工：": "Die Desktop-Version (DSH Desktop) kann `dsh plugin --profile desktop add` nicht verwenden (der Host verwaltet es exklusiv und lehnt es ab), daher nur manuell:",
 		  "桌面版请手工编辑 ~/.dsh/profiles/desktop/package.json（dependencies 与 dsh.profile.bundles 各加一行），再在该目录 pnpm install 并重启 DSH。本插件不代改 profile：那是高危动作，只给文案与复制。": "In der Desktop-Version bitte ~/.dsh/profiles/desktop/package.json manuell bearbeiten (je eine Zeile in dependencies und dsh.profile.bundles), dann in diesem Verzeichnis pnpm install ausführen und DSH neu starten. Dieses Plugin ändert das Profil nicht selbst: das ist eine riskante Aktion, es liefert nur den Text und eine Kopierschaltfläche.",
 		  "字符": " Zeichen",
 		  "自定义 ·": "Benutzerdefiniert ·",
@@ -37354,7 +37350,6 @@ var __create = Object.create;
 		  "总闸已写入 profile（enabled=true），重载后才会装配驱动并开启检索第 5 路。": "Hauptschalter ins Profil geschrieben (enabled=true), erst nach dem Neuladen werden Treiber eingebunden und die 5. Retrieval-Route geöffnet.",
 		  "总闸已在 profile 开启（enabled=true），但驱动尚未装配：重载后才会装配驱动并开启检索第 5 路。": "Der Hauptschalter ist im Profil bereits an (enabled=true), aber die Treiber sind noch nicht eingebunden: erst nach dem Neuladen werden sie eingebunden und die 5. Retrieval-Route geöffnet.",
 		  "组织": "Organisation",
-		  "最后同步：": "Zuletzt synchronisiert:",
 		  "最近 {p1} 条（{p2}）": "Neueste {p1} Einträge ({p2})",
 		  "最近差异样本：": "Aktuelle Differenzbeispiele:",
 		  "最近错误:": "letzter Fehler: ",
@@ -37367,12 +37362,8 @@ var __create = Object.create;
 		  "BGE small 中文": "BGE small (Chinesisch)",
 		  "BGE-M3 大杯": "BGE-M3 Large",
 		  "Canvas 三维投影记忆海": "Canvas 3D-projiziertes Erinnerungsmeer",
-		  'dependencies 追加 "dsh-reference-session-collector": "{p1}"（以 npm latest 为准）': 'In dependencies "dsh-reference-session-collector": "{p1}" ergänzen (maßgeblich ist npm latest)',
 		  "direct = 插件原生直连 OpenAI 兼容端点，与付费 API 解耦；失败自动回退宿主路由链。": "direct = Plugin-eigene Direktverbindung zu OpenAI-kompatiblen Endpunkten, entkoppelt von der kostenpflichtigen API; bei Fehler automatischer Rückfall auf die Host-Routen-Kette.",
 		  "direct 通道走插件原生 HTTP，不依赖宿主 provider 注册表；direct 失败自动回退宿主路由链作兜底安全网。": "Der direct-Kanal nutzt plugin-eigenes HTTP und ist nicht von der Provider-Registry des Hosts abhängig; schlägt direct fehl, wird automatisch auf die Host-Routen-Kette als Sicherheitsnetz zurückgefallen.",
-		  "DRSC 投影库已过期": "DRSC-Projektionsspeicher ist veraltet",
-		  "DRSC 已安装但未启用": "DRSC ist installiert, aber nicht aktiviert",
-		  'dsh.profile.bundles 追加 "dsh-reference-session-collector"': 'In dsh.profile.bundles "dsh-reference-session-collector" ergänzen',
 		  "ego 壳层 ·": "ego-Hülle ·",
 		  "endpoint（http(s):// 或绝对路径，必填）": "endpoint (http(s):// oder absoluter Pfad, Pflicht)",
 		  "extra（JSON 对象）": "extra (JSON-Objekt)",
@@ -37552,7 +37543,6 @@ var __create = Object.create;
 		  "（暂无可用路由）": "(no route available)",
 		  "（值不回显）": " (value not shown back)",
 		  "(只在 tags 里涌现,不在词表 —— 收编后标注器才会优先挂靠)": "(emerges only in tags, not in the vocabulary — only after adoption will the annotator preferentially attach to it)",
-		  "（滞后约 {p1} 小时）": "(lags by about {p1} hours)",
 		  "（重新切换嵌入源可重试）": "(switch the embedding source again to retry)",
 		  "（注意：这里指的是「{p1}」开关，不是「{p2}」——后者只管模型能不能读图）": '(note: this refers to the "{p1}" switch, not "{p2}" — the latter only controls whether the model can read images)',
 		  "(自生长未注册)": "(self-grown, unregistered)",
@@ -37640,17 +37630,15 @@ var __create = Object.create;
 		  "本会话记忆域与档位（点击切换）": "This session's memory domain and tier (click to switch)",
 		  "本会话强制注入记忆": "Force memory injection in this session",
 		  "本会话尚未蒸馏": "This session is not distilled yet",
-		  "本会话已捕获的对话轮次（原文由 DRSC 承接）": "Conversation turns captured in this session (raw text is handled by DRSC)",
+		  "本会话已捕获的对话轮次（原文由官方会话日志承接）": "Conversation turns captured in this session (raw text is provided by the official session log)",
 		  "本会话正常捕获/蒸馏/注入记忆": "This session captures/distills/injects memory normally",
 		  "本记录取代掉的旧行，点击查看": "Old rows superseded by this record, click to view",
 		  "本人": "self",
 		  "本条目：": "This entry:",
 		  "本月": "This month",
 		  "本周": "This week",
-		  "必需：本插件的 npm 依赖，跨会话检索的数据源；缺失时蒸馏与召回会静默为空（上方 DRSC 横幅有逐步手工安装指引）。": "Required: this plugin's npm dependency and the data source for cross-session retrieval; without it distillation and recall are silently empty (the DRSC banner above has step-by-step manual install instructions).",
 		  "边": "Edge",
 		  "编辑": "Edit",
-		  "编辑 ~/.dsh/profiles/desktop/package.json": "Edit ~/.dsh/profiles/desktop/package.json",
 		  "编辑驱动：": "Edit driver: ",
 		  "编辑为运行时链": "Edit as runtime chain",
 		  "编辑显示名/归类说明": "Edit display name/category note",
@@ -37685,7 +37673,6 @@ var __create = Object.create;
 		  "裁决退场": "Retired by verdict",
 		  "裁决这一对？ 将要退场的记忆： 「{p1}」": 'Resolve this pair? Memory to be retired: "{p1}"',
 		  "裁决中…": "Resolving…",
-		  "参考会话库暂无数据": "Reference session store has no data yet",
 		  "参与": "participates in",
 		  "操作失败": "Operation failed",
 		  "侧栏「记忆库」入口": 'Sidebar "Memory store" entry',
@@ -37757,6 +37744,7 @@ var __create = Object.create;
 		  "待 L2 新记忆": "Pending new L2 memories",
 		  "待 L3 新记忆": "Pending new L3 memories",
 		  "待裁决 {p1} 对": "{p1} pairs pending verdict",
+		  "待清理 {p1} 条消息 · FTS {p2} 行 · 向量 {p3} 行；估算可回收 {p4} 字节（未删除任何东西）": "To clean up: {p1} messages · FTS {p2} rows · vectors {p3} rows; estimated reclaimable {p4} bytes (nothing deleted)",
 		  "待删 {p1} 条（预览了前 {p2} 条）——未删除任何东西": "{p1} entries to delete (previewed the first {p2}) — nothing was deleted",
 		  "待投影记忆": "Memories pending projection",
 		  "待蒸馏": "Pending distillation",
@@ -37776,6 +37764,7 @@ var __create = Object.create;
 		  "当前复用宿主 ctx.llm（": "Currently reusing host ctx.llm (",
 		  "当前会话": "current session",
 		  "当前将直连端点：": "Will connect directly to endpoint:",
+		  "当前旧 L0：{p1} 条消息 · FTS {p2} 行 · 向量 {p3} 行": "Current old L0: {p1} messages · FTS {p2} rows · vectors {p3} rows",
 		  "当前没有待投影的记忆，开启后新蒸馏的记忆会陆续进图。": "No memories are waiting for projection; once enabled, newly distilled memories will enter the graph over time.",
 		  "当前宿主不支持运行时写入（仅部署配置生效）": "the current host does not support runtime writes (only deployment config applies)",
 		  "当前无层使用": "Currently unused by any layer",
@@ -37854,7 +37843,6 @@ var __create = Object.create;
 		  "复用宿主": "Reuse host",
 		  "复用宿主 ctx.llm（与付费供应商同路）": "Reuse host ctx.llm (same path as the paid provider)",
 		  "复制": "Copy",
-		  "复制修复指引": "Copy repair guide",
 		  "该 Room 暂无记录。": "This Room has no records yet.",
 		  "该 Room 暂无记忆条目。": "This Room has no memory entries yet.",
 		  "该服务不提供遍历端点，本次未导入任何条目": "this service provides no traversal endpoint; nothing was imported this round",
@@ -38023,11 +38011,11 @@ var __create = Object.create;
 		  "加载中…": "Loading…",
 		  "架构设计": "Architecture",
 		  "间接相连": "Indirectly connected",
-		  "检查插件列表里 dsh-reference-session-collector 是否 enabled，然后完全重启 DSH Desktop（浏览器刷新不重载宿主半）。": "Check whether dsh-reference-session-collector is enabled in the plugin list, then fully restart DSH Desktop (refreshing the browser does not reload the host half).",
 		  "检索不可用（FTS 与向量均失效）": "Search unavailable (both FTS and vector down)",
 		  "检索降级：纯关键词（向量不可用）": "Search degraded: keywords only (vector unavailable)",
 		  "健康": "Health",
 		  "将 ext_memory.enabled=true 写入 profile（重载后装配生效）": "write ext_memory.enabled=true into the profile (mounted and effective after reload)",
+		  "将清空旧冻结 L0 的三个正文表并 VACUUM 回收空间，不可恢复；L1/L2/L3 记忆、图谱与外部同步表不受影响。": "This clears the three legacy frozen L0 text tables and runs VACUUM to reclaim space. It cannot be undone; L1/L2/L3 memories, graph, and external sync tables are unaffected.",
 		  "将扫描未蒸馏缓冲，按会话逐个跑蒸馏管线，完成后强制 L2 场景整合与 L3 画像更新。": "Scans the undistilled buffer, runs the distillation pipeline session by session, then forces L2 scene consolidation and an L3 persona update.",
 		  "将随装配一并停下：{p1}；profile 里的配置与本地账本不删。": "will stop together with the mount: {p1}; the profile config and local ledger are not deleted.",
 		  "将以 L0 原始对话为事实源重新蒸馏：": "Will re-distill using L0 raw conversations as the source of truth:",
@@ -38050,6 +38038,7 @@ var __create = Object.create;
 		  "晋升": "Promote",
 		  "竞争": "competition",
 		  "静态 · YAML": "Static · YAML",
+		  "旧 L0 清理": "Old L0 cleanup",
 		  "居家": "Home",
 		  "绝对路径(目录或 .mem)": "Absolute path (directory or .mem)",
 		  "觉得好用？": "Finding it useful?",
@@ -38212,7 +38201,10 @@ var __create = Object.create;
 		  "清空失败：": "Clear failed:",
 		  "清空选择": "Clear selection",
 		  "清理并归档": "Clean up and archive",
+		  "清理旧 L0": "Clean up old L0",
+		  "清理旧冻结 L0 正文三表（l0_conversations / l0_fts / l0_vec），不触碰 L1/L2/L3、图谱与外部同步表。": "Clean up the legacy frozen L0 text tables (l0_conversations / l0_fts / l0_vec) without touching L1/L2/L3, graph, or external sync tables.",
 		  "清理失败": "Cleanup failed",
+		  "清理失败：{p1}": "Cleanup failed: {p1}",
 		  "清理已中止（未删任何记录）：{p1}": "Cleanup aborted (no records deleted): {p1}",
 		  "清理预览（干跑）": "Cleanup preview (dry run)",
 		  "情境:": "Context:",
@@ -38253,6 +38245,8 @@ var __create = Object.create;
 		  "确认反刍整理？": "Confirm rumination?",
 		  "确认关闭隔离": "Confirm deactivation",
 		  "确认开始导入": "Confirm import start",
+		  "确认清理旧 L0": "Confirm old L0 cleanup",
+		  "确认清理旧 L0？": "Confirm old L0 cleanup?",
 		  "确认删除": "Confirm deletion",
 		  "确认物理删除": "Confirm permanent deletion",
 		  "确认执行": "Confirm run",
@@ -38370,7 +38364,6 @@ var __create = Object.create;
 		  "锁定 Wing 时排除未打标记忆": "Exclude untagged memories when a Wing is locked",
 		  "它会移出检索面（不再被召回），但记录仍保留 —— 可在「记忆」页的「已退场」区恢复。": 'It is removed from the retrieval surface (no longer recalled), but the record is kept — you can restore it in the "retired" section of the "Memory" page.',
 		  "探活": "probe",
-		  "探针：": "Probe: ",
 		  "提取的状态记忆": "Extracted memory",
 		  "提示：登记/退役需先在面板开启「高权限模式」。": 'Note: registering/decommissioning requires turning on "High-privilege mode" in the panel first.',
 		  "提示：晋升/归档/固定/检测历史需在面板开启「高权限模式」。": 'Note: promoting/archiving/pinning/scanning history requires turning on "High-privilege mode" in the panel.',
@@ -38409,7 +38402,6 @@ var __create = Object.create;
 		  "同步开关（运行时）": "sync switches (runtime)",
 		  "统计未到": "Stats not in yet",
 		  "投射根：": "Projection root:",
-		  "投影库 schema {p1} / 期望 {p2} —— collector 未完成首轮建库，重启宿主后自动迁移。": "Projection store schema {p1} / expected {p2} — the collector has not finished building the store; restarting the host migrates it automatically.",
 		  "投影在后台串行跑，不会阻断对话（新蒸馏的记录优先级恒高于存量补投影）；进度可在「图谱」页看，随时可关开关停下来。": 'Projection runs serially in the background and never blocks the conversation (newly distilled records always outrank backfilling existing ones); progress is visible on the "Graph" page, and you can flip the switch off at any time to stop it.',
 		  "图": "Graph",
 		  "图加载中…": "Loading graph…",
@@ -38458,7 +38450,6 @@ var __create = Object.create;
 		  "维护方": "maintainer",
 		  "维护者": "maintainer",
 		  "为缺 dsh_keywords 的存量记忆补检索关键词，喂 FTS 关键词轴（需先开关键词回填开关）": "Backfill retrieval keywords for existing memories missing dsh_keywords, feeding the FTS keyword axis (turn on the keyword backfill switch first)",
-		  "未安装参考会话库（DRSC）": "Reference session store (DRSC) is not installed",
 		  "未打标": "Untagged",
 		  "未打标计数加载中…": "Loading untagged count…",
 		  "未打标记忆默认包含": "Untagged memories are included by default",
@@ -38493,7 +38484,6 @@ var __create = Object.create;
 		  "无（这些实体目前没有 active 关系的邻居）。": "none (these entities currently have no neighbours with active relations).",
 		  "无绑定": "unbound",
 		  "无绑定 ·": "unbound ·",
-		  "无法读取 DRSC 投影库": "cannot read the DRSC projection store",
 		  "无匹配的 hall/room。": "no matching hall/room.",
 		  "无匹配的 Room。": "no matching Room.",
 		  "无启用来源，或来源下未发现 .mem。": "no enabled source, or no .mem found under the source.",
@@ -38548,7 +38538,6 @@ var __create = Object.create;
 		  "行重复": "duplicate row",
 		  "性能": "performance",
 		  "修复了": "fixed",
-		  "修复指引（可复制）": "repair guide (copyable)",
 		  "悬臂": "spiral arm",
 		  "悬停星点 = 在浮层里看完整名称与类型 · 单击星点 = 改起点继续展开 · 拖拽钉位与全图一致": "hover a star = see the full name and type in a popover · click a star = change the origin and keep expanding · drag to pin, consistent with the full graph",
 		  "选 hall…": "select hall…",
@@ -38600,6 +38589,7 @@ var __create = Object.create;
 		  "已配置不回显；留空 = 保留原值；推荐 secret://ref": "configured values are not shown back; empty = keep current value; secret://ref recommended",
 		  "已配置密钥:": "configured key: ",
 		  "已嵌入 L1": "Embedded into L1",
+		  "已清理旧 L0：回收 {p1} 字节（库 {p2} → {p3} 字节）": "Old L0 cleaned: reclaimed {p1} bytes (database {p2} → {p3} bytes)",
 		  "已删 {p1} 条 · 归档正文 {p2} · 文件搬家 {p3}(失败 {p4}) · 图索引 {p5}": "Deleted {p1} · archived bodies {p2} · files moved {p3} (failed {p4}) · graph index {p5}",
 		  "已设为每次最多 {p1} 个文件，下一次点击生效": "Set to at most {p1} files per run, takes effect on the next click",
 		  "已设置": "Set",
@@ -38626,7 +38616,6 @@ var __create = Object.create;
 		  "以此为新起点": "Use this as the new starting point",
 		  "因为": "because of",
 		  "引用": "reference",
-		  "影响：蒸馏背景参考与跨会话检索会为空（记忆本身仍可捕获与检索本库）。": "Impact: distillation background reference and cross-session recall will be empty (memories themselves can still be captured and searched in this store).",
 		  "影子账本：": "shadow ledger: ",
 		  "硬冲突（占额度）": "Hard conflict (counts toward quota)",
 		  "用": "Use",
@@ -38688,7 +38677,6 @@ var __create = Object.create;
 		  "再点一下确认停用": "click once more to confirm deactivation",
 		  "再改改": "Edit again",
 		  "在第 0 层，第 k 跳在第 k 层": "At level 0; the k-th hop is at level k",
-		  "在该目录执行 pnpm install": "Run pnpm install in that directory",
 		  "在设置页「概览 → {p1}」打开开关后，存量记忆会逐批投影成实体与关系。": 'After turning on the switch in Settings "Overview → {p1}", existing memories are projected into entities and relations in batches.',
 		  "在图上强调该节点": "Highlight this node on the graph",
 		  "在图中定位本条目的实体：": "Locate this entry's entity on the graph:",
@@ -38744,6 +38732,7 @@ var __create = Object.create;
 		  "整形": "Reshape",
 		  "整形完成": "Reshape complete",
 		  "整形已中止": "Reshape aborted",
+		  "正在读取…": "Loading…",
 		  "正在读取记忆状态…": "Reading memory state…",
 		  "知识图谱": "Knowledge graph",
 		  "执行人": "executor",
@@ -38817,13 +38806,11 @@ var __create = Object.create;
 		  "注入设置失败：": "Failed to set injection:",
 		  "注释规范": "Comment conventions",
 		  "注意：部署配置已停用": "Note: deployment config is disabled",
-		  "注意：只开启「记忆」不会自动启用参考会话库 —— 记忆插件只是它的消费者，无权挂载它。": "Note: enabling only Memory will not enable the reference session store — the memory plugin is only its consumer and has no right to mount it.",
 		  "专家经验": "Expert experience",
 		  "转速": "spin speed",
 		  "状态": "status",
 		  "状态:": "Status:",
 		  "准备中（归档旧数据 · 清空检索库）": "Preparing (archiving old data · clearing the retrieval store)",
-		  "桌面版（DSH Desktop）不能用 `dsh plugin --profile desktop add`（宿主独占管理，会被拒绝），只能手工：": "The desktop build (DSH Desktop) cannot use `dsh plugin --profile desktop add` (the host manages it exclusively and will reject it), so do it manually:",
 		  "桌面版请手工编辑 ~/.dsh/profiles/desktop/package.json（dependencies 与 dsh.profile.bundles 各加一行），再在该目录 pnpm install 并重启 DSH。本插件不代改 profile：那是高危动作，只给文案与复制。": "On desktop, edit ~/.dsh/profiles/desktop/package.json by hand (add one line to dependencies and one to dsh.profile.bundles), then run pnpm install in that directory and restart DSH. This plugin will not modify the profile for you: that is a high-risk action, so it only provides the text and a copy button.",
 		  "字符": " characters",
 		  "自定义 ·": "Custom ·",
@@ -38841,7 +38828,6 @@ var __create = Object.create;
 		  "总闸已写入 profile（enabled=true），重载后才会装配驱动并开启检索第 5 路。": "master switch written to profile (enabled=true); drivers are mounted and the 5th retrieval route opens only after reload.",
 		  "总闸已在 profile 开启（enabled=true），但驱动尚未装配：重载后才会装配驱动并开启检索第 5 路。": "master switch is already on in the profile (enabled=true), but drivers are not mounted yet: they mount and the 5th retrieval route opens only after reload.",
 		  "组织": "Organization",
-		  "最后同步：": "Last synced:",
 		  "最近 {p1} 条（{p2}）": "Latest {p1} entries ({p2})",
 		  "最近差异样本：": "Recent diff samples:",
 		  "最近错误:": "last error: ",
@@ -38854,12 +38840,8 @@ var __create = Object.create;
 		  "BGE small 中文": "BGE small (Chinese)",
 		  "BGE-M3 大杯": "BGE-M3 Large",
 		  "Canvas 三维投影记忆海": "Canvas 3D projected memory sea",
-		  'dependencies 追加 "dsh-reference-session-collector": "{p1}"（以 npm latest 为准）': 'add "dsh-reference-session-collector": "{p1}" (use the npm latest version) to dependencies',
 		  "direct = 插件原生直连 OpenAI 兼容端点，与付费 API 解耦；失败自动回退宿主路由链。": "direct = plugin-native direct connection to OpenAI-compatible endpoints, decoupled from paid API; on failure it automatically falls back to the host route chain.",
 		  "direct 通道走插件原生 HTTP，不依赖宿主 provider 注册表；direct 失败自动回退宿主路由链作兜底安全网。": "The direct channel uses plugin-native HTTP and does not depend on the host provider registry; if direct fails, it automatically falls back to the host route chain as a safety net.",
-		  "DRSC 投影库已过期": "DRSC projection store is outdated",
-		  "DRSC 已安装但未启用": "DRSC is installed but not enabled",
-		  'dsh.profile.bundles 追加 "dsh-reference-session-collector"': 'add "dsh-reference-session-collector" to dsh.profile.bundles',
 		  "ego 壳层 ·": "ego shell ·",
 		  "endpoint（http(s):// 或绝对路径，必填）": "endpoint (http(s):// or absolute path, required)",
 		  "extra（JSON 对象）": "extra (JSON object)",
@@ -39039,7 +39021,6 @@ var __create = Object.create;
 		  "（暂无可用路由）": "(sin ruta disponible)",
 		  "（值不回显）": "(el valor no se muestra)",
 		  "(只在 tags 里涌现,不在词表 —— 收编后标注器才会优先挂靠)": "(surge solo en tags, no en el vocabulario — solo tras adoptarlo el anotador se vinculará preferentemente a él)",
-		  "（滞后约 {p1} 小时）": "(con un retraso de unas {p1} horas)",
 		  "（重新切换嵌入源可重试）": "(cambia de nuevo la fuente de embeddings para reintentar)",
 		  "（注意：这里指的是「{p1}」开关，不是「{p2}」——后者只管模型能不能读图）": "(atención: aquí se refiere al interruptor «{p1}», no a «{p2}» — este último solo controla si el modelo puede leer imágenes)",
 		  "(自生长未注册)": "(autogenerado, no registrado)",
@@ -39127,17 +39108,15 @@ var __create = Object.create;
 		  "本会话记忆域与档位（点击切换）": "Dominio y nivel de memoria de esta sesión (clic para cambiar)",
 		  "本会话强制注入记忆": "Forzar la inyección de memoria en esta sesión",
 		  "本会话尚未蒸馏": "Esta sesión aún no se ha destilado",
-		  "本会话已捕获的对话轮次（原文由 DRSC 承接）": "Turnos de conversación capturados en esta sesión (el texto original lo gestiona DRSC)",
+		  "本会话已捕获的对话轮次（原文由官方会话日志承接）": "Turnos de conversación capturados en esta sesión (el texto original proviene del registro oficial de sesiones)",
 		  "本会话正常捕获/蒸馏/注入记忆": "Esta sesión captura/destila/inyecta memoria con normalidad",
 		  "本记录取代掉的旧行，点击查看": "Filas antiguas reemplazadas por este registro; haz clic para ver",
 		  "本人": "yo",
 		  "本条目：": "Esta entrada:",
 		  "本月": "Este mes",
 		  "本周": "Esta semana",
-		  "必需：本插件的 npm 依赖，跨会话检索的数据源；缺失时蒸馏与召回会静默为空（上方 DRSC 横幅有逐步手工安装指引）。": "Obligatorio: la dependencia npm de este plugin y la fuente de datos para la recuperación entre sesiones; sin ella, la destilación y la recuperación quedan silenciosamente vacías (el banner DRSC de arriba trae instrucciones de instalación manual paso a paso).",
 		  "边": "Arista",
 		  "编辑": "Editar",
-		  "编辑 ~/.dsh/profiles/desktop/package.json": "Editar ~/.dsh/profiles/desktop/package.json",
 		  "编辑驱动：": "Editar controlador:",
 		  "编辑为运行时链": "Editar como cadena en tiempo de ejecución",
 		  "编辑显示名/归类说明": "Editar nombre visible/nota de clasificación",
@@ -39172,7 +39151,6 @@ var __create = Object.create;
 		  "裁决退场": "Retirada por veredicto",
 		  "裁决这一对？ 将要退场的记忆： 「{p1}」": "¿Resolver este par? Memoria que se retirará: «{p1}»",
 		  "裁决中…": "Resolviendo…",
-		  "参考会话库暂无数据": "La base de sesiones de referencia aún no tiene datos",
 		  "参与": "participa en",
 		  "操作失败": "La operación falló",
 		  "侧栏「记忆库」入口": "Entrada «Base de memoria» de la barra lateral",
@@ -39244,6 +39222,7 @@ var __create = Object.create;
 		  "待 L2 新记忆": "Nuevas memorias L2 pendientes",
 		  "待 L3 新记忆": "Nuevas memorias L3 pendientes",
 		  "待裁决 {p1} 对": "{p1} pares pendientes de veredicto",
+		  "待清理 {p1} 条消息 · FTS {p2} 行 · 向量 {p3} 行；估算可回收 {p4} 字节（未删除任何东西）": "A limpiar: {p1} mensajes · FTS {p2} filas · vectores {p3} filas; recuperación estimada {p4} bytes (no se eliminó nada)",
 		  "待删 {p1} 条（预览了前 {p2} 条）——未删除任何东西": "{p1} entradas por eliminar (vistas las primeras {p2}) — no se eliminó nada",
 		  "待投影记忆": "Memorias pendientes de proyección",
 		  "待蒸馏": "Pendiente de destilar",
@@ -39263,6 +39242,7 @@ var __create = Object.create;
 		  "当前复用宿主 ctx.llm（": "Actualmente se reutiliza el ctx.llm del host (",
 		  "当前会话": "sesión actual",
 		  "当前将直连端点：": "Se conectará directamente al endpoint:",
+		  "当前旧 L0：{p1} 条消息 · FTS {p2} 行 · 向量 {p3} 行": "L0 antiguo actual: {p1} mensajes · FTS {p2} filas · vectores {p3} filas",
 		  "当前没有待投影的记忆，开启后新蒸馏的记忆会陆续进图。": "No hay memorias pendientes de proyección; al activarlo, las memorias recién destiladas irán entrando en el grafo.",
 		  "当前宿主不支持运行时写入（仅部署配置生效）": "el host actual no admite escrituras en tiempo de ejecución (solo aplica la configuración de despliegue)",
 		  "当前无层使用": "Actualmente ninguna capa lo usa",
@@ -39341,7 +39321,6 @@ var __create = Object.create;
 		  "复用宿主": "Reutilizar host",
 		  "复用宿主 ctx.llm（与付费供应商同路）": "Reutilizar el ctx.llm del host (mismo camino que el proveedor de pago)",
 		  "复制": "Copiar",
-		  "复制修复指引": "Copiar guía de reparación",
 		  "该 Room 暂无记录。": "Este Room aún no tiene registros.",
 		  "该 Room 暂无记忆条目。": "Este Room aún no tiene entradas de memoria.",
 		  "该服务不提供遍历端点，本次未导入任何条目": "este servicio no ofrece endpoint de recorrido; no se importó nada en esta ronda",
@@ -39510,11 +39489,11 @@ var __create = Object.create;
 		  "加载中…": "Cargando…",
 		  "架构设计": "Arquitectura",
 		  "间接相连": "Conectado indirectamente",
-		  "检查插件列表里 dsh-reference-session-collector 是否 enabled，然后完全重启 DSH Desktop（浏览器刷新不重载宿主半）。": "Comprueba si dsh-reference-session-collector está enabled en la lista de plugins y luego reinicia DSH Desktop por completo (refrescar el navegador no recarga la mitad host).",
 		  "检索不可用（FTS 与向量均失效）": "Búsqueda no disponible (FTS y vector caídos)",
 		  "检索降级：纯关键词（向量不可用）": "Búsqueda degradada: solo palabras clave (vector no disponible)",
 		  "健康": "Estado",
 		  "将 ext_memory.enabled=true 写入 profile（重载后装配生效）": "escribe ext_memory.enabled=true en el profile (se monta y surte efecto tras recargar)",
+		  "将清空旧冻结 L0 的三个正文表并 VACUUM 回收空间，不可恢复；L1/L2/L3 记忆、图谱与外部同步表不受影响。": "Esto vacía las tres tablas de texto L0 congeladas antiguas y ejecuta VACUUM para recuperar espacio. No se puede deshacer; las memorias L1/L2/L3, el grafo y las tablas de sincronización externa no se ven afectados.",
 		  "将扫描未蒸馏缓冲，按会话逐个跑蒸馏管线，完成后强制 L2 场景整合与 L3 画像更新。": "Escanea el búfer sin destilar, ejecuta el pipeline de destilación sesión por sesión y, al terminar, fuerza la consolidación de escenas L2 y la actualización de la persona L3.",
 		  "将随装配一并停下：{p1}；profile 里的配置与本地账本不删。": "se detendrá junto con el montaje: {p1}; la configuración del profile y el libro local no se eliminan.",
 		  "将以 L0 原始对话为事实源重新蒸馏：": "Redestilará usando las conversaciones sin procesar de L0 como fuente de verdad:",
@@ -39537,6 +39516,7 @@ var __create = Object.create;
 		  "晋升": "Promocionar",
 		  "竞争": "competencia",
 		  "静态 · YAML": "Estático · YAML",
+		  "旧 L0 清理": "Limpieza del L0 antiguo",
 		  "居家": "Hogar",
 		  "绝对路径(目录或 .mem)": "Ruta absoluta (directorio o .mem)",
 		  "觉得好用？": "¿Te resulta útil?",
@@ -39699,7 +39679,10 @@ var __create = Object.create;
 		  "清空失败：": "Falló el vaciado:",
 		  "清空选择": "Limpiar selección",
 		  "清理并归档": "Limpiar y archivar",
+		  "清理旧 L0": "Limpiar L0 antiguo",
+		  "清理旧冻结 L0 正文三表（l0_conversations / l0_fts / l0_vec），不触碰 L1/L2/L3、图谱与外部同步表。": "Limpiar las antiguas tablas de texto L0 congeladas (l0_conversations / l0_fts / l0_vec) sin tocar L1/L2/L3, el grafo ni las tablas de sincronización externa.",
 		  "清理失败": "Falló la limpieza",
+		  "清理失败：{p1}": "Error de limpieza: {p1}",
 		  "清理已中止（未删任何记录）：{p1}": "Limpieza abortada (no se eliminó ningún registro): {p1}",
 		  "清理预览（干跑）": "Vista previa de la limpieza (simulación)",
 		  "情境:": "Contexto:",
@@ -39740,6 +39723,8 @@ var __create = Object.create;
 		  "确认反刍整理？": "¿Confirmar el orden por rumiación?",
 		  "确认关闭隔离": "Confirmar la desactivación",
 		  "确认开始导入": "Confirmar el inicio de la importación",
+		  "确认清理旧 L0": "Confirmar limpieza del L0 antiguo",
+		  "确认清理旧 L0？": "¿Confirmar limpieza del L0 antiguo?",
 		  "确认删除": "Confirmar eliminación",
 		  "确认物理删除": "Confirmar borrado físico",
 		  "确认执行": "Confirmar ejecución",
@@ -39857,7 +39842,6 @@ var __create = Object.create;
 		  "锁定 Wing 时排除未打标记忆": "Excluir las memorias sin etiquetar al bloquear un Wing",
 		  "它会移出检索面（不再被召回），但记录仍保留 —— 可在「记忆」页的「已退场」区恢复。": "Se quita de la superficie de recuperación (ya no se recupera), pero el registro se conserva — puedes restaurarlo en la sección «Retiradas» de la página «Memoria».",
 		  "探活": "sondear",
-		  "探针：": "Sonda: ",
 		  "提取的状态记忆": "Memoria extraída",
 		  "提示：登记/退役需先在面板开启「高权限模式」。": "Nota: registrar/dar de baja requiere activar antes el «Modo de altos privilegios» en el panel.",
 		  "提示：晋升/归档/固定/检测历史需在面板开启「高权限模式」。": "Nota: promocionar/archivar/fijar/comprobar el historial requiere activar antes el «Modo de altos privilegios» en el panel.",
@@ -39896,7 +39880,6 @@ var __create = Object.create;
 		  "同步开关（运行时）": "interruptores de sincronización (tiempo de ejecución)",
 		  "统计未到": "Aún sin estadísticas",
 		  "投射根：": "Raíz de proyección:",
-		  "投影库 schema {p1} / 期望 {p2} —— collector 未完成首轮建库，重启宿主后自动迁移。": "Esquema de la base de proyección {p1} / esperado {p2} — el collector no ha terminado de crear la base; reiniciar el host la migra automáticamente.",
 		  "投影在后台串行跑，不会阻断对话（新蒸馏的记录优先级恒高于存量补投影）；进度可在「图谱」页看，随时可关开关停下来。": "La proyección se ejecuta en serie en segundo plano y nunca bloquea la conversación (los registros recién destilados tienen siempre prioridad sobre el relleno de los existentes); el progreso se ve en la página «Grafo» y puedes desactivar el interruptor en cualquier momento para detenerla.",
 		  "图": "Grafo",
 		  "图加载中…": "Cargando el grafo…",
@@ -39945,7 +39928,6 @@ var __create = Object.create;
 		  "维护方": "mantenedor",
 		  "维护者": "mantenedor",
 		  "为缺 dsh_keywords 的存量记忆补检索关键词，喂 FTS 关键词轴（需先开关键词回填开关）": "Rellenar palabras clave de recuperación para las memorias existentes sin dsh_keywords, alimentando el eje de palabras clave de FTS (activa antes el interruptor de relleno de palabras clave)",
-		  "未安装参考会话库（DRSC）": "La base de sesiones de referencia (DRSC) no está instalada",
 		  "未打标": "Sin etiquetar",
 		  "未打标计数加载中…": "Cargando el recuento de sin etiquetar…",
 		  "未打标记忆默认包含": "Las memorias sin etiquetar se incluyen por defecto",
@@ -39980,7 +39962,6 @@ var __create = Object.create;
 		  "无（这些实体目前没有 active 关系的邻居）。": "ninguno (estas entidades no tienen vecinos con relaciones activas por ahora).",
 		  "无绑定": "sin vincular",
 		  "无绑定 ·": "sin vincular ·",
-		  "无法读取 DRSC 投影库": "no se puede leer la base de proyección DRSC",
 		  "无匹配的 hall/room。": "no hay ningún hall/room coincidente.",
 		  "无匹配的 Room。": "No hay ningún Room coincidente.",
 		  "无启用来源，或来源下未发现 .mem。": "no hay origen habilitado, o no se encontró ningún .mem bajo el origen.",
@@ -40035,7 +40016,6 @@ var __create = Object.create;
 		  "行重复": "fila duplicada",
 		  "性能": "rendimiento",
 		  "修复了": "corregido",
-		  "修复指引（可复制）": "guía de reparación (copiable)",
 		  "悬臂": "brazo espiral",
 		  "悬停星点 = 在浮层里看完整名称与类型 · 单击星点 = 改起点继续展开 · 拖拽钉位与全图一致": "pasar el cursor sobre un punto = ver el nombre completo y el tipo en un emergente · clic en un punto = cambiar el origen y seguir expandiendo · arrastrar para fijar, igual que en el grafo completo",
 		  "选 hall…": "seleccionar hall…",
@@ -40087,6 +40067,7 @@ var __create = Object.create;
 		  "已配置不回显；留空 = 保留原值；推荐 secret://ref": "los valores configurados no se muestran; vacío = conservar el valor actual; se recomienda secret://ref",
 		  "已配置密钥:": "clave configurada:",
 		  "已嵌入 L1": "Embebido en L1",
+		  "已清理旧 L0：回收 {p1} 字节（库 {p2} → {p3} 字节）": "L0 antiguo limpio: recuperados {p1} bytes (base de datos {p2} → {p3} bytes)",
 		  "已删 {p1} 条 · 归档正文 {p2} · 文件搬家 {p3}(失败 {p4}) · 图索引 {p5}": "Eliminados {p1} · cuerpos archivados {p2} · archivos movidos {p3} (fallidos {p4}) · índice del grafo {p5}",
 		  "已设为每次最多 {p1} 个文件，下一次点击生效": "Ajustado a un máximo de {p1} archivos por ejecución; surte efecto en el siguiente clic",
 		  "已设置": "Establecido",
@@ -40113,7 +40094,6 @@ var __create = Object.create;
 		  "以此为新起点": "Usar esto como nuevo punto de inicio",
 		  "因为": "debido a",
 		  "引用": "referencia",
-		  "影响：蒸馏背景参考与跨会话检索会为空（记忆本身仍可捕获与检索本库）。": "Impacto: la referencia de contexto para la destilación y la recuperación entre sesiones quedarán vacías (las memorias en sí se pueden seguir capturando y buscando en esta base).",
 		  "影子账本：": "libro sombra:",
 		  "硬冲突（占额度）": "Conflicto duro (consume cuota)",
 		  "用": "Usar",
@@ -40175,7 +40155,6 @@ var __create = Object.create;
 		  "再点一下确认停用": "haz clic otra vez para confirmar la desactivación",
 		  "再改改": "Seguir editando",
 		  "在第 0 层，第 k 跳在第 k 层": "En el nivel 0; el k-ésimo salto está en el nivel k",
-		  "在该目录执行 pnpm install": "Ejecuta pnpm install en ese directorio",
 		  "在设置页「概览 → {p1}」打开开关后，存量记忆会逐批投影成实体与关系。": "Tras activar el interruptor en Ajustes «Resumen → {p1}», las memorias existentes se proyectan en entidades y relaciones por lotes.",
 		  "在图上强调该节点": "Resaltar este nodo en el grafo",
 		  "在图中定位本条目的实体：": "Localizar en el grafo la entidad de esta entrada:",
@@ -40231,6 +40210,7 @@ var __create = Object.create;
 		  "整形": "Remodelado",
 		  "整形完成": "Remodelado completado",
 		  "整形已中止": "Remodelado abortado",
+		  "正在读取…": "Cargando…",
 		  "正在读取记忆状态…": "Leyendo el estado de la memoria…",
 		  "知识图谱": "Grafo de conocimiento",
 		  "执行人": "ejecutor",
@@ -40304,13 +40284,11 @@ var __create = Object.create;
 		  "注入设置失败：": "Falló la configuración de la inyección:",
 		  "注释规范": "Convenciones de comentarios",
 		  "注意：部署配置已停用": "Nota: la configuración de despliegue está desactivada",
-		  "注意：只开启「记忆」不会自动启用参考会话库 —— 记忆插件只是它的消费者，无权挂载它。": "Nota: activar solo «Memoria» no habilitará la base de sesiones de referencia — el plugin de memoria es solo su consumidor y no tiene permiso para montarla.",
 		  "专家经验": "Experiencia de experto",
 		  "转速": "velocidad de giro",
 		  "状态": "estado",
 		  "状态:": "Estado:",
 		  "准备中（归档旧数据 · 清空检索库）": "Preparando (archivando datos antiguos · vaciando la base de recuperación)",
-		  "桌面版（DSH Desktop）不能用 `dsh plugin --profile desktop add`（宿主独占管理，会被拒绝），只能手工：": "La versión de escritorio (DSH Desktop) no puede usar `dsh plugin --profile desktop add` (el host lo gestiona en exclusiva y lo rechazará); hazlo a mano:",
 		  "桌面版请手工编辑 ~/.dsh/profiles/desktop/package.json（dependencies 与 dsh.profile.bundles 各加一行），再在该目录 pnpm install 并重启 DSH。本插件不代改 profile：那是高危动作，只给文案与复制。": "En la versión de escritorio, edita a mano ~/.dsh/profiles/desktop/package.json (añade una línea en dependencies y otra en dsh.profile.bundles), luego ejecuta pnpm install en ese directorio y reinicia DSH. Este plugin no modifica el profile por ti: es una acción de alto riesgo, así que solo ofrece el texto y un botón de copiar.",
 		  "字符": " caracteres",
 		  "自定义 ·": "Personalizado ·",
@@ -40328,7 +40306,6 @@ var __create = Object.create;
 		  "总闸已写入 profile（enabled=true），重载后才会装配驱动并开启检索第 5 路。": "interruptor maestro escrito en el profile (enabled=true); los controladores se montarán y la 5.ª ruta de recuperación se abrirá solo tras recargar.",
 		  "总闸已在 profile 开启（enabled=true），但驱动尚未装配：重载后才会装配驱动并开启检索第 5 路。": "el interruptor maestro ya está activo en el profile (enabled=true), pero los controladores aún no están montados: se montarán y la 5.ª ruta de recuperación se abrirá solo tras recargar.",
 		  "组织": "Organización",
-		  "最后同步：": "Última sincronización:",
 		  "最近 {p1} 条（{p2}）": "Últimos {p1} registros ({p2})",
 		  "最近差异样本：": "Muestras de diferencias recientes:",
 		  "最近错误:": "último error:",
@@ -40341,12 +40318,8 @@ var __create = Object.create;
 		  "BGE small 中文": "BGE small (chino)",
 		  "BGE-M3 大杯": "BGE-M3 Large",
 		  "Canvas 三维投影记忆海": "Mar de memoria proyectado en 3D con Canvas",
-		  'dependencies 追加 "dsh-reference-session-collector": "{p1}"（以 npm latest 为准）': 'añade "dsh-reference-session-collector": "{p1}" en dependencies (usa la última versión de npm)',
 		  "direct = 插件原生直连 OpenAI 兼容端点，与付费 API 解耦；失败自动回退宿主路由链。": "direct = conexión directa nativa del plugin a endpoints compatibles con OpenAI, desacoplada de la API de pago; ante fallo recurre automáticamente a la cadena de rutas del host.",
 		  "direct 通道走插件原生 HTTP，不依赖宿主 provider 注册表；direct 失败自动回退宿主路由链作兜底安全网。": "El canal direct usa HTTP nativo del plugin y no depende del registro de proveedores del host; si direct falla, recurre automáticamente a la cadena de rutas del host como red de seguridad.",
-		  "DRSC 投影库已过期": "La base de proyección DRSC está obsoleta",
-		  "DRSC 已安装但未启用": "DRSC está instalado pero no habilitado",
-		  'dsh.profile.bundles 追加 "dsh-reference-session-collector"': 'añade "dsh-reference-session-collector" en dsh.profile.bundles',
 		  "ego 壳层 ·": "capa ego ·",
 		  "endpoint（http(s):// 或绝对路径，必填）": "endpoint (http(s):// o ruta absoluta, obligatorio)",
 		  "extra（JSON 对象）": "extra (objeto JSON)",
@@ -40526,7 +40499,6 @@ var __create = Object.create;
 		  "（暂无可用路由）": "(aucune route disponible)",
 		  "（值不回显）": "(valeur non réaffichée)",
 		  "(只在 tags 里涌现,不在词表 —— 收编后标注器才会优先挂靠)": "(n'émerge que dans les tags, pas dans le vocabulaire — ce n'est qu'après adoption que l'annotateur l'attachera en priorité)",
-		  "（滞后约 {p1} 小时）": "(retard d'environ {p1} heures)",
 		  "（重新切换嵌入源可重试）": "(changez à nouveau la source d'embedding pour réessayer)",
 		  "（注意：这里指的是「{p1}」开关，不是「{p2}」——后者只管模型能不能读图）": "(remarque : il s'agit ici de l'interrupteur « {p1} », pas de « {p2} » — ce dernier contrôle seulement si le modèle peut lire les images)",
 		  "(自生长未注册)": "(auto-développé, non enregistré)",
@@ -40614,17 +40586,15 @@ var __create = Object.create;
 		  "本会话记忆域与档位（点击切换）": "Domaine mémoire et niveau de cette session (cliquer pour changer)",
 		  "本会话强制注入记忆": "Forcer l'injection de mémoire dans cette session",
 		  "本会话尚未蒸馏": "Cette session n'est pas encore distillée",
-		  "本会话已捕获的对话轮次（原文由 DRSC 承接）": "Tours de conversation capturés dans cette session (le texte brut est pris en charge par DRSC)",
+		  "本会话已捕获的对话轮次（原文由官方会话日志承接）": "Tours de conversation capturés dans cette session (le texte brut provient du journal officiel des sessions)",
 		  "本会话正常捕获/蒸馏/注入记忆": "Cette session capture/distille/injecte la mémoire normalement",
 		  "本记录取代掉的旧行，点击查看": "Anciennes lignes remplacées par cet enregistrement, cliquez pour voir",
 		  "本人": "soi",
 		  "本条目：": "Cet élément :",
 		  "本月": "Ce mois-ci",
 		  "本周": "Cette semaine",
-		  "必需：本插件的 npm 依赖，跨会话检索的数据源；缺失时蒸馏与召回会静默为空（上方 DRSC 横幅有逐步手工安装指引）。": "Requis : dépendance npm de ce plugin, source de données pour la récupération inter-sessions ; sans elle, distillation et rappel sont silencieusement vides (la bannière DRSC ci-dessus donne les étapes d'installation manuelle).",
 		  "边": "Arête",
 		  "编辑": "Modifier",
-		  "编辑 ~/.dsh/profiles/desktop/package.json": "Modifier ~/.dsh/profiles/desktop/package.json",
 		  "编辑驱动：": "Modifier le pilote : ",
 		  "编辑为运行时链": "Modifier en chaîne d'exécution",
 		  "编辑显示名/归类说明": "Modifier le nom d'affichage/la note de catégorie",
@@ -40659,7 +40629,6 @@ var __create = Object.create;
 		  "裁决退场": "Retiré par verdict",
 		  "裁决这一对？ 将要退场的记忆： 「{p1}」": "Résoudre cette paire ? Mémoire à retirer : « {p1} »",
 		  "裁决中…": "Résolution…",
-		  "参考会话库暂无数据": "La base de sessions de référence n'a pas encore de données",
 		  "参与": "participe à",
 		  "操作失败": "Échec de l'opération",
 		  "侧栏「记忆库」入口": "Entrée « Base mémoire » de la barre latérale",
@@ -40731,6 +40700,7 @@ var __create = Object.create;
 		  "待 L2 新记忆": "Nouvelles mémoires L2 en attente",
 		  "待 L3 新记忆": "Nouvelles mémoires L3 en attente",
 		  "待裁决 {p1} 对": "{p1} paires en attente de verdict",
+		  "待清理 {p1} 条消息 · FTS {p2} 行 · 向量 {p3} 行；估算可回收 {p4} 字节（未删除任何东西）": "À nettoyer : {p1} messages · FTS {p2} lignes · vecteurs {p3} lignes ; récupération estimée {p4} octets (rien n'est supprimé)",
 		  "待删 {p1} 条（预览了前 {p2} 条）——未删除任何东西": "{p1} entrées à supprimer (aperçu des {p2} premières) — rien n'a été supprimé",
 		  "待投影记忆": "Mémoires en attente de projection",
 		  "待蒸馏": "En attente de distillation",
@@ -40750,6 +40720,7 @@ var __create = Object.create;
 		  "当前复用宿主 ctx.llm（": "Réutilise actuellement ctx.llm de l'hôte (",
 		  "当前会话": "session actuelle",
 		  "当前将直连端点：": "Connexion directe à ce point de terminaison :",
+		  "当前旧 L0：{p1} 条消息 · FTS {p2} 行 · 向量 {p3} 行": "Ancien L0 actuel : {p1} messages · FTS {p2} lignes · vecteurs {p3} lignes",
 		  "当前没有待投影的记忆，开启后新蒸馏的记忆会陆续进图。": "Aucune mémoire en attente de projection ; une fois activé, les mémoires nouvellement distillées entreront dans le graphe au fil du temps.",
 		  "当前宿主不支持运行时写入（仅部署配置生效）": "l'hôte actuel ne prend pas en charge l'écriture à l'exécution (seule la config de déploiement s'applique)",
 		  "当前无层使用": "Actuellement utilisé par aucune couche",
@@ -40828,7 +40799,6 @@ var __create = Object.create;
 		  "复用宿主": "Réutiliser l'hôte",
 		  "复用宿主 ctx.llm（与付费供应商同路）": "Réutiliser ctx.llm de l'hôte (même voie que le fournisseur payant)",
 		  "复制": "Copier",
-		  "复制修复指引": "Copier le guide de réparation",
 		  "该 Room 暂无记录。": "Ce Room n'a aucun enregistrement pour l'instant.",
 		  "该 Room 暂无记忆条目。": "Ce Room n'a aucune entrée mémoire pour l'instant.",
 		  "该服务不提供遍历端点，本次未导入任何条目": "ce service ne fournit aucun point de terminaison de parcours ; aucune entrée importée cette fois",
@@ -40997,11 +40967,11 @@ var __create = Object.create;
 		  "加载中…": "Chargement…",
 		  "架构设计": "Architecture",
 		  "间接相连": "Connecté indirectement",
-		  "检查插件列表里 dsh-reference-session-collector 是否 enabled，然后完全重启 DSH Desktop（浏览器刷新不重载宿主半）。": "Vérifiez que dsh-reference-session-collector est activé dans la liste des plugins, puis redémarrez complètement DSH Desktop (rafraîchir le navigateur ne recharge pas la moitié hôte).",
 		  "检索不可用（FTS 与向量均失效）": "Recherche indisponible (FTS et vecteurs hors service)",
 		  "检索降级：纯关键词（向量不可用）": "Recherche dégradée : mots-clés uniquement (vecteurs indisponibles)",
 		  "健康": "Santé",
 		  "将 ext_memory.enabled=true 写入 profile（重载后装配生效）": "écrire ext_memory.enabled=true dans le profil (monté et effectif après rechargement)",
+		  "将清空旧冻结 L0 的三个正文表并 VACUUM 回收空间，不可恢复；L1/L2/L3 记忆、图谱与外部同步表不受影响。": "Cela vide les trois anciennes tables de texte L0 figées et exécute VACUUM pour récupérer de l'espace. Irréversible ; les mémoires L1/L2/L3, le graphe et les tables de synchronisation externe ne sont pas affectés.",
 		  "将扫描未蒸馏缓冲，按会话逐个跑蒸馏管线，完成后强制 L2 场景整合与 L3 画像更新。": "Analyse le tampon non distillé, exécute le pipeline de distillation session par session, puis force la consolidation des scènes L2 et la mise à jour de la persona L3.",
 		  "将随装配一并停下：{p1}；profile 里的配置与本地账本不删。": "s'arrêteront avec le montage : {p1} ; la config du profil et le registre local ne sont pas supprimés.",
 		  "将以 L0 原始对话为事实源重新蒸馏：": "Redistillation en prenant les conversations brutes L0 comme source de vérité :",
@@ -41024,6 +40994,7 @@ var __create = Object.create;
 		  "晋升": "Promouvoir",
 		  "竞争": "concurrence",
 		  "静态 · YAML": "Statique · YAML",
+		  "旧 L0 清理": "Nettoyage de l'ancien L0",
 		  "居家": "Maison",
 		  "绝对路径(目录或 .mem)": "Chemin absolu (répertoire ou .mem)",
 		  "觉得好用？": "Vous le trouvez utile ?",
@@ -41186,7 +41157,10 @@ var __create = Object.create;
 		  "清空失败：": "Échec du vidage :",
 		  "清空选择": "Effacer la sélection",
 		  "清理并归档": "Nettoyer et archiver",
+		  "清理旧 L0": "Nettoyer l'ancien L0",
+		  "清理旧冻结 L0 正文三表（l0_conversations / l0_fts / l0_vec），不触碰 L1/L2/L3、图谱与外部同步表。": "Nettoyer les anciennes tables de texte L0 figées (l0_conversations / l0_fts / l0_vec) sans toucher à L1/L2/L3, au graphe ni aux tables de synchronisation externe.",
 		  "清理失败": "Échec du nettoyage",
+		  "清理失败：{p1}": "Échec du nettoyage : {p1}",
 		  "清理已中止（未删任何记录）：{p1}": "Nettoyage interrompu (aucun enregistrement supprimé) : {p1}",
 		  "清理预览（干跑）": "Aperçu du nettoyage (à blanc)",
 		  "情境:": "Contexte :",
@@ -41227,6 +41201,8 @@ var __create = Object.create;
 		  "确认反刍整理？": "Confirmer le rangement par rumination ?",
 		  "确认关闭隔离": "Confirmer la désactivation",
 		  "确认开始导入": "Confirmer le démarrage de l'import",
+		  "确认清理旧 L0": "Confirmer le nettoyage de l'ancien L0",
+		  "确认清理旧 L0？": "Confirmer le nettoyage de l'ancien L0 ?",
 		  "确认删除": "Confirmer la suppression",
 		  "确认物理删除": "Confirmer la suppression physique",
 		  "确认执行": "Confirmer l'exécution",
@@ -41344,7 +41320,6 @@ var __create = Object.create;
 		  "锁定 Wing 时排除未打标记忆": "Exclure les mémoires non étiquetées lorsqu'un Wing est verrouillé",
 		  "它会移出检索面（不再被召回），但记录仍保留 —— 可在「记忆」页的「已退场」区恢复。": "Elle est retirée de la surface de récupération (plus rappelée), mais l'enregistrement est conservé — vous pouvez la restaurer dans la section « Retirées » de la page « Mémoire ».",
 		  "探活": "sonde",
-		  "探针：": "Sonde : ",
 		  "提取的状态记忆": "Mémoire extraite",
 		  "提示：登记/退役需先在面板开启「高权限模式」。": "Remarque : l'enregistrement/la mise hors service nécessite d'abord d'activer « Mode privilégié » dans le panneau.",
 		  "提示：晋升/归档/固定/检测历史需在面板开启「高权限模式」。": "Remarque : promotion/archivage/épinglage/vérification de l'historique nécessitent d'activer « Mode privilégié » dans le panneau.",
@@ -41383,7 +41358,6 @@ var __create = Object.create;
 		  "同步开关（运行时）": "interrupteurs de synchronisation (exécution)",
 		  "统计未到": "Statistiques pas encore arrivées",
 		  "投射根：": "Racine de projection :",
-		  "投影库 schema {p1} / 期望 {p2} —— collector 未完成首轮建库，重启宿主后自动迁移。": "Schéma de la base de projection {p1} / attendu {p2} — le collector n'a pas terminé la première création de la base ; le redémarrage de l'hôte migre automatiquement.",
 		  "投影在后台串行跑，不会阻断对话（新蒸馏的记录优先级恒高于存量补投影）；进度可在「图谱」页看，随时可关开关停下来。": "La projection s'exécute en série en arrière-plan et ne bloque jamais la conversation (les enregistrements nouvellement distillés ont toujours priorité sur le rattrapage de l'existant) ; la progression est visible dans la page « Graphe », et vous pouvez couper l'interrupteur à tout moment pour l'arrêter.",
 		  "图": "Graphe",
 		  "图加载中…": "Chargement du graphe…",
@@ -41432,7 +41406,6 @@ var __create = Object.create;
 		  "维护方": "mainteneur",
 		  "维护者": "mainteneur",
 		  "为缺 dsh_keywords 的存量记忆补检索关键词，喂 FTS 关键词轴（需先开关键词回填开关）": "Rétro-remplir les mots-clés de récupération des mémoires existantes sans dsh_keywords, pour alimenter l'axe mots-clés FTS (activez d'abord l'interrupteur de rétro-remplissage)",
-		  "未安装参考会话库（DRSC）": "Base de sessions de référence (DRSC) non installée",
 		  "未打标": "Non étiquetées",
 		  "未打标计数加载中…": "Chargement du nombre de non étiquetées…",
 		  "未打标记忆默认包含": "Les mémoires non étiquetées sont incluses par défaut",
@@ -41467,7 +41440,6 @@ var __create = Object.create;
 		  "无（这些实体目前没有 active 关系的邻居）。": "aucun (ces entités n'ont actuellement aucun voisin avec des relations actives).",
 		  "无绑定": "non lié",
 		  "无绑定 ·": "non lié ·",
-		  "无法读取 DRSC 投影库": "impossible de lire la base de projection DRSC",
 		  "无匹配的 hall/room。": "aucun hall/room correspondant.",
 		  "无匹配的 Room。": "Aucun Room correspondant.",
 		  "无启用来源，或来源下未发现 .mem。": "aucune source activée, ou aucun .mem trouvé sous la source.",
@@ -41522,7 +41494,6 @@ var __create = Object.create;
 		  "行重复": "ligne en double",
 		  "性能": "performances",
 		  "修复了": "corrigé",
-		  "修复指引（可复制）": "guide de réparation (copiable)",
 		  "悬臂": "bras spiral",
 		  "悬停星点 = 在浮层里看完整名称与类型 · 单击星点 = 改起点继续展开 · 拖拽钉位与全图一致": "survoler une étoile = voir le nom complet et le type dans une infobulle · cliquer une étoile = changer l'origine et continuer le déploiement · glisser pour épingler, cohérent avec le graphe complet",
 		  "选 hall…": "choisir un hall…",
@@ -41574,6 +41545,7 @@ var __create = Object.create;
 		  "已配置不回显；留空 = 保留原值；推荐 secret://ref": "les valeurs configurées ne sont pas réaffichées ; vide = conserver la valeur actuelle ; secret://ref recommandé",
 		  "已配置密钥:": "clé configurée : ",
 		  "已嵌入 L1": "Intégré dans L1",
+		  "已清理旧 L0：回收 {p1} 字节（库 {p2} → {p3} 字节）": "Ancien L0 nettoyé : {p1} octets récupérés (base {p2} → {p3} octets)",
 		  "已删 {p1} 条 · 归档正文 {p2} · 文件搬家 {p3}(失败 {p4}) · 图索引 {p5}": "Supprimés {p1} · corps archivés {p2} · fichiers déplacés {p3} (échecs {p4}) · index du graphe {p5}",
 		  "已设为每次最多 {p1} 个文件，下一次点击生效": "Défini à au plus {p1} fichiers par exécution, prend effet au prochain clic",
 		  "已设置": "Défini",
@@ -41600,7 +41572,6 @@ var __create = Object.create;
 		  "以此为新起点": "Faire de ceci le nouveau point de départ",
 		  "因为": "à cause de",
 		  "引用": "référence",
-		  "影响：蒸馏背景参考与跨会话检索会为空（记忆本身仍可捕获与检索本库）。": "Impact : la référence de contexte de distillation et la récupération inter-sessions seront vides (les mémoires elles-mêmes peuvent toujours être capturées et recherchées dans cette base).",
 		  "影子账本：": "registre fantôme : ",
 		  "硬冲突（占额度）": "Conflit dur (compte dans le quota)",
 		  "用": "Utiliser",
@@ -41662,7 +41633,6 @@ var __create = Object.create;
 		  "再点一下确认停用": "cliquez encore une fois pour confirmer la désactivation",
 		  "再改改": "Modifier à nouveau",
 		  "在第 0 层，第 k 跳在第 k 层": "Au niveau 0 ; le k-ième saut est au niveau k",
-		  "在该目录执行 pnpm install": "Exécutez pnpm install dans ce répertoire",
 		  "在设置页「概览 → {p1}」打开开关后，存量记忆会逐批投影成实体与关系。": "Après avoir activé l'interrupteur dans Paramètres « Aperçu → {p1} », les mémoires existantes sont projetées par lots en entités et relations.",
 		  "在图上强调该节点": "Mettre ce nœud en évidence sur le graphe",
 		  "在图中定位本条目的实体：": "Localiser l'entité de cet élément sur le graphe :",
@@ -41718,6 +41688,7 @@ var __create = Object.create;
 		  "整形": "Remodelage",
 		  "整形完成": "Remodelage terminé",
 		  "整形已中止": "Remodelage interrompu",
+		  "正在读取…": "Chargement…",
 		  "正在读取记忆状态…": "Lecture de l'état de la mémoire…",
 		  "知识图谱": "Graphe de connaissances",
 		  "执行人": "exécutant",
@@ -41791,13 +41762,11 @@ var __create = Object.create;
 		  "注入设置失败：": "Échec du réglage d'injection :",
 		  "注释规范": "Conventions de commentaires",
 		  "注意：部署配置已停用": "Remarque : la config de déploiement est désactivée",
-		  "注意：只开启「记忆」不会自动启用参考会话库 —— 记忆插件只是它的消费者，无权挂载它。": "Remarque : activer uniquement « Mémoire » n'active pas automatiquement la base de sessions de référence — le plugin mémoire n'en est que le consommateur et n'a pas le droit de la monter.",
 		  "专家经验": "Expérience d'expert",
 		  "转速": "vitesse de rotation",
 		  "状态": "statut",
 		  "状态:": "Statut :",
 		  "准备中（归档旧数据 · 清空检索库）": "Préparation (archivage des anciennes données · vidage de la base de récupération)",
-		  "桌面版（DSH Desktop）不能用 `dsh plugin --profile desktop add`（宿主独占管理，会被拒绝），只能手工：": "La version bureau (DSH Desktop) ne peut pas utiliser `dsh plugin --profile desktop add` (géré exclusivement par l'hôte, sera refusé), uniquement à la main :",
 		  "桌面版请手工编辑 ~/.dsh/profiles/desktop/package.json（dependencies 与 dsh.profile.bundles 各加一行），再在该目录 pnpm install 并重启 DSH。本插件不代改 profile：那是高危动作，只给文案与复制。": "Sur la version bureau, modifiez à la main ~/.dsh/profiles/desktop/package.json (ajoutez une ligne dans dependencies et une dans dsh.profile.bundles), puis exécutez pnpm install dans ce répertoire et redémarrez DSH. Ce plugin ne modifie pas le profil à votre place : c'est une action à haut risque, il ne fournit que le texte et un bouton de copie.",
 		  "字符": " caractères",
 		  "自定义 ·": "Personnalisé ·",
@@ -41815,7 +41784,6 @@ var __create = Object.create;
 		  "总闸已写入 profile（enabled=true），重载后才会装配驱动并开启检索第 5 路。": "interrupteur principal écrit dans le profil (enabled=true), les pilotes ne seront montés et la 5e voie de récupération ne s'ouvrira qu'après rechargement.",
 		  "总闸已在 profile 开启（enabled=true），但驱动尚未装配：重载后才会装配驱动并开启检索第 5 路。": "l'interrupteur principal est déjà activé dans le profil (enabled=true), mais les pilotes ne sont pas encore montés : ils ne seront montés et la 5e voie de récupération ne s'ouvrira qu'après rechargement.",
 		  "组织": "Organisation",
-		  "最后同步：": "Dernière synchronisation :",
 		  "最近 {p1} 条（{p2}）": "Derniers {p1} éléments ({p2})",
 		  "最近差异样本：": "Échantillons de différences récents :",
 		  "最近错误:": "dernière erreur : ",
@@ -41828,12 +41796,8 @@ var __create = Object.create;
 		  "BGE small 中文": "BGE small (chinois)",
 		  "BGE-M3 大杯": "BGE-M3 Large",
 		  "Canvas 三维投影记忆海": "Mer de mémoires projetées en 3D Canvas",
-		  'dependencies 追加 "dsh-reference-session-collector": "{p1}"（以 npm latest 为准）': 'ajouter "dsh-reference-session-collector": "{p1}" à dependencies (suivre la dernière version npm)',
 		  "direct = 插件原生直连 OpenAI 兼容端点，与付费 API 解耦；失败自动回退宿主路由链。": "direct = connexion directe native du plugin aux points de terminaison compatibles OpenAI, découplée de l'API payante ; en cas d'échec, repli automatique sur la chaîne de routes de l'hôte.",
 		  "direct 通道走插件原生 HTTP，不依赖宿主 provider 注册表；direct 失败自动回退宿主路由链作兜底安全网。": "Le canal direct passe par HTTP natif du plugin, sans dépendre du registre de fournisseurs de l'hôte ; en cas d'échec de direct, repli automatique sur la chaîne de routes de l'hôte comme filet de sécurité.",
-		  "DRSC 投影库已过期": "La base de projection DRSC est périmée",
-		  "DRSC 已安装但未启用": "DRSC est installé mais pas activé",
-		  'dsh.profile.bundles 追加 "dsh-reference-session-collector"': 'ajouter "dsh-reference-session-collector" à dsh.profile.bundles',
 		  "ego 壳层 ·": "coque ego ·",
 		  "endpoint（http(s):// 或绝对路径，必填）": "endpoint (http(s):// ou chemin absolu, obligatoire)",
 		  "extra（JSON 对象）": "extra (objet JSON)",
@@ -42013,7 +41977,6 @@ var __create = Object.create;
 		  "（暂无可用路由）": "(nessuna rotta disponibile)",
 		  "（值不回显）": "(valore non mostrato)",
 		  "(只在 tags 里涌现,不在词表 —— 收编后标注器才会优先挂靠)": "(emerge solo dai tag, non è nel vocabolario — solo dopo l'adozione l'annotatore lo preferirà come riferimento)",
-		  "（滞后约 {p1} 小时）": "(ritardo di circa {p1} ore)",
 		  "（重新切换嵌入源可重试）": "(cambia di nuovo la sorgente di embedding per riprovare)",
 		  "（注意：这里指的是「{p1}」开关，不是「{p2}」——后者只管模型能不能读图）": "(nota: qui si intende l'interruttore «{p1}», non «{p2}» — quest'ultimo controlla solo se il modello può leggere le immagini)",
 		  "(自生长未注册)": "(auto-generato non registrato)",
@@ -42101,17 +42064,15 @@ var __create = Object.create;
 		  "本会话记忆域与档位（点击切换）": "Dominio e modalità di memoria di questa sessione (clic per cambiare)",
 		  "本会话强制注入记忆": "Forza l'iniezione di memoria in questa sessione",
 		  "本会话尚未蒸馏": "Questa sessione non è ancora stata distillata",
-		  "本会话已捕获的对话轮次（原文由 DRSC 承接）": "Turni di conversazione catturati in questa sessione (il testo originale è gestito da DRSC)",
+		  "本会话已捕获的对话轮次（原文由官方会话日志承接）": "Turni di conversazione acquisiti in questa sessione (il testo grezzo proviene dal registro ufficiale delle sessioni)",
 		  "本会话正常捕获/蒸馏/注入记忆": "Questa sessione cattura/distilla/inietta la memoria normalmente",
 		  "本记录取代掉的旧行，点击查看": "Le vecchie righe sostituite da questo record; clicca per vederle",
 		  "本人": "Io",
 		  "本条目：": "Questa voce:",
 		  "本月": "Questo mese",
 		  "本周": "Questa settimana",
-		  "必需：本插件的 npm 依赖，跨会话检索的数据源；缺失时蒸馏与召回会静默为空（上方 DRSC 横幅有逐步手工安装指引）。": "Obbligatorio: dipendenza npm di questo plugin, fonte dati per la ricerca tra sessioni; se manca, distillazione e richiamo restano silenziosamente vuoti (il banner DRSC sopra contiene istruzioni passo passo per l'installazione manuale).",
 		  "边": "archi",
 		  "编辑": "Modifica",
-		  "编辑 ~/.dsh/profiles/desktop/package.json": "Modifica ~/.dsh/profiles/desktop/package.json",
 		  "编辑驱动：": "Modifica driver:",
 		  "编辑为运行时链": "Modifica come catena runtime",
 		  "编辑显示名/归类说明": "Modifica nome visualizzato/descrizione categoria",
@@ -42146,7 +42107,6 @@ var __create = Object.create;
 		  "裁决退场": "Ritira decidendo",
 		  "裁决这一对？ 将要退场的记忆： 「{p1}」": "Decidere questa coppia? Ricordo che verrà ritirato: «{p1}»",
 		  "裁决中…": "Decisione in corso…",
-		  "参考会话库暂无数据": "Nessun dato nella libreria di sessioni di riferimento",
 		  "参与": "Partecipa",
 		  "操作失败": "Operazione non riuscita",
 		  "侧栏「记忆库」入口": "Voce «Libreria memorie» nella barra laterale",
@@ -42218,6 +42178,7 @@ var __create = Object.create;
 		  "待 L2 新记忆": "Nuovi ricordi in attesa di L2",
 		  "待 L3 新记忆": "Nuovi ricordi in attesa di L3",
 		  "待裁决 {p1} 对": "{p1} coppie in attesa di decisione",
+		  "待清理 {p1} 条消息 · FTS {p2} 行 · 向量 {p3} 行；估算可回收 {p4} 字节（未删除任何东西）": "Da pulire: {p1} messaggi · FTS {p2} righe · vettori {p3} righe; recupero stimato {p4} byte (nulla eliminato)",
 		  "待删 {p1} 条（预览了前 {p2} 条）——未删除任何东西": "{p1} voci da eliminare (anteprima delle prime {p2}) — nulla è stato eliminato",
 		  "待投影记忆": "Ricordi da proiettare",
 		  "待蒸馏": "Da distillare",
@@ -42237,6 +42198,7 @@ var __create = Object.create;
 		  "当前复用宿主 ctx.llm（": "Attualmente riusa ctx.llm dell'host (",
 		  "当前会话": "Sessione attuale",
 		  "当前将直连端点：": "Endpoint diretto attuale:",
+		  "当前旧 L0：{p1} 条消息 · FTS {p2} 行 · 向量 {p3} 行": "Vecchio L0 attuale: {p1} messaggi · FTS {p2} righe · vettori {p3} righe",
 		  "当前没有待投影的记忆，开启后新蒸馏的记忆会陆续进图。": "Al momento non ci sono ricordi da proiettare; una volta attivato, i nuovi ricordi distillati entreranno man mano nel grafo.",
 		  "当前宿主不支持运行时写入（仅部署配置生效）": "L'host attuale non supporta la scrittura a runtime (vale solo la configurazione di distribuzione)",
 		  "当前无层使用": "Attualmente nessun livello in uso",
@@ -42315,7 +42277,6 @@ var __create = Object.create;
 		  "复用宿主": "Riusa host",
 		  "复用宿主 ctx.llm（与付费供应商同路）": "Riusa ctx.llm dell'host (stessa via del fornitore a pagamento)",
 		  "复制": "Copia",
-		  "复制修复指引": "Copia guida alla correzione",
 		  "该 Room 暂无记录。": "Questa Room non ha ancora record.",
 		  "该 Room 暂无记忆条目。": "Questa Room non ha ancora voci di memoria.",
 		  "该服务不提供遍历端点，本次未导入任何条目": "Questo servizio non fornisce endpoint di traversamento: nessuna voce importata questa volta",
@@ -42484,11 +42445,11 @@ var __create = Object.create;
 		  "加载中…": "Caricamento…",
 		  "架构设计": "Architettura",
 		  "间接相连": "Collegati indirettamente",
-		  "检查插件列表里 dsh-reference-session-collector 是否 enabled，然后完全重启 DSH Desktop（浏览器刷新不重载宿主半）。": "Verifica che dsh-reference-session-collector sia enabled nell'elenco plugin, poi riavvia completamente DSH Desktop (l'aggiornamento del browser non ricarica la parte host).",
 		  "检索不可用（FTS 与向量均失效）": "Ricerca non disponibile (FTS e vettori entrambi non funzionanti)",
 		  "检索降级：纯关键词（向量不可用）": "Ricerca degradata: solo parole chiave (vettori non disponibili)",
 		  "健康": "Integro",
 		  "将 ext_memory.enabled=true 写入 profile（重载后装配生效）": "Scrive ext_memory.enabled=true nel profile (il montaggio ha effetto dopo il ricaricamento)",
+		  "将清空旧冻结 L0 的三个正文表并 VACUUM 回收空间，不可恢复；L1/L2/L3 记忆、图谱与外部同步表不受影响。": "Questo svuota le tre vecchie tabelle di testo L0 congelate ed esegue VACUUM per recuperare spazio. Irreversibile; memorie L1/L2/L3, grafo e tabelle di sincronizzazione esterna non vengono toccati.",
 		  "将扫描未蒸馏缓冲，按会话逐个跑蒸馏管线，完成后强制 L2 场景整合与 L3 画像更新。": "Scansiona il buffer non distillato, esegue la pipeline di distillazione sessione per sessione e al termine forza l'integrazione dei contesti L2 e l'aggiornamento del profilo L3.",
 		  "将随装配一并停下：{p1}；profile 里的配置与本地账本不删。": "Verranno fermati insieme al montaggio: {p1}; la configurazione nel profile e il registro locale non vengono eliminati.",
 		  "将以 L0 原始对话为事实源重新蒸馏：": "Ridistillerà usando la conversazione grezza L0 come fonte di verità:",
@@ -42511,6 +42472,7 @@ var __create = Object.create;
 		  "晋升": "Promuovi",
 		  "竞争": "Concorrenza",
 		  "静态 · YAML": "Statico · YAML",
+		  "旧 L0 清理": "Pulizia del vecchio L0",
 		  "居家": "Casa",
 		  "绝对路径(目录或 .mem)": "Percorso assoluto (directory o .mem)",
 		  "觉得好用？": "Lo trovi utile?",
@@ -42673,7 +42635,10 @@ var __create = Object.create;
 		  "清空失败：": "Svuotamento non riuscito:",
 		  "清空选择": "Svuota selezione",
 		  "清理并归档": "Pulisci e archivia",
+		  "清理旧 L0": "Pulisci vecchio L0",
+		  "清理旧冻结 L0 正文三表（l0_conversations / l0_fts / l0_vec），不触碰 L1/L2/L3、图谱与外部同步表。": "Pulire le vecchie tabelle di testo L0 congelate (l0_conversations / l0_fts / l0_vec) senza toccare L1/L2/L3, il grafo o le tabelle di sincronizzazione esterna.",
 		  "清理失败": "Pulizia non riuscita",
+		  "清理失败：{p1}": "Pulizia non riuscita: {p1}",
 		  "清理已中止（未删任何记录）：{p1}": "Pulizia interrotta (nessun record eliminato): {p1}",
 		  "清理预览（干跑）": "Anteprima pulizia (dry run)",
 		  "情境:": "Contesto:",
@@ -42714,6 +42679,8 @@ var __create = Object.create;
 		  "确认反刍整理？": "Confermi la ruminazione?",
 		  "确认关闭隔离": "Conferma la disattivazione dell'isolamento",
 		  "确认开始导入": "Conferma avvio importazione",
+		  "确认清理旧 L0": "Conferma pulizia vecchio L0",
+		  "确认清理旧 L0？": "Confermare la pulizia del vecchio L0?",
 		  "确认删除": "Conferma eliminazione",
 		  "确认物理删除": "Conferma eliminazione fisica",
 		  "确认执行": "Conferma esecuzione",
@@ -42831,7 +42798,6 @@ var __create = Object.create;
 		  "锁定 Wing 时排除未打标记忆": "Con Wing bloccato escludi i ricordi non etichettati",
 		  "它会移出检索面（不再被召回），但记录仍保留 —— 可在「记忆」页的「已退场」区恢复。": "Verrà rimosso dalla ricerca (non più richiamato), ma il record resta — recuperabile dalla sezione «Ritirati» della pagina «Memoria».",
 		  "探活": "Verifica stato",
-		  "探针：": "Sonda: ",
 		  "提取的状态记忆": "Ricordi di stato estratti",
 		  "提示：登记/退役需先在面板开启「高权限模式」。": "Suggerimento: per registrare/ritirare serve prima attivare «Modalità con privilegi elevati» nel pannello.",
 		  "提示：晋升/归档/固定/检测历史需在面板开启「高权限模式」。": "Suggerimento: per promuovere/archiviare/fissare/rilevare lo storico serve attivare «Modalità con privilegi elevati» nel pannello.",
@@ -42870,7 +42836,6 @@ var __create = Object.create;
 		  "同步开关（运行时）": "Interruttori di sincronizzazione (runtime)",
 		  "统计未到": "Statistiche non ancora disponibili",
 		  "投射根：": "Radice di proiezione:",
-		  "投影库 schema {p1} / 期望 {p2} —— collector 未完成首轮建库，重启宿主后自动迁移。": "Schema della libreria di proiezione {p1} / atteso {p2} — il collector non ha completato la prima creazione della libreria: dopo il riavvio dell'host la migrazione è automatica.",
 		  "投影在后台串行跑，不会阻断对话（新蒸馏的记录优先级恒高于存量补投影）；进度可在「图谱」页看，随时可关开关停下来。": "La proiezione gira in serie in background e non blocca la conversazione (i nuovi record distillati hanno sempre priorità sulla riproiezione dello stock); l'avanzamento è visibile nella pagina «Grafo» e puoi fermarla in qualsiasi momento spegnendo l'interruttore.",
 		  "图": "Grafo",
 		  "图加载中…": "Caricamento grafo…",
@@ -42919,7 +42884,6 @@ var __create = Object.create;
 		  "维护方": "Manutentore",
 		  "维护者": "Manutentore",
 		  "为缺 dsh_keywords 的存量记忆补检索关键词，喂 FTS 关键词轴（需先开关键词回填开关）": "Aggiunge parole chiave di ricerca ai ricordi esistenti privi di dsh_keywords, per alimentare l'asse FTS (serve prima attivare l'interruttore di backfill delle parole chiave)",
-		  "未安装参考会话库（DRSC）": "Libreria di sessioni di riferimento (DRSC) non installata",
 		  "未打标": "Non etichettati",
 		  "未打标计数加载中…": "Caricamento del conteggio dei non etichettati…",
 		  "未打标记忆默认包含": "I ricordi non etichettati sono inclusi di default",
@@ -42954,7 +42918,6 @@ var __create = Object.create;
 		  "无（这些实体目前没有 active 关系的邻居）。": "Nessuno (queste entità non hanno al momento vicini con relazioni active).",
 		  "无绑定": "Senza collegamento",
 		  "无绑定 ·": "Senza collegamento ·",
-		  "无法读取 DRSC 投影库": "Impossibile leggere la libreria di proiezione DRSC",
 		  "无匹配的 hall/room。": "Nessun hall/room corrispondente.",
 		  "无匹配的 Room。": "Nessuna Room corrispondente.",
 		  "无启用来源，或来源下未发现 .mem。": "Nessuna sorgente abilitata, oppure nessun .mem trovato nelle sorgenti.",
@@ -43009,7 +42972,6 @@ var __create = Object.create;
 		  "行重复": "Righe duplicate",
 		  "性能": "Prestazioni",
 		  "修复了": "Ha corretto",
-		  "修复指引（可复制）": "Guida alla correzione (copiabile)",
 		  "悬臂": "Braccio sospeso",
 		  "悬停星点 = 在浮层里看完整名称与类型 · 单击星点 = 改起点继续展开 · 拖拽钉位与全图一致": "Passa il mouse su una stella = nome completo e tipo nel riquadro · clic su una stella = cambia punto di partenza e continua l'espansione · il trascinamento per fissare è come nel grafo completo",
 		  "选 hall…": "Scegli hall…",
@@ -43061,6 +43023,7 @@ var __create = Object.create;
 		  "已配置不回显；留空 = 保留原值；推荐 secret://ref": "Una volta configurato non viene mostrato; vuoto = conserva il valore originale; consigliato secret://ref",
 		  "已配置密钥:": "Chiave configurata:",
 		  "已嵌入 L1": "L1 incorporato",
+		  "已清理旧 L0：回收 {p1} 字节（库 {p2} → {p3} 字节）": "Vecchio L0 pulito: recuperati {p1} byte (database {p2} → {p3} byte)",
 		  "已删 {p1} 条 · 归档正文 {p2} · 文件搬家 {p3}(失败 {p4}) · 图索引 {p5}": "Eliminate {p1} voci · testi archiviati {p2} · file spostati {p3} (falliti {p4}) · indice grafo {p5}",
 		  "已设为每次最多 {p1} 个文件，下一次点击生效": "Impostato a massimo {p1} file per volta: ha effetto al prossimo clic",
 		  "已设置": "Impostato",
@@ -43087,7 +43050,6 @@ var __create = Object.create;
 		  "以此为新起点": "Usa come nuovo punto di partenza",
 		  "因为": "Perché",
 		  "引用": "Citazione",
-		  "影响：蒸馏背景参考与跨会话检索会为空（记忆本身仍可捕获与检索本库）。": "Impatto: i riferimenti di contesto per la distillazione e la ricerca tra sessioni saranno vuoti (la memoria in sé può comunque essere catturata e cercata in questo archivio).",
 		  "影子账本：": "Registro shadow:",
 		  "硬冲突（占额度）": "Conflitto duro (occupa quota)",
 		  "用": "Usa",
@@ -43149,7 +43111,6 @@ var __create = Object.create;
 		  "再点一下确认停用": "Clicca ancora per confermare la disattivazione",
 		  "再改改": "Modifica ancora",
 		  "在第 0 层，第 k 跳在第 k 层": "Al livello 0; il k-esimo salto è al livello k",
-		  "在该目录执行 pnpm install": "Esegui pnpm install in questa directory",
 		  "在设置页「概览 → {p1}」打开开关后，存量记忆会逐批投影成实体与关系。": "Dopo aver attivato l'interruttore in «Panoramica → {p1}» nelle impostazioni, i ricordi esistenti verranno proiettati a lotti in entità e relazioni.",
 		  "在图上强调该节点": "Evidenzia questo nodo nel grafo",
 		  "在图中定位本条目的实体：": "Individua nel grafo l'entità di questa voce:",
@@ -43205,6 +43166,7 @@ var __create = Object.create;
 		  "整形": "Rimodellamento",
 		  "整形完成": "Rimodellamento completato",
 		  "整形已中止": "Rimodellamento interrotto",
+		  "正在读取…": "Caricamento…",
 		  "正在读取记忆状态…": "Lettura dello stato della memoria…",
 		  "知识图谱": "Grafo della conoscenza",
 		  "执行人": "Esecutore",
@@ -43278,13 +43240,11 @@ var __create = Object.create;
 		  "注入设置失败：": "Impostazione dell'iniezione non riuscita:",
 		  "注释规范": "Convenzioni per i commenti",
 		  "注意：部署配置已停用": "Nota: la configurazione di distribuzione è disattivata",
-		  "注意：只开启「记忆」不会自动启用参考会话库 —— 记忆插件只是它的消费者，无权挂载它。": "Nota: attivare solo «Memoria» non abilita automaticamente la libreria di sessioni di riferimento — il plugin di memoria ne è solo un consumatore e non ha il permesso di montarla.",
 		  "专家经验": "Esperienza da esperto",
 		  "转速": "Velocità",
 		  "状态": "Stato",
 		  "状态:": "Stato:",
 		  "准备中（归档旧数据 · 清空检索库）": "Preparazione (archiviazione vecchi dati · svuotamento libreria di ricerca)",
-		  "桌面版（DSH Desktop）不能用 `dsh plugin --profile desktop add`（宿主独占管理，会被拒绝），只能手工：": "La versione desktop (DSH Desktop) non può usare `dsh plugin --profile desktop add` (gestione esclusiva dell'host, verrebbe rifiutato): solo a mano:",
 		  "桌面版请手工编辑 ~/.dsh/profiles/desktop/package.json（dependencies 与 dsh.profile.bundles 各加一行），再在该目录 pnpm install 并重启 DSH。本插件不代改 profile：那是高危动作，只给文案与复制。": "Per la versione desktop modifica manualmente ~/.dsh/profiles/desktop/package.json (aggiungi una riga in dependencies e una in dsh.profile.bundles), poi esegui pnpm install in quella directory e riavvia DSH. Questo plugin non modifica il profilo al posto tuo: è un'operazione ad alto rischio, quindi fornisce solo il testo e la copia.",
 		  "字符": " Caratteri",
 		  "自定义 ·": "Personalizzato ·",
@@ -43302,7 +43262,6 @@ var __create = Object.create;
 		  "总闸已写入 profile（enabled=true），重载后才会装配驱动并开启检索第 5 路。": "Interruttore generale scritto nel profilo (enabled=true): solo dopo il ricaricamento verranno installati i driver e attivata la quinta via di recupero.",
 		  "总闸已在 profile 开启（enabled=true），但驱动尚未装配：重载后才会装配驱动并开启检索第 5 路。": "L'interruttore generale è già attivo nel profilo (enabled=true), ma i driver non sono ancora installati: verranno installati e la quinta via di recupero attivata solo dopo il ricaricamento.",
 		  "组织": "Organizzazione",
-		  "最后同步：": "Ultima sincronizzazione:",
 		  "最近 {p1} 条（{p2}）": "Ultime {p1} voci ({p2})",
 		  "最近差异样本：": "Campione delle differenze recenti:",
 		  "最近错误:": "Ultimo errore:",
@@ -43315,12 +43274,8 @@ var __create = Object.create;
 		  "BGE small 中文": "BGE small cinese",
 		  "BGE-M3 大杯": "BGE-M3 grande",
 		  "Canvas 三维投影记忆海": "Mare di memoria in proiezione 3D su Canvas",
-		  'dependencies 追加 "dsh-reference-session-collector": "{p1}"（以 npm latest 为准）': 'Aggiungi "dsh-reference-session-collector": "{p1}" in dependencies (usa npm latest come riferimento)',
 		  "direct = 插件原生直连 OpenAI 兼容端点，与付费 API 解耦；失败自动回退宿主路由链。": "direct = connessione nativa del plugin a endpoint compatibili OpenAI, indipendente dalle API a pagamento; in caso di errore ripiega automaticamente sulla catena di routing dell'host.",
 		  "direct 通道走插件原生 HTTP，不依赖宿主 provider 注册表；direct 失败自动回退宿主路由链作兜底安全网。": "Il canale direct usa HTTP nativo del plugin e non dipende dal registro dei provider dell'host; se direct fallisce ripiega automaticamente sulla catena di routing dell'host come rete di sicurezza.",
-		  "DRSC 投影库已过期": "La libreria di proiezione DRSC è scaduta",
-		  "DRSC 已安装但未启用": "DRSC è installato ma non attivo",
-		  'dsh.profile.bundles 追加 "dsh-reference-session-collector"': 'Aggiungi "dsh-reference-session-collector" in dsh.profile.bundles',
 		  "ego 壳层 ·": "guscio ego ·",
 		  "endpoint（http(s):// 或绝对路径，必填）": "endpoint (http(s):// o percorso assoluto, obbligatorio)",
 		  "extra（JSON 对象）": "extra (oggetto JSON)",
@@ -43500,7 +43455,6 @@ var __create = Object.create;
 		  "（暂无可用路由）": "（利用可能なルートなし）",
 		  "（值不回显）": "（値は再表示されません）",
 		  "(只在 tags 里涌现,不在词表 —— 收编后标注器才会优先挂靠)": "(tags にのみ現れ、語彙にはない——採用後にアノテータが優先的に紐づける)",
-		  "（滞后约 {p1} 小时）": "（約 {p1} 時間遅延）",
 		  "（重新切换嵌入源可重试）": "（埋め込みソースを切り替え直すと再試行可）",
 		  "（注意：这里指的是「{p1}」开关，不是「{p2}」——后者只管模型能不能读图）": "（注意：ここは「{p1}」スイッチのことで、「{p2}」ではありません——後者はモデルが画像を読めるかだけを制御）",
 		  "(自生长未注册)": "(自己成長・未登録)",
@@ -43588,17 +43542,15 @@ var __create = Object.create;
 		  "本会话记忆域与档位（点击切换）": "このセッションのメモリドメインとモード（クリックで切替）",
 		  "本会话强制注入记忆": "このセッションでメモリを強制注入",
 		  "本会话尚未蒸馏": "このセッションはまだ蒸留されていません",
-		  "本会话已捕获的对话轮次（原文由 DRSC 承接）": "このセッションでキャプチャされた会話ターン（原文は DRSC が引き受けます）",
+		  "本会话已捕获的对话轮次（原文由官方会话日志承接）": "このセッションで取り込んだ会話ターン（原文は公式セッションログが提供）",
 		  "本会话正常捕获/蒸馏/注入记忆": "このセッションは通常どおりメモリをキャプチャ／蒸留／注入",
 		  "本记录取代掉的旧行，点击查看": "このレコードに置き換えられた旧行、クリックで表示",
 		  "本人": "本人",
 		  "本条目：": "この項目：",
 		  "本月": "今月",
 		  "本周": "今週",
-		  "必需：本插件的 npm 依赖，跨会话检索的数据源；缺失时蒸馏与召回会静默为空（上方 DRSC 横幅有逐步手工安装指引）。": "必須：本プラグインの npm 依存で、セッション横断検索のデータソース。ない場合、蒸留とリコールは静かに空になります（上の DRSC バナーに手動インストール手順あり）。",
 		  "边": "エッジ",
 		  "编辑": "編集",
-		  "编辑 ~/.dsh/profiles/desktop/package.json": "~/.dsh/profiles/desktop/package.json を編集",
 		  "编辑驱动：": "ドライバーを編集：",
 		  "编辑为运行时链": "実行時チェーンとして編集",
 		  "编辑显示名/归类说明": "表示名／分類の説明を編集",
@@ -43633,7 +43585,6 @@ var __create = Object.create;
 		  "裁决退场": "裁定で退役",
 		  "裁决这一对？ 将要退场的记忆： 「{p1}」": "このペアを裁定しますか？ 退役予定の記憶： 「{p1}」",
 		  "裁决中…": "裁定中…",
-		  "参考会话库暂无数据": "参照セッション庫にまだデータがありません",
 		  "参与": "参加",
 		  "操作失败": "操作に失敗",
 		  "侧栏「记忆库」入口": "サイドバー「メモリ庫」入口",
@@ -43705,6 +43656,7 @@ var __create = Object.create;
 		  "待 L2 新记忆": "L2 新規記憶待ち",
 		  "待 L3 新记忆": "L3 新規記憶待ち",
 		  "待裁决 {p1} 对": "裁定待ち {p1} 組",
+		  "待清理 {p1} 条消息 · FTS {p2} 行 · 向量 {p3} 行；估算可回收 {p4} 字节（未删除任何东西）": "清掃対象: メッセージ {p1} 件 · FTS {p2} 行 · ベクトル {p3} 行。回収見込み {p4} バイト（何も削除していません）",
 		  "待删 {p1} 条（预览了前 {p2} 条）——未删除任何东西": "削除予定 {p1} 件（先頭 {p2} 件をプレビュー）——何も削除していません",
 		  "待投影记忆": "投影待ち記憶",
 		  "待蒸馏": "蒸留待ち",
@@ -43724,6 +43676,7 @@ var __create = Object.create;
 		  "当前复用宿主 ctx.llm（": "現在はホストの ctx.llm を再利用（",
 		  "当前会话": "現在のセッション",
 		  "当前将直连端点：": "現在の直結エンドポイント：",
+		  "当前旧 L0：{p1} 条消息 · FTS {p2} 行 · 向量 {p3} 行": "現在の旧 L0: メッセージ {p1} 件 · FTS {p2} 行 · ベクトル {p3} 行",
 		  "当前没有待投影的记忆，开启后新蒸馏的记忆会陆续进图。": "投影待ちの記憶はありません。有効化すると新たに蒸留された記憶が順次グラフに入ります。",
 		  "当前宿主不支持运行时写入（仅部署配置生效）": "現在のホストは実行時書き込みに未対応（デプロイ設定のみ有効）",
 		  "当前无层使用": "現在どのレイヤーも未使用",
@@ -43802,7 +43755,6 @@ var __create = Object.create;
 		  "复用宿主": "ホストを再利用",
 		  "复用宿主 ctx.llm（与付费供应商同路）": "ホストの ctx.llm を再利用（有料プロバイダーと同じ経路）",
 		  "复制": "コピー",
-		  "复制修复指引": "修復手順をコピー",
 		  "该 Room 暂无记录。": "この Room にはまだレコードがありません。",
 		  "该 Room 暂无记忆条目。": "この Room にはまだメモリ項目がありません。",
 		  "该服务不提供遍历端点，本次未导入任何条目": "このサービスは走査エンドポイントを提供しないため、今回は何もインポートされませんでした",
@@ -43971,11 +43923,11 @@ var __create = Object.create;
 		  "加载中…": "読み込み中…",
 		  "架构设计": "アーキテクチャ設計",
 		  "间接相连": "間接接続",
-		  "检查插件列表里 dsh-reference-session-collector 是否 enabled，然后完全重启 DSH Desktop（浏览器刷新不重载宿主半）。": "プラグイン一覧で dsh-reference-session-collector が enabled か確認し、DSH Desktop を完全に再起動してください（ブラウザ更新ではホスト側は再読み込みされません）。",
 		  "检索不可用（FTS 与向量均失效）": "検索利用不可（FTS とベクトルの両方が停止）",
 		  "检索降级：纯关键词（向量不可用）": "検索降格：キーワードのみ（ベクトル利用不可）",
 		  "健康": "正常",
 		  "将 ext_memory.enabled=true 写入 profile（重载后装配生效）": "profile に ext_memory.enabled=true を書き込み（再読み込み後にマウント有効）",
+		  "将清空旧冻结 L0 的三个正文表并 VACUUM 回收空间，不可恢复；L1/L2/L3 记忆、图谱与外部同步表不受影响。": "古い凍結 L0 の本文テーブル 3 つを空にし、VACUUM で領域を回収します。元に戻せません。L1/L2/L3 の記憶、グラフ、外部同期テーブルには影響しません。",
 		  "将扫描未蒸馏缓冲，按会话逐个跑蒸馏管线，完成后强制 L2 场景整合与 L3 画像更新。": "未蒸留バッファを走査し、セッションごとに蒸留パイプラインを実行。完了後に L2 シーン統合と L3 プロファイル更新を強制実行。",
 		  "将随装配一并停下：{p1}；profile 里的配置与本地账本不删。": "マウントとともに停止します：{p1}；profile の設定とローカル台帳は削除されません。",
 		  "将以 L0 原始对话为事实源重新蒸馏：": "L0 の生会話を事実源として再蒸留します：",
@@ -43998,6 +43950,7 @@ var __create = Object.create;
 		  "晋升": "昇格",
 		  "竞争": "競争",
 		  "静态 · YAML": "静的 · YAML",
+		  "旧 L0 清理": "旧 L0 のクリーンアップ",
 		  "居家": "在宅",
 		  "绝对路径(目录或 .mem)": "絶対パス（ディレクトリまたは .mem）",
 		  "觉得好用？": "役に立っていますか？",
@@ -44160,7 +44113,10 @@ var __create = Object.create;
 		  "清空失败：": "クリアに失敗：",
 		  "清空选择": "選択をクリア",
 		  "清理并归档": "クリーンアップしてアーカイブ",
+		  "清理旧 L0": "旧 L0 を清掃",
+		  "清理旧冻结 L0 正文三表（l0_conversations / l0_fts / l0_vec），不触碰 L1/L2/L3、图谱与外部同步表。": "古い凍結 L0 本文テーブル（l0_conversations / l0_fts / l0_vec）を清掃します。L1/L2/L3・グラフ・外部同期テーブルには触れません。",
 		  "清理失败": "クリーンアップに失敗",
+		  "清理失败：{p1}": "清掃に失敗しました: {p1}",
 		  "清理已中止（未删任何记录）：{p1}": "クリーンアップを中止しました（レコード未削除）：{p1}",
 		  "清理预览（干跑）": "クリーンアップのプレビュー（ドライラン）",
 		  "情境:": "状況:",
@@ -44201,6 +44157,8 @@ var __create = Object.create;
 		  "确认反刍整理？": "反芻整理を実行しますか？",
 		  "确认关闭隔离": "無効化を確認",
 		  "确认开始导入": "インポート開始を確認",
+		  "确认清理旧 L0": "旧 L0 の清掃を確認",
+		  "确认清理旧 L0？": "旧 L0 の清掃を確認しますか？",
 		  "确认删除": "削除を確認",
 		  "确认物理删除": "物理削除を確認",
 		  "确认执行": "実行を確認",
@@ -44318,7 +44276,6 @@ var __create = Object.create;
 		  "锁定 Wing 时排除未打标记忆": "Wing をロックしたとき未タグ記憶を除外",
 		  "它会移出检索面（不再被召回），但记录仍保留 —— 可在「记忆」页的「已退场」区恢复。": "検索面から外れ（リコールされなくなり）ますが、レコードは保持されます——「メモリ」ページの「退役済み」で復元できます。",
 		  "探活": "生存確認",
-		  "探针：": "プローブ： ",
 		  "提取的状态记忆": "抽出された記憶",
 		  "提示：登记/退役需先在面板开启「高权限模式」。": "ヒント：登録／退役は先にパネルで「高権限モード」をオンにする必要があります。",
 		  "提示：晋升/归档/固定/检测历史需在面板开启「高权限模式」。": "ヒント：昇格／アーカイブ／固定／履歴確認はパネルで「高権限モード」をオンにする必要があります。",
@@ -44357,7 +44314,6 @@ var __create = Object.create;
 		  "同步开关（运行时）": "同期スイッチ（実行時）",
 		  "统计未到": "統計未達",
 		  "投射根：": "投射ルート：",
-		  "投影库 schema {p1} / 期望 {p2} —— collector 未完成首轮建库，重启宿主后自动迁移。": "投影庫 schema {p1} / 期待 {p2} —— collector が初回の庫構築を未完了。ホスト再起動で自動移行。",
 		  "投影在后台串行跑，不会阻断对话（新蒸馏的记录优先级恒高于存量补投影）；进度可在「图谱」页看，随时可关开关停下来。": "投影はバックグラウンドで直列に実行され、会話を阻害しません（新規蒸留レコードは既存の補投影より常に優先）。進捗は「グラフ」ページで確認でき、スイッチをオフにすればいつでも停止できます。",
 		  "图": "グラフ",
 		  "图加载中…": "グラフを読み込み中…",
@@ -44406,7 +44362,6 @@ var __create = Object.create;
 		  "维护方": "メンテナー",
 		  "维护者": "メンテナー",
 		  "为缺 dsh_keywords 的存量记忆补检索关键词，喂 FTS 关键词轴（需先开关键词回填开关）": "dsh_keywords が欠けている既存記憶に検索キーワードを補い、FTS キーワード軸に供給（先にキーワードバックフィルスイッチをオン）",
-		  "未安装参考会话库（DRSC）": "参照セッション庫（DRSC）が未インストール",
 		  "未打标": "未タグ",
 		  "未打标计数加载中…": "未タグ件数を読み込み中…",
 		  "未打标记忆默认包含": "未タグ記憶は既定で含む",
@@ -44441,7 +44396,6 @@ var __create = Object.create;
 		  "无（这些实体目前没有 active 关系的邻居）。": "なし（これらのエンティティには現在 active な関係の近傍がありません）。",
 		  "无绑定": "未紐付け",
 		  "无绑定 ·": "未紐付け ·",
-		  "无法读取 DRSC 投影库": "DRSC 投影庫を読み取れません",
 		  "无匹配的 hall/room。": "一致する hall/room なし。",
 		  "无匹配的 Room。": "一致する Room なし。",
 		  "无启用来源，或来源下未发现 .mem。": "有効なソースなし、またはソース下に .mem が見つかりません。",
@@ -44496,7 +44450,6 @@ var __create = Object.create;
 		  "行重复": "行の重複",
 		  "性能": "パフォーマンス",
 		  "修复了": "修正済み",
-		  "修复指引（可复制）": "修復手順（コピー可）",
 		  "悬臂": "渦状腕",
 		  "悬停星点 = 在浮层里看完整名称与类型 · 单击星点 = 改起点继续展开 · 拖拽钉位与全图一致": "星点にホバー＝ポップオーバーで正式名とタイプを表示 · 星点をクリック＝起点を変えて展開を継続 · ドラッグで固定、全体図と一致",
 		  "选 hall…": "hall を選択…",
@@ -44548,6 +44501,7 @@ var __create = Object.create;
 		  "已配置不回显；留空 = 保留原值；推荐 secret://ref": "設定済みの値は再表示されません。空欄 = 現在値を保持。secret://ref を推奨",
 		  "已配置密钥:": "設定済みキー:",
 		  "已嵌入 L1": "L1 へ埋め込み済み",
+		  "已清理旧 L0：回收 {p1} 字节（库 {p2} → {p3} 字节）": "旧 L0 を清掃しました: {p1} バイト回収（DB {p2} → {p3} バイト）",
 		  "已删 {p1} 条 · 归档正文 {p2} · 文件搬家 {p3}(失败 {p4}) · 图索引 {p5}": "削除 {p1} 件 · 本文アーカイブ {p2} · ファイル移動 {p3}（失敗 {p4}）· グラフ索引 {p5}",
 		  "已设为每次最多 {p1} 个文件，下一次点击生效": "1 回最大 {p1} ファイルに設定しました。次回クリックから有効",
 		  "已设置": "設定済み",
@@ -44574,7 +44528,6 @@ var __create = Object.create;
 		  "以此为新起点": "これを新しい起点にする",
 		  "因为": "原因：",
 		  "引用": "参照",
-		  "影响：蒸馏背景参考与跨会话检索会为空（记忆本身仍可捕获与检索本库）。": "影響：蒸留の背景参照とセッション横断検索が空になります（記憶自体は引き続きキャプチャと当庫内検索が可能）。",
 		  "影子账本：": "影の台帳：",
 		  "硬冲突（占额度）": "ハード衝突（クォータ消費）",
 		  "用": "使用",
@@ -44636,7 +44589,6 @@ var __create = Object.create;
 		  "再点一下确认停用": "もう一度クリックで無効化を確認",
 		  "再改改": "もう一度編集",
 		  "在第 0 层，第 k 跳在第 k 层": "第 0 層にあり、k ホップ目は第 k 層",
-		  "在该目录执行 pnpm install": "そのディレクトリで pnpm install を実行",
 		  "在设置页「概览 → {p1}」打开开关后，存量记忆会逐批投影成实体与关系。": "設定ページ「概要 → {p1}」でスイッチをオンにすると、既存記憶がバッチごとにエンティティと関係へ投影されます。",
 		  "在图上强调该节点": "グラフ上でこのノードを強調",
 		  "在图中定位本条目的实体：": "グラフ上で本項目のエンティティを特定：",
@@ -44692,6 +44644,7 @@ var __create = Object.create;
 		  "整形": "整形",
 		  "整形完成": "整形完了",
 		  "整形已中止": "整形を中止しました",
+		  "正在读取…": "読み込み中…",
 		  "正在读取记忆状态…": "記憶状態を読み取り中…",
 		  "知识图谱": "知識グラフ",
 		  "执行人": "実行者",
@@ -44765,13 +44718,11 @@ var __create = Object.create;
 		  "注入设置失败：": "注入設定に失敗：",
 		  "注释规范": "コメント規約",
 		  "注意：部署配置已停用": "注意：デプロイ設定は無効化済み",
-		  "注意：只开启「记忆」不会自动启用参考会话库 —— 记忆插件只是它的消费者，无权挂载它。": "注意：「メモリ」だけをオンにしても参照セッション庫は自動で有効になりません——メモリプラグインはその消費者にすぎず、マウントする権限がありません。",
 		  "专家经验": "専門家の経験",
 		  "转速": "回転速度",
 		  "状态": "状態",
 		  "状态:": "状態:",
 		  "准备中（归档旧数据 · 清空检索库）": "準備中（旧データをアーカイブ · 検索庫を消去）",
-		  "桌面版（DSH Desktop）不能用 `dsh plugin --profile desktop add`（宿主独占管理，会被拒绝），只能手工：": "デスクトップ版（DSH Desktop）は `dsh plugin --profile desktop add` を使えません（ホストが独占管理し拒否されます）。手動のみ：",
 		  "桌面版请手工编辑 ~/.dsh/profiles/desktop/package.json（dependencies 与 dsh.profile.bundles 各加一行），再在该目录 pnpm install 并重启 DSH。本插件不代改 profile：那是高危动作，只给文案与复制。": "デスクトップ版では ~/.dsh/profiles/desktop/package.json を手動編集（dependencies と dsh.profile.bundles に 1 行ずつ追加）し、そのディレクトリで pnpm install して DSH を再起動してください。本プラグインは profile を代行変更しません：高リスク動作のため、文案とコピーのみ提供します。",
 		  "字符": " 文字",
 		  "自定义 ·": "カスタム ·",
@@ -44789,7 +44740,6 @@ var __create = Object.create;
 		  "总闸已写入 profile（enabled=true），重载后才会装配驱动并开启检索第 5 路。": "マスタースイッチを profile に書き込み済み（enabled=true）。再読み込み後にドライバーがマウントされ、リコール第 5 経路が開きます。",
 		  "总闸已在 profile 开启（enabled=true），但驱动尚未装配：重载后才会装配驱动并开启检索第 5 路。": "マスタースイッチは profile で既にオン（enabled=true）ですが、ドライバーはまだ未マウント：再読み込み後にマウントされ第 5 経路が開きます。",
 		  "组织": "組織",
-		  "最后同步：": "最終同期：",
 		  "最近 {p1} 条（{p2}）": "直近 {p1} 件（{p2}）",
 		  "最近差异样本：": "直近の差分サンプル：",
 		  "最近错误:": "最近のエラー:",
@@ -44802,12 +44752,8 @@ var __create = Object.create;
 		  "BGE small 中文": "BGE small 中国語",
 		  "BGE-M3 大杯": "BGE-M3 Large",
 		  "Canvas 三维投影记忆海": "Canvas 3D 投影メモリの海",
-		  'dependencies 追加 "dsh-reference-session-collector": "{p1}"（以 npm latest 为准）': 'dependencies に "dsh-reference-session-collector": "{p1}" を追加（npm latest を基準）',
 		  "direct = 插件原生直连 OpenAI 兼容端点，与付费 API 解耦；失败自动回退宿主路由链。": "direct = プラグインがネイティブに OpenAI 互換エンドポイントへ直結し、有料 API と分離。失敗時はホストルートチェーンへ自動フォールバック。",
 		  "direct 通道走插件原生 HTTP，不依赖宿主 provider 注册表；direct 失败自动回退宿主路由链作兜底安全网。": "direct チャネルはプラグインのネイティブ HTTP を使用し、ホストのプロバイダーレジストリに依存しません。direct 失敗時はホストルートチェーンへ自動フォールバックして安全網とします。",
-		  "DRSC 投影库已过期": "DRSC 投影庫が古い",
-		  "DRSC 已安装但未启用": "DRSC はインストール済みだが未有効",
-		  'dsh.profile.bundles 追加 "dsh-reference-session-collector"': 'dsh.profile.bundles に "dsh-reference-session-collector" を追加',
 		  "ego 壳层 ·": "ego シェル ·",
 		  "endpoint（http(s):// 或绝对路径，必填）": "endpoint（http(s):// または絶対パス、必須）",
 		  "extra（JSON 对象）": "extra（JSON オブジェクト）",
@@ -44987,7 +44933,6 @@ var __create = Object.create;
 		  "（暂无可用路由）": "(사용 가능한 라우트 없음)",
 		  "（值不回显）": " (값은 표시되지 않음)",
 		  "(只在 tags 里涌现,不在词表 —— 收编后标注器才会优先挂靠)": "(tags에서만 나타나고 어휘에는 없음 — 채택 후에야 주석기가 우선 연결)",
-		  "（滞后约 {p1} 小时）": "(약 {p1}시간 지연)",
 		  "（重新切换嵌入源可重试）": "(임베딩 소스를 다시 전환하면 재시도 가능)",
 		  "（注意：这里指的是「{p1}」开关，不是「{p2}」——后者只管模型能不能读图）": "(참고: 여기서 말하는 것은 '{p1}' 스위치이며 '{p2}'가 아닙니다 — 후자는 모델이 이미지를 읽을 수 있는지만 제어)",
 		  "(自生长未注册)": "(자생, 미등록)",
@@ -45075,17 +45020,15 @@ var __create = Object.create;
 		  "本会话记忆域与档位（点击切换）": "이 세션의 메모리 도메인과 모드(클릭하여 전환)",
 		  "本会话强制注入记忆": "이 세션에서 메모리 강제 주입",
 		  "本会话尚未蒸馏": "이 세션은 아직 증류되지 않음",
-		  "本会话已捕获的对话轮次（原文由 DRSC 承接）": "이 세션에서 캡처된 대화 턴(원문은 DRSC가 담당)",
+		  "本会话已捕获的对话轮次（原文由官方会话日志承接）": "이 세션에서 캡처한 대화 턴(원문은 공식 세션 로그에서 제공)",
 		  "本会话正常捕获/蒸馏/注入记忆": "이 세션은 메모리를 정상적으로 캡처/증류/주입합니다",
 		  "本记录取代掉的旧行，点击查看": "이 기록이 대체한 이전 행, 클릭하여 보기",
 		  "本人": "본인",
 		  "本条目：": "이 항목: ",
 		  "本月": "이번 달",
 		  "本周": "이번 주",
-		  "必需：本插件的 npm 依赖，跨会话检索的数据源；缺失时蒸馏与召回会静默为空（上方 DRSC 横幅有逐步手工安装指引）。": "필수: 이 플러그인의 npm 의존성으로 세션 간 검색의 데이터 소스입니다; 없으면 증류와 회수가 조용히 비어 있습니다(위 DRSC 배너에 단계별 수동 설치 안내가 있음).",
 		  "边": "엣지",
 		  "编辑": "편집",
-		  "编辑 ~/.dsh/profiles/desktop/package.json": "~/.dsh/profiles/desktop/package.json 편집",
 		  "编辑驱动：": "드라이버 편집: ",
 		  "编辑为运行时链": "런타임 체인으로 편집",
 		  "编辑显示名/归类说明": "표시 이름/분류 설명 편집",
@@ -45120,7 +45063,6 @@ var __create = Object.create;
 		  "裁决退场": "판정으로 퇴장",
 		  "裁决这一对？ 将要退场的记忆： 「{p1}」": "이 쌍을 판정할까요? 퇴장될 메모리: '{p1}'",
 		  "裁决中…": "판정 중…",
-		  "参考会话库暂无数据": "참조 세션 저장소에 아직 데이터 없음",
 		  "参与": "참여",
 		  "操作失败": "작업 실패",
 		  "侧栏「记忆库」入口": "사이드바 '메모리 저장소' 항목",
@@ -45192,6 +45134,7 @@ var __create = Object.create;
 		  "待 L2 新记忆": "L2 신규 메모리 대기",
 		  "待 L3 新记忆": "L3 신규 메모리 대기",
 		  "待裁决 {p1} 对": "{p1}쌍 판정 대기",
+		  "待清理 {p1} 条消息 · FTS {p2} 行 · 向量 {p3} 行；估算可回收 {p4} 字节（未删除任何东西）": "정리 대상: 메시지 {p1}개 · FTS {p2}행 · 벡터 {p3}행; 회수 예상 {p4}바이트(삭제된 항목 없음)",
 		  "待删 {p1} 条（预览了前 {p2} 条）——未删除任何东西": "삭제 대기 {p1}건(앞의 {p2}건 미리보기) — 아무것도 삭제되지 않았습니다",
 		  "待投影记忆": "프로젝션 대기 메모리",
 		  "待蒸馏": "증류 대기",
@@ -45211,6 +45154,7 @@ var __create = Object.create;
 		  "当前复用宿主 ctx.llm（": "현재 호스트 ctx.llm 재사용 중(",
 		  "当前会话": "현재 세션",
 		  "当前将直连端点：": "현재 엔드포인트에 직결:",
+		  "当前旧 L0：{p1} 条消息 · FTS {p2} 行 · 向量 {p3} 行": "현재 이전 L0: 메시지 {p1}개 · FTS {p2}행 · 벡터 {p3}행",
 		  "当前没有待投影的记忆，开启后新蒸馏的记忆会陆续进图。": "현재 프로젝션 대기 메모리가 없으며, 활성화하면 새로 증류된 메모리가 차례로 그래프에 들어갑니다.",
 		  "当前宿主不支持运行时写入（仅部署配置生效）": "현재 호스트는 런타임 쓰기를 지원하지 않습니다(배포 구성만 적용)",
 		  "当前无层使用": "현재 어떤 레이어도 사용하지 않음",
@@ -45289,7 +45233,6 @@ var __create = Object.create;
 		  "复用宿主": "호스트 재사용",
 		  "复用宿主 ctx.llm（与付费供应商同路）": "호스트 ctx.llm 재사용(유료 공급자와 같은 경로)",
 		  "复制": "복사",
-		  "复制修复指引": "복구 안내 복사",
 		  "该 Room 暂无记录。": "이 Room에는 아직 기록이 없습니다.",
 		  "该 Room 暂无记忆条目。": "이 Room에는 아직 메모리 항목이 없습니다.",
 		  "该服务不提供遍历端点，本次未导入任何条目": "이 서비스는 탐색 엔드포인트를 제공하지 않아 이번에는 아무 항목도 가져오지 않았습니다",
@@ -45458,11 +45401,11 @@ var __create = Object.create;
 		  "加载中…": "로딩 중…",
 		  "架构设计": "아키텍처 설계",
 		  "间接相连": "간접 연결",
-		  "检查插件列表里 dsh-reference-session-collector 是否 enabled，然后完全重启 DSH Desktop（浏览器刷新不重载宿主半）。": "플러그인 목록에서 dsh-reference-session-collector가 enabled인지 확인한 뒤 DSH Desktop을 완전히 재시작하세요(브라우저 새로 고침으로는 호스트 절반이 재로드되지 않음).",
 		  "检索不可用（FTS 与向量均失效）": "검색 불가(FTS와 벡터 모두 실패)",
 		  "检索降级：纯关键词（向量不可用）": "검색 강등: 키워드만(벡터 사용 불가)",
 		  "健康": "상태",
 		  "将 ext_memory.enabled=true 写入 profile（重载后装配生效）": "profile에 ext_memory.enabled=true 기록(재로드 후 마운트 적용)",
+		  "将清空旧冻结 L0 的三个正文表并 VACUUM 回收空间，不可恢复；L1/L2/L3 记忆、图谱与外部同步表不受影响。": "이전 동결 L0 본문 테이블 세 개를 비우고 VACUUM으로 공간을 회수합니다. 되돌릴 수 없습니다. L1/L2/L3 기억, 그래프, 외부 동기화 테이블은 영향을 받지 않습니다.",
 		  "将扫描未蒸馏缓冲，按会话逐个跑蒸馏管线，完成后强制 L2 场景整合与 L3 画像更新。": "증류되지 않은 버퍼를 스캔해 세션별로 증류 파이프라인을 실행하고, 완료 후 L2 시나리오 통합과 L3 페르소나 갱신을 강제합니다.",
 		  "将随装配一并停下：{p1}；profile 里的配置与本地账本不删。": "마운트와 함께 중지됩니다: {p1}; profile의 구성과 로컬 원장은 삭제되지 않습니다.",
 		  "将以 L0 原始对话为事实源重新蒸馏：": "L0 원본 대화를 사실 소스로 다시 증류합니다:",
@@ -45485,6 +45428,7 @@ var __create = Object.create;
 		  "晋升": "승격",
 		  "竞争": "경쟁",
 		  "静态 · YAML": "정적 · YAML",
+		  "旧 L0 清理": "이전 L0 정리",
 		  "居家": "재택",
 		  "绝对路径(目录或 .mem)": "절대 경로(디렉터리 또는 .mem)",
 		  "觉得好用？": "유용하게 쓰시나요?",
@@ -45647,7 +45591,10 @@ var __create = Object.create;
 		  "清空失败：": "비우기 실패: ",
 		  "清空选择": "선택 지우기",
 		  "清理并归档": "정리 및 아카이브",
+		  "清理旧 L0": "이전 L0 정리",
+		  "清理旧冻结 L0 正文三表（l0_conversations / l0_fts / l0_vec），不触碰 L1/L2/L3、图谱与外部同步表。": "이전 동결 L0 본문 테이블(l0_conversations / l0_fts / l0_vec)을 정리하며 L1/L2/L3, 그래프, 외부 동기화 테이블은 건드리지 않습니다.",
 		  "清理失败": "정리 실패",
+		  "清理失败：{p1}": "정리 실패: {p1}",
 		  "清理已中止（未删任何记录）：{p1}": "정리 중단됨(기록 삭제 없음): {p1}",
 		  "清理预览（干跑）": "정리 미리보기(dry run)",
 		  "情境:": "상황:",
@@ -45688,6 +45635,8 @@ var __create = Object.create;
 		  "确认反刍整理？": "반추 정리를 실행할까요?",
 		  "确认关闭隔离": "비활성화 확인",
 		  "确认开始导入": "가져오기 시작 확인",
+		  "确认清理旧 L0": "이전 L0 정리 확인",
+		  "确认清理旧 L0？": "이전 L0 정리를 확인할까요?",
 		  "确认删除": "삭제 확인",
 		  "确认物理删除": "물리 삭제 확인",
 		  "确认执行": "실행 확인",
@@ -45805,7 +45754,6 @@ var __create = Object.create;
 		  "锁定 Wing 时排除未打标记忆": "Wing 잠금 시 미태깅 메모리 제외",
 		  "它会移出检索面（不再被召回），但记录仍保留 —— 可在「记忆」页的「已退场」区恢复。": "검색면에서 빠지며(더 이상 회수되지 않음) 기록은 보존됩니다 — '메모리' 페이지의 '퇴장됨' 영역에서 복구할 수 있습니다.",
 		  "探活": "프로브",
-		  "探针：": "프로브: ",
 		  "提取的状态记忆": "추출된 상태 메모리",
 		  "提示：登记/退役需先在面板开启「高权限模式」。": "참고: 등록/퇴역은 먼저 패널에서 '고권한 모드'를 켜야 합니다.",
 		  "提示：晋升/归档/固定/检测历史需在面板开启「高权限模式」。": "참고: 승격/아카이브/고정/기록 검사는 패널에서 '고권한 모드'를 켜야 합니다.",
@@ -45844,7 +45792,6 @@ var __create = Object.create;
 		  "同步开关（运行时）": "동기화 스위치(런타임)",
 		  "统计未到": "통계 미도착",
 		  "投射根：": "프로젝션 루트: ",
-		  "投影库 schema {p1} / 期望 {p2} —— collector 未完成首轮建库，重启宿主后自动迁移。": "프로젝션 저장소 schema {p1} / 기대 {p2} — collector가 첫 저장소 구축을 마치지 않았습니다. 호스트를 재시작하면 자동 마이그레이션됩니다.",
 		  "投影在后台串行跑，不会阻断对话（新蒸馏的记录优先级恒高于存量补投影）；进度可在「图谱」页看，随时可关开关停下来。": "프로젝션은 백그라운드에서 직렬로 실행되며 대화를 차단하지 않습니다(새로 증류된 기록이 항상 기존 백필보다 우선); 진행률은 '그래프' 페이지에서 볼 수 있고 스위치를 끄면 언제든 멈춥니다.",
 		  "图": "그래프",
 		  "图加载中…": "그래프 로딩 중…",
@@ -45893,7 +45840,6 @@ var __create = Object.create;
 		  "维护方": "유지관리 주체",
 		  "维护者": "유지관리자",
 		  "为缺 dsh_keywords 的存量记忆补检索关键词，喂 FTS 关键词轴（需先开关键词回填开关）": "dsh_keywords가 없는 기존 메모리에 검색 키워드를 백필해 FTS 키워드 축에 공급합니다(먼저 키워드 백필 스위치를 켜야 함)",
-		  "未安装参考会话库（DRSC）": "참조 세션 저장소(DRSC) 미설치",
 		  "未打标": "미태깅",
 		  "未打标计数加载中…": "미태깅 집계 로딩 중…",
 		  "未打标记忆默认包含": "미태깅 메모리는 기본 포함",
@@ -45928,7 +45874,6 @@ var __create = Object.create;
 		  "无（这些实体目前没有 active 关系的邻居）。": "없음(이 엔티티들에는 현재 active 관계를 가진 이웃이 없음).",
 		  "无绑定": "바인딩 없음",
 		  "无绑定 ·": "바인딩 없음 · ",
-		  "无法读取 DRSC 投影库": "DRSC 프로젝션 저장소를 읽을 수 없음",
 		  "无匹配的 hall/room。": "일치하는 hall/room이 없습니다.",
 		  "无匹配的 Room。": "일치하는 Room이 없습니다.",
 		  "无启用来源，或来源下未发现 .mem。": "활성화된 소스가 없거나 소스 아래에 .mem이 없습니다.",
@@ -45983,7 +45928,6 @@ var __create = Object.create;
 		  "行重复": "행 중복",
 		  "性能": "성능",
 		  "修复了": "수정됨",
-		  "修复指引（可复制）": "복구 안내(복사 가능)",
 		  "悬臂": "나선팔",
 		  "悬停星点 = 在浮层里看完整名称与类型 · 单击星点 = 改起点继续展开 · 拖拽钉位与全图一致": "별점 호버 = 팝오버에서 전체 이름과 유형 확인 · 별점 클릭 = 시작점을 바꿔 계속 확장 · 드래그로 고정은 전체 그래프와 동일",
 		  "选 hall…": "hall 선택…",
@@ -46035,6 +45979,7 @@ var __create = Object.create;
 		  "已配置不回显；留空 = 保留原值；推荐 secret://ref": "구성된 값은 다시 표시하지 않음; 비우면 = 원래 값 유지; secret://ref 권장",
 		  "已配置密钥:": "구성된 키: ",
 		  "已嵌入 L1": "L1에 임베딩됨",
+		  "已清理旧 L0：回收 {p1} 字节（库 {p2} → {p3} 字节）": "이전 L0 정리 완료: {p1}바이트 회수(DB {p2} → {p3}바이트)",
 		  "已删 {p1} 条 · 归档正文 {p2} · 文件搬家 {p3}(失败 {p4}) · 图索引 {p5}": "삭제 {p1} · 본문 아카이브 {p2} · 파일 이동 {p3}(실패 {p4}) · 그래프 인덱스 {p5}",
 		  "已设为每次最多 {p1} 个文件，下一次点击生效": "한 번에 최대 {p1}개 파일로 설정됨, 다음 클릭부터 적용",
 		  "已设置": "설정됨",
@@ -46061,7 +46006,6 @@ var __create = Object.create;
 		  "以此为新起点": "이것을 새 시작점으로",
 		  "因为": "때문에",
 		  "引用": "인용",
-		  "影响：蒸馏背景参考与跨会话检索会为空（记忆本身仍可捕获与检索本库）。": "영향: 증류 배경 참조와 세션 간 검색이 비어 있습니다(메모리 자체는 계속 캡처되고 이 저장소에서 검색 가능).",
 		  "影子账本：": "섀도 원장: ",
 		  "硬冲突（占额度）": "하드 충돌(할당량 사용)",
 		  "用": "사용",
@@ -46123,7 +46067,6 @@ var __create = Object.create;
 		  "再点一下确认停用": "한 번 더 클릭하면 비활성화 확인",
 		  "再改改": "다시 수정",
 		  "在第 0 层，第 k 跳在第 k 层": "0레이어에 있고, k번째 hop은 k레이어에 있습니다",
-		  "在该目录执行 pnpm install": "해당 디렉터리에서 pnpm install 실행",
 		  "在设置页「概览 → {p1}」打开开关后，存量记忆会逐批投影成实体与关系。": "설정 페이지 '개요 → {p1}'에서 스위치를 켜면 기존 메모리가 배치별로 엔티티와 관계로 프로젝션됩니다.",
 		  "在图上强调该节点": "그래프에서 이 노드 강조",
 		  "在图中定位本条目的实体：": "그래프에서 이 항목의 엔티티 찾기:",
@@ -46179,6 +46122,7 @@ var __create = Object.create;
 		  "整形": "정형",
 		  "整形完成": "정형 완료",
 		  "整形已中止": "정형 중단됨",
+		  "正在读取…": "불러오는 중…",
 		  "正在读取记忆状态…": "메모리 상태 읽는 중…",
 		  "知识图谱": "지식 그래프",
 		  "执行人": "실행자",
@@ -46252,13 +46196,11 @@ var __create = Object.create;
 		  "注入设置失败：": "주입 설정 실패: ",
 		  "注释规范": "주석 규약",
 		  "注意：部署配置已停用": "참고: 배포 구성이 비활성화됨",
-		  "注意：只开启「记忆」不会自动启用参考会话库 —— 记忆插件只是它的消费者，无权挂载它。": "참고: '메모리'만 켜도 참조 세션 저장소는 자동으로 활성화되지 않습니다 — 메모리 플러그인은 소비자일 뿐이며 마운트할 권한이 없습니다.",
 		  "专家经验": "전문가 경험",
 		  "转速": "회전 속도",
 		  "状态": "상태",
 		  "状态:": "상태:",
 		  "准备中（归档旧数据 · 清空检索库）": "준비 중(기존 데이터 아카이브 · 검색 저장소 비우기)",
-		  "桌面版（DSH Desktop）不能用 `dsh plugin --profile desktop add`（宿主独占管理，会被拒绝），只能手工：": "데스크톱판(DSH Desktop)은 `dsh plugin --profile desktop add`를 쓸 수 없습니다(호스트가 독점 관리하므로 거부됨). 수동으로만 가능합니다:",
 		  "桌面版请手工编辑 ~/.dsh/profiles/desktop/package.json（dependencies 与 dsh.profile.bundles 各加一行），再在该目录 pnpm install 并重启 DSH。本插件不代改 profile：那是高危动作，只给文案与复制。": "데스크톱판은 ~/.dsh/profiles/desktop/package.json을 직접 편집하고(dependencies와 dsh.profile.bundles에 각각 한 줄 추가) 해당 디렉터리에서 pnpm install 후 DSH를 재시작하세요. 이 플러그인은 profile을 대신 고치지 않습니다: 위험한 동작이므로 문구와 복사만 제공합니다.",
 		  "字符": " 자",
 		  "自定义 ·": "사용자 정의 · ",
@@ -46276,7 +46218,6 @@ var __create = Object.create;
 		  "总闸已写入 profile（enabled=true），重载后才会装配驱动并开启检索第 5 路。": "마스터 스위치를 profile에 기록(enabled=true), 재로드해야 드라이버가 마운트되고 5번째 검색 경로가 열립니다.",
 		  "总闸已在 profile 开启（enabled=true），但驱动尚未装配：重载后才会装配驱动并开启检索第 5 路。": "마스터 스위치는 profile에서 이미 켜져 있으나(enabled=true) 드라이버가 아직 마운트되지 않았습니다: 재로드해야 드라이버가 마운트되고 5번째 검색 경로가 열립니다.",
 		  "组织": "조직",
-		  "最后同步：": "마지막 동기화: ",
 		  "最近 {p1} 条（{p2}）": "최근 {p1}건({p2})",
 		  "最近差异样本：": "최근 차이 샘플:",
 		  "最近错误:": "마지막 오류: ",
@@ -46289,12 +46230,8 @@ var __create = Object.create;
 		  "BGE small 中文": "BGE small 중국어",
 		  "BGE-M3 大杯": "BGE-M3 라지",
 		  "Canvas 三维投影记忆海": "Canvas 3D 투영 메모리 바다",
-		  'dependencies 追加 "dsh-reference-session-collector": "{p1}"（以 npm latest 为准）': "dependencies에 'dsh-reference-session-collector': '{p1}' 추가(npm latest 기준)",
 		  "direct = 插件原生直连 OpenAI 兼容端点，与付费 API 解耦；失败自动回退宿主路由链。": "direct = 플러그인 네이티브로 OpenAI 호환 엔드포인트에 직결, 유료 API와 분리; 실패 시 자동으로 호스트 라우트 체인으로 폴백.",
 		  "direct 通道走插件原生 HTTP，不依赖宿主 provider 注册表；direct 失败自动回退宿主路由链作兜底安全网。": "direct 채널은 플러그인 네이티브 HTTP를 사용하며 호스트 provider 레지스트리에 의존하지 않습니다; direct 실패 시 자동으로 호스트 라우트 체인으로 폴백하는 안전망이 있습니다.",
-		  "DRSC 投影库已过期": "DRSC 프로젝션 저장소가 만료됨",
-		  "DRSC 已安装但未启用": "DRSC는 설치되었지만 활성화되지 않음",
-		  'dsh.profile.bundles 追加 "dsh-reference-session-collector"': "dsh.profile.bundles에 'dsh-reference-session-collector' 추가",
 		  "ego 壳层 ·": "ego 셸 ·",
 		  "endpoint（http(s):// 或绝对路径，必填）": "endpoint(http(s):// 또는 절대 경로, 필수)",
 		  "extra（JSON 对象）": "extra(JSON 객체)",
@@ -46474,7 +46411,6 @@ var __create = Object.create;
 		  "（暂无可用路由）": "(nenhuma rota disponível)",
 		  "（值不回显）": " (valor não exibido de volta)",
 		  "(只在 tags 里涌现,不在词表 —— 收编后标注器才会优先挂靠)": "(só emerge nas tags, fora do vocabulário — só após a adoção o anotador passa a se fixar nele)",
-		  "（滞后约 {p1} 小时）": "(com atraso de cerca de {p1} horas)",
 		  "（重新切换嵌入源可重试）": "(troque novamente a fonte de embedding para tentar de novo)",
 		  "（注意：这里指的是「{p1}」开关，不是「{p2}」——后者只管模型能不能读图）": '(atenção: refere-se ao interruptor "{p1}", não ao "{p2}" — este último só controla se o modelo pode ler o grafo)',
 		  "(自生长未注册)": "(autogerado, não registrado)",
@@ -46562,17 +46498,15 @@ var __create = Object.create;
 		  "本会话记忆域与档位（点击切换）": "Domínio e modo de memória desta sessão (clique para alternar)",
 		  "本会话强制注入记忆": "Forçar injeção de memória nesta sessão",
 		  "本会话尚未蒸馏": "Esta sessão ainda não foi destilada",
-		  "本会话已捕获的对话轮次（原文由 DRSC 承接）": "Turnos de conversa capturados nesta sessão (o texto original é mantido pelo DRSC)",
+		  "本会话已捕获的对话轮次（原文由官方会话日志承接）": "Turnos de conversa capturados nesta sessão (o texto bruto vem do registro oficial de sessões)",
 		  "本会话正常捕获/蒸馏/注入记忆": "Esta sessão captura/destila/injeta memória normalmente",
 		  "本记录取代掉的旧行，点击查看": "Linhas antigas substituídas por este registro; clique para ver",
 		  "本人": "próprio",
 		  "本条目：": "Esta entrada:",
 		  "本月": "Este mês",
 		  "本周": "Esta semana",
-		  "必需：本插件的 npm 依赖，跨会话检索的数据源；缺失时蒸馏与召回会静默为空（上方 DRSC 横幅有逐步手工安装指引）。": "Obrigatório: dependência npm deste plugin e a fonte de dados para busca entre sessões; sem ele a destilação e a recordação ficam silenciosamente vazias (o banner DRSC acima tem o passo a passo de instalação manual).",
 		  "边": "Aresta",
 		  "编辑": "Editar",
-		  "编辑 ~/.dsh/profiles/desktop/package.json": "Edite ~/.dsh/profiles/desktop/package.json",
 		  "编辑驱动：": "Editar driver: ",
 		  "编辑为运行时链": "Editar como cadeia de runtime",
 		  "编辑显示名/归类说明": "Editar nome de exibição/nota de categorização",
@@ -46607,7 +46541,6 @@ var __create = Object.create;
 		  "裁决退场": "Retirado por veredito",
 		  "裁决这一对？ 将要退场的记忆： 「{p1}」": 'Resolver este par? Memória a ser retirada: "{p1}"',
 		  "裁决中…": "Resolvendo…",
-		  "参考会话库暂无数据": "A loja de sessões de referência ainda não tem dados",
 		  "参与": "participa de",
 		  "操作失败": "Falha na operação",
 		  "侧栏「记忆库」入口": 'Entrada "Biblioteca de Memória" na barra lateral',
@@ -46679,6 +46612,7 @@ var __create = Object.create;
 		  "待 L2 新记忆": "Novas memórias L2 pendentes",
 		  "待 L3 新记忆": "Novas memórias L3 pendentes",
 		  "待裁决 {p1} 对": "{p1} pares aguardando veredito",
+		  "待清理 {p1} 条消息 · FTS {p2} 行 · 向量 {p3} 行；估算可回收 {p4} 字节（未删除任何东西）": "A limpar: {p1} mensagens · FTS {p2} linhas · vetores {p3} linhas; estimativa recuperável {p4} bytes (nada excluído)",
 		  "待删 {p1} 条（预览了前 {p2} 条）——未删除任何东西": "{p1} entradas a excluir (prévia das primeiras {p2}) — nada foi excluído",
 		  "待投影记忆": "Memórias pendentes de projeção",
 		  "待蒸馏": "Pendente de destilação",
@@ -46698,6 +46632,7 @@ var __create = Object.create;
 		  "当前复用宿主 ctx.llm（": "Atualmente reutiliza o ctx.llm do host (",
 		  "当前会话": "sessão atual",
 		  "当前将直连端点：": "Conectará diretamente ao endpoint:",
+		  "当前旧 L0：{p1} 条消息 · FTS {p2} 行 · 向量 {p3} 行": "L0 antigo atual: {p1} mensagens · FTS {p2} linhas · vetores {p3} linhas",
 		  "当前没有待投影的记忆，开启后新蒸馏的记忆会陆续进图。": "Nenhuma memória aguardando projeção; ao ligar, as memórias recém-destiladas entrarão no grafo aos poucos.",
 		  "当前宿主不支持运行时写入（仅部署配置生效）": "o host atual não suporta escrita em tempo de execução (apenas a configuração de implantação vale)",
 		  "当前无层使用": "Nenhuma camada usa atualmente",
@@ -46776,7 +46711,6 @@ var __create = Object.create;
 		  "复用宿主": "Reutilizar host",
 		  "复用宿主 ctx.llm（与付费供应商同路）": "Reutiliza o ctx.llm do host (mesma rota do provedor pago)",
 		  "复制": "Copiar",
-		  "复制修复指引": "Copiar guia de correção",
 		  "该 Room 暂无记录。": "Este Room ainda não tem registros.",
 		  "该 Room 暂无记忆条目。": "Este Room ainda não tem entradas de memória.",
 		  "该服务不提供遍历端点，本次未导入任何条目": "este serviço não oferece endpoint de travessia; nada foi importado nesta rodada",
@@ -46945,11 +46879,11 @@ var __create = Object.create;
 		  "加载中…": "Carregando…",
 		  "架构设计": "Arquitetura",
 		  "间接相连": "Conectado indiretamente",
-		  "检查插件列表里 dsh-reference-session-collector 是否 enabled，然后完全重启 DSH Desktop（浏览器刷新不重载宿主半）。": "Verifique se dsh-reference-session-collector está habilitado na lista de plugins e reinicie totalmente o DSH Desktop (atualizar o navegador não recarrega a metade do host).",
 		  "检索不可用（FTS 与向量均失效）": "Recuperação indisponível (FTS e vetor fora)",
 		  "检索降级：纯关键词（向量不可用）": "Recuperação degradada: só palavras-chave (vetor indisponível)",
 		  "健康": "Saúde",
 		  "将 ext_memory.enabled=true 写入 profile（重载后装配生效）": "grava ext_memory.enabled=true no profile (montado e em vigor após recarregar)",
+		  "将清空旧冻结 L0 的三个正文表并 VACUUM 回收空间，不可恢复；L1/L2/L3 记忆、图谱与外部同步表不受影响。": "Isso limpa as três tabelas de texto L0 congeladas antigas e executa VACUUM para recuperar espaço. Não pode ser desfeito; memórias L1/L2/L3, grafo e tabelas de sincronização externa não são afetados.",
 		  "将扫描未蒸馏缓冲，按会话逐个跑蒸馏管线，完成后强制 L2 场景整合与 L3 画像更新。": "Varrerá o buffer não destilado, rodará o pipeline de destilação sessão a sessão e, ao final, forçará a consolidação de cenas L2 e a atualização de perfil L3.",
 		  "将随装配一并停下：{p1}；profile 里的配置与本地账本不删。": "parará junto com a montagem: {p1}; a configuração no profile e o ledger local não são excluídos.",
 		  "将以 L0 原始对话为事实源重新蒸馏：": "Redestilará usando as conversas brutas do L0 como fonte da verdade:",
@@ -46972,6 +46906,7 @@ var __create = Object.create;
 		  "晋升": "Promover",
 		  "竞争": "competição",
 		  "静态 · YAML": "Estático · YAML",
+		  "旧 L0 清理": "Limpeza do L0 antigo",
 		  "居家": "Casa",
 		  "绝对路径(目录或 .mem)": "Caminho absoluto (diretório ou .mem)",
 		  "觉得好用？": "Achou útil?",
@@ -47134,7 +47069,10 @@ var __create = Object.create;
 		  "清空失败：": "Falha ao limpar:",
 		  "清空选择": "Limpar seleção",
 		  "清理并归档": "Limpar e arquivar",
+		  "清理旧 L0": "Limpar L0 antigo",
+		  "清理旧冻结 L0 正文三表（l0_conversations / l0_fts / l0_vec），不触碰 L1/L2/L3、图谱与外部同步表。": "Limpar as tabelas de texto L0 congeladas antigas (l0_conversations / l0_fts / l0_vec) sem tocar em L1/L2/L3, grafo ou tabelas de sincronização externa.",
 		  "清理失败": "Falha na limpeza",
+		  "清理失败：{p1}": "Falha na limpeza: {p1}",
 		  "清理已中止（未删任何记录）：{p1}": "Limpeza abortada (nenhum registro excluído): {p1}",
 		  "清理预览（干跑）": "Prévia da limpeza (dry run)",
 		  "情境:": "Contexto:",
@@ -47175,6 +47113,8 @@ var __create = Object.create;
 		  "确认反刍整理？": "Confirmar ruminação?",
 		  "确认关闭隔离": "Confirmar desativação",
 		  "确认开始导入": "Confirmar início da importação",
+		  "确认清理旧 L0": "Confirmar limpeza do L0 antigo",
+		  "确认清理旧 L0？": "Confirmar limpeza do L0 antigo?",
 		  "确认删除": "Confirmar exclusão",
 		  "确认物理删除": "Confirmar exclusão física",
 		  "确认执行": "Confirmar execução",
@@ -47292,7 +47232,6 @@ var __create = Object.create;
 		  "锁定 Wing 时排除未打标记忆": "Excluir memórias sem marca quando um Wing está travado",
 		  "它会移出检索面（不再被召回），但记录仍保留 —— 可在「记忆」页的「已退场」区恢复。": 'Ela sai da superfície de recuperação (deixa de ser chamada), mas o registro permanece — restaure na seção "retiradas" da página "Memória".',
 		  "探活": "sonda",
-		  "探针：": "Sonda: ",
 		  "提取的状态记忆": "Memória extraída",
 		  "提示：登记/退役需先在面板开启「高权限模式」。": 'Nota: registrar/descomissionar exige ligar "Privilégio elevado" no painel antes.',
 		  "提示：晋升/归档/固定/检测历史需在面板开启「高权限模式」。": 'Nota: promover/arquivar/fixar/verificar histórico exige ligar "Privilégio elevado" no painel.',
@@ -47331,7 +47270,6 @@ var __create = Object.create;
 		  "同步开关（运行时）": "interruptores de sincronização (runtime)",
 		  "统计未到": "Estatísticas ainda não chegaram",
 		  "投射根：": "Raiz da projeção:",
-		  "投影库 schema {p1} / 期望 {p2} —— collector 未完成首轮建库，重启宿主后自动迁移。": "Schema da loja de projeção {p1} / esperado {p2} — o collector não concluiu a construção inicial; reiniciar o host faz a migração automaticamente.",
 		  "投影在后台串行跑，不会阻断对话（新蒸馏的记录优先级恒高于存量补投影）；进度可在「图谱」页看，随时可关开关停下来。": 'A projeção roda em série no fundo e nunca bloqueia a conversa (registros recém-destilados sempre têm prioridade sobre a retroprojeção do acervo); o progresso aparece na página "Grafo", e desligar o interruptor para a qualquer momento.',
 		  "图": "Grafo",
 		  "图加载中…": "Carregando grafo…",
@@ -47380,7 +47318,6 @@ var __create = Object.create;
 		  "维护方": "mantenedor",
 		  "维护者": "mantenedor",
 		  "为缺 dsh_keywords 的存量记忆补检索关键词，喂 FTS 关键词轴（需先开关键词回填开关）": "Complementa palavras-chave de recuperação para memórias existentes sem dsh_keywords, alimentando o eixo de palavras-chave do FTS (ligue antes o interruptor de retroalimentação de palavras-chave)",
-		  "未安装参考会话库（DRSC）": "Repositório de sessões de referência (DRSC) não instalado",
 		  "未打标": "Sem marca",
 		  "未打标计数加载中…": "Carregando contagem de sem marca…",
 		  "未打标记忆默认包含": "Memórias sem marca incluídas por padrão",
@@ -47415,7 +47352,6 @@ var __create = Object.create;
 		  "无（这些实体目前没有 active 关系的邻居）。": "nenhum (estas entidades não têm vizinhos com relação active no momento).",
 		  "无绑定": "sem vínculo",
 		  "无绑定 ·": "sem vínculo · ",
-		  "无法读取 DRSC 投影库": "não é possível ler o repositório de projeção DRSC",
 		  "无匹配的 hall/room。": "nenhum hall/room correspondente.",
 		  "无匹配的 Room。": "Nenhum Room correspondente.",
 		  "无启用来源，或来源下未发现 .mem。": "nenhuma fonte habilitada, ou nenhum .mem encontrado sob a fonte.",
@@ -47470,7 +47406,6 @@ var __create = Object.create;
 		  "行重复": "linha duplicada",
 		  "性能": "desempenho",
 		  "修复了": "corrigido",
-		  "修复指引（可复制）": "guia de correção (copiável)",
 		  "悬臂": "braço espiral",
 		  "悬停星点 = 在浮层里看完整名称与类型 · 单击星点 = 改起点继续展开 · 拖拽钉位与全图一致": "pairar sobre uma estrela = nome completo e tipo no popover · clicar numa estrela = muda a origem e continua expandindo · arrastar para fixar, igual ao grafo completo",
 		  "选 hall…": "selecionar hall…",
@@ -47522,6 +47457,7 @@ var __create = Object.create;
 		  "已配置不回显；留空 = 保留原值；推荐 secret://ref": "valores configurados não são exibidos; vazio = manter atual; recomenda-se secret://ref",
 		  "已配置密钥:": "chave configurada: ",
 		  "已嵌入 L1": "Vetorizado no L1",
+		  "已清理旧 L0：回收 {p1} 字节（库 {p2} → {p3} 字节）": "L0 antigo limpo: recuperados {p1} bytes (banco {p2} → {p3} bytes)",
 		  "已删 {p1} 条 · 归档正文 {p2} · 文件搬家 {p3}(失败 {p4}) · 图索引 {p5}": "Excluídas {p1} · corpos arquivados {p2} · arquivos movidos {p3} (falhas {p4}) · índice do grafo {p5}",
 		  "已设为每次最多 {p1} 个文件，下一次点击生效": "Definido para no máximo {p1} arquivos por rodada; vale no próximo clique",
 		  "已设置": "Definido",
@@ -47548,7 +47484,6 @@ var __create = Object.create;
 		  "以此为新起点": "Usar este como novo ponto de partida",
 		  "因为": "por causa de",
 		  "引用": "referência",
-		  "影响：蒸馏背景参考与跨会话检索会为空（记忆本身仍可捕获与检索本库）。": "Impacto: a referência de fundo da destilação e a recuperação entre sessões ficarão vazias (as memórias ainda podem ser capturadas e buscadas neste repositório).",
 		  "影子账本：": "ledger de sombra: ",
 		  "硬冲突（占额度）": "Conflito duro (consome cota)",
 		  "用": "Usar",
@@ -47610,7 +47545,6 @@ var __create = Object.create;
 		  "再点一下确认停用": "clique mais uma vez para confirmar a desativação",
 		  "再改改": "Editar de novo",
 		  "在第 0 层，第 k 跳在第 k 层": "No nível 0; o k-ésimo salto fica no nível k",
-		  "在该目录执行 pnpm install": "Rode pnpm install nesse diretório",
 		  "在设置页「概览 → {p1}」打开开关后，存量记忆会逐批投影成实体与关系。": 'Após ligar o interruptor em Configurações "Visão geral → {p1}", o acervo de memórias será projetado em entidades e relações aos lotes.',
 		  "在图上强调该节点": "Destacar este nó no grafo",
 		  "在图中定位本条目的实体：": "Localizar a entidade desta entrada no grafo:",
@@ -47666,6 +47600,7 @@ var __create = Object.create;
 		  "整形": "Modelagem",
 		  "整形完成": "Modelagem concluída",
 		  "整形已中止": "Modelagem abortada",
+		  "正在读取…": "Carregando…",
 		  "正在读取记忆状态…": "Lendo estado da memória…",
 		  "知识图谱": "Grafo de conhecimento",
 		  "执行人": "executor",
@@ -47739,13 +47674,11 @@ var __create = Object.create;
 		  "注入设置失败：": "Falha ao configurar injeção:",
 		  "注释规范": "Convenções de comentários",
 		  "注意：部署配置已停用": "Nota: a configuração de implantação está desativada",
-		  "注意：只开启「记忆」不会自动启用参考会话库 —— 记忆插件只是它的消费者，无权挂载它。": 'Nota: ligar só "Memória" não habilita automaticamente o repositório de sessões de referência — o plugin de memória é só um consumidor dele, sem direito de montá-lo.',
 		  "专家经验": "Experiência de especialista",
 		  "转速": "velocidade de rotação",
 		  "状态": "estado",
 		  "状态:": "Estado:",
 		  "准备中（归档旧数据 · 清空检索库）": "Preparando (arquivando dados antigos · limpando o repositório de recuperação)",
-		  "桌面版（DSH Desktop）不能用 `dsh plugin --profile desktop add`（宿主独占管理，会被拒绝），只能手工：": "A versão desktop (DSH Desktop) não pode usar `dsh plugin --profile desktop add` (o host gerencia com exclusividade e recusaria); faça manualmente:",
 		  "桌面版请手工编辑 ~/.dsh/profiles/desktop/package.json（dependencies 与 dsh.profile.bundles 各加一行），再在该目录 pnpm install 并重启 DSH。本插件不代改 profile：那是高危动作，只给文案与复制。": "No desktop, edite ~/.dsh/profiles/desktop/package.json manualmente (uma linha em dependencies e uma em dsh.profile.bundles), depois rode pnpm install nesse diretório e reinicie o DSH. Este plugin não altera o profile por você: é uma ação de alto risco, então ele só fornece o texto e a cópia.",
 		  "字符": " caracteres",
 		  "自定义 ·": "Customizado · ",
@@ -47763,7 +47696,6 @@ var __create = Object.create;
 		  "总闸已写入 profile（enabled=true），重载后才会装配驱动并开启检索第 5 路。": "interruptor mestre gravado no profile (enabled=true); os drivers montam e a 5ª rota de recuperação abre só após recarregar.",
 		  "总闸已在 profile 开启（enabled=true），但驱动尚未装配：重载后才会装配驱动并开启检索第 5 路。": "interruptor mestre já ligado no profile (enabled=true), mas os drivers ainda não montaram: montam e a 5ª rota abre só após recarregar.",
 		  "组织": "Organização",
-		  "最后同步：": "Última sincronização:",
 		  "最近 {p1} 条（{p2}）": "Últimas {p1} entradas ({p2})",
 		  "最近差异样本：": "Amostras recentes de diferenças:",
 		  "最近错误:": "último erro: ",
@@ -47776,12 +47708,8 @@ var __create = Object.create;
 		  "BGE small 中文": "BGE small (chinês)",
 		  "BGE-M3 大杯": "BGE-M3 Large",
 		  "Canvas 三维投影记忆海": "Mar de memórias 3D em Canvas",
-		  'dependencies 追加 "dsh-reference-session-collector": "{p1}"（以 npm latest 为准）': 'adicione "dsh-reference-session-collector": "{p1}" (use a versão mais recente do npm) em dependencies',
 		  "direct = 插件原生直连 OpenAI 兼容端点，与付费 API 解耦；失败自动回退宿主路由链。": "direct = conexão direta nativa do plugin a endpoints compatíveis com OpenAI, desacoplada da API paga; em falha volta automaticamente para a cadeia de rotas do host.",
 		  "direct 通道走插件原生 HTTP，不依赖宿主 provider 注册表；direct 失败自动回退宿主路由链作兜底安全网。": "O canal direct usa HTTP nativo do plugin e não depende do registro de providers do host; se falhar, volta automaticamente para a cadeia de rotas do host como rede de segurança.",
-		  "DRSC 投影库已过期": "O repositório de projeção DRSC está desatualizado",
-		  "DRSC 已安装但未启用": "DRSC instalado mas não habilitado",
-		  'dsh.profile.bundles 追加 "dsh-reference-session-collector"': 'adicione "dsh-reference-session-collector" em dsh.profile.bundles',
 		  "ego 壳层 ·": "casca ego · ",
 		  "endpoint（http(s):// 或绝对路径，必填）": "endpoint (http(s):// ou caminho absoluto; obrigatório)",
 		  "extra（JSON 对象）": "extra (objeto JSON)",
@@ -47961,7 +47889,6 @@ var __create = Object.create;
 		  "（暂无可用路由）": "(нет доступного маршрута)",
 		  "（值不回显）": " (значение не отображается)",
 		  "(只在 tags 里涌现,不在词表 —— 收编后标注器才会优先挂靠)": "(появляется только в тегах, не в словаре — только после принятия в словарь аннотатор будет привязывать в первую очередь)",
-		  "（滞后约 {p1} 小时）": "(отстаёт примерно на {p1} ч)",
 		  "（重新切换嵌入源可重试）": "(переключите источник эмбеддингов заново, чтобы повторить)",
 		  "（注意：这里指的是「{p1}」开关，不是「{p2}」——后者只管模型能不能读图）": "(внимание: речь о переключателе «{p1}», а не «{p2}» — второй отвечает лишь за то, может ли модель читать изображения)",
 		  "(自生长未注册)": "(саморастущий, не зарегистрирован)",
@@ -48049,17 +47976,15 @@ var __create = Object.create;
 		  "本会话记忆域与档位（点击切换）": "Домен и режим памяти этой сессии (нажмите, чтобы переключить)",
 		  "本会话强制注入记忆": "Принудительная инъекция памяти в этой сессии",
 		  "本会话尚未蒸馏": "Эта сессия ещё не дистиллирована",
-		  "本会话已捕获的对话轮次（原文由 DRSC 承接）": "Захваченные ходы диалога в этой сессии (исходный текст обрабатывается DRSC)",
+		  "本会话已捕获的对话轮次（原文由官方会话日志承接）": "Захваченные ходы диалога в этой сессии (исходный текст предоставляется официальным журналом сессий)",
 		  "本会话正常捕获/蒸馏/注入记忆": "Эта сессия нормально захватывает/дистиллирует/внедряет память",
 		  "本记录取代掉的旧行，点击查看": "Старые строки, заменённые этой записью; нажмите, чтобы посмотреть",
 		  "本人": "сам",
 		  "本条目：": "Эта запись:",
 		  "本月": "Этот месяц",
 		  "本周": "Эта неделя",
-		  "必需：本插件的 npm 依赖，跨会话检索的数据源；缺失时蒸馏与召回会静默为空（上方 DRSC 横幅有逐步手工安装指引）。": "Обязательно: npm-зависимость этого плагина и источник данных для поиска между сессиями; без него дистилляция и вспоминание молча пусты (в баннере DRSC выше есть пошаговая инструкция установки).",
 		  "边": "Ребро",
 		  "编辑": "Изменить",
-		  "编辑 ~/.dsh/profiles/desktop/package.json": "Откройте ~/.dsh/profiles/desktop/package.json",
 		  "编辑驱动：": "Редактировать драйвер: ",
 		  "编辑为运行时链": "Изменить как цепочку выполнения",
 		  "编辑显示名/归类说明": "Изменить отображаемое имя/описание категории",
@@ -48094,7 +48019,6 @@ var __create = Object.create;
 		  "裁决退场": "Отозвано по решению",
 		  "裁决这一对？ 将要退场的记忆： 「{p1}」": "Вынести решение по этой паре? Отзываемая запись: «{p1}»",
 		  "裁决中…": "Вынесение решения…",
-		  "参考会话库暂无数据": "В хранилище референсных сессий пока нет данных",
 		  "参与": "участвует в",
 		  "操作失败": "Операция не удалась",
 		  "侧栏「记忆库」入口": "Вход в «Хранилище памяти» на боковой панели",
@@ -48166,6 +48090,7 @@ var __create = Object.create;
 		  "待 L2 新记忆": "Ожидают новые записи L2",
 		  "待 L3 新记忆": "Ожидают новые записи L3",
 		  "待裁决 {p1} 对": "{p1} пар в ожидании решения",
+		  "待清理 {p1} 条消息 · FTS {p2} 行 · 向量 {p3} 行；估算可回收 {p4} 字节（未删除任何东西）": "К очистке: {p1} сообщений · FTS {p2} строк · векторов {p3} строк; оценка освобождения {p4} байт (ничего не удалено)",
 		  "待删 {p1} 条（预览了前 {p2} 条）——未删除任何东西": "К удалению {p1} записей (просмотрены первые {p2}) — ничего не удалено",
 		  "待投影记忆": "Записи, ожидающие проекции",
 		  "待蒸馏": "Ожидает дистилляции",
@@ -48185,6 +48110,7 @@ var __create = Object.create;
 		  "当前复用宿主 ctx.llm（": "Сейчас используется ctx.llm хоста (",
 		  "当前会话": "текущая сессия",
 		  "当前将直连端点：": "Сейчас прямое подключение к эндпоинту:",
+		  "当前旧 L0：{p1} 条消息 · FTS {p2} 行 · 向量 {p3} 行": "Текущий старый L0: {p1} сообщений · FTS {p2} строк · векторов {p3} строк",
 		  "当前没有待投影的记忆，开启后新蒸馏的记忆会陆续进图。": "Сейчас нет памяти, ожидающей проекции; после включения новые дистиллированные записи будут постепенно попадать в граф.",
 		  "当前宿主不支持运行时写入（仅部署配置生效）": "текущий хост не поддерживает запись во время выполнения (применяется только конфигурация развёртывания)",
 		  "当前无层使用": "Сейчас не используется ни одним слоем",
@@ -48263,7 +48189,6 @@ var __create = Object.create;
 		  "复用宿主": "Использовать хост",
 		  "复用宿主 ctx.llm（与付费供应商同路）": "Использовать ctx.llm хоста (тот же путь, что у платного провайдера)",
 		  "复制": "Копировать",
-		  "复制修复指引": "Копировать руководство по исправлению",
 		  "该 Room 暂无记录。": "В этом Room пока нет записей.",
 		  "该 Room 暂无记忆条目。": "В этом Room пока нет записей памяти.",
 		  "该服务不提供遍历端点，本次未导入任何条目": "этот сервис не предоставляет endpoint обхода; в этот раз ничего не импортировано",
@@ -48432,11 +48357,11 @@ var __create = Object.create;
 		  "加载中…": "Загрузка…",
 		  "架构设计": "Архитектура",
 		  "间接相连": "Связано косвенно",
-		  "检查插件列表里 dsh-reference-session-collector 是否 enabled，然后完全重启 DSH Desktop（浏览器刷新不重载宿主半）。": "Проверьте, включён ли dsh-reference-session-collector в списке плагинов, затем полностью перезапустите DSH Desktop (обновление страницы в браузере не перезагружает хостовую половину).",
 		  "检索不可用（FTS 与向量均失效）": "Поиск недоступен (FTS и векторы не работают)",
 		  "检索降级：纯关键词（向量不可用）": "Поиск в режиме деградации: только ключевые слова (вектор недоступен)",
 		  "健康": "Состояние",
 		  "将 ext_memory.enabled=true 写入 profile（重载后装配生效）": "записать ext_memory.enabled=true в profile (монтируется и вступает в силу после перезагрузки)",
+		  "将清空旧冻结 L0 的三个正文表并 VACUUM 回收空间，不可恢复；L1/L2/L3 记忆、图谱与外部同步表不受影响。": "Будут очищены три устаревшие замороженные текстовые таблицы L0 и выполнен VACUUM для освобождения места. Отменить нельзя; памяти L1/L2/L3, граф и таблицы внешней синхронизации не затрагиваются.",
 		  "将扫描未蒸馏缓冲，按会话逐个跑蒸馏管线，完成后强制 L2 场景整合与 L3 画像更新。": "Просканирует недистиллированный буфер, прогонит конвейер дистилляции по сессиям, а затем принудительно выполнит консолидацию сцен L2 и обновление профиля L3.",
 		  "将随装配一并停下：{p1}；profile 里的配置与本地账本不删。": "остановится вместе с монтажом: {p1}; конфигурация в profile и локальная книга не удаляются.",
 		  "将以 L0 原始对话为事实源重新蒸馏：": "Передистиллирует, используя исходные диалоги L0 как источник фактов:",
@@ -48459,6 +48384,7 @@ var __create = Object.create;
 		  "晋升": "Повысить",
 		  "竞争": "конкуренция",
 		  "静态 · YAML": "Статический · YAML",
+		  "旧 L0 清理": "Очистка старого L0",
 		  "居家": "Дом",
 		  "绝对路径(目录或 .mem)": "Абсолютный путь (каталог или .mem)",
 		  "觉得好用？": "Полезно?",
@@ -48621,7 +48547,10 @@ var __create = Object.create;
 		  "清空失败：": "Не удалось очистить:",
 		  "清空选择": "Очистить выбор",
 		  "清理并归档": "Очистить и заархивировать",
+		  "清理旧 L0": "Очистить старый L0",
+		  "清理旧冻结 L0 正文三表（l0_conversations / l0_fts / l0_vec），不触碰 L1/L2/L3、图谱与外部同步表。": "Очистить устаревшие замороженные текстовые таблицы L0 (l0_conversations / l0_fts / l0_vec), не затрагивая L1/L2/L3, граф и таблицы внешней синхронизации.",
 		  "清理失败": "Ошибка очистки",
+		  "清理失败：{p1}": "Ошибка очистки: {p1}",
 		  "清理已中止（未删任何记录）：{p1}": "Очистка прервана (ни одна запись не удалена): {p1}",
 		  "清理预览（干跑）": "Предпросмотр очистки (пробный прогон)",
 		  "情境:": "Контекст:",
@@ -48662,6 +48591,8 @@ var __create = Object.create;
 		  "确认反刍整理？": "Подтвердить руминацию?",
 		  "确认关闭隔离": "Подтвердить отключение",
 		  "确认开始导入": "Подтвердить запуск импорта",
+		  "确认清理旧 L0": "Подтвердить очистку старого L0",
+		  "确认清理旧 L0？": "Подтвердить очистку старого L0?",
 		  "确认删除": "Подтвердить удаление",
 		  "确认物理删除": "Подтвердить физическое удаление",
 		  "确认执行": "Подтвердить выполнение",
@@ -48779,7 +48710,6 @@ var __create = Object.create;
 		  "锁定 Wing 时排除未打标记忆": "Исключать записи без тегов при блокировке Wing",
 		  "它会移出检索面（不再被召回），但记录仍保留 —— 可在「记忆」页的「已退场」区恢复。": "Она убирается из области поиска (больше не извлекается), но запись сохраняется — её можно восстановить в разделе «отозвано» на странице «Память».",
 		  "探活": "проба",
-		  "探针：": "Зонд: ",
 		  "提取的状态记忆": "Извлекаемая память",
 		  "提示：登记/退役需先在面板开启「高权限模式」。": "Подсказка: для регистрации/вывода из эксплуатации сначала включите «Режим высоких прав» в панели.",
 		  "提示：晋升/归档/固定/检测历史需在面板开启「高权限模式」。": "Подсказка: для повышения/архивации/закрепления/проверки истории нужно включить «Режим высоких прав» в панели.",
@@ -48818,7 +48748,6 @@ var __create = Object.create;
 		  "同步开关（运行时）": "switches синхронизации (время выполнения)",
 		  "统计未到": "Статистика ещё не поступила",
 		  "投射根：": "Корень проекции:",
-		  "投影库 schema {p1} / 期望 {p2} —— collector 未完成首轮建库，重启宿主后自动迁移。": "Схема хранилища проекций {p1} / ожидается {p2} — collector не завершил первичное построение хранилища; после перезапуска хоста миграция выполнится автоматически.",
 		  "投影在后台串行跑，不会阻断对话（新蒸馏的记录优先级恒高于存量补投影）；进度可在「图谱」页看，随时可关开关停下来。": "Проекция идёт последовательно в фоне и не блокирует диалог (записи новой дистилляции всегда приоритетнее дозаполнения существующих); прогресс виден на странице «Граф», переключатель можно выключить в любой момент, чтобы остановить.",
 		  "图": "Граф",
 		  "图加载中…": "Загрузка графа…",
@@ -48867,7 +48796,6 @@ var __create = Object.create;
 		  "维护方": "поддерживающая сторона",
 		  "维护者": "мейнтейнер",
 		  "为缺 dsh_keywords 的存量记忆补检索关键词，喂 FTS 关键词轴（需先开关键词回填开关）": "Дозаполнить ключевые слова для существующих записей без dsh_keywords, чтобы питать ключевую ось FTS (сначала включите переключатель дозаполнения ключевых слов)",
-		  "未安装参考会话库（DRSC）": "Эталонное хранилище сессий (DRSC) не установлено",
 		  "未打标": "Без тегов",
 		  "未打标计数加载中…": "Загрузка числа записей без тегов…",
 		  "未打标记忆默认包含": "Записи без тегов включены по умолчанию",
@@ -48902,7 +48830,6 @@ var __create = Object.create;
 		  "无（这些实体目前没有 active 关系的邻居）。": "нет (у этих сущностей сейчас нет соседей с active-связями).",
 		  "无绑定": "без привязки",
 		  "无绑定 ·": "без привязки ·",
-		  "无法读取 DRSC 投影库": "не удаётся прочитать хранилище проекций DRSC",
 		  "无匹配的 hall/room。": "нет подходящих hall/room.",
 		  "无匹配的 Room。": "нет подходящих Room.",
 		  "无启用来源，或来源下未发现 .mem。": "нет включённых источников или в источнике не найден .mem.",
@@ -48957,7 +48884,6 @@ var __create = Object.create;
 		  "行重复": "дубликат строки",
 		  "性能": "производительность",
 		  "修复了": "исправил",
-		  "修复指引（可复制）": "инструкция по исправлению (можно скопировать)",
 		  "悬臂": "рукав",
 		  "悬停星点 = 在浮层里看完整名称与类型 · 单击星点 = 改起点继续展开 · 拖拽钉位与全图一致": "наведение на звезду = полное имя и тип во всплывающем окне · клик по звезде = сменить точку отсчёта и продолжить раскрытие · перетаскивание закрепляет, как и на всём графе",
 		  "选 hall…": "выбрать hall…",
@@ -49009,6 +48935,7 @@ var __create = Object.create;
 		  "已配置不回显；留空 = 保留原值；推荐 secret://ref": "настроенные значения не отображаются; пусто = сохранить текущее; рекомендуется secret://ref",
 		  "已配置密钥:": "настроенный ключ: ",
 		  "已嵌入 L1": "Встроено в L1",
+		  "已清理旧 L0：回收 {p1} 字节（库 {p2} → {p3} 字节）": "Старый L0 очищен: освобождено {p1} байт (база {p2} → {p3} байт)",
 		  "已删 {p1} 条 · 归档正文 {p2} · 文件搬家 {p3}(失败 {p4}) · 图索引 {p5}": "Удалено {p1} · текстов в архиве {p2} · файлов перемещено {p3} (сбоев {p4}) · индекс графа {p5}",
 		  "已设为每次最多 {p1} 个文件，下一次点击生效": "Установлено: не более {p1} файлов за раз, вступит в силу при следующем нажатии",
 		  "已设置": "Установлено",
@@ -49035,7 +48962,6 @@ var __create = Object.create;
 		  "以此为新起点": "Сделать новой точкой отсчёта",
 		  "因为": "из-за",
 		  "引用": "ссылка",
-		  "影响：蒸馏背景参考与跨会话检索会为空（记忆本身仍可捕获与检索本库）。": "Влияние: фоновая справка для дистилляции и межсессионное извлечение (recall) будут пустыми (саму память по-прежнему можно захватывать и искать в этом хранилище).",
 		  "影子账本：": "теневая книга: ",
 		  "硬冲突（占额度）": "Жёсткий конфликт (занимает квоту)",
 		  "用": "Использовать",
@@ -49097,7 +49023,6 @@ var __create = Object.create;
 		  "再点一下确认停用": "нажмите ещё раз для подтверждения отключения",
 		  "再改改": "Изменить ещё",
 		  "在第 0 层，第 k 跳在第 k 层": "На уровне 0, k-й переход на уровне k",
-		  "在该目录执行 pnpm install": "Выполните pnpm install в этом каталоге",
 		  "在设置页「概览 → {p1}」打开开关后，存量记忆会逐批投影成实体与关系。": "После включения переключателя в настройках «Обзор → {p1}» существующая память партиями проецируется в сущности и связи.",
 		  "在图上强调该节点": "Выделить этот узел на графе",
 		  "在图中定位本条目的实体：": "Найти сущность этой записи на графе:",
@@ -49153,6 +49078,7 @@ var __create = Object.create;
 		  "整形": "Переформирование",
 		  "整形完成": "Переформирование завершено",
 		  "整形已中止": "Переформирование прервано",
+		  "正在读取…": "Загрузка…",
 		  "正在读取记忆状态…": "Чтение состояния памяти…",
 		  "知识图谱": "Граф знаний",
 		  "执行人": "исполнитель",
@@ -49226,13 +49152,11 @@ var __create = Object.create;
 		  "注入设置失败：": "Не удалось настроить инъекцию:",
 		  "注释规范": "Соглашения по комментариям",
 		  "注意：部署配置已停用": "Внимание: конфигурация развёртывания отключена",
-		  "注意：只开启「记忆」不会自动启用参考会话库 —— 记忆插件只是它的消费者，无权挂载它。": "Внимание: включение только «Памяти» не включит хранилище референсных сессий — плагин памяти лишь его потребитель и не вправе его подключать.",
 		  "专家经验": "Экспертный опыт",
 		  "转速": "скорость вращения",
 		  "状态": "статус",
 		  "状态:": "Состояние:",
 		  "准备中（归档旧数据 · 清空检索库）": "Подготовка (архивация старых данных · очистка хранилища поиска)",
-		  "桌面版（DSH Desktop）不能用 `dsh plugin --profile desktop add`（宿主独占管理，会被拒绝），只能手工：": "Настольная версия (DSH Desktop) не может использовать `dsh plugin --profile desktop add` (хост управляет этим единолично и отклонит запрос), поэтому только вручную:",
 		  "桌面版请手工编辑 ~/.dsh/profiles/desktop/package.json（dependencies 与 dsh.profile.bundles 各加一行），再在该目录 pnpm install 并重启 DSH。本插件不代改 profile：那是高危动作，只给文案与复制。": "В десктопной версии отредактируйте ~/.dsh/profiles/desktop/package.json вручную (по одной строке в dependencies и dsh.profile.bundles), затем выполните pnpm install в этой папке и перезапустите DSH. Плагин не меняет профиль за вас: это опасное действие, поэтому он даёт только текст и копирование.",
 		  "字符": " символов",
 		  "自定义 ·": "Своё ·",
@@ -49250,7 +49174,6 @@ var __create = Object.create;
 		  "总闸已写入 profile（enabled=true），重载后才会装配驱动并开启检索第 5 路。": "главный выключатель записан в profile (enabled=true); драйверы монтируются и 5-й путь поиска открывается только после перезагрузки.",
 		  "总闸已在 profile 开启（enabled=true），但驱动尚未装配：重载后才会装配驱动并开启检索第 5 路。": "главный выключатель уже включён в profile (enabled=true), но драйверы ещё не смонтированы: они смонтируются и 5-й путь поиска откроется только после перезагрузки.",
 		  "组织": "Организация",
-		  "最后同步：": "Последняя синхронизация:",
 		  "最近 {p1} 条（{p2}）": "Последние {p1} записей ({p2})",
 		  "最近差异样本：": "Последние образцы расхождений:",
 		  "最近错误:": "последняя ошибка: ",
@@ -49263,12 +49186,8 @@ var __create = Object.create;
 		  "BGE small 中文": "BGE small (кит.)",
 		  "BGE-M3 大杯": "BGE-M3 Large",
 		  "Canvas 三维投影记忆海": "Трёхмерное море памяти в Canvas",
-		  'dependencies 追加 "dsh-reference-session-collector": "{p1}"（以 npm latest 为准）': 'добавьте в dependencies "dsh-reference-session-collector": "{p1}" (используйте актуальную версию npm latest)',
 		  "direct = 插件原生直连 OpenAI 兼容端点，与付费 API 解耦；失败自动回退宿主路由链。": "direct = нативное прямое подключение плагина к OpenAI-совместимым эндпоинтам, не связано с платным API; при сбое автоматически переходит на цепочку маршрутов хоста.",
 		  "direct 通道走插件原生 HTTP，不依赖宿主 provider 注册表；direct 失败自动回退宿主路由链作兜底安全网。": "Канал direct работает по нативному HTTP плагина и не зависит от реестра провайдеров хоста; при сбое direct автоматически переходит на цепочку маршрутов хоста как страховка.",
-		  "DRSC 投影库已过期": "Библиотека проекций DRSC устарела",
-		  "DRSC 已安装但未启用": "DRSC установлен, но не включён",
-		  'dsh.profile.bundles 追加 "dsh-reference-session-collector"': 'добавьте "dsh-reference-session-collector" в dsh.profile.bundles',
 		  "ego 壳层 ·": "оболочка ego ·",
 		  "endpoint（http(s):// 或绝对路径，必填）": "endpoint (http(s):// или абсолютный путь, обязательно)",
 		  "extra（JSON 对象）": "extra (JSON-объект)",
@@ -49496,32 +49415,6 @@ var __create = Object.create;
 		  section: { padding: "0 4px" },
 		  heading: { fontSize: 16, fontWeight: 600, margin: "0 0 4px", color: "var(--dsh-mem-text-1)" },
 		  intro: { fontSize: 13, color: "var(--dsh-mem-text-3)", margin: "0 0 12px" },
-		  // DRSC 健康 banner（只用既有 --dsh-mem-* 令牌，不引新主题变量）
-		  bannerBase: {
-		    margin: "0 0 12px",
-		    padding: "10px 12px",
-		    borderRadius: 8,
-		    border: "1px solid var(--dsh-mem-border)",
-		    borderLeft: "3px solid var(--dsh-mem-border-strong)",
-		    background: "var(--dsh-mem-bg-inset)",
-		    fontSize: 13,
-		    lineHeight: 1.55
-		  },
-		  bannerError: { borderLeftColor: "var(--dsh-mem-danger)" },
-		  bannerWarn: { borderLeftColor: "var(--dsh-mem-accent)" },
-		  bannerNeutral: { borderLeftColor: "var(--dsh-mem-text-3)" },
-		  bannerCode: {
-		    margin: "8px 0 0",
-		    padding: "8px 10px",
-		    borderRadius: 6,
-		    background: "var(--dsh-mem-bg-card)",
-		    border: "1px dashed var(--dsh-mem-border)",
-		    color: "var(--dsh-mem-text-1)",
-		    fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
-		    fontSize: 12,
-		    whiteSpace: "pre-wrap",
-		    wordBreak: "break-word"
-		  },
 		  tabbar: { display: "flex", gap: 1, flexWrap: "nowrap", overflowX: "auto", borderBottom: "1px solid var(--dsh-mem-border)", marginBottom: 14 },
 		  error: {
 		    marginTop: 10,
@@ -50010,10 +49903,6 @@ var __create = Object.create;
 		function companions() {
 		  return [
 		    {
-		      pkg: "dsh-reference-session-collector",
-		      role: tr("必需：本插件的 npm 依赖，跨会话检索的数据源；缺失时蒸馏与召回会静默为空（上方 DRSC 横幅有逐步手工安装指引）。")
-		    },
-		    {
 		      pkg: "dsh-brief-sidebar",
 		      role: tr("可选：消费本插件的投影（召回列表、记忆槽位），把记忆显示在侧栏。")
 		    },
@@ -50128,158 +50017,6 @@ var __create = Object.create;
 		      ]
 		    }
 		  );
-		}
-		
-		// client/src/components/DrscHealthBanner.tsx
-		var import_react4 = require("react");
-		
-		// client/src/format.ts
-		var typeLabels = {};
-		function registerTypeCatalog(entries) {
-		  if (!entries || entries.length === 0) return;
-		  const next = { ...typeLabels };
-		  for (const e of entries) next[e.id] = e.label;
-		  typeLabels = next;
-		}
-		function typeLabel(type) {
-		  return typeLabels[type] || type;
-		}
-		function typeCatalogIds() {
-		  return Object.keys(typeLabels);
-		}
-		function tagClass(type) {
-		  return "dsh-mem-tag dsh-mem-tag-" + type.replace(/_/g, "-");
-		}
-		function fmtTime(iso) {
-		  if (!iso) return "-";
-		  try {
-		    return new Date(iso).toLocaleString();
-		  } catch {
-		    return String(iso);
-		  }
-		}
-		function fmtAgo(iso) {
-		  if (!iso) return null;
-		  try {
-		    const t = new Date(iso).getTime();
-		    if (!t) return null;
-		    let s = Math.floor((Date.now() - t) / 1e3);
-		    if (s < 0) s = 0;
-		    if (s < 45) return tr("刚刚");
-		    if (s < 3600) return Math.floor(s / 60) + tr("分钟前");
-		    if (s < 86400) return Math.floor(s / 3600) + tr("小时前");
-		    return Math.floor(s / 86400) + tr("天前");
-		  } catch {
-		    return null;
-		  }
-		}
-		function fmtMB(bytes) {
-		  if (!bytes || bytes <= 0) return "0MB";
-		  if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + "KB";
-		  return (bytes / (1024 * 1024)).toFixed(bytes < 100 * 1024 * 1024 ? 1 : 0) + "MB";
-		}
-		
-		// client/src/components/DrscHealthBanner.tsx
-		var import_jsx_runtime3 = require("react/jsx-runtime");
-		var POLL_MS = 6e4;
-		var COLLECTOR_PIN = "^0.2.12";
-		function guideLines() {
-		  return [
-		    tr("桌面版（DSH Desktop）不能用 `dsh plugin --profile desktop add`（宿主独占管理，会被拒绝），只能手工："),
-		    `1. ${tr("编辑 ~/.dsh/profiles/desktop/package.json")}`,
-		    `   - ${tr('dependencies 追加 "dsh-reference-session-collector": "{p1}"（以 npm latest 为准）', { p1: COLLECTOR_PIN })}`,
-		    `   - ${tr('dsh.profile.bundles 追加 "dsh-reference-session-collector"')}`,
-		    `2. ${tr("在该目录执行 pnpm install")}`,
-		    `3. ${tr("重启 DSH Desktop")}`,
-		    "",
-		    tr("注意：只开启「记忆」不会自动启用参考会话库 —— 记忆插件只是它的消费者，无权挂载它。")
-		  ];
-		}
-		function toneOf(h) {
-		  switch (h.state) {
-		    case "missing":
-		      return { title: tr("未安装参考会话库（DRSC）"), style: "bannerError" };
-		    case "not-running":
-		      return { title: tr("DRSC 已安装但未启用"), style: "bannerWarn" };
-		    case "stale":
-		      return { title: tr("DRSC 投影库已过期"), style: "bannerWarn" };
-		    case "empty":
-		      return { title: tr("参考会话库暂无数据"), style: "bannerNeutral" };
-		    default:
-		      return { title: tr("无法读取 DRSC 投影库"), style: "bannerNeutral" };
-		  }
-		}
-		function DrscHealthBanner({ rpc }) {
-		  const [health, setHealth] = (0, import_react4.useState)(null);
-		  const [copied, setCopied] = (0, import_react4.useState)(false);
-		  const codeRef = (0, import_react4.useRef)(null);
-		  const aliveRef = (0, import_react4.useRef)(true);
-		  (0, import_react4.useEffect)(() => {
-		    aliveRef.current = true;
-		    const tick = async () => {
-		      try {
-		        const r = await rpc("dsh-memory/drsc-health");
-		        if (!aliveRef.current) return;
-		        if (r.ok) setHealth(r.value);
-		      } catch {
-		      }
-		    };
-		    void tick();
-		    const timer = setInterval(tick, POLL_MS);
-		    return () => {
-		      aliveRef.current = false;
-		      clearInterval(timer);
-		    };
-		  }, [rpc]);
-		  const copy = (0, import_react4.useCallback)(async () => {
-		    try {
-		      await navigator.clipboard.writeText(guideLines().join("\n"));
-		      setCopied(true);
-		      setTimeout(() => setCopied(false), 1500);
-		    } catch {
-		      const el = codeRef.current;
-		      if (el && typeof window.getSelection === "function") {
-		        const range = document.createRange();
-		        range.selectNodeContents(el);
-		        const sel = window.getSelection();
-		        sel?.removeAllRanges();
-		        sel?.addRange(range);
-		      }
-		    }
-		  }, []);
-		  if (!health || health.state === "ok") return null;
-		  const tone = toneOf(health);
-		  const toneStyle = S[tone.style] ?? {};
-		  const lagHours = health.lagMs === null ? null : Math.round(health.lagMs / 36e5 * 10) / 10;
-		  const schemaDrift = health.schemaVersion !== null && health.expectedSchemaVersion !== null && health.schemaVersion !== health.expectedSchemaVersion;
-		  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { style: { ...S.bannerBase, ...toneStyle }, children: [
-		    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { style: { fontWeight: 600, marginBottom: 4 }, children: tone.title }),
-		    /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { style: { color: "var(--dsh-mem-text-3)" }, children: [
-		      tr("影响：蒸馏背景参考与跨会话检索会为空（记忆本身仍可捕获与检索本库）。"),
-		      " "
-		    ] }),
-		    health.state === "stale" && health.lastSyncAt !== null ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { style: { color: "var(--dsh-mem-text-3)", marginTop: 2 }, children: [
-		      tr("最后同步："),
-		      fmtTime(new Date(health.lastSyncAt).toISOString()),
-		      lagHours === null ? "" : tr("（滞后约 {p1} 小时）", { p1: lagHours })
-		    ] }) : null,
-		    health.state === "unknown" && health.error ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { style: { color: "var(--dsh-mem-text-3)", marginTop: 2 }, children: [
-		      tr("探针："),
-		      health.error
-		    ] }) : null,
-		    health.state === "empty" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { style: { color: "var(--dsh-mem-text-3)", marginTop: 2 }, children: schemaDrift ? tr(
-		      "投影库 schema {p1} / 期望 {p2} —— collector 未完成首轮建库，重启宿主后自动迁移。",
-		      { p1: health.schemaVersion, p2: health.expectedSchemaVersion }
-		    ) : tr("检查插件列表里 dsh-reference-session-collector 是否 enabled，然后完全重启 DSH Desktop（浏览器刷新不重载宿主半）。") }) : null,
-		    health.state === "not-running" || health.state === "stale" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { style: { color: "var(--dsh-mem-text-3)", marginTop: 2 }, children: tr("检查插件列表里 dsh-reference-session-collector 是否 enabled，然后完全重启 DSH Desktop（浏览器刷新不重载宿主半）。") }) : null,
-		    health.state === "missing" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8 }, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { style: { fontSize: 12, color: "var(--dsh-mem-text-3)" }, children: tr("修复指引（可复制）") }),
-		        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "dsh-mem-tab", onClick: () => void copy(), title: tr("复制修复指引"), children: copied ? tr("已复制") : tr("复制") })
-		      ] }),
-		      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("pre", { ref: codeRef, style: S.bannerCode, children: guideLines().join("\n") })
-		    ] }) : null
-		  ] });
 		}
 		
 		// src/memory-types.ts
@@ -50686,10 +50423,56 @@ var __create = Object.create;
 		}
 		
 		// client/src/tabs/ConflictsTab.tsx
-		var import_react6 = require("react");
+		var import_react5 = require("react");
+		
+		// client/src/format.ts
+		var typeLabels = {};
+		function registerTypeCatalog(entries) {
+		  if (!entries || entries.length === 0) return;
+		  const next = { ...typeLabels };
+		  for (const e of entries) next[e.id] = e.label;
+		  typeLabels = next;
+		}
+		function typeLabel(type) {
+		  return typeLabels[type] || type;
+		}
+		function typeCatalogIds() {
+		  return Object.keys(typeLabels);
+		}
+		function tagClass(type) {
+		  return "dsh-mem-tag dsh-mem-tag-" + type.replace(/_/g, "-");
+		}
+		function fmtTime(iso) {
+		  if (!iso) return "-";
+		  try {
+		    return new Date(iso).toLocaleString();
+		  } catch {
+		    return String(iso);
+		  }
+		}
+		function fmtAgo(iso) {
+		  if (!iso) return null;
+		  try {
+		    const t = new Date(iso).getTime();
+		    if (!t) return null;
+		    let s = Math.floor((Date.now() - t) / 1e3);
+		    if (s < 0) s = 0;
+		    if (s < 45) return tr("刚刚");
+		    if (s < 3600) return Math.floor(s / 60) + tr("分钟前");
+		    if (s < 86400) return Math.floor(s / 3600) + tr("小时前");
+		    return Math.floor(s / 86400) + tr("天前");
+		  } catch {
+		    return null;
+		  }
+		}
+		function fmtMB(bytes) {
+		  if (!bytes || bytes <= 0) return "0MB";
+		  if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + "KB";
+		  return (bytes / (1024 * 1024)).toFixed(bytes < 100 * 1024 * 1024 ? 1 : 0) + "MB";
+		}
 		
 		// client/src/ui/primitives.tsx
-		var import_react5 = require("react");
+		var import_react4 = require("react");
 		
 		// client/src/env.ts
 		function hostRequire(id) {
@@ -50704,22 +50487,22 @@ var __create = Object.create;
 		  P = null;
 		}
 		function NButton(props) {
-		  if (P && P.Button) return (0, import_react5.createElement)(P.Button, { size: "sm", ...props });
+		  if (P && P.Button) return (0, import_react4.createElement)(P.Button, { size: "sm", ...props });
 		  const rest = { ...props };
 		  delete rest.variant;
 		  delete rest.icon;
 		  rest.className = "dsh-mem-btn" + (rest.className ? " " + rest.className : "");
-		  return (0, import_react5.createElement)("button", rest);
+		  return (0, import_react4.createElement)("button", rest);
 		}
 		function NInput(props) {
 		  if (P && P.Input) {
 		    const inner = { ...props };
 		    const layoutStyle = inner.style;
 		    delete inner.style;
-		    return (0, import_react5.createElement)(
+		    return (0, import_react4.createElement)(
 		      "span",
 		      { style: { display: "inline-flex", minWidth: 0, boxSizing: "border-box", ...layoutStyle } },
-		      (0, import_react5.createElement)(P.Input, {
+		      (0, import_react4.createElement)(P.Input, {
 		        ...inner,
 		        style: { width: "100%", minWidth: 0, boxSizing: "border-box" }
 		      })
@@ -50727,12 +50510,12 @@ var __create = Object.create;
 		  }
 		  const rest = { ...props };
 		  rest.className = "dsh-mem-input" + (rest.className ? " " + rest.className : "");
-		  return (0, import_react5.createElement)("input", rest);
+		  return (0, import_react4.createElement)("input", rest);
 		}
 		function NModal(props) {
 		  if (props.open === false) return null;
-		  if (P && P.Modal) return (0, import_react5.createElement)(P.Modal, { closeLabel: tr("关闭"), ...props });
-		  return (0, import_react5.createElement)(
+		  if (P && P.Modal) return (0, import_react4.createElement)(P.Modal, { closeLabel: tr("关闭"), ...props });
+		  return (0, import_react4.createElement)(
 		    "div",
 		    {
 		      className: "dsh-mem-rb-overlay",
@@ -50740,12 +50523,12 @@ var __create = Object.create;
 		        if (e.target === e.currentTarget && props.onClose) props.onClose();
 		      }
 		    },
-		    (0, import_react5.createElement)(
+		    (0, import_react4.createElement)(
 		      "div",
 		      { className: "dsh-mem-rb-modal" },
-		      props.title ? (0, import_react5.createElement)("div", { style: { fontSize: 15, fontWeight: 600, marginBottom: 10 } }, props.title) : null,
+		      props.title ? (0, import_react4.createElement)("div", { style: { fontSize: 15, fontWeight: 600, marginBottom: 10 } }, props.title) : null,
 		      props.children,
-		      props.footer ? (0, import_react5.createElement)(
+		      props.footer ? (0, import_react4.createElement)(
 		        "div",
 		        { style: { display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 } },
 		        props.footer
@@ -50821,16 +50604,16 @@ var __create = Object.create;
 		}
 		
 		// client/src/tabs/ConflictsTab.tsx
-		var import_jsx_runtime4 = require("react/jsx-runtime");
-		var POLL_MS2 = 1e4;
+		var import_jsx_runtime3 = require("react/jsx-runtime");
+		var POLL_MS = 1e4;
 		var GONE = "（该记录正文不可得：已不在主表，或被更早的清理清掉了）";
 		function ConflictsTab(props) {
 		  const rpc = props.rpc;
-		  const [view, setView] = (0, import_react6.useState)(null);
-		  const [error, setError] = (0, import_react6.useState)(null);
-		  const [note, setNote] = (0, import_react6.useState)(null);
-		  const [busy, setBusy] = (0, import_react6.useState)(null);
-		  const load = (0, import_react6.useCallback)(() => {
+		  const [view, setView] = (0, import_react5.useState)(null);
+		  const [error, setError] = (0, import_react5.useState)(null);
+		  const [note, setNote] = (0, import_react5.useState)(null);
+		  const [busy, setBusy] = (0, import_react5.useState)(null);
+		  const load = (0, import_react5.useCallback)(() => {
 		    rpc("dsh-memory/conflicts", {}).then((r) => {
 		      if (r && r.ok) {
 		        setView(r.value);
@@ -50840,9 +50623,9 @@ var __create = Object.create;
 		      setError(String(e && e.message || e));
 		    });
 		  }, [rpc]);
-		  (0, import_react6.useEffect)(() => {
+		  (0, import_react5.useEffect)(() => {
 		    load();
-		    const timer = setInterval(load, POLL_MS2);
+		    const timer = setInterval(load, POLL_MS);
 		    return () => {
 		      clearInterval(timer);
 		    };
@@ -50875,32 +50658,32 @@ var __create = Object.create;
 		  };
 		  const items = view?.items ?? [];
 		  const sections = groupConflictsByType(items);
-		  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { children: [
-		    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { style: { ...S.flexRow, marginBottom: 10 }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { style: S.muted, children: view === null ? tr("加载中…") : view.enabled ? tr("待裁决 {p1} 对", { p1: view.total }) : tr("矛盾冻结未开启") }),
-		      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: S.grow }),
-		      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(NButton, { onClick: load, children: tr("刷新") })
+		  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { children: [
+		    /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { style: { ...S.flexRow, marginBottom: 10 }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { style: S.muted, children: view === null ? tr("加载中…") : view.enabled ? tr("待裁决 {p1} 对", { p1: view.total }) : tr("矛盾冻结未开启") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { style: S.grow }),
+		      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NButton, { onClick: load, children: tr("刷新") })
 		    ] }),
-		    error ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: S.error, children: error }) : null,
-		    note ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { style: S.hint, children: note }) : null,
-		    view !== null && !view.enabled ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("p", { style: S.intro, children: [
+		    error ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { style: S.error, children: error }) : null,
+		    note ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { style: S.hint, children: note }) : null,
+		    view !== null && !view.enabled ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("p", { style: S.intro, children: [
 		      view.notice ?? tr("矛盾冻结未开启。"),
-		      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("br", {}),
+		      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("br", {}),
 		      tr("矛盾冻结是**opt-in**：它把裁决权交还给人，代价是冲突会一直停着等你处理。 确认要接手这些裁决，再去「概览」打开它 —— 打开后已停放的队列会立刻显示在这里。"),
 		      " "
 		    ] }) : null,
-		    view !== null && view.enabled && items.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { style: S.intro, children: tr("没有待裁决的冲突对。新记忆入库时若与旧记忆矛盾且冻结已开启，那一对会停到这里。") }) : null,
-		    sections.map((sec) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { style: { marginBottom: 12 }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { style: S.cardHead, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { style: { ...S.muted, fontWeight: 600 }, children: tr(sec.label) }),
-		        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { style: S.muted, children: [
+		    view !== null && view.enabled && items.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { style: S.intro, children: tr("没有待裁决的冲突对。新记忆入库时若与旧记忆矛盾且冻结已开启，那一对会停到这里。") }) : null,
+		    sections.map((sec) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { style: { marginBottom: 12 }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { style: S.cardHead, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { style: { ...S.muted, fontWeight: 600 }, children: tr(sec.label) }),
+		        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { style: S.muted, children: [
 		          sec.items.length,
 		          " ",
 		          tr("条")
 		        ] })
 		      ] }),
-		      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: { ...S.muted, fontSize: 11, marginBottom: 6 }, children: tr(sec.hint) }),
-		      sec.items.map((p) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(ConflictCard, { pair: p, busy: busy === p.pair_id, onResolve: resolve }, p.pair_id))
+		      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { style: { ...S.muted, fontSize: 11, marginBottom: 6 }, children: tr(sec.hint) }),
+		      sec.items.map((p) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(ConflictCard, { pair: p, busy: busy === p.pair_id, onResolve: resolve }, p.pair_id))
 		    ] }, sec.type))
 		  ] });
 		}
@@ -50908,16 +50691,16 @@ var __create = Object.create;
 		  const p = props.pair;
 		  const rl = reviewLabel(p);
 		  const cl = claimLabel(p);
-		  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dsh-mem-card", style: S.card, children: [
-		    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { style: S.cardHead, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { style: S.muted, children: "pair " + p.pair_id.slice(0, 12) }),
-		      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { style: S.muted, children: fmtTime(p.created_at) }),
-		      rl ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { style: { ...S.muted, color: isDeferred(p) ? "var(--dsh-mem-accent-fill)" : void 0 }, children: rl }) : null,
-		      cl ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { style: S.muted, children: cl }) : null,
-		      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: S.grow }),
-		      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { style: S.muted, title: tr("产生该冻结的蒸馏批次 id（可用 memory_receipts 追这一轮判了什么）"), children: "run " + p.run_id.slice(0, 12) })
+		  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dsh-mem-card", style: S.card, children: [
+		    /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { style: S.cardHead, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { style: S.muted, children: "pair " + p.pair_id.slice(0, 12) }),
+		      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { style: S.muted, children: fmtTime(p.created_at) }),
+		      rl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { style: { ...S.muted, color: isDeferred(p) ? "var(--dsh-mem-accent-fill)" : void 0 }, children: rl }) : null,
+		      cl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { style: S.muted, children: cl }) : null,
+		      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { style: S.grow }),
+		      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { style: S.muted, title: tr("产生该冻结的蒸馏批次 id（可用 memory_receipts 追这一轮判了什么）"), children: "run " + p.run_id.slice(0, 12) })
 		    ] }),
-		    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+		    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
 		      Side,
 		      {
 		        label: tr("LLM 建议：胜方"),
@@ -50928,9 +50711,9 @@ var __create = Object.create;
 		        side: "winner"
 		      }
 		    ),
-		    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Side, { label: tr("LLM 建议：败方"), id: p.loser_id, content: p.loser_content, pair: p, side: "loser" }),
-		    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { style: { ...S.flexRow, marginTop: 8 }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+		    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Side, { label: tr("LLM 建议：败方"), id: p.loser_id, content: p.loser_content, pair: p, side: "loser" }),
+		    /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { style: { ...S.flexRow, marginTop: 8 }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
 		        NButton,
 		        {
 		          disabled: props.busy,
@@ -50941,7 +50724,7 @@ var __create = Object.create;
 		          children: props.busy ? tr("裁决中…") : tr("判胜方为真")
 		        }
 		      ),
-		      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+		      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
 		        NButton,
 		        {
 		          disabled: props.busy,
@@ -50955,7 +50738,7 @@ var __create = Object.create;
 		          ]
 		        }
 		      ),
-		      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+		      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
 		        NButton,
 		        {
 		          disabled: props.busy,
@@ -50969,7 +50752,7 @@ var __create = Object.create;
 		          ]
 		        }
 		      ),
-		      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+		      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
 		        NButton,
 		        {
 		          disabled: props.busy,
@@ -50989,18 +50772,18 @@ var __create = Object.create;
 		function Side(props) {
 		  const axis = props.pair && props.side ? axisText(props.pair, props.side) : "";
 		  const mt = props.pair && props.side ? props.side === "winner" ? props.pair.winner_maturity : props.pair.loser_maturity : void 0;
-		  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { style: { marginTop: 6 }, children: [
-		    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: { ...S.muted, fontWeight: props.accent ? 600 : void 0 }, children: props.label }),
-		    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: S.content, children: props.content || tr(GONE) }),
-		    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: { ...S.muted, fontFamily: "ui-monospace, Consolas, monospace" }, children: props.id }),
-		    axis ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: { ...S.muted, marginTop: 2, fontSize: 11 }, children: axis }) : null,
-		    mt ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: { ...S.muted, marginTop: 2, fontSize: 11 }, children: tr("成熟度 ·") + (mt === "high" ? tr("高") : mt === "mid" ? tr("中") : tr("低")) }) : null
+		  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { style: { marginTop: 6 }, children: [
+		    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { style: { ...S.muted, fontWeight: props.accent ? 600 : void 0 }, children: props.label }),
+		    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { style: S.content, children: props.content || tr(GONE) }),
+		    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { style: { ...S.muted, fontFamily: "ui-monospace, Consolas, monospace" }, children: props.id }),
+		    axis ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { style: { ...S.muted, marginTop: 2, fontSize: 11 }, children: axis }) : null,
+		    mt ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { style: { ...S.muted, marginTop: 2, fontSize: 11 }, children: tr("成熟度 ·") + (mt === "high" ? tr("高") : mt === "mid" ? tr("中") : tr("低")) }) : null
 		  ] });
 		}
 		
 		// client/src/tabs/ConnectTab.tsx
-		var import_react7 = require("react");
-		var import_jsx_runtime5 = require("react/jsx-runtime");
+		var import_react6 = require("react");
+		var import_jsx_runtime4 = require("react/jsx-runtime");
 		function errMsg(r) {
 		  return r && r.error && r.error.message ? r.error.message : tr("RPC 错误");
 		}
@@ -51013,25 +50796,25 @@ var __create = Object.create;
 		    }).catch((e) => onErr(String(e?.message || e)));
 		  };
 		  const retired = src.status === "retired";
-		  return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "dsh-mem-card", style: S.card, children: [
-		    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { style: S.cardHead, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("strong", { children: src.label || src.id }),
-		      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { style: S.muted, children: "· " + src.kind + (retired ? tr("· 已退役") : src.disabled ? tr("· 已停用") : "") }),
-		      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: S.grow }),
-		      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NButton, { onClick: () => retire(!retired), children: retired ? tr("恢复") : tr("退役") })
+		  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dsh-mem-card", style: S.card, children: [
+		    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { style: S.cardHead, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("strong", { children: src.label || src.id }),
+		      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { style: S.muted, children: "· " + src.kind + (retired ? tr("· 已退役") : src.disabled ? tr("· 已停用") : "") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: S.grow }),
+		      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(NButton, { onClick: () => retire(!retired), children: retired ? tr("恢复") : tr("退役") })
 		    ] }),
-		    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: { ...S.detail }, children: src.path }),
-		    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: { ...S.muted, marginTop: 4 }, children: tr("上次扫描") + (src.lastScanAt || "—") + tr("· 上次导入") + (src.lastImportAt || "—") })
+		    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: { ...S.detail }, children: src.path }),
+		    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: { ...S.muted, marginTop: 4 }, children: tr("上次扫描") + (src.lastScanAt || "—") + tr("· 上次导入") + (src.lastImportAt || "—") })
 		  ] });
 		}
 		function ConnectTab(props) {
 		  const rpc = props.rpc;
-		  const [data, setData] = (0, import_react7.useState)(null);
-		  const [scan, setScan] = (0, import_react7.useState)(null);
-		  const [error, setError] = (0, import_react7.useState)(null);
-		  const [busy, setBusy] = (0, import_react7.useState)(false);
-		  const [form, setForm] = (0, import_react7.useState)({ id: "", kind: "file", path: "", label: "" });
-		  const load = (0, import_react7.useCallback)(() => {
+		  const [data, setData] = (0, import_react6.useState)(null);
+		  const [scan, setScan] = (0, import_react6.useState)(null);
+		  const [error, setError] = (0, import_react6.useState)(null);
+		  const [busy, setBusy] = (0, import_react6.useState)(false);
+		  const [form, setForm] = (0, import_react6.useState)({ id: "", kind: "file", path: "", label: "" });
+		  const load = (0, import_react6.useCallback)(() => {
 		    rpc("dsh-memory/memory-sources-list", {}).then((r) => {
 		      if (r && r.ok) {
 		        setData(r.value);
@@ -51039,7 +50822,7 @@ var __create = Object.create;
 		      } else setError(errMsg(r));
 		    }).catch((e) => setError(String(e?.message || e)));
 		  }, [rpc]);
-		  (0, import_react7.useEffect)(() => {
+		  (0, import_react6.useEffect)(() => {
 		    load();
 		  }, [load]);
 		  const add = () => {
@@ -51065,7 +50848,7 @@ var __create = Object.create;
 		      } else setError(errMsg(r));
 		    }).catch((e) => setError(String(e?.message || e))).finally(() => setBusy(false));
 		  };
-		  const input = (key, placeholder) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+		  const input = (key, placeholder) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
 		    "input",
 		    {
 		      className: "dsh-mem-input",
@@ -51075,51 +50858,51 @@ var __create = Object.create;
 		      onChange: (e) => setForm({ ...form, [key]: e.target.value })
 		    }
 		  );
-		  return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { children: [
-		    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("p", { style: S.intro, children: [
+		  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { children: [
+		    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("p", { style: S.intro, children: [
 		      tr("登记外部 AI 工具的记忆来源（仅存路径指针，正文不复制入库）。扫描为只读预览；实际导入由「memport 导入」经 memory_import 完成。整面需在设置开启"),
 		      " ",
-		      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("code", { children: " memport.enabled" }),
+		      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("code", { children: " memport.enabled" }),
 		      "。"
 		    ] }),
-		    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { style: S.toolbar, children: [
+		    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { style: S.toolbar, children: [
 		      input("id", tr("来源 id(小写-连字符)")),
 		      input("kind", "kind: claude/codex/workbuddy/file…"),
 		      input("path", tr("绝对路径(目录或 .mem)")),
 		      input("label", tr("显示名(可选)")),
-		      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NButton, { onClick: add, children: tr("登记来源") })
+		      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(NButton, { onClick: add, children: tr("登记来源") })
 		    ] }),
-		    !data?.memoryMutate ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: S.hint, children: tr("提示：登记/退役需先在面板开启「高权限模式」。") }) : null,
-		    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { style: { ...S.flexRow, margin: "8px 0 12px" }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { style: S.muted, children: data ? data.sources.length ? data.sources.length + tr("个来源") : tr("暂无来源") : tr("加载中…") }),
-		      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: S.grow }),
-		      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NButton, { onClick: runScan, disabled: busy, children: busy ? tr("扫描中…") : tr("扫描全部来源") }),
-		      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NButton, { onClick: load, children: tr("刷新") })
+		    !data?.memoryMutate ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: S.hint, children: tr("提示：登记/退役需先在面板开启「高权限模式」。") }) : null,
+		    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { style: { ...S.flexRow, margin: "8px 0 12px" }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { style: S.muted, children: data ? data.sources.length ? data.sources.length + tr("个来源") : tr("暂无来源") : tr("加载中…") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: S.grow }),
+		      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(NButton, { onClick: runScan, disabled: busy, children: busy ? tr("扫描中…") : tr("扫描全部来源") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(NButton, { onClick: load, children: tr("刷新") })
 		    ] }),
-		    error ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: S.error, children: error }) : null,
-		    (data?.sources || []).map((src) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(SourceCard, { rpc, src, onChanged: load, onErr: setError }, src.id)),
-		    scan ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { style: { marginTop: 12 }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { style: S.heading, children: [
+		    error ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: S.error, children: error }) : null,
+		    (data?.sources || []).map((src) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(SourceCard, { rpc, src, onChanged: load, onErr: setError }, src.id)),
+		    scan ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { style: { marginTop: 12 }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { style: S.heading, children: [
 		        tr("扫描预览"),
 		        scan.notice ? `（${scan.notice}）` : ""
 		      ] }),
-		      scan.sources.map((s) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "dsh-mem-card", style: S.card, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { style: S.cardHead, children: [
-		          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("strong", { children: s.label || s.sourceId }),
-		          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { style: S.muted, children: tr("：新") + s.counts.new + tr("· 近重复") + s.counts["near-dup"] + tr("· 疑似冲突") + s.counts["conflict-candidate"] + tr("· 重复") + s.counts.dup }),
-		          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: S.grow }),
-		          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { style: S.muted, children: s.files + tr("包 ·") + s.total + tr("条") })
+		      scan.sources.map((s) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dsh-mem-card", style: S.card, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { style: S.cardHead, children: [
+		          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("strong", { children: s.label || s.sourceId }),
+		          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { style: S.muted, children: tr("：新") + s.counts.new + tr("· 近重复") + s.counts["near-dup"] + tr("· 疑似冲突") + s.counts["conflict-candidate"] + tr("· 重复") + s.counts.dup }),
+		          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: S.grow }),
+		          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { style: S.muted, children: s.files + tr("包 ·") + s.total + tr("条") })
 		        ] }),
-		        s.errors.length ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: { ...S.error, whiteSpace: "pre-wrap" }, children: s.errors.join("\n") }) : null,
-		        s.sampleNew.length ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: { ...S.detail }, children: s.sampleNew.map((n) => `[${n.type}] ${n.content}`).join("\n") }) : s.counts.new > 0 ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: S.muted, children: tr("有新记录（样本省略）。") }) : null
+		        s.errors.length ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: { ...S.error, whiteSpace: "pre-wrap" }, children: s.errors.join("\n") }) : null,
+		        s.sampleNew.length ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: { ...S.detail }, children: s.sampleNew.map((n) => `[${n.type}] ${n.content}`).join("\n") }) : s.counts.new > 0 ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: S.muted, children: tr("有新记录（样本省略）。") }) : null
 		      ] }, s.sourceId)),
-		      scan.enabled && scan.sources.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: S.muted, children: tr("无启用来源，或来源下未发现 .mem。") }) : null
+		      scan.enabled && scan.sources.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: S.muted, children: tr("无启用来源，或来源下未发现 .mem。") }) : null
 		    ] }) : null
 		  ] });
 		}
 		
 		// client/src/tabs/ExtMemoryTab.tsx
-		var import_react8 = require("react");
+		var import_react7 = require("react");
 		
 		// client/src/tabs/ext-driver-ui.ts
 		function editAffordance(arm) {
@@ -51227,7 +51010,7 @@ var __create = Object.create;
 		}
 		
 		// client/src/tabs/ExtMemoryTab.tsx
-		var import_jsx_runtime6 = require("react/jsx-runtime");
+		var import_jsx_runtime5 = require("react/jsx-runtime");
 		var IMPORT_DEFAULT_MAX = 2e3;
 		var FIELD_LABELS = {
 		  id: "id（小写字母/数字起头，可含 . _ -，≤32）",
@@ -51258,23 +51041,23 @@ var __create = Object.create;
 		};
 		function ExtMemoryTab(props) {
 		  const rpc = props.rpc;
-		  const [drivers, setDrivers] = (0, import_react8.useState)(null);
-		  const [sync, setSync] = (0, import_react8.useState)(null);
-		  const [error, setError] = (0, import_react8.useState)(null);
-		  const [probeMsg, setProbeMsg] = (0, import_react8.useState)("");
-		  const [conflicts, setConflicts] = (0, import_react8.useState)(null);
-		  const [liveSet, setLiveSet] = (0, import_react8.useState)(null);
-		  const [armInfo, setArmInfo] = (0, import_react8.useState)(null);
-		  const [draft, setDraft] = (0, import_react8.useState)(null);
-		  const [writeMsg, setWriteMsg] = (0, import_react8.useState)("");
-		  const [pendingRemove, setPendingRemove] = (0, import_react8.useState)(null);
-		  const [pendingGateOff, setPendingGateOff] = (0, import_react8.useState)(false);
-		  const [importArm, setImportArm] = (0, import_react8.useState)(null);
-		  const [pendingImport, setPendingImport] = (0, import_react8.useState)(null);
-		  const [importProg, setImportProg] = (0, import_react8.useState)(null);
-		  const [pendingIsolateOff, setPendingIsolateOff] = (0, import_react8.useState)(false);
-		  const [restartImport, setRestartImport] = (0, import_react8.useState)(false);
-		  const load = (0, import_react8.useCallback)(() => {
+		  const [drivers, setDrivers] = (0, import_react7.useState)(null);
+		  const [sync, setSync] = (0, import_react7.useState)(null);
+		  const [error, setError] = (0, import_react7.useState)(null);
+		  const [probeMsg, setProbeMsg] = (0, import_react7.useState)("");
+		  const [conflicts, setConflicts] = (0, import_react7.useState)(null);
+		  const [liveSet, setLiveSet] = (0, import_react7.useState)(null);
+		  const [armInfo, setArmInfo] = (0, import_react7.useState)(null);
+		  const [draft, setDraft] = (0, import_react7.useState)(null);
+		  const [writeMsg, setWriteMsg] = (0, import_react7.useState)("");
+		  const [pendingRemove, setPendingRemove] = (0, import_react7.useState)(null);
+		  const [pendingGateOff, setPendingGateOff] = (0, import_react7.useState)(false);
+		  const [importArm, setImportArm] = (0, import_react7.useState)(null);
+		  const [pendingImport, setPendingImport] = (0, import_react7.useState)(null);
+		  const [importProg, setImportProg] = (0, import_react7.useState)(null);
+		  const [pendingIsolateOff, setPendingIsolateOff] = (0, import_react7.useState)(false);
+		  const [restartImport, setRestartImport] = (0, import_react7.useState)(false);
+		  const load = (0, import_react7.useCallback)(() => {
 		    rpc("dsh-memory/ext-drivers-list", {}).then((r) => {
 		      if (r && r.ok) {
 		        setDrivers(r.value);
@@ -51318,7 +51101,7 @@ var __create = Object.create;
 		    }).catch(() => {
 		    });
 		  }, [rpc]);
-		  (0, import_react8.useEffect)(() => {
+		  (0, import_react7.useEffect)(() => {
 		    load();
 		  }, [load]);
 		  const probe = (driverId) => {
@@ -51457,30 +51240,30 @@ var __create = Object.create;
 		      load();
 		    }).catch((e) => setError(String(e?.message || e)));
 		  };
-		  return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { children: [
-		    /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("p", { style: S.intro, children: [
+		  return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { children: [
+		    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("p", { style: S.intro, children: [
 		      tr("外部记忆服务驱动（Mem0 / Hindsight / OpenViking / Honcho / RetainDB / Supermemory / Holographic / ByteRover / Mnemon Native）。 总闸与驱动接入均在本面（写入 profile，"),
-		      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("strong", { children: tr("重载后装配生效") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("strong", { children: tr("重载后装配生效") }),
 		      "）；",
-		      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("strong", { children: tr("驱动配置仅面板可改，会话/模型无此能力") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("strong", { children: tr("驱动配置仅面板可改，会话/模型无此能力") }),
 		      tr("； 总闸开着时，同步档位与推/拉热闸不需重载即生效。 与「来源」页的外部记忆文件导入（Connect / memport）是两个子系统，互不相干。"),
 		      " "
 		    ] }),
-		    /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("p", { style: S.detail, children: [
+		    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("p", { style: S.detail, children: [
 		      tr("「导入到本地库」是"),
-		      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("strong", { children: tr("运行期动作，不需重载") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("strong", { children: tr("运行期动作，不需重载") }),
 		      tr("：把远端已有条目搬进本地 L1 检索库（逐条向量化，可中断、断点保留）。 它只能走各家的"),
-		      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("strong", { children: tr("遍历端点") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("strong", { children: tr("遍历端点") }),
 		      tr("，所以并非家家能导——ByteRover 只提供按查询词检索，无遍历面，导入对它不可用； Mnemon Native 遍历无 offset 语义，只有单页上限。HTTP 家的远端分页各不相同，导入的“取完了/达上限”按实际收尾如实报告。"),
 		      " "
 		    ] }),
-		    error ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: S.hint, children: "⚠ " + error }) : null,
-		    liveSet !== null ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "dsh-mem-card", style: S.card, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: S.cardHead, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("strong", { children: tr("同步开关（运行时）") }),
-		        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { style: S.muted, children: gate.blocked ? tr("总闸未开：本区暂不可用") : liveSet.supported ? tr("热生效 · 部署配置作安装面默认") : tr("当前宿主不支持运行时写入（仅部署配置生效）") }),
-		        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: S.grow }),
-		        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+		    error ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: S.hint, children: "⚠ " + error }) : null,
+		    liveSet !== null ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "dsh-mem-card", style: S.card, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { style: S.cardHead, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("strong", { children: tr("同步开关（运行时）") }),
+		        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { style: S.muted, children: gate.blocked ? tr("总闸未开：本区暂不可用") : liveSet.supported ? tr("热生效 · 部署配置作安装面默认") : tr("当前宿主不支持运行时写入（仅部署配置生效）") }),
+		        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: S.grow }),
+		        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
 		          NButton,
 		          {
 		            disabled: !affordance.enabled,
@@ -51496,13 +51279,13 @@ var __create = Object.create;
 		          }
 		        )
 		      ] }),
-		      pendingGateOff ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: { ...S.hint, marginTop: 4 }, children: gateOffWarning(
+		      pendingGateOff ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: { ...S.hint, marginTop: 4 }, children: gateOffWarning(
 		        drivers?.drivers.length ?? 0,
 		        sync === null ? 0 : Object.values(sync.shadow).reduce((a, b) => a + b, 0),
 		        sync?.outbox.pending ?? 0
 		      ) }) : null,
-		      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: { ...S.flexRow, marginTop: 6, flexWrap: "wrap" }, children: [
-		        [["", tr("跟随部署")], ["shadow-read", tr("只读融合")], ["push-only", tr("只推送")], ["two-way", tr("双向")]].map(([v, label]) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+		      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { style: { ...S.flexRow, marginTop: 6, flexWrap: "wrap" }, children: [
+		        [["", tr("跟随部署")], ["shadow-read", tr("只读融合")], ["push-only", tr("只推送")], ["two-way", tr("双向")]].map(([v, label]) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
 		          NButton,
 		          {
 		            onClick: () => (
@@ -51515,10 +51298,10 @@ var __create = Object.create;
 		          },
 		          v || "inherit"
 		        )),
-		        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NButton, { disabled: !liveSet.supported || gate.blocked, onClick: () => setExt({ extPushEnabled: !liveSet.push }), children: (liveSet.push ? "☑ " : "☐ ") + tr("推送出站") }),
-		        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NButton, { disabled: !liveSet.supported || gate.blocked, onClick: () => setExt({ extPullEnabled: !liveSet.pull }), children: (liveSet.pull ? "☑ " : "☐ ") + tr("拉取入站") }),
-		        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NButton, { disabled: !liveSet.supported || gate.blocked, onClick: () => setExt({ extAllowHardDelete: !liveSet.hard }), children: (liveSet.hard ? "⚠ " : "☐ ") + tr("允许硬删远端") }),
-		        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+		        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NButton, { disabled: !liveSet.supported || gate.blocked, onClick: () => setExt({ extPushEnabled: !liveSet.push }), children: (liveSet.push ? "☑ " : "☐ ") + tr("推送出站") }),
+		        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NButton, { disabled: !liveSet.supported || gate.blocked, onClick: () => setExt({ extPullEnabled: !liveSet.pull }), children: (liveSet.pull ? "☑ " : "☐ ") + tr("拉取入站") }),
+		        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NButton, { disabled: !liveSet.supported || gate.blocked, onClick: () => setExt({ extAllowHardDelete: !liveSet.hard }), children: (liveSet.hard ? "⚠ " : "☐ ") + tr("允许硬删远端") }),
+		        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
 		          NButton,
 		          {
 		            disabled: !liveSet.supported,
@@ -51527,10 +51310,10 @@ var __create = Object.create;
 		          }
 		        )
 		      ] }),
-		      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: { ...S.detail, marginTop: 4 }, children: gate.blocked ? gate.why : tr("双向 = 推送 + 拉取；与 md 投射同开时门控会把双向降为只读融合。硬删会传导到不支持的远端且不可回滚。") }),
-		      pendingIsolateOff && liveSet.isolate ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: { ...S.hint, marginTop: 4 }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: { ...S.detail, marginTop: 4 }, children: gate.blocked ? gate.why : tr("双向 = 推送 + 拉取；与 md 投射同开时门控会把双向降为只读融合。硬删会传导到不支持的远端且不可回滚。") }),
+		      pendingIsolateOff && liveSet.isolate ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { style: { ...S.hint, marginTop: 4 }, children: [
 		        isolateOffWarning(shadowsTotal),
-		        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
+		        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(
 		          NButton,
 		          {
 		            onClick: () => {
@@ -51543,14 +51326,14 @@ var __create = Object.create;
 		            ]
 		          }
 		        ),
-		        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NButton, { onClick: () => setPendingIsolateOff(false), children: tr("取消") })
+		        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NButton, { onClick: () => setPendingIsolateOff(false), children: tr("取消") })
 		      ] }) : null
 		    ] }) : null,
-		    drivers && !drivers.enabled ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "dsh-mem-card", style: S.card, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("strong", { children: drivers.configuredEnabled === true ? tr("外部记忆待重载装配") : tr("外部记忆已关闭") }),
-		      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: { ...S.muted, marginTop: 4 }, children: drivers.notice ?? gateStateText(false, drivers.configuredEnabled) }),
-		      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: { ...S.flexRow, marginTop: 8 }, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
+		    drivers && !drivers.enabled ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "dsh-mem-card", style: S.card, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("strong", { children: drivers.configuredEnabled === true ? tr("外部记忆待重载装配") : tr("外部记忆已关闭") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: { ...S.muted, marginTop: 4 }, children: drivers.notice ?? gateStateText(false, drivers.configuredEnabled) }),
+		      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { style: { ...S.flexRow, marginTop: 8 }, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(
 		          NButton,
 		          {
 		            disabled: !affordance.enabled,
@@ -51562,16 +51345,16 @@ var __create = Object.create;
 		            ]
 		          }
 		        ),
-		        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { style: S.muted, children: affordance.enabled ? tr("开启 = 写 profile + 重载；本插件无热重载通道，重载前上面那排同步开关不会生效。") : affordance.why })
+		        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { style: S.muted, children: affordance.enabled ? tr("开启 = 写 profile + 重载；本插件无热重载通道，重载前上面那排同步开关不会生效。") : affordance.why })
 		      ] })
-		    ] }) : /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: { ...S.flexRow, margin: "8px 0 12px" }, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("span", { style: S.muted, children: [
+		    ] }) : /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { style: { ...S.flexRow, margin: "8px 0 12px" }, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { style: S.muted, children: [
 		          drivers ? drivers.drivers.length + tr("个驱动 · 同步档") + drivers.syncMode : tr("加载中…"),
 		          sync ? tr("· 出站待同步") + sync.outbox.pending + (sync.outbox.dead > 0 ? tr("· 死信") + sync.outbox.dead : "") : ""
 		        ] }),
-		        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: S.grow }),
-		        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
+		        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: S.grow }),
+		        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(
 		          NButton,
 		          {
 		            disabled: !affordance.enabled,
@@ -51582,22 +51365,22 @@ var __create = Object.create;
 		            ]
 		          }
 		        ),
-		        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NButton, { onClick: load, children: tr("刷新") })
+		        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NButton, { onClick: load, children: tr("刷新") })
 		      ] }),
-		      drivers?.notice ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: { ...S.hint, marginBottom: 10 }, children: [
+		      drivers?.notice ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { style: { ...S.hint, marginBottom: 10 }, children: [
 		        gateStateText(true, drivers.configuredEnabled) ? "⚠ " + gateStateText(true, drivers.configuredEnabled) + " " : "",
 		        drivers.notice
 		      ] }) : null,
-		      (drivers?.drivers ?? []).map((d) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "dsh-mem-card", style: S.card, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: S.cardHead, children: [
-		          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("strong", { children: d.driverId }),
-		          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("span", { style: S.muted, children: [
+		      (drivers?.drivers ?? []).map((d) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "dsh-mem-card", style: S.card, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { style: S.cardHead, children: [
+		          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("strong", { children: d.driverId }),
+		          /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { style: S.muted, children: [
 		            "· " + d.typeId + (d.enabled ? d.healthy ? tr("· 健康") : tr("· 未探活/异常") : tr("· 已停用")),
 		            d.outboxPending > 0 ? tr("· 待推") + d.outboxPending : ""
 		          ] }),
-		          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: S.grow }),
-		          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NButton, { onClick: () => probe(d.driverId), children: tr("探活") }),
-		          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
+		          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: S.grow }),
+		          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NButton, { onClick: () => probe(d.driverId), children: tr("探活") }),
+		          /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(
 		            NButton,
 		            {
 		              disabled: !affordance.enabled,
@@ -51608,7 +51391,7 @@ var __create = Object.create;
 		              ]
 		            }
 		          ),
-		          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+		          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
 		            NButton,
 		            {
 		              disabled: !affordance.enabled,
@@ -51616,7 +51399,7 @@ var __create = Object.create;
 		              children: pendingRemove === d.driverId ? tr("确认删除") : tr("删除")
 		            }
 		          ),
-		          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+		          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
 		            NButton,
 		            {
 		              disabled: !importable.enabled || !d.enabled,
@@ -51626,28 +51409,28 @@ var __create = Object.create;
 		            }
 		          )
 		        ] }),
-		        pendingImport === d.driverId ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: { ...S.hint, marginTop: 4 }, children: [
+		        pendingImport === d.driverId ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { style: { ...S.hint, marginTop: 4 }, children: [
 		          importWarningText({ driverId: d.driverId, maxItems: IMPORT_DEFAULT_MAX, resumedFrom: resumePoint(importProg, d.driverId), memExportOn: drivers?.mdExportOn === true }),
-		          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NButton, { onClick: () => startImport(d.driverId), children: tr("开始导入") }),
-		          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NButton, { onClick: () => setRestartImport(!restartImport), children: (restartImport ? "☑ " : "☐ ") + tr("从头上重新开始（清断点）") }),
-		          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NButton, { onClick: () => setPendingImport(null), children: tr("取消") })
+		          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NButton, { onClick: () => startImport(d.driverId), children: tr("开始导入") }),
+		          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NButton, { onClick: () => setRestartImport(!restartImport), children: (restartImport ? "☑ " : "☐ ") + tr("从头上重新开始（清断点）") }),
+		          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NButton, { onClick: () => setPendingImport(null), children: tr("取消") })
 		        ] }) : null,
-		        pendingRemove === d.driverId ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: { ...S.hint, marginTop: 4 }, children: [
+		        pendingRemove === d.driverId ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { style: { ...S.hint, marginTop: 4 }, children: [
 		          removeWarningText(d.driverId, d.shadows, d.outboxPending),
-		          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NButton, { onClick: () => setPendingRemove(null), children: tr("取消") })
+		          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NButton, { onClick: () => setPendingRemove(null), children: tr("取消") })
 		        ] }) : null,
-		        d.configuredSecrets.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: { ...S.detail }, children: tr("已配置密钥:") + d.configuredSecrets.join(", ") + tr("（值不回显）") }) : null,
-		        d.lastError ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: { ...S.hint, marginTop: 4 }, children: tr("最近错误:") + d.lastError }) : null
+		        d.configuredSecrets.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: { ...S.detail }, children: tr("已配置密钥:") + d.configuredSecrets.join(", ") + tr("（值不回显）") }) : null,
+		        d.lastError ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: { ...S.hint, marginTop: 4 }, children: tr("最近错误:") + d.lastError }) : null
 		      ] }, d.driverId)),
-		      drivers && drivers.drivers.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: { ...S.muted, marginTop: 8 }, children: tr("尚无驱动登记：点右上「新增驱动」接入一家外部记忆服务（写入 profile，重载后装配）。") }) : null,
-		      shadowRows.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: { marginTop: 12 }, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: S.muted, children: tr("影子账本：") }),
-		        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: { ...S.detail, marginTop: 4 }, children: shadowRows.map(([st, n]) => tr(SHADOW_STATE_LABELS[st] ?? st) + " " + n).join(" / ") })
+		      drivers && drivers.drivers.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: { ...S.muted, marginTop: 8 }, children: tr("尚无驱动登记：点右上「新增驱动」接入一家外部记忆服务（写入 profile，重载后装配）。") }) : null,
+		      shadowRows.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { style: { marginTop: 12 }, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: S.muted, children: tr("影子账本：") }),
+		        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: { ...S.detail, marginTop: 4 }, children: shadowRows.map(([st, n]) => tr(SHADOW_STATE_LABELS[st] ?? st) + " " + n).join(" / ") })
 		      ] }) : null,
-		      importProg !== null && (importProg.running || importProg.last !== void 0) ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "dsh-mem-card", style: { ...S.card, marginTop: 12 }, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: S.cardHead, children: [
-		          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("strong", { children: importProg.running ? tr("导入进行中") : tr("上次导入结果") }),
-		          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { style: S.muted, children: importProg.running ? tr("驱动 {p1} · 已到第 {p2} 条 · 新增 {p3} · 跳过 {p4}", { p1: importProg.driverId, p2: importProg.offset, p3: importProg.imported, p4: importProg.skipped }) : (() => {
+		      importProg !== null && (importProg.running || importProg.last !== void 0) ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "dsh-mem-card", style: { ...S.card, marginTop: 12 }, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { style: S.cardHead, children: [
+		          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("strong", { children: importProg.running ? tr("导入进行中") : tr("上次导入结果") }),
+		          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { style: S.muted, children: importProg.running ? tr("驱动 {p1} · 已到第 {p2} 条 · 新增 {p3} · 跳过 {p4}", { p1: importProg.driverId, p2: importProg.offset, p3: importProg.imported, p4: importProg.skipped }) : (() => {
 		            const l = importProg.last;
 		            return importResultText({
 		              imported: l.imported,
@@ -51659,40 +51442,40 @@ var __create = Object.create;
 		              l1TotalAfter: l.l1TotalAfter
 		            });
 		          })() }),
-		          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: S.grow }),
-		          importProg.running ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NButton, { onClick: cancelImport, children: tr("中断导入") }) : null,
-		          importProg.running ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NButton, { onClick: load, children: tr("刷新进度") }) : null
+		          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: S.grow }),
+		          importProg.running ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NButton, { onClick: cancelImport, children: tr("中断导入") }) : null,
+		          importProg.running ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NButton, { onClick: load, children: tr("刷新进度") }) : null
 		        ] }),
-		        importProg.error ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: { ...S.hint, marginTop: 4 }, children: tr("⚠ 导入失败：") + importProg.error }) : null
+		        importProg.error ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: { ...S.hint, marginTop: 4 }, children: tr("⚠ 导入失败：") + importProg.error }) : null
 		      ] }) : null,
-		      conflicts && conflicts.enabled && conflicts.items.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: { marginTop: 12 }, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: S.muted, children: tr("同步冲突") + conflicts.open + tr("条") + Object.entries(conflicts.byKind).map(([k, n]) => " · " + tr(CONFLICT_KIND_LABELS[k] ?? k) + " " + n).join("") }),
-		        conflicts.items.map((c) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "dsh-mem-card", style: { ...S.card, marginTop: 6 }, children: [
-		          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: S.cardHead, children: [
-		            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("strong", { children: tr(CONFLICT_KIND_LABELS[c.kind] ?? c.kind) }),
-		            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { style: S.muted, children: "· " + c.driverId + (c.externalId ? tr("· 远端") + c.externalId : "") }),
-		            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: S.grow }),
-		            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NButton, { onClick: () => resolveConflict(c.conflictId, "resolve"), children: tr("裁决") }),
-		            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NButton, { onClick: () => resolveConflict(c.conflictId, "dismiss"), children: tr("忽略") })
+		      conflicts && conflicts.enabled && conflicts.items.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { style: { marginTop: 12 }, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: S.muted, children: tr("同步冲突") + conflicts.open + tr("条") + Object.entries(conflicts.byKind).map(([k, n]) => " · " + tr(CONFLICT_KIND_LABELS[k] ?? k) + " " + n).join("") }),
+		        conflicts.items.map((c) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "dsh-mem-card", style: { ...S.card, marginTop: 6 }, children: [
+		          /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { style: S.cardHead, children: [
+		            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("strong", { children: tr(CONFLICT_KIND_LABELS[c.kind] ?? c.kind) }),
+		            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { style: S.muted, children: "· " + c.driverId + (c.externalId ? tr("· 远端") + c.externalId : "") }),
+		            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: S.grow }),
+		            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NButton, { onClick: () => resolveConflict(c.conflictId, "resolve"), children: tr("裁决") }),
+		            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NButton, { onClick: () => resolveConflict(c.conflictId, "dismiss"), children: tr("忽略") })
 		          ] }),
-		          c.localPreview ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: S.detail, children: tr("本地:") + c.localPreview }) : null,
-		          c.remotePreview ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: { ...S.detail, marginTop: 2 }, children: tr("远端:") + c.remotePreview }) : null
+		          c.localPreview ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: S.detail, children: tr("本地:") + c.localPreview }) : null,
+		          c.remotePreview ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: { ...S.detail, marginTop: 2 }, children: tr("远端:") + c.remotePreview }) : null
 		        ] }, c.conflictId))
 		      ] }) : null,
-		      probeMsg ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: { ...S.hint, marginTop: 8 }, children: probeMsg }) : null
+		      probeMsg ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: { ...S.hint, marginTop: 8 }, children: probeMsg }) : null
 		    ] }),
-		    armInfo !== null && !armInfo.armed ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: { ...S.hint, marginTop: 8 }, children: tr("驱动配置不可写：") + affordance.why }) : null,
-		    writeMsg !== "" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: { ...S.hint, marginTop: 8 }, children: writeMsg }) : null,
-		    draft !== null ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+		    armInfo !== null && !armInfo.armed ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: { ...S.hint, marginTop: 8 }, children: tr("驱动配置不可写：") + affordance.why }) : null,
+		    writeMsg !== "" ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: { ...S.hint, marginTop: 8 }, children: writeMsg }) : null,
+		    draft !== null ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
 		      NModal,
 		      {
 		        open: true,
 		        title: draft.mode === "create" ? tr("新增外部记忆驱动") : tr("编辑驱动：") + draft.id,
 		        onClose: () => setDraft(null),
-		        children: /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: { display: "grid", gap: 8 }, children: [
-		          ["id", "endpoint", "apiKey", "space", "extra"].map((key) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("label", { style: { display: "grid", gap: 2 }, children: [
-		            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { style: S.muted, children: tr(FIELD_LABELS[key]) }),
-		            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+		        children: /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { style: { display: "grid", gap: 8 }, children: [
+		          ["id", "endpoint", "apiKey", "space", "extra"].map((key) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("label", { style: { display: "grid", gap: 2 }, children: [
+		            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { style: S.muted, children: tr(FIELD_LABELS[key]) }),
+		            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
 		              NInput,
 		              {
 		                value: draft[key],
@@ -51702,28 +51485,28 @@ var __create = Object.create;
 		              }
 		            )
 		          ] }, key)),
-		          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("label", { style: { display: "grid", gap: 2 }, children: [
-		            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { style: S.muted, children: tr("type（9 家之一）") }),
-		            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+		          /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("label", { style: { display: "grid", gap: 2 }, children: [
+		            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { style: S.muted, children: tr("type（9 家之一）") }),
+		            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
 		              "select",
 		              {
 		                className: "dsh-mem-input",
 		                value: draft.type,
 		                onChange: (e) => setDraft({ ...draft, type: e.target.value }),
-		                children: DRIVER_TYPES.map((t) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("option", { value: t, children: t }, t))
+		                children: DRIVER_TYPES.map((t) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("option", { value: t, children: t }, t))
 		              }
 		            )
 		          ] }),
-		          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("label", { style: { ...S.muted, display: "flex", gap: 6, alignItems: "center" }, children: [
-		            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("input", { type: "checkbox", checked: draft.enabled, onChange: (e) => setDraft({ ...draft, enabled: e.target.checked }) }),
+		          /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("label", { style: { ...S.muted, display: "flex", gap: 6, alignItems: "center" }, children: [
+		            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("input", { type: "checkbox", checked: draft.enabled, onChange: (e) => setDraft({ ...draft, enabled: e.target.checked }) }),
 		            tr("启用"),
 		            " "
 		          ] }),
-		          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: { display: "flex", gap: 8, marginTop: 4 }, children: [
-		            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NButton, { onClick: saveDraft, children: tr("保存") }),
-		            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NButton, { onClick: () => setDraft(null), children: tr("取消") })
+		          /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { style: { display: "flex", gap: 8, marginTop: 4 }, children: [
+		            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NButton, { onClick: saveDraft, children: tr("保存") }),
+		            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NButton, { onClick: () => setDraft(null), children: tr("取消") })
 		          ] }),
-		          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: S.detail, children: tr("保存即写入 profile；本插件无热重载通道，需重载后装配生效。仅面板可改，会话/模型无此能力。") })
+		          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { style: S.detail, children: tr("保存即写入 profile；本插件无热重载通道，需重载后装配生效。仅面板可改，会话/模型无此能力。") })
 		        ] })
 		      }
 		    ) : null
@@ -51731,8 +51514,8 @@ var __create = Object.create;
 		}
 		
 		// client/src/tabs/SkillsTab.tsx
-		var import_react9 = require("react");
-		var import_jsx_runtime7 = require("react/jsx-runtime");
+		var import_react8 = require("react");
+		var import_jsx_runtime6 = require("react/jsx-runtime");
 		function errMsg3(r) {
 		  return r && r.error && r.error.message ? r.error.message : tr("RPC 错误");
 		}
@@ -51747,11 +51530,11 @@ var __create = Object.create;
 		}
 		function SkillsTab(props) {
 		  const rpc = props.rpc;
-		  const [data, setData] = (0, import_react9.useState)(null);
-		  const [error, setError] = (0, import_react9.useState)(null);
-		  const [notice, setNotice] = (0, import_react9.useState)(null);
-		  const [busy, setBusy] = (0, import_react9.useState)(false);
-		  const load = (0, import_react9.useCallback)(() => {
+		  const [data, setData] = (0, import_react8.useState)(null);
+		  const [error, setError] = (0, import_react8.useState)(null);
+		  const [notice, setNotice] = (0, import_react8.useState)(null);
+		  const [busy, setBusy] = (0, import_react8.useState)(false);
+		  const load = (0, import_react8.useCallback)(() => {
 		    rpc("dsh-memory/skills-list", {}).then((r) => {
 		      if (r && r.ok) {
 		        setData(r.value);
@@ -51759,7 +51542,7 @@ var __create = Object.create;
 		      } else setError(errMsg3(r));
 		    }).catch((e) => setError(String(e?.message || e)));
 		  }, [rpc]);
-		  (0, import_react9.useEffect)(() => {
+		  (0, import_react8.useEffect)(() => {
 		    load();
 		  }, [load]);
 		  const act = (id, action, tier) => {
@@ -51785,36 +51568,36 @@ var __create = Object.create;
 		    }).catch((e) => setError(String(e?.message || e))).finally(() => setBusy(false));
 		  };
 		  if (data && !data.enabled) {
-		    return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { style: S.intro, children: tr("技能结晶（程序性记忆）未启用。到「概览」页开启「技能」开关（或部署配置 skills.enabled）：开启后，跨会话重复出现的「工作方法」记忆会累积为技能候选，在此审阅并手动晋升。") });
+		    return /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { style: S.intro, children: tr("技能结晶（程序性记忆）未启用。到「概览」页开启「技能」开关（或部署配置 skills.enabled）：开启后，跨会话重复出现的「工作方法」记忆会累积为技能候选，在此审阅并手动晋升。") });
 		  }
-		  const mutateHint = data && !data.memoryMutate ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { style: S.hint, children: tr("提示：晋升/归档/固定/检测历史需在面板开启「高权限模式」。") }) : null;
+		  const mutateHint = data && !data.memoryMutate ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: S.hint, children: tr("提示：晋升/归档/固定/检测历史需在面板开启「高权限模式」。") }) : null;
 		  const promotable = data && data.producer ? data.skills.filter((s) => s.status === "candidate" && s.sessionCount >= data.producer.minSessions).length : 0;
-		  return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { children: [
-		    /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { style: { ...S.flexRow, marginBottom: 10 }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { style: S.muted, children: data ? tr("{p1} 个技能 · 自动晋升{p2} · 需证据会话达阈", { p1: data.skills.length, p2: data.allowPromote ? tr("开") : tr("关(人工审阅)") }) : tr("加载中…") }),
-		      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { style: S.grow }),
-		      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NButton, { onClick: detect, disabled: busy || !data?.memoryMutate, children: tr("立即检测历史") }),
-		      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NButton, { onClick: load, style: { marginLeft: 6 }, children: tr("刷新") })
+		  return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { children: [
+		    /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: { ...S.flexRow, marginBottom: 10 }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { style: S.muted, children: data ? tr("{p1} 个技能 · 自动晋升{p2} · 需证据会话达阈", { p1: data.skills.length, p2: data.allowPromote ? tr("开") : tr("关(人工审阅)") }) : tr("加载中…") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: S.grow }),
+		      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NButton, { onClick: detect, disabled: busy || !data?.memoryMutate, children: tr("立即检测历史") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NButton, { onClick: load, style: { marginLeft: 6 }, children: tr("刷新") })
 		    ] }),
 		    mutateHint,
-		    notice ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { style: S.hint, children: notice }) : null,
-		    error ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { style: S.error, children: error }) : null,
-		    data && promotable > 0 && !data.allowPromote ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { style: S.hint, children: [
+		    notice ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: S.hint, children: notice }) : null,
+		    error ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: S.error, children: error }) : null,
+		    data && promotable > 0 && !data.allowPromote ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: S.hint, children: [
 		      promotable,
 		      " ",
 		      tr("个候选的证据会话数已达阈，但自动晋升关闭——确认无误后可手动「晋升」。")
 		    ] }) : null,
-		    data && data.skills.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { style: S.intro, children: emptyHint(data) }) : null,
-		    (data?.skills || []).map((s) => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "dsh-mem-card", style: S.card, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { style: S.cardHead, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("strong", { children: s.title }),
-		        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "dsh-mem-tag", style: { marginLeft: 6 }, children: tr(TITLES[s.status]) }),
-		        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { style: S.muted, children: tr("· 档:{p1}{p2} · 覆盖 {p3} 会话 / 证据 {p4} 条", { p1: s.tier, p2: s.pinned ? tr("· 已固定") : "", p3: s.sessionCount, p4: s.evidenceCount }) }),
-		        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { style: S.grow })
+		    data && data.skills.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { style: S.intro, children: emptyHint(data) }) : null,
+		    (data?.skills || []).map((s) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "dsh-mem-card", style: S.card, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: S.cardHead, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("strong", { children: s.title }),
+		        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "dsh-mem-tag", style: { marginLeft: 6 }, children: tr(TITLES[s.status]) }),
+		        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { style: S.muted, children: tr("· 档:{p1}{p2} · 覆盖 {p3} 会话 / 证据 {p4} 条", { p1: s.tier, p2: s.pinned ? tr("· 已固定") : "", p3: s.sessionCount, p4: s.evidenceCount }) }),
+		        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: S.grow })
 		      ] }),
-		      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { style: { display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }, children: [
-		        s.status === "candidate" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NButton, { onClick: () => act(s.id, "promote"), disabled: busy, children: tr("晋升") }) : null,
-		        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
+		      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: { display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }, children: [
+		        s.status === "candidate" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NButton, { onClick: () => act(s.id, "promote"), disabled: busy, children: tr("晋升") }) : null,
+		        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
 		          "select",
 		          {
 		            className: "dsh-mem-select",
@@ -51822,45 +51605,45 @@ var __create = Object.create;
 		            value: s.tier,
 		            onChange: (e) => act(s.id, "set-tier", e.target.value),
 		            children: [
-		              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("option", { value: "full", children: tr("全文档") }),
-		              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("option", { value: "excerpt", children: tr("摘录档") }),
-		              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("option", { value: "hint", children: tr("提示档") })
+		              /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("option", { value: "full", children: tr("全文档") }),
+		              /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("option", { value: "excerpt", children: tr("摘录档") }),
+		              /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("option", { value: "hint", children: tr("提示档") })
 		            ]
 		          }
 		        ),
-		        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NButton, { onClick: () => act(s.id, s.pinned ? "unpin" : "pin"), disabled: busy, children: s.pinned ? tr("取消固定") : tr("固定") }),
-		        s.status !== "archived" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NButton, { onClick: () => act(s.id, "archive"), disabled: busy, children: tr("归档") }) : null
+		        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NButton, { onClick: () => act(s.id, s.pinned ? "unpin" : "pin"), disabled: busy, children: s.pinned ? tr("取消固定") : tr("固定") }),
+		        s.status !== "archived" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NButton, { onClick: () => act(s.id, "archive"), disabled: busy, children: tr("归档") }) : null
 		      ] })
 		    ] }, s.id))
 		  ] });
 		}
 		
 		// client/src/tabs/CostTab.tsx
-		var import_react10 = require("react");
+		var import_react9 = require("react");
 		
 		// client/src/ui/controls.tsx
-		var import_jsx_runtime8 = require("react/jsx-runtime");
+		var import_jsx_runtime7 = require("react/jsx-runtime");
 		function Switch(props) {
 		  const on = !!props.checked;
 		  const disabled = !!props.disabled;
 		  const base = { ...S.switch, ...on ? S.switchOn : S.switchOff, ...disabled ? S.switchDisabled : null };
-		  return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+		  return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
 		    "div",
 		    {
 		      style: base,
 		      onClick: () => {
 		        if (!disabled && props.onChange) props.onChange(!on);
 		      },
-		      children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { style: { ...S.knob, left: on ? 18 : 2 } })
+		      children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { style: { ...S.knob, left: on ? 18 : 2 } })
 		    }
 		  );
 		}
 		function SwitchRow(props) {
-		  return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { style: S.switchRow, children: [
-		    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Switch, { checked: props.checked, disabled: props.disabled, onChange: props.onChange }),
-		    /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { style: S.switchLabel, children: props.label }),
-		      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { style: S.switchDesc, children: props.desc || "" })
+		  return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { style: S.switchRow, children: [
+		    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Switch, { checked: props.checked, disabled: props.disabled, onChange: props.onChange }),
+		    /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { style: S.switchLabel, children: props.label }),
+		      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { style: S.switchDesc, children: props.desc || "" })
 		    ] })
 		  ] });
 		}
@@ -51868,10 +51651,10 @@ var __create = Object.create;
 		  const value = props.value;
 		  const disabled = !!props.disabled;
 		  const stretch = !!props.stretch;
-		  return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { style: { ...S.seg, ...stretch ? { display: "flex", width: "100%" } : null, ...disabled ? S.switchDisabled : null }, children: props.options.map((opt, i) => {
+		  return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { style: { ...S.seg, ...stretch ? { display: "flex", width: "100%" } : null, ...disabled ? S.switchDisabled : null }, children: props.options.map((opt, i) => {
 		    const on = opt.key === value;
 		    const optDisabled = disabled || !!opt.disabled;
-		    return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+		    return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
 		      "span",
 		      {
 		        title: opt.disabledTitle || opt.title || "",
@@ -51893,7 +51676,7 @@ var __create = Object.create;
 		}
 		
 		// client/src/tabs/CostTab.tsx
-		var import_jsx_runtime9 = require("react/jsx-runtime");
+		var import_jsx_runtime8 = require("react/jsx-runtime");
 		function renderCostChart(buckets, models, maxY, fmtDate, fmtInt, palette) {
 		  const W = 600;
 		  const H = 200;
@@ -51908,17 +51691,17 @@ var __create = Object.create;
 		  const y = (v) => T + ih - v / maxY * ih;
 		  const yTicks = [0, maxY / 2, maxY];
 		  const xIdx = n > 2 ? [0, Math.floor((n - 1) / 2), n - 1] : n === 2 ? [0, 1] : [0];
-		  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("svg", { viewBox: "0 0 " + W + " " + H, style: { width: "100%", height: "auto", display: "block" }, children: [
-		    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("line", { x1: L, y1: y(0), x2: W - R2, y2: y(0), stroke: "var(--dsh-mem-border)", strokeWidth: 1 }),
+		  return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("svg", { viewBox: "0 0 " + W + " " + H, style: { width: "100%", height: "auto", display: "block" }, children: [
+		    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("line", { x1: L, y1: y(0), x2: W - R2, y2: y(0), stroke: "var(--dsh-mem-border)", strokeWidth: 1 }),
 		    yTicks.map((v) => {
-		      return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("text", { x: L - 6, y: y(v) + 4, textAnchor: "end", fontSize: 10, fill: "var(--dsh-mem-text-3)", children: fmtInt(v) }, "yt" + v);
+		      return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("text", { x: L - 6, y: y(v) + 4, textAnchor: "end", fontSize: 10, fill: "var(--dsh-mem-text-3)", children: fmtInt(v) }, "yt" + v);
 		    }),
 		    xIdx.map((i) => {
-		      return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("text", { x: x(i), y: H - 8, textAnchor: "middle", fontSize: 10, fill: "var(--dsh-mem-text-3)", children: fmtDate(buckets[i] ? buckets[i].ts : 0) }, "xt" + i);
+		      return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("text", { x: x(i), y: H - 8, textAnchor: "middle", fontSize: 10, fill: "var(--dsh-mem-text-3)", children: fmtDate(buckets[i] ? buckets[i].ts : 0) }, "xt" + i);
 		    }),
 		    models.map((m, mi) => {
 		      const pts = buckets.map((b, i) => x(i) + "," + y(b.byModel[m] || 0)).join(" ");
-		      return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+		      return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
 		        "polyline",
 		        {
 		          points: pts,
@@ -51962,13 +51745,13 @@ var __create = Object.create;
 		var tdStyle = { fontSize: 12.5, color: "var(--dsh-mem-text-1)", textAlign: "right", padding: "4px 10px", fontFamily: "ui-monospace, Consolas, monospace" };
 		function CostTab(props) {
 		  const rpc = props.rpc;
-		  const [data, setData] = (0, import_react10.useState)(null);
-		  const [error, setError] = (0, import_react10.useState)(null);
-		  const [granularity, setGranularity] = (0, import_react10.useState)("day");
-		  const [layer, setLayer] = (0, import_react10.useState)("");
-		  const [rangeDays, setRangeDays] = (0, import_react10.useState)(0);
-		  const [rangeOpen, setRangeOpen] = (0, import_react10.useState)(false);
-		  const load = (0, import_react10.useCallback)(() => {
+		  const [data, setData] = (0, import_react9.useState)(null);
+		  const [error, setError] = (0, import_react9.useState)(null);
+		  const [granularity, setGranularity] = (0, import_react9.useState)("day");
+		  const [layer, setLayer] = (0, import_react9.useState)("");
+		  const [rangeDays, setRangeDays] = (0, import_react9.useState)(0);
+		  const [rangeOpen, setRangeOpen] = (0, import_react9.useState)(false);
+		  const load = (0, import_react9.useCallback)(() => {
 		    setError(null);
 		    rpc("dsh-memory/token-cost", {
 		      granularity,
@@ -51980,7 +51763,7 @@ var __create = Object.create;
 		      setError(String(e && e.message || e));
 		    });
 		  }, [rpc, granularity, rangeDays]);
-		  (0, import_react10.useEffect)(() => {
+		  (0, import_react9.useEffect)(() => {
 		    load();
 		    const timer = setInterval(load, 5e3);
 		    return () => {
@@ -52053,13 +51836,13 @@ var __create = Object.create;
 		  });
 		  const cell = (lc, r, pick) => {
 		    const w = lc.win[r];
-		    return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("td", { style: tdStyle, children: w ? fmtInt(pick(w)) : "0" }, r);
+		    return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("td", { style: tdStyle, children: w ? fmtInt(pick(w)) : "0" }, r);
 		  };
-		  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { children: [
-		    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { style: { ...S.flexRow, marginBottom: 10 }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Segmented, { value: layer, options: LAYER_OPTS.map((o) => ({ ...o, label: tr(o.label) })), onChange: setLayer }),
-		      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Segmented, { value: granularity, options: GRAN_OPTS.map((o) => ({ ...o, label: tr(o.label) })), onChange: setGranularity }),
-		      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+		  return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { children: [
+		    /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { style: { ...S.flexRow, marginBottom: 10 }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Segmented, { value: layer, options: LAYER_OPTS.map((o) => ({ ...o, label: tr(o.label) })), onChange: setLayer }),
+		      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Segmented, { value: granularity, options: GRAN_OPTS.map((o) => ({ ...o, label: tr(o.label) })), onChange: setGranularity }),
+		      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
 		        NButton,
 		        {
 		          onClick: () => {
@@ -52068,12 +51851,12 @@ var __create = Object.create;
 		          children: rangeDays > 0 ? tr("近") + rangeDays + tr("天") : tr("近N天")
 		        }
 		      ),
-		      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { style: S.grow }),
-		      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(NButton, { onClick: load, children: tr("刷新") })
+		      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { style: S.grow }),
+		      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(NButton, { onClick: load, children: tr("刷新") })
 		    ] }),
-		    rangeOpen ? /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { style: { ...S.flexRow, marginBottom: 10 }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { style: S.muted, children: tr("展示近 N 天（正整数，清空=默认窗口；超出保留期后端自动回退）") }),
-		      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+		    rangeOpen ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { style: { ...S.flexRow, marginBottom: 10 }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { style: S.muted, children: tr("展示近 N 天（正整数，清空=默认窗口；超出保留期后端自动回退）") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
 		        NInput,
 		        {
 		          value: rangeDays === 0 ? "" : String(rangeDays),
@@ -52091,94 +51874,94 @@ var __create = Object.create;
 		        }
 		      )
 		    ] }) : null,
-		    error ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { style: S.error, children: tr("成本读取失败：") + error }) : null,
-		    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { style: S.panelLabel, children: tr("成本趋势（按模型）") }),
-		    buckets.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { children: [
+		    error ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { style: S.error, children: tr("成本读取失败：") + error }) : null,
+		    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { style: S.panelLabel, children: tr("成本趋势（按模型）") }),
+		    buckets.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { children: [
 		      renderCostChart(buckets, models, maxY, fmtDate, fmtInt, PALETTE),
-		      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { style: { display: "flex", flexWrap: "wrap", gap: "4px 12px", margin: "6px 0 14px" }, children: models.map((m, mi) => {
-		        return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
+		      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { style: { display: "flex", flexWrap: "wrap", gap: "4px 12px", margin: "6px 0 14px" }, children: models.map((m, mi) => {
+		        return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
 		          "span",
 		          {
 		            style: { display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, color: "var(--dsh-mem-text-2)" },
 		            children: [
-		              /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { style: { width: 10, height: 10, borderRadius: 4, background: PALETTE[mi % PALETTE.length], display: "inline-block" } }),
+		              /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { style: { width: 10, height: 10, borderRadius: 4, background: PALETTE[mi % PALETTE.length], display: "inline-block" } }),
 		              m
 		            ]
 		          },
 		          "lg" + m
 		        );
 		      }) })
-		    ] }) : /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { style: S.muted, children: data ? tr("暂无成本数据（触发一次蒸馏后这里会出现趋势）。") : tr("加载中…") }),
-		    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { style: S.panelLabel, children: tr("层级成本（输出 token）") }),
-		    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("table", { style: { width: "100%", borderCollapse: "collapse", marginBottom: 14 }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("tr", { children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("th", { style: thFirst, children: tr("层级") }),
+		    ] }) : /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { style: S.muted, children: data ? tr("暂无成本数据（触发一次蒸馏后这里会出现趋势）。") : tr("加载中…") }),
+		    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { style: S.panelLabel, children: tr("层级成本（输出 token）") }),
+		    /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("table", { style: { width: "100%", borderCollapse: "collapse", marginBottom: 14 }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("tr", { children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("th", { style: thFirst, children: tr("层级") }),
 		        RANGES.map((r) => {
-		          return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("th", { style: thStyle, children: tr(RANGE_LABELS[r]) }, r);
+		          return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("th", { style: thStyle, children: tr(RANGE_LABELS[r]) }, r);
 		        })
 		      ] }) }),
-		      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("tbody", { children: layerTable.map((lc) => {
-		        return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("tr", { children: [
-		          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("td", { style: tdFirst, children: lc.layer.toUpperCase() }),
+		      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("tbody", { children: layerTable.map((lc) => {
+		        return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("tr", { children: [
+		          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("td", { style: tdFirst, children: lc.layer.toUpperCase() }),
 		          RANGES.map((r) => cell(lc, r, (w) => w.outputTokens))
 		        ] }, lc.layer);
 		      }) })
 		    ] }),
-		    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { style: S.panelLabel, children: tr("层级成本（单次 avg）") }),
-		    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("table", { style: { width: "100%", borderCollapse: "collapse", marginBottom: 14 }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("tr", { children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("th", { style: thFirst, children: tr("层级") }),
+		    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { style: S.panelLabel, children: tr("层级成本（单次 avg）") }),
+		    /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("table", { style: { width: "100%", borderCollapse: "collapse", marginBottom: 14 }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("tr", { children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("th", { style: thFirst, children: tr("层级") }),
 		        RANGES.map((r) => {
-		          return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("th", { style: thStyle, children: tr(RANGE_LABELS[r]) + "-avg" }, r);
+		          return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("th", { style: thStyle, children: tr(RANGE_LABELS[r]) + "-avg" }, r);
 		        })
 		      ] }) }),
-		      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("tbody", { children: layerTable.map((lc) => {
-		        return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("tr", { children: [
-		          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("td", { style: tdFirst, children: lc.layer.toUpperCase() }),
+		      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("tbody", { children: layerTable.map((lc) => {
+		        return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("tr", { children: [
+		          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("td", { style: tdFirst, children: lc.layer.toUpperCase() }),
 		          RANGES.map((r) => cell(lc, r, (w) => w.avgOutputTokens))
 		        ] }, lc.layer);
 		      }) })
 		    ] }),
-		    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { style: S.panelLabel, children: tr("层级成本（单次 median）") }),
-		    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("table", { style: { width: "100%", borderCollapse: "collapse", marginBottom: 14 }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("tr", { children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("th", { style: thFirst, children: tr("层级") }),
+		    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { style: S.panelLabel, children: tr("层级成本（单次 median）") }),
+		    /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("table", { style: { width: "100%", borderCollapse: "collapse", marginBottom: 14 }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("tr", { children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("th", { style: thFirst, children: tr("层级") }),
 		        RANGES.map((r) => {
-		          return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("th", { style: thStyle, children: tr(RANGE_LABELS[r]) + "-median" }, r);
+		          return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("th", { style: thStyle, children: tr(RANGE_LABELS[r]) + "-median" }, r);
 		        })
 		      ] }) }),
-		      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("tbody", { children: layerTable.map((lc) => {
-		        return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("tr", { children: [
-		          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("td", { style: tdFirst, children: lc.layer.toUpperCase() }),
+		      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("tbody", { children: layerTable.map((lc) => {
+		        return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("tr", { children: [
+		          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("td", { style: tdFirst, children: lc.layer.toUpperCase() }),
 		          RANGES.map((r) => cell(lc, r, (w) => w.medianOutputTokens))
 		        ] }, lc.layer);
 		      }) })
 		    ] }),
-		    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { style: S.panelLabel, children: tr("时间窗口总览") }),
-		    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { style: S.statGrid, children: windows.map((w) => {
-		      return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "dsh-mem-card", style: S.statTile, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { style: S.statNum, children: fmtInt(w.outputTokens + w.reasoningTokens) }),
-		        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { style: S.statLabel, children: tr(RANGE_LABELS[w.range]) + tr("· 总输出 token") }),
-		        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { style: S.muted, children: tr("文字") + fmtInt(w.outputTokens) + tr("· 思考") + fmtInt(w.reasoningTokens) + " · " + w.calls + tr("次调用") })
+		    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { style: S.panelLabel, children: tr("时间窗口总览") }),
+		    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { style: S.statGrid, children: windows.map((w) => {
+		      return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "dsh-mem-card", style: S.statTile, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { style: S.statNum, children: fmtInt(w.outputTokens + w.reasoningTokens) }),
+		        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { style: S.statLabel, children: tr(RANGE_LABELS[w.range]) + tr("· 总输出 token") }),
+		        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { style: S.muted, children: tr("文字") + fmtInt(w.outputTokens) + tr("· 思考") + fmtInt(w.reasoningTokens) + " · " + w.calls + tr("次调用") })
 		      ] }, w.range);
 		    }) }),
-		    byModel.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { style: S.panelLabel, children: tr("按模型（累计）") }),
+		    byModel.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { style: S.panelLabel, children: tr("按模型（累计）") }),
 		      byModel.map((m) => {
 		        const label = fmtModel(m.provider, m.model);
-		        return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { style: S.infoRow, children: [
-		          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { style: S.infoKey, children: label }),
-		          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { style: S.infoVal, children: m.calls + tr("次 · 输出") + fmtInt(m.outputTokens) + tr("· 思考") + fmtInt(m.reasoningTokens) })
+		        return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { style: S.infoRow, children: [
+		          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { style: S.infoKey, children: label }),
+		          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { style: S.infoVal, children: m.calls + tr("次 · 输出") + fmtInt(m.outputTokens) + tr("· 思考") + fmtInt(m.reasoningTokens) })
 		        ] }, "m-" + label);
 		      })
 		    ] }) : null,
-		    data ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { style: S.hint, children: tr("输入按字符、输出/思考按 token 计；趋势图 Y 轴为输出 token，上方可切换层级与颗粒度。") }) : null
+		    data ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { style: S.hint, children: tr("输入按字符、输出/思考按 token 计；趋势图 Y 轴为输出 token，上方可切换层级与颗粒度。") }) : null
 		  ] });
 		}
 		
 		// client/src/tabs/LogTab.tsx
-		var import_react11 = require("react");
-		var import_jsx_runtime10 = require("react/jsx-runtime");
+		var import_react10 = require("react");
+		var import_jsx_runtime9 = require("react/jsx-runtime");
 		var SOURCES = [
 		  { id: "", label: "系统日志" },
 		  { id: "recall_turn", label: "召回追踪" },
@@ -52201,11 +51984,11 @@ var __create = Object.create;
 		}
 		function LogTab(props) {
 		  const rpc = props.rpc;
-		  const [source, setSource] = (0, import_react11.useState)("");
-		  const [lines, setLines] = (0, import_react11.useState)(null);
-		  const [error, setError] = (0, import_react11.useState)(null);
-		  const preRef = (0, import_react11.useRef)(null);
-		  const load = (0, import_react11.useCallback)(() => {
+		  const [source, setSource] = (0, import_react10.useState)("");
+		  const [lines, setLines] = (0, import_react10.useState)(null);
+		  const [error, setError] = (0, import_react10.useState)(null);
+		  const preRef = (0, import_react10.useRef)(null);
+		  const load = (0, import_react10.useCallback)(() => {
 		    setError(null);
 		    if (source === "") {
 		      rpc("dsh-memory/log-tail", { lines: 200 }).then((r) => {
@@ -52219,20 +52002,20 @@ var __create = Object.create;
 		      else setError(r && r.error ? r.error.message : "RPC error");
 		    }).catch((e) => setError(String(e && e.message || e)));
 		  }, [rpc, source]);
-		  (0, import_react11.useEffect)(() => {
+		  (0, import_react10.useEffect)(() => {
 		    load();
 		  }, [load]);
-		  (0, import_react11.useEffect)(() => {
+		  (0, import_react10.useEffect)(() => {
 		    if (lines && preRef.current) preRef.current.scrollTop = preRef.current.scrollHeight;
 		  }, [lines]);
-		  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
-		    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { style: { ...S.flexRow, marginBottom: 10, gap: 8 }, children: [
-		      SOURCES.map((s) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(NButton, { onClick: () => setSource(s.id), children: source === s.id ? "● " + tr(s.label) : tr(s.label) }, s.id)),
-		      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { style: S.grow }),
-		      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(NButton, { onClick: load, children: tr("刷新") })
+		  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { children: [
+		    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { style: { ...S.flexRow, marginBottom: 10, gap: 8 }, children: [
+		      SOURCES.map((s) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(NButton, { onClick: () => setSource(s.id), children: source === s.id ? "● " + tr(s.label) : tr(s.label) }, s.id)),
+		      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { style: S.grow }),
+		      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(NButton, { onClick: load, children: tr("刷新") })
 		    ] }),
-		    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { style: { ...S.muted, marginBottom: 10 }, children: error ? tr("加载失败") : lines === null ? tr("加载中…") : tr("最近 {p1} 条（{p2}）", { p1: lines.length, p2: tr(SOURCES.find((s) => s.id === source)?.label ?? "") }) }),
-		    error ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { style: { ...S.error, marginBottom: 10 }, children: tr("读取失败：") + error + tr("（点右上“刷新”重试）") }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("pre", { style: S.pre, ref: preRef, children: (lines || []).join("\n") || tr("(暂无记录)") })
+		    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { style: { ...S.muted, marginBottom: 10 }, children: error ? tr("加载失败") : lines === null ? tr("加载中…") : tr("最近 {p1} 条（{p2}）", { p1: lines.length, p2: tr(SOURCES.find((s) => s.id === source)?.label ?? "") }) }),
+		    error ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { style: { ...S.error, marginBottom: 10 }, children: tr("读取失败：") + error + tr("（点右上“刷新”重试）") }) : /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("pre", { style: S.pre, ref: preRef, children: (lines || []).join("\n") || tr("(暂无记录)") })
 		  ] });
 		}
 		
@@ -52268,8 +52051,8 @@ var __create = Object.create;
 		}
 		
 		// client/src/tabs/ArchiveSection.tsx
-		var import_react12 = require("react");
-		var import_jsx_runtime11 = require("react/jsx-runtime");
+		var import_react11 = require("react");
+		var import_jsx_runtime10 = require("react/jsx-runtime");
 		var HINT_STYLE = { fontSize: 12, color: "var(--dsh-mem-text-3)", lineHeight: "18px" };
 		var ROOT_STYLE = { fontSize: 11, color: "var(--dsh-mem-text-3)", wordBreak: "break-all" };
 		async function call(rpc, method, payload) {
@@ -52330,18 +52113,18 @@ var __create = Object.create;
 		}
 		function ArchiveSection(props) {
 		  const rpc = props.rpc;
-		  const [busy, setBusy] = (0, import_react12.useState)(false);
-		  const [exported, setExported] = (0, import_react12.useState)(void 0);
-		  const [recon, setRecon] = (0, import_react12.useState)(void 0);
-		  const [synced, setSynced] = (0, import_react12.useState)(void 0);
-		  const [orphans, setOrphans] = (0, import_react12.useState)(void 0);
-		  const [cleanup, setCleanup] = (0, import_react12.useState)(void 0);
-		  const [orphanArmed, setOrphanArmed] = (0, import_react12.useState)(false);
-		  const [armed, setArmed] = (0, import_react12.useState)(false);
-		  const [error, setError] = (0, import_react12.useState)(void 0);
-		  const [budgetDraft, setBudgetDraft] = (0, import_react12.useState)("");
-		  const [budgetNote, setBudgetNote] = (0, import_react12.useState)("");
-		  const [prog, setProg] = (0, import_react12.useState)(void 0);
+		  const [busy, setBusy] = (0, import_react11.useState)(false);
+		  const [exported, setExported] = (0, import_react11.useState)(void 0);
+		  const [recon, setRecon] = (0, import_react11.useState)(void 0);
+		  const [synced, setSynced] = (0, import_react11.useState)(void 0);
+		  const [orphans, setOrphans] = (0, import_react11.useState)(void 0);
+		  const [cleanup, setCleanup] = (0, import_react11.useState)(void 0);
+		  const [orphanArmed, setOrphanArmed] = (0, import_react11.useState)(false);
+		  const [armed, setArmed] = (0, import_react11.useState)(false);
+		  const [error, setError] = (0, import_react11.useState)(void 0);
+		  const [budgetDraft, setBudgetDraft] = (0, import_react11.useState)("");
+		  const [budgetNote, setBudgetNote] = (0, import_react11.useState)("");
+		  const [prog, setProg] = (0, import_react11.useState)(void 0);
 		  const pullProgress = () => {
 		    void rpc("dsh-memory/mem-run-status", {}).then((r) => {
 		      const v = r && r.ok ? r.value : void 0;
@@ -52365,7 +52148,7 @@ var __create = Object.create;
 		      if (out.error !== void 0) setError(out.error);
 		    });
 		  };
-		  (0, import_react12.useEffect)(() => {
+		  (0, import_react11.useEffect)(() => {
 		    void rpc("dsh-memory/settings-get", {}).then((r) => {
 		      const v = r && r.ok ? r.value : void 0;
 		      const n = v?.settings?.mdExportMaxRecords;
@@ -52399,13 +52182,13 @@ var __create = Object.create;
 		  };
 		  const root = exported?.root ?? recon?.root;
 		  const pct = prog !== void 0 && prog.total > 0 ? Math.min(100, Math.round(prog.done / (prog.total * 2) * 100)) : 0;
-		  return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { style: { marginTop: 12, paddingTop: 10, borderTop: "1px solid var(--dsh-mem-border)" }, children: [
-		    /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { style: { fontSize: 12, fontWeight: 600, color: "var(--dsh-mem-text-2)", marginBottom: 6 }, children: [
+		  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { style: { marginTop: 12, paddingTop: 10, borderTop: "1px solid var(--dsh-mem-border)" }, children: [
+		    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { style: { fontSize: 12, fontWeight: 600, color: "var(--dsh-mem-text-2)", marginBottom: 6 }, children: [
 		      tr("外部存档（markdown 投射）"),
 		      " "
 		    ] }),
-		    /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { style: S.flexRow, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
+		    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { style: S.flexRow, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
 		        NButton,
 		        {
 		          disabled: busy,
@@ -52417,7 +52200,7 @@ var __create = Object.create;
 		          ]
 		        }
 		      ),
-		      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
+		      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
 		        NButton,
 		        {
 		          disabled: busy,
@@ -52431,7 +52214,7 @@ var __create = Object.create;
 		          ]
 		        }
 		      ),
-		      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
+		      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
 		        NButton,
 		        {
 		          disabled: busy,
@@ -52445,7 +52228,7 @@ var __create = Object.create;
 		          ]
 		        }
 		      ),
-		      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
+		      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
 		        NButton,
 		        {
 		          disabled: busy,
@@ -52460,7 +52243,7 @@ var __create = Object.create;
 		          ]
 		        }
 		      ),
-		      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+		      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
 		        NButton,
 		        {
 		          disabled: busy || orphans === void 0 || !orphans.dryRun || orphans.orphans === 0,
@@ -52476,7 +52259,7 @@ var __create = Object.create;
 		          children: orphanArmed ? tr("确认搬走孤儿文件") : tr("孤儿文件归档")
 		        }
 		      ),
-		      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
+		      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
 		        NButton,
 		        {
 		          disabled: busy,
@@ -52491,7 +52274,7 @@ var __create = Object.create;
 		          ]
 		        }
 		      ),
-		      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+		      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
 		        NButton,
 		        {
 		          disabled: busy || cleanup === void 0 || !cleanup.dryRun || cleanup.targets === 0,
@@ -52508,16 +52291,16 @@ var __create = Object.create;
 		        }
 		      )
 		    ] }),
-		    prog !== void 0 && prog.total > 0 ? /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { style: { marginTop: 8 }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "dsh-mem-rb-bar", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "dsh-mem-rb-fill", style: { width: pct + "%" } }) }),
-		      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { style: { ...HINT_STYLE, marginTop: 3 }, children: [
+		    prog !== void 0 && prog.total > 0 ? /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { style: { marginTop: 8 }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "dsh-mem-rb-bar", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "dsh-mem-rb-fill", style: { width: pct + "%" } }) }),
+		      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { style: { ...HINT_STYLE, marginTop: 3 }, children: [
 		        prog.detail,
 		        prog.notice !== void 0 && prog.notice !== "" ? ` · ${prog.notice}` : ""
 		      ] })
 		    ] }) : null,
-		    /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { style: { ...S.flexRow, marginTop: 8, alignItems: "center" }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { style: { fontSize: 12, color: "var(--dsh-mem-text-3)" }, children: tr("单次文件更新预算") }),
-		      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+		    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { style: { ...S.flexRow, marginTop: 8, alignItems: "center" }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { style: { fontSize: 12, color: "var(--dsh-mem-text-3)" }, children: tr("单次文件更新预算") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
 		        NInput,
 		        {
 		          type: "number",
@@ -52539,15 +52322,15 @@ var __create = Object.create;
 		          }
 		        }
 		      ),
-		      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { style: { fontSize: 12, color: "var(--dsh-mem-text-3)" }, children: tr("个文件/次（0 = 默认 2000）") }),
-		      budgetNote !== "" ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { style: { fontSize: 12, color: "var(--dsh-mem-text-3)" }, children: budgetNote }) : null
+		      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { style: { fontSize: 12, color: "var(--dsh-mem-text-3)" }, children: tr("个文件/次（0 = 默认 2000）") }),
+		      budgetNote !== "" ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { style: { fontSize: 12, color: "var(--dsh-mem-text-3)" }, children: budgetNote }) : null
 		    ] }),
-		    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { style: { ...HINT_STYLE, marginTop: 6 }, children: error !== void 0 ? tr("失败：{p1}", { p1: error }) : cleanup !== void 0 ? lineOfCleanup(cleanup) : orphans !== void 0 ? lineOfOrphans(orphans) : synced !== void 0 ? lineOfSync(synced) : exported !== void 0 ? lineOf(exported) : recon !== void 0 ? lineOfReconcile(recon) : tr("导出=库→文件；对账=只读比较；同步=文件→库；孤儿=搬走没人认领的残片；清理=物理删除（不可逆，需高权限模式）。") }),
-		    recon !== void 0 && error === void 0 ? /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { style: HINT_STYLE, children: [
+		    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { style: { ...HINT_STYLE, marginTop: 6 }, children: error !== void 0 ? tr("失败：{p1}", { p1: error }) : cleanup !== void 0 ? lineOfCleanup(cleanup) : orphans !== void 0 ? lineOfOrphans(orphans) : synced !== void 0 ? lineOfSync(synced) : exported !== void 0 ? lineOf(exported) : recon !== void 0 ? lineOfReconcile(recon) : tr("导出=库→文件；对账=只读比较；同步=文件→库；孤儿=搬走没人认领的残片；清理=物理删除（不可逆，需高权限模式）。") }),
+		    recon !== void 0 && error === void 0 ? /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { style: HINT_STYLE, children: [
 		      tr("最近差异样本："),
 		      recon.samples.map((s) => `${s.state}:${s.relPath}`).join("，") || tr("（无）")
 		    ] }) : null,
-		    root !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { style: ROOT_STYLE, children: [
+		    root !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { style: ROOT_STYLE, children: [
 		      tr("投射根："),
 		      root
 		    ] }) : null
@@ -52555,11 +52338,11 @@ var __create = Object.create;
 		}
 		
 		// client/src/tabs/DistillSettings.tsx
-		var import_react17 = require("react");
+		var import_react16 = require("react");
 		
 		// client/src/tabs/BudgetInputs.tsx
-		var import_react13 = require("react");
-		var import_jsx_runtime12 = require("react/jsx-runtime");
+		var import_react12 = require("react");
+		var import_jsx_runtime11 = require("react/jsx-runtime");
 		var LAYERS = [
 		  ["extract", "抽取"],
 		  ["dedup", "去重"],
@@ -52582,7 +52365,7 @@ var __create = Object.create;
 		  const onError = props.onError;
 		  const scope = props.scope ?? "all";
 		  const layers = scope === "all" || scope === "input" ? LAYERS : LAYERS.filter((l) => SCOPE_KEYS[scope].includes(l[0]));
-		  const [draft, setDraft] = (0, import_react13.useState)(null);
+		  const [draft, setDraft] = (0, import_react12.useState)(null);
 		  if (!data || !data.budgets) return null;
 		  const cur = data.budgets.current || {};
 		  const def = data.budgets.defaults || {};
@@ -52726,7 +52509,7 @@ var __create = Object.create;
 		  };
 		  const inputBox = (key, _label, title, width, placeholder, onCommit) => {
 		    const isTemp = key === "temperature";
-		    return /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+		    return /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
 		      NInput,
 		      {
 		        type: "number",
@@ -52759,9 +52542,9 @@ var __create = Object.create;
 		  const effNote = layers.map((l) => eff[l[0]] || "?").join(" / ");
 		  const rowLabel = (key) => key === "extract" ? tr("抽取输出") : key === "dedup" ? tr("去重输出") : key === "l2" ? tr("L2 输出") : tr("L3 输出");
 		  const rowStyle = { display: "flex", alignItems: "center", gap: 8 };
-		  return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { children: [
-		    showOutputs ? /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { style: { marginTop: 12 }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
+		  return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { children: [
+		    showOutputs ? /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { style: { marginTop: 12 }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
 		        "div",
 		        {
 		          style: S.switchLabel,
@@ -52772,8 +52555,8 @@ var __create = Object.create;
 		          ]
 		        }
 		      ),
-		      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { style: { display: "flex", flexDirection: "column", gap: 6, marginTop: 4 }, children: layers.map((l) => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { style: rowStyle, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { style: { width: 68, flexShrink: 0, fontSize: 12, color: "var(--dsh-mem-text-2)" }, children: rowLabel(l[0]) }),
+		      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { style: { display: "flex", flexDirection: "column", gap: 6, marginTop: 4 }, children: layers.map((l) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { style: rowStyle, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { style: { width: 68, flexShrink: 0, fontSize: 12, color: "var(--dsh-mem-text-2)" }, children: rowLabel(l[0]) }),
 		        inputBox(
 		          l[0],
 		          l[1],
@@ -52782,11 +52565,11 @@ var __create = Object.create;
 		          def[l[0]],
 		          commitOutputs
 		        ),
-		        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { style: { fontSize: 11, color: "var(--dsh-mem-text-3)" }, children: "token" })
+		        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { style: { fontSize: 11, color: "var(--dsh-mem-text-3)" }, children: "token" })
 		      ] }, l[0])) })
 		    ] }) : null,
-		    showInput ? /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { style: { marginTop: 12 }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
+		    showInput ? /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { style: { marginTop: 12 }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
 		        "div",
 		        {
 		          style: S.switchLabel,
@@ -52797,8 +52580,8 @@ var __create = Object.create;
 		          ]
 		        }
 		      ),
-		      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { style: { display: "flex", flexDirection: "column", gap: 6, marginTop: 4 }, children: /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { style: rowStyle, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { style: { width: 68, flexShrink: 0, fontSize: 12, color: "var(--dsh-mem-text-2)" }, children: tr("单次输入") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { style: { display: "flex", flexDirection: "column", gap: 6, marginTop: 4 }, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { style: rowStyle, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { style: { width: 68, flexShrink: 0, fontSize: 12, color: "var(--dsh-mem-text-2)" }, children: tr("单次输入") }),
 		        inputBox(
 		          "input",
 		          tr("输入"),
@@ -52807,11 +52590,11 @@ var __create = Object.create;
 		          ib.fallback,
 		          commitInput
 		        ),
-		        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { style: { fontSize: 11, color: "var(--dsh-mem-text-3)" }, children: tr("字符") })
+		        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { style: { fontSize: 11, color: "var(--dsh-mem-text-3)" }, children: tr("字符") })
 		      ] }) })
 		    ] }) : null,
-		    showInput ? /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { style: { marginTop: 12 }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
+		    showInput ? /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { style: { marginTop: 12 }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
 		        "div",
 		        {
 		          style: S.switchLabel,
@@ -52822,8 +52605,8 @@ var __create = Object.create;
 		          ]
 		        }
 		      ),
-		      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { style: { display: "flex", flexDirection: "column", gap: 6, marginTop: 4 }, children: /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { style: rowStyle, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { style: { width: 68, flexShrink: 0, fontSize: 12, color: "var(--dsh-mem-text-2)" }, children: tr("超时") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { style: { display: "flex", flexDirection: "column", gap: 6, marginTop: 4 }, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { style: rowStyle, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { style: { width: 68, flexShrink: 0, fontSize: 12, color: "var(--dsh-mem-text-2)" }, children: tr("超时") }),
 		        inputBox(
 		          "timeout",
 		          tr("超时"),
@@ -52832,11 +52615,11 @@ var __create = Object.create;
 		          tb.fallback,
 		          commitTimeout
 		        ),
-		        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { style: { fontSize: 11, color: "var(--dsh-mem-text-3)" }, children: "ms" })
+		        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { style: { fontSize: 11, color: "var(--dsh-mem-text-3)" }, children: "ms" })
 		      ] }) })
 		    ] }) : null,
-		    showInput ? /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { style: { marginTop: 12 }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
+		    showInput ? /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { style: { marginTop: 12 }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
 		        "div",
 		        {
 		          style: S.switchLabel,
@@ -52847,8 +52630,8 @@ var __create = Object.create;
 		          ]
 		        }
 		      ),
-		      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { style: { display: "flex", flexDirection: "column", gap: 6, marginTop: 4 }, children: /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { style: rowStyle, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { style: { width: 68, flexShrink: 0, fontSize: 12, color: "var(--dsh-mem-text-2)" }, children: tr("温度") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { style: { display: "flex", flexDirection: "column", gap: 6, marginTop: 4 }, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { style: rowStyle, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { style: { width: 68, flexShrink: 0, fontSize: 12, color: "var(--dsh-mem-text-2)" }, children: tr("温度") }),
 		        inputBox(
 		          "temperature",
 		          tr("温度"),
@@ -52857,15 +52640,15 @@ var __create = Object.create;
 		          tempB.fallback,
 		          commitTemperature
 		        ),
-		        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { style: { fontSize: 11, color: "var(--dsh-mem-text-3)" }, children: "0~2" })
+		        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { style: { fontSize: 11, color: "var(--dsh-mem-text-3)" }, children: "0~2" })
 		      ] }) })
 		    ] }) : null
 		  ] });
 		}
 		
 		// client/src/tabs/ChannelEditor.tsx
-		var import_react14 = require("react");
-		var import_jsx_runtime13 = require("react/jsx-runtime");
+		var import_react13 = require("react");
+		var import_jsx_runtime12 = require("react/jsx-runtime");
 		var STY2 = {
 		  block: { marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--dsh-mem-border)" },
 		  head: { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 6 },
@@ -52896,14 +52679,14 @@ var __create = Object.create;
 		];
 		function ChannelEditor(props) {
 		  const { channel, rpc, disabled } = props;
-		  const [baseText, setBaseText] = (0, import_react14.useState)(channel.runtimeBaseURL);
-		  const [keyText, setKeyText] = (0, import_react14.useState)("");
-		  const baseTimer = (0, import_react14.useRef)(void 0);
-		  const dirty = (0, import_react14.useRef)(false);
-		  (0, import_react14.useEffect)(() => {
+		  const [baseText, setBaseText] = (0, import_react13.useState)(channel.runtimeBaseURL);
+		  const [keyText, setKeyText] = (0, import_react13.useState)("");
+		  const baseTimer = (0, import_react13.useRef)(void 0);
+		  const dirty = (0, import_react13.useRef)(false);
+		  (0, import_react13.useEffect)(() => {
 		    if (!dirty.current) setBaseText(channel.runtimeBaseURL);
 		  }, [channel.runtimeBaseURL]);
-		  (0, import_react14.useEffect)(() => () => clearTimeout(baseTimer.current), []);
+		  (0, import_react13.useEffect)(() => () => clearTimeout(baseTimer.current), []);
 		  const commit2 = (patch) => {
 		    rpc("dsh-memory/settings-set", patch).catch(() => {
 		    });
@@ -52932,20 +52715,20 @@ var __create = Object.create;
 		  const deployedDirect = channel.deployed === "direct";
 		  const apiKeySet = channel.runtimeApiKeySet || channel.deployedApiKeySet;
 		  const showWarn = isDirect && !channel.directReady;
-		  return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { style: STY2.block, children: [
-		    /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { style: STY2.head, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { style: STY2.title, children: tr("蒸馏通道") }),
-		      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { style: isDirect ? STY2.chipAccent : STY2.chipMuted, children: isDirect ? tr("直连端点") : tr("复用宿主") }),
-		      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("span", { title: tr("direct = 插件原生直连 OpenAI 兼容端点，与付费 API 解耦；失败自动回退宿主路由链。"), style: { marginLeft: "auto", fontSize: 11, color: "var(--dsh-mem-text-3)" }, children: [
+		  return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { style: STY2.block, children: [
+		    /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { style: STY2.head, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { style: STY2.title, children: tr("蒸馏通道") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { style: isDirect ? STY2.chipAccent : STY2.chipMuted, children: isDirect ? tr("直连端点") : tr("复用宿主") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { title: tr("direct = 插件原生直连 OpenAI 兼容端点，与付费 API 解耦；失败自动回退宿主路由链。"), style: { marginLeft: "auto", fontSize: 11, color: "var(--dsh-mem-text-3)" }, children: [
 		        tr("生效："),
 		        runtime ? runtime === "direct" ? tr("运行时直连") : tr("运行时宿主") : tr("跟随部署配置")
 		      ] })
 		    ] }),
-		    /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { style: STY2.desc, children: [
+		    /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { style: STY2.desc, children: [
 		      tr("direct 通道走插件原生 HTTP，不依赖宿主 provider 注册表；direct 失败自动回退宿主路由链作兜底安全网。"),
 		      " "
 		    ] }),
-		    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+		    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
 		      Segmented,
 		      {
 		        value: runtime,
@@ -52954,10 +52737,10 @@ var __create = Object.create;
 		        onChange: (k) => commit2({ distillMode: k })
 		      }
 		    ),
-		    editing ? /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { style: STY2.fieldRow, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { style: STY2.fieldLabel, children: tr("端点 URL") }),
-		        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+		    editing ? /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { style: STY2.fieldRow, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { style: STY2.fieldLabel, children: tr("端点 URL") }),
+		        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
 		          NInput,
 		          {
 		            style: STY2.input,
@@ -52974,14 +52757,14 @@ var __create = Object.create;
 		            }
 		          }
 		        ),
-		        deployedDirect && !channel.runtimeBaseURL ? /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("span", { style: { fontSize: 11, color: "var(--dsh-mem-text-3)" }, children: [
+		        deployedDirect && !channel.runtimeBaseURL ? /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { style: { fontSize: 11, color: "var(--dsh-mem-text-3)" }, children: [
 		          tr("部署基线："),
 		          channel.deployedBaseURL || tr("（空）")
 		        ] }) : null
 		      ] }),
-		      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { style: STY2.fieldRow, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { style: STY2.fieldLabel, children: "API Key" }),
-		        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+		      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { style: STY2.fieldRow, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { style: STY2.fieldLabel, children: "API Key" }),
+		        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
 		          NInput,
 		          {
 		            style: STY2.input,
@@ -52997,8 +52780,8 @@ var __create = Object.create;
 		            onBlur: commitKey
 		          }
 		        ),
-		        apiKeySet ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { style: STY2.chipAccent, children: tr("已配置") }) : /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { style: STY2.chipMuted, children: tr("未配置") }),
-		        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(
+		        apiKeySet ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { style: STY2.chipAccent, children: tr("已配置") }) : /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { style: STY2.chipMuted, children: tr("未配置") }),
+		        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
 		          NButton,
 		          {
 		            disabled,
@@ -53011,30 +52794,30 @@ var __create = Object.create;
 		          }
 		        )
 		      ] }),
-		      showWarn ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { style: STY2.warn, children: tr("⚠ direct 未配置完整：需同时有端点 URL 与模型（llm.model / 全局链主路由），否则会回退宿主路由。") }) : null
-		    ] }) : /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { style: STY2.preview, children: isDirect ? tr("当前将直连端点：") + (channel.runtimeBaseURL || channel.deployedBaseURL || tr("（未配置端点）")) + (apiKeySet ? tr("· 密钥已配置") : tr("· 未配置密钥")) : tr("当前复用宿主 ctx.llm（") + (runtime === "host" ? tr("运行时锁定") : tr("跟随部署配置")) + "）" })
+		      showWarn ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { style: STY2.warn, children: tr("⚠ direct 未配置完整：需同时有端点 URL 与模型（llm.model / 全局链主路由），否则会回退宿主路由。") }) : null
+		    ] }) : /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { style: STY2.preview, children: isDirect ? tr("当前将直连端点：") + (channel.runtimeBaseURL || channel.deployedBaseURL || tr("（未配置端点）")) + (apiKeySet ? tr("· 密钥已配置") : tr("· 未配置密钥")) : tr("当前复用宿主 ctx.llm（") + (runtime === "host" ? tr("运行时锁定") : tr("跟随部署配置")) + "）" })
 		  ] });
 		}
 		
 		// client/src/tabs/RouteChainEditor.tsx
-		var import_react16 = require("react");
+		var import_react15 = require("react");
 		
 		// client/src/ui/NSel.tsx
-		var import_react15 = require("react");
-		var import_jsx_runtime14 = require("react/jsx-runtime");
+		var import_react14 = require("react");
+		var import_jsx_runtime13 = require("react/jsx-runtime");
 		function NSel(props) {
 		  const options = props.options || [];
 		  const value = props.value || "";
 		  const disabled = !!props.disabled;
-		  const [open, setOpen] = (0, import_react15.useState)(false);
-		  const [idx, setIdx] = (0, import_react15.useState)(-1);
-		  const wrapRef = (0, import_react15.useRef)(null);
-		  const listRef = (0, import_react15.useRef)(null);
+		  const [open, setOpen] = (0, import_react14.useState)(false);
+		  const [idx, setIdx] = (0, import_react14.useState)(-1);
+		  const wrapRef = (0, import_react14.useRef)(null);
+		  const listRef = (0, import_react14.useRef)(null);
 		  let selectedLabel = "";
 		  for (let si = 0; si < options.length; si++) {
 		    if (options[si].id === value) selectedLabel = options[si].label;
 		  }
-		  (0, import_react15.useEffect)(() => {
+		  (0, import_react14.useEffect)(() => {
 		    if (!open) return void 0;
 		    const onDown = (e) => {
 		      if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false);
@@ -53044,7 +52827,7 @@ var __create = Object.create;
 		      document.removeEventListener("mousedown", onDown);
 		    };
 		  }, [open]);
-		  (0, import_react15.useEffect)(() => {
+		  (0, import_react14.useEffect)(() => {
 		    if (!open || !listRef.current) return;
 		    const el = listRef.current.querySelector('[data-active="1"]');
 		    if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
@@ -53107,8 +52890,8 @@ var __create = Object.create;
 		    const to = e.relatedTarget;
 		    if (!to || wrapRef.current && !wrapRef.current.contains(to)) setOpen(false);
 		  };
-		  return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "dsh-mem-sel", style: props.style, ref: wrapRef, onKeyDown: onKey, onBlur, children: [
-		    /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
+		  return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "dsh-mem-sel", style: props.style, ref: wrapRef, onKeyDown: onKey, onBlur, children: [
+		    /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(
 		      "button",
 		      {
 		        type: "button",
@@ -53124,13 +52907,13 @@ var __create = Object.create;
 		          }
 		        },
 		        children: [
-		          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: "dsh-mem-select-label", children: selectedLabel || props.placeholder || tr("（请选择）") }),
-		          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: "dsh-mem-sel-chev" + (open ? " dsh-mem-sel-chev-open" : ""), "aria-hidden": true })
+		          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { className: "dsh-mem-select-label", children: selectedLabel || props.placeholder || tr("（请选择）") }),
+		          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { className: "dsh-mem-sel-chev" + (open ? " dsh-mem-sel-chev-open" : ""), "aria-hidden": true })
 		        ]
 		      }
 		    ),
-		    open && !disabled ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "dsh-mem-pop", ref: listRef, role: "listbox", children: options.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "dsh-mem-pop-empty", children: tr("无选项") }) : options.map((o, i) => {
-		      return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
+		    open && !disabled ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "dsh-mem-pop", ref: listRef, role: "listbox", children: options.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "dsh-mem-pop-empty", children: tr("无选项") }) : options.map((o, i) => {
+		      return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(
 		        "button",
 		        {
 		          type: "button",
@@ -53148,8 +52931,8 @@ var __create = Object.create;
 		            if (idx !== i) setIdx(i);
 		          },
 		          children: [
-		            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: "dsh-mem-pop-opt-label", children: o.label }),
-		            o.id === value ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: "dsh-mem-pop-check", children: "✓" }) : null
+		            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { className: "dsh-mem-pop-opt-label", children: o.label }),
+		            o.id === value ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { className: "dsh-mem-pop-check", children: "✓" }) : null
 		          ]
 		        },
 		        o.id
@@ -53159,7 +52942,7 @@ var __create = Object.create;
 		}
 		
 		// client/src/tabs/RouteChainEditor.tsx
-		var import_jsx_runtime15 = require("react/jsx-runtime");
+		var import_jsx_runtime14 = require("react/jsx-runtime");
 		var modelsCache = {};
 		var EFFORT_VOCAB = ["", "off", "none", "minimal", "low", "medium", "high", "xhigh", "max"];
 		var STY3 = {
@@ -53188,26 +52971,26 @@ var __create = Object.create;
 		  const disabled = !!props.disabled;
 		  const scope = props.scope ?? "global";
 		  const isLayer = scope !== "global";
-		  const [info, setInfo] = (0, import_react16.useState)(null);
-		  const [rows, setRows] = (0, import_react16.useState)(null);
-		  const [rowErrs, setRowErrs] = (0, import_react16.useState)({});
-		  const [err, setErr] = (0, import_react16.useState)(null);
-		  const [manual, setManual] = (0, import_react16.useState)({ idx: -1, text: "" });
-		  const pendingWrites = (0, import_react16.useRef)(0);
+		  const [info, setInfo] = (0, import_react15.useState)(null);
+		  const [rows, setRows] = (0, import_react15.useState)(null);
+		  const [rowErrs, setRowErrs] = (0, import_react15.useState)({});
+		  const [err, setErr] = (0, import_react15.useState)(null);
+		  const [manual, setManual] = (0, import_react15.useState)({ idx: -1, text: "" });
+		  const pendingWrites = (0, import_react15.useRef)(0);
 		  function refreshInfo() {
 		    rpc("dsh-memory/llm-providers", {}).then((r) => {
 		      if (r && r.ok && pendingWrites.current === 0) setInfo(r.value);
 		    }).catch(() => {
 		    });
 		  }
-		  (0, import_react16.useEffect)(() => {
+		  (0, import_react15.useEffect)(() => {
 		    refreshInfo();
 		    const timer = setInterval(refreshInfo, 5e3);
 		    return () => {
 		      clearInterval(timer);
 		    };
 		  }, [rpc]);
-		  (0, import_react16.useEffect)(() => {
+		  (0, import_react15.useEffect)(() => {
 		    if (!info || !info.providers) return;
 		    info.providers.forEach((p) => {
 		      if (!p.id || modelsCache[p.id]) return;
@@ -53219,7 +53002,7 @@ var __create = Object.create;
 		  }, [rpc, info]);
 		  const layerView = isLayer && info && info.layerChains ? info.layerChains[scope] : null;
 		  const savedRows = isLayer ? layerView?.runtime ?? [] : info && info.chain ? info.chain.current : [];
-		  (0, import_react16.useEffect)(() => {
+		  (0, import_react15.useEffect)(() => {
 		    if (rows === null && info && savedRows.length) {
 		      setRows(savedRows.map(copyRow));
 		    }
@@ -53367,17 +53150,17 @@ var __create = Object.create;
 		    providersById[p.id] = p;
 		  });
 		  function roRow(e, i) {
-		    return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { style: STY3.roRow, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { style: STY3.badge, children: i === 0 ? tr("主") : String(i + 1) }),
-		      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { style: { ...STY3.mono, color: "var(--dsh-mem-text-2)" }, children: e.provider + " / " + e.model }),
-		      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { style: { marginLeft: "auto", flexShrink: 0, fontSize: 11, color: "var(--dsh-mem-text-3)" }, children: e.effort ? tr("档位") + e.effort : tr("跟随部署配置") })
+		    return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { style: STY3.roRow, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { style: STY3.badge, children: i === 0 ? tr("主") : String(i + 1) }),
+		      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { style: { ...STY3.mono, color: "var(--dsh-mem-text-2)" }, children: e.provider + " / " + e.model }),
+		      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { style: { marginLeft: "auto", flexShrink: 0, fontSize: 11, color: "var(--dsh-mem-text-3)" }, children: e.effort ? tr("档位") + e.effort : tr("跟随部署配置") })
 		    ] }, "ro" + i);
 		  }
 		  if (info.pinned) {
 		    const effPin = isLayer ? layerView?.effectiveChain ?? [] : info.chain && info.chain.effectiveChain || [];
-		    return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { style: STY3.wrap, children: [
+		    return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { style: STY3.wrap, children: [
 		      effPin.map(roRow),
-		      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { style: STY3.note, children: tr("部署已锁定路由（pin），调整请修改 cordis.patch.yml 中 llm 的配置。") })
+		      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { style: STY3.note, children: tr("部署已锁定路由（pin），调整请修改 cordis.patch.yml 中 llm 的配置。") })
 		    ] });
 		  }
 		  if (rows === null) {
@@ -53385,27 +53168,27 @@ var __create = Object.create;
 		      const lv = layerView;
 		      const src = lv?.source ?? "global";
 		      if (src === "static" && lv) {
-		        return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { style: STY3.wrap, children: [
+		        return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { style: STY3.wrap, children: [
 		          lv.static.map((e, i) => roRow({ provider: e.provider, model: e.model, effort: e.reasoningEffort || "" }, i)),
-		          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { style: { marginTop: 6 }, children: /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(NButton, { onClick: forkStatic, disabled, children: [
+		          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { style: { marginTop: 6 }, children: /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(NButton, { onClick: forkStatic, disabled, children: [
 		            tr("自定义本层链"),
 		            " "
 		          ] }) })
 		        ] });
 		      }
 		      const previewRows = lv?.effectiveChain ?? [];
-		      return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { style: STY3.wrap, children: [
-		        previewRows.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { style: S.switchDesc, children: tr("本层跟随全局链，暂无可用路由。") }) : previewRows.map(roRow),
-		        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { style: { marginTop: 6 }, children: /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(NButton, { onClick: forkStatic, disabled, children: [
+		      return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { style: STY3.wrap, children: [
+		        previewRows.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { style: S.switchDesc, children: tr("本层跟随全局链，暂无可用路由。") }) : previewRows.map(roRow),
+		        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { style: { marginTop: 6 }, children: /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(NButton, { onClick: forkStatic, disabled, children: [
 		          tr("自定义本层链"),
 		          " "
 		        ] }) })
 		      ] });
 		    }
 		    const effFollow = info.chain && info.chain.effectiveChain || [];
-		    return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { style: STY3.wrap, children: [
-		      effFollow.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { style: S.switchDesc, children: tr("蒸馏跟随默认模型，未配置回退链。") }) : effFollow.map(roRow),
-		      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { style: { marginTop: 6 }, children: /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(NButton, { onClick: forkStatic, disabled, children: [
+		    return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { style: STY3.wrap, children: [
+		      effFollow.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { style: S.switchDesc, children: tr("蒸馏跟随默认模型，未配置回退链。") }) : effFollow.map(roRow),
+		      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { style: { marginTop: 6 }, children: /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(NButton, { onClick: forkStatic, disabled, children: [
 		        tr("编辑为运行时链"),
 		        " "
 		      ] }) })
@@ -53449,10 +53232,10 @@ var __create = Object.create;
 		    const effortOptions = [{ id: "", label: tr("跟随部署配置") }].concat(
 		      curEfforts.filter((k) => EFFORT_VOCAB.indexOf(k) >= 0).map((k) => ({ id: k, label: k }))
 		    );
-		    return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { style: { ...STY3.row, ...rowErrs[i] ? STY3.rowErr : null }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { style: STY3.line, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { style: STY3.badge, children: isPrimary ? tr("主") : String(i + 1) }),
-		        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
+		    return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { style: { ...STY3.row, ...rowErrs[i] ? STY3.rowErr : null }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { style: STY3.line, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { style: STY3.badge, children: isPrimary ? tr("主") : String(i + 1) }),
+		        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
 		          NSel,
 		          {
 		            style: { flex: 1, minWidth: 150 },
@@ -53465,7 +53248,7 @@ var __create = Object.create;
 		            }
 		          }
 		        ),
-		        !row2.provider ? null : manualInput ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
+		        !row2.provider ? null : manualInput ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
 		          NInput,
 		          {
 		            style: { flex: 1, minWidth: 150 },
@@ -53484,7 +53267,7 @@ var __create = Object.create;
 		              }
 		            }
 		          }
-		        ) : /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
+		        ) : /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
 		          NSel,
 		          {
 		            style: { flex: 1, minWidth: 150 },
@@ -53497,7 +53280,7 @@ var __create = Object.create;
 		            }
 		          }
 		        ),
-		        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
+		        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
 		          NSel,
 		          {
 		            style: { flexShrink: 0, width: 118 },
@@ -53511,8 +53294,8 @@ var __create = Object.create;
 		          }
 		        )
 		      ] }),
-		      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { style: STY3.actions, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
+		      /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { style: STY3.actions, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
 		          NButton,
 		          {
 		            style: STY3.ico,
@@ -53524,7 +53307,7 @@ var __create = Object.create;
 		            children: "↑"
 		          }
 		        ),
-		        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
+		        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
 		          NButton,
 		          {
 		            style: STY3.ico,
@@ -53536,7 +53319,7 @@ var __create = Object.create;
 		            children: "↓"
 		          }
 		        ),
-		        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
+		        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
 		          NButton,
 		          {
 		            style: STY3.ico,
@@ -53549,14 +53332,14 @@ var __create = Object.create;
 		          }
 		        )
 		      ] }),
-		      isPrimary && !row2.provider ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { style: STY3.note, children: tr("跟随默认模型") + (info.default ? "：" + info.default.provider + " / " + info.default.model : "") + tr("（档位跟随部署配置，选定模型后可单独设置）") }) : null,
-		      !known ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { style: STY3.warn, children: tr("⚠ 供应商") + row2.provider + tr("已不在已注册路由中：该路由调用会失败并被链跳过（不阻止保存）。") }) : null,
-		      rowErrs[i] ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { style: STY3.warn, children: "✕ " + rowErrs[i] }) : null
+		      isPrimary && !row2.provider ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { style: STY3.note, children: tr("跟随默认模型") + (info.default ? "：" + info.default.provider + " / " + info.default.model : "") + tr("（档位跟随部署配置，选定模型后可单独设置）") }) : null,
+		      !known ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { style: STY3.warn, children: tr("⚠ 供应商") + row2.provider + tr("已不在已注册路由中：该路由调用会失败并被链跳过（不阻止保存）。") }) : null,
+		      rowErrs[i] ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { style: STY3.warn, children: "✕ " + rowErrs[i] }) : null
 		    ] }, "row" + i);
 		  });
 		  const effChain = isLayer ? layerView?.effectiveChain ?? [] : info.chain && info.chain.effectiveChain || [];
-		  return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { style: STY3.wrap, children: [
-		    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
+		  return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { style: STY3.wrap, children: [
+		    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
 		      "div",
 		      {
 		        style: { ...S.switchDesc, marginBottom: 8 },
@@ -53565,9 +53348,9 @@ var __create = Object.create;
 		      }
 		    ),
 		    rowEls,
-		    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(NButton, { style: STY3.add, disabled: disabled || capped, onClick: addRow, children: capped ? tr("已达上限（8 条）") : tr("+ 添加回退路由") }),
-		    /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { style: { display: "flex", alignItems: "center", gap: 8, marginTop: 10 }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
+		    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(NButton, { style: STY3.add, disabled: disabled || capped, onClick: addRow, children: capped ? tr("已达上限（8 条）") : tr("+ 添加回退路由") }),
+		    /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { style: { display: "flex", alignItems: "center", gap: 8, marginTop: 10 }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
 		        NButton,
 		        {
 		          style: isLayer ? { ...STY3.ghost, color: "var(--dsh-mem-danger)", border: "1px solid var(--dsh-mem-danger)" } : STY3.ghost,
@@ -53576,16 +53359,16 @@ var __create = Object.create;
 		          children: isLayer ? tr("清除自定义 · 跟随全局") : tr("清空并跟随部署配置")
 		        }
 		      ),
-		      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { style: S.grow }),
-		      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(NButton, { variant: "primary", disabled, onClick: save, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { style: S.grow }),
+		      /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(NButton, { variant: "primary", disabled, onClick: save, children: [
 		        tr("保存"),
 		        " "
 		      ] })
 		    ] }),
-		    err ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { style: { ...STY3.warn, marginTop: 8 }, children: "✕ " + err }) : null,
-		    /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { style: { marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--dsh-mem-border)" }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { style: { fontSize: 11, color: "var(--dsh-mem-text-3)", marginBottom: 4 }, children: tr("实际链") + (dirty ? tr("（保存后更新；当前显示已保存值）") : "") }),
-		      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
+		    err ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { style: { ...STY3.warn, marginTop: 8 }, children: "✕ " + err }) : null,
+		    /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { style: { marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--dsh-mem-border)" }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { style: { fontSize: 11, color: "var(--dsh-mem-text-3)", marginBottom: 4 }, children: tr("实际链") + (dirty ? tr("（保存后更新；当前显示已保存值）") : "") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
 		        "div",
 		        {
 		          style: { fontSize: 12, color: "var(--dsh-mem-text-2)", wordBreak: "break-all", fontFamily: "ui-monospace, SFMono-Regular, Consolas, monospace" },
@@ -53597,7 +53380,7 @@ var __create = Object.create;
 		}
 		
 		// client/src/tabs/DistillSettings.tsx
-		var import_jsx_runtime16 = require("react/jsx-runtime");
+		var import_jsx_runtime15 = require("react/jsx-runtime");
 		var STY4 = {
 		  hint: { fontSize: 11, color: "var(--dsh-mem-text-3)", margin: "0 0 8px" },
 		  panelHead: { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 8 },
@@ -53626,9 +53409,9 @@ var __create = Object.create;
 		    verticalAlign: "middle",
 		    flexShrink: 0
 		  };
-		  if (props.kind === "runtime") return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { style: { ...base, background: "var(--dsh-mem-accent)" } });
-		  if (props.kind === "static") return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { style: { ...base, background: "transparent", border: "1.5px solid var(--dsh-mem-text-3)" } });
-		  return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { style: { ...base, background: "var(--dsh-mem-track)" } });
+		  if (props.kind === "runtime") return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { style: { ...base, background: "var(--dsh-mem-accent)" } });
+		  if (props.kind === "static") return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { style: { ...base, background: "transparent", border: "1.5px solid var(--dsh-mem-text-3)" } });
+		  return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { style: { ...base, background: "var(--dsh-mem-track)" } });
 		}
 		var LAYER_META = {
 		  l1: { seg: "L1", title: "L1 · 抽取 / 去重" },
@@ -53638,9 +53421,9 @@ var __create = Object.create;
 		function DistillSettings(props) {
 		  const rpc = props.rpc;
 		  const disabled = !!props.disabled;
-		  const [info, setInfo] = (0, import_react17.useState)(null);
-		  const [tab, setTab] = (0, import_react17.useState)("g");
-		  (0, import_react17.useEffect)(() => {
+		  const [info, setInfo] = (0, import_react16.useState)(null);
+		  const [tab, setTab] = (0, import_react16.useState)("g");
+		  (0, import_react16.useEffect)(() => {
 		    let alive = true;
 		    const refresh = () => {
 		      rpc("dsh-memory/llm-providers", {}).then((r) => {
@@ -53663,52 +53446,52 @@ var __create = Object.create;
 		    ...["l1", "l2", "l3"].map((k) => ({
 		      key: k,
 		      title: tr(LAYER_META[k].title) + " · " + (dotOf(k) === "runtime" ? tr("运行时自定义") : dotOf(k) === "static" ? tr("部署 YAML 层链（只读）") : tr("跟随全局")),
-		      label: /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("span", { children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Dot, { kind: dotOf(k) }),
+		      label: /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("span", { children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Dot, { kind: dotOf(k) }),
 		        LAYER_META[k].seg
 		      ] })
 		    }))
 		  ];
 		  const chipTitle = (k) => dotOf(k) === "runtime" ? tr("本层走设置页自定义链") : dotOf(k) === "static" ? tr("本层走部署 YAML 层链（UI 只读，自定义可覆盖）") : tr("本层未单独配置，走全局默认链");
-		  return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { children: [
-		    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Segmented, { value: tab, options: segOptions, onChange: (k) => setTab(k) }),
-		    /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { style: STY4.hint, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Dot, { kind: "runtime" }),
+		  return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { children: [
+		    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Segmented, { value: tab, options: segOptions, onChange: (k) => setTab(k) }),
+		    /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { style: STY4.hint, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Dot, { kind: "runtime" }),
 		      " ",
 		      tr("自定义 ·"),
 		      " ",
-		      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Dot, { kind: "static" }),
+		      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Dot, { kind: "static" }),
 		      " ",
 		      tr("部署 YAML ·"),
 		      " ",
-		      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Dot, { kind: "global" }),
+		      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Dot, { kind: "global" }),
 		      " ",
 		      tr("跟随全局"),
 		      " ",
-		      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { title: tr("每层实际链：运行时自定义 → 部署 YAML 层链 → 全局默认链，逐级兜底；部署 pin 时运行时编辑只读"), children: tr("（层链优先于全局）") })
+		      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { title: tr("每层实际链：运行时自定义 → 部署 YAML 层链 → 全局默认链，逐级兜底；部署 pin 时运行时编辑只读"), children: tr("（层链优先于全局）") })
 		    ] }),
-		    tab === "g" ? /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { style: STY4.panelHead, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { style: STY4.panelTitle, children: tr("全局默认链") }),
-		        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { style: { ...STY4.chip, ...STY4.chipAccent }, children: tr("运行时 · 可编辑") }),
-		        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { style: { ...STY4.inUse, marginLeft: "auto" }, children: users.length ? tr("在用：") + users.map((k) => LAYER_META[k].seg).join("、") : tr("当前无层使用") })
+		    tab === "g" ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { style: STY4.panelHead, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { style: STY4.panelTitle, children: tr("全局默认链") }),
+		        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { style: { ...STY4.chip, ...STY4.chipAccent }, children: tr("运行时 · 可编辑") }),
+		        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { style: { ...STY4.inUse, marginLeft: "auto" }, children: users.length ? tr("在用：") + users.map((k) => LAYER_META[k].seg).join("、") : tr("当前无层使用") })
 		      ] }),
-		      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(RouteChainEditor, { rpc, disabled }, "g"),
-		      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(BudgetInputs, { rpc, disabled, data: props.data, setData: props.setData, onError: props.onError, scope: "input" }, "g-budget"),
-		      info?.channel ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(ChannelEditor, { channel: info.channel, rpc, disabled }) : null
-		    ] }) : /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { style: STY4.panelHead, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { style: STY4.panelTitle, children: tr(LAYER_META[tab].title) }),
-		        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { style: { ...STY4.chip, ...dotOf(tab) === "runtime" ? STY4.chipAccent : STY4.chipMuted }, title: chipTitle(tab), children: dotOf(tab) === "runtime" ? tr("运行时自定义") : dotOf(tab) === "static" ? tr("静态 · YAML") : tr("跟随全局") })
+		      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(RouteChainEditor, { rpc, disabled }, "g"),
+		      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(BudgetInputs, { rpc, disabled, data: props.data, setData: props.setData, onError: props.onError, scope: "input" }, "g-budget"),
+		      info?.channel ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(ChannelEditor, { channel: info.channel, rpc, disabled }) : null
+		    ] }) : /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { style: STY4.panelHead, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { style: STY4.panelTitle, children: tr(LAYER_META[tab].title) }),
+		        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { style: { ...STY4.chip, ...dotOf(tab) === "runtime" ? STY4.chipAccent : STY4.chipMuted }, title: chipTitle(tab), children: dotOf(tab) === "runtime" ? tr("运行时自定义") : dotOf(tab) === "static" ? tr("静态 · YAML") : tr("跟随全局") })
 		      ] }),
-		      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(RouteChainEditor, { rpc, disabled, scope: tab }, tab),
-		      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(BudgetInputs, { rpc, disabled, data: props.data, setData: props.setData, onError: props.onError, scope: tab }, tab + "-budget")
+		      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(RouteChainEditor, { rpc, disabled, scope: tab }, tab),
+		      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(BudgetInputs, { rpc, disabled, data: props.data, setData: props.setData, onError: props.onError, scope: tab }, tab + "-budget")
 		    ] })
 		  ] });
 		}
 		
 		// client/src/tabs/EmbeddingSection.tsx
-		var import_react18 = require("react");
+		var import_react17 = require("react");
 		
 		// client/src/dimensions.ts
 		var DIMS_MIN = 1;
@@ -53798,7 +53581,7 @@ var __create = Object.create;
 		}
 		
 		// client/src/tabs/EmbeddingSection.tsx
-		var import_jsx_runtime17 = require("react/jsx-runtime");
+		var import_jsx_runtime16 = require("react/jsx-runtime");
 		var RSTY = {
 		  block: { marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--dsh-mem-border)" },
 		  title: { fontSize: 12, fontWeight: 600, color: "var(--dsh-mem-text-3)", margin: "0 0 2px" },
@@ -53822,18 +53605,18 @@ var __create = Object.create;
 		function EmbeddingSection(props) {
 		  const rpc = props.rpc;
 		  const loose = asLoose(rpc);
-		  const [st, setSt] = (0, import_react18.useState)(null);
-		  const [err, setErr] = (0, import_react18.useState)(null);
-		  const busyPollRef = (0, import_react18.useRef)(null);
-		  const [rBase, setRBase] = (0, import_react18.useState)("");
-		  const [rModel, setRModel] = (0, import_react18.useState)("");
-		  const [rDims, setRDims] = (0, import_react18.useState)("");
-		  const [rKey, setRKey] = (0, import_react18.useState)("");
-		  const [rInputType, setRInputType] = (0, import_react18.useState)("");
-		  const remoteDirty = (0, import_react18.useRef)({ base: false, model: false, dims: false });
-		  const baseTimer = (0, import_react18.useRef)(void 0);
-		  const modelTimer = (0, import_react18.useRef)(void 0);
-		  const load = (0, import_react18.useCallback)(() => {
+		  const [st, setSt] = (0, import_react17.useState)(null);
+		  const [err, setErr] = (0, import_react17.useState)(null);
+		  const busyPollRef = (0, import_react17.useRef)(null);
+		  const [rBase, setRBase] = (0, import_react17.useState)("");
+		  const [rModel, setRModel] = (0, import_react17.useState)("");
+		  const [rDims, setRDims] = (0, import_react17.useState)("");
+		  const [rKey, setRKey] = (0, import_react17.useState)("");
+		  const [rInputType, setRInputType] = (0, import_react17.useState)("");
+		  const remoteDirty = (0, import_react17.useRef)({ base: false, model: false, dims: false });
+		  const baseTimer = (0, import_react17.useRef)(void 0);
+		  const modelTimer = (0, import_react17.useRef)(void 0);
+		  const load = (0, import_react17.useCallback)(() => {
 		    rpc("dsh-memory/embedding-state-get", {}).then((r) => {
 		      if (r && r.ok && r.value && r.value.supported !== false) {
 		        const v = r.value;
@@ -53852,10 +53635,10 @@ var __create = Object.create;
 		      setErr(String(e && e.message || e));
 		    });
 		  }, [rpc]);
-		  (0, import_react18.useEffect)(() => {
+		  (0, import_react17.useEffect)(() => {
 		    load();
 		  }, [load]);
-		  (0, import_react18.useEffect)(() => {
+		  (0, import_react17.useEffect)(() => {
 		    let stopped = false;
 		    const busyFlag = { v: false };
 		    busyPollRef.current = busyFlag;
@@ -53871,11 +53654,11 @@ var __create = Object.create;
 		      busyPollRef.current = null;
 		    };
 		  }, [load]);
-		  (0, import_react18.useEffect)(() => () => {
+		  (0, import_react17.useEffect)(() => () => {
 		    clearTimeout(baseTimer.current);
 		    clearTimeout(modelTimer.current);
 		  }, []);
-		  (0, import_react18.useEffect)(() => {
+		  (0, import_react17.useEffect)(() => {
 		    if (!st || !st.remote) return;
 		    if (!remoteDirty.current.base) setRBase(st.remote.baseURL || "");
 		    if (!remoteDirty.current.model) setRModel(st.remote.model || "");
@@ -53948,15 +53731,15 @@ var __create = Object.create;
 		    });
 		  };
 		  if (err === "__unsupported__") {
-		    return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "dsh-mem-rb-card", children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: { fontWeight: 600, marginBottom: 4 }, children: tr("语义检索（嵌入）") }),
-		      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "dsh-mem-rb-muted", children: tr("存储处于降级状态，嵌入管理不可用。") })
+		    return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "dsh-mem-rb-card", children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { style: { fontWeight: 600, marginBottom: 4 }, children: tr("语义检索（嵌入）") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: "dsh-mem-rb-muted", children: tr("存储处于降级状态，嵌入管理不可用。") })
 		    ] });
 		  }
 		  if (!st) {
-		    return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "dsh-mem-rb-card", children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "dsh-mem-rb-muted", children: err ? tr("嵌入状态读取失败：") + err : tr("嵌入状态读取中…") }),
-		      err ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(NButton, { style: { marginTop: 8 }, onClick: load, children: tr("重试") }) : null
+		    return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "dsh-mem-rb-card", children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: "dsh-mem-rb-muted", children: err ? tr("嵌入状态读取失败：") + err : tr("嵌入状态读取中…") }),
+		      err ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(NButton, { style: { marginTop: 8 }, onClick: load, children: tr("重试") }) : null
 		    ] });
 		  }
 		  const switchConfirm = tr("切换嵌入源后将按新模型重建向量索引（期间语义检索暂退化为关键词匹配，不影响对话）。确定切换？");
@@ -53982,43 +53765,43 @@ var __create = Object.create;
 		  const remote = st.remote;
 		  let runtimeRow = null;
 		  if (rt.phase === "installing") {
-		    runtimeRow = /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { style: { marginTop: 8, fontSize: 12 }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { style: S.flexRow, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { children: tr("安装推理运行时中… 已耗时") + Math.round(rt.elapsedMs / 1e3) + tr("s（约 100~200MB，视网络）") }),
-		        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: S.grow }),
-		        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(NButton, { onClick: () => call2("dsh-memory/embedding-runtime-cancel", {}), children: tr("取消") })
+		    runtimeRow = /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { style: { marginTop: 8, fontSize: 12 }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { style: S.flexRow, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { children: tr("安装推理运行时中… 已耗时") + Math.round(rt.elapsedMs / 1e3) + tr("s（约 100~200MB，视网络）") }),
+		        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { style: S.grow }),
+		        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(NButton, { onClick: () => call2("dsh-memory/embedding-runtime-cancel", {}), children: tr("取消") })
 		      ] }),
-		      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("pre", { style: { ...S.pre, maxHeight: 68, marginTop: 6, fontSize: 11, opacity: 0.85 }, children: (rt.lastLines || []).join("\n") || tr("等待 npm 输出…") })
+		      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("pre", { style: { ...S.pre, maxHeight: 68, marginTop: 6, fontSize: 11, opacity: 0.85 }, children: (rt.lastLines || []).join("\n") || tr("等待 npm 输出…") })
 		    ] });
 		  } else if (rt.phase === "error") {
-		    runtimeRow = /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: { marginTop: 8, fontSize: 12, color: "var(--dsh-mem-danger)" }, children: tr("运行时安装失败：") + (rt.error || tr("未知")) + tr("（重新切换嵌入源可重试）") });
+		    runtimeRow = /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { style: { marginTop: 8, fontSize: 12, color: "var(--dsh-mem-danger)" }, children: tr("运行时安装失败：") + (rt.error || tr("未知")) + tr("（重新切换嵌入源可重试）") });
 		  } else if (rt.phase === "ready") {
-		    runtimeRow = /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "dsh-mem-rb-muted", style: { marginTop: 8 }, children: tr("推理运行时就绪（transformers.js v") + rt.installedVersion + "）" });
+		    runtimeRow = /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: "dsh-mem-rb-muted", style: { marginTop: 8 }, children: tr("推理运行时就绪（transformers.js v") + rt.installedVersion + "）" });
 		  } else if (st.source === "local") {
-		    runtimeRow = /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "dsh-mem-rb-muted", style: { marginTop: 8 }, children: [
+		    runtimeRow = /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "dsh-mem-rb-muted", style: { marginTop: 8 }, children: [
 		      tr("首次启用本地嵌入时会自动安装推理运行时（约 100~200MB）。"),
 		      " "
 		    ] });
 		  }
 		  let applyRow = null;
 		  if (ap.phase === "warming") {
-		    applyRow = /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "dsh-mem-rb-muted", style: { marginTop: 8 }, children: tr("加载嵌入模型中…（首次需数秒）") });
+		    applyRow = /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: "dsh-mem-rb-muted", style: { marginTop: 8 }, children: tr("加载嵌入模型中…（首次需数秒）") });
 		  } else if (ap.phase === "switching") {
-		    applyRow = /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "dsh-mem-rb-muted", style: { marginTop: 8 }, children: tr("切换嵌入源中…") });
+		    applyRow = /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: "dsh-mem-rb-muted", style: { marginTop: 8 }, children: tr("切换嵌入源中…") });
 		  } else if (ap.phase === "error") {
-		    applyRow = /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: { marginTop: 8, fontSize: 12, color: "var(--dsh-mem-danger)" }, children: tr("切换失败：") + ap.message + tr("（已保存的嵌入源不变，重启后仍按原源运行）") });
+		    applyRow = /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { style: { marginTop: 8, fontSize: 12, color: "var(--dsh-mem-danger)" }, children: tr("切换失败：") + ap.message + tr("（已保存的嵌入源不变，重启后仍按原源运行）") });
 		  } else if (st.reindex && st.reindex.running) {
 		    const rj = st.reindex;
 		    const rDone = rj.l1Done + rj.l0Done;
 		    const rTotal = rj.l1Total + rj.l0Total;
 		    const rPct = rTotal > 0 ? Math.round(rDone / rTotal * 100) : 0;
-		    applyRow = /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { style: { marginTop: 8 }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { style: S.flexRow, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "dsh-mem-rb-muted", children: tr("重嵌入中 L1") + rj.l1Done + "/" + rj.l1Total + " · L0 " + rj.l0Done + "/" + rj.l0Total + "（" + rPct + "%）" }),
-		        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: S.grow }),
-		        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(NButton, { onClick: () => call2("dsh-memory/embedding-reindex-cancel", {}), children: tr("取消") })
+		    applyRow = /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { style: { marginTop: 8 }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { style: S.flexRow, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { className: "dsh-mem-rb-muted", children: tr("重嵌入中 L1") + rj.l1Done + "/" + rj.l1Total + " · L0 " + rj.l0Done + "/" + rj.l0Total + "（" + rPct + "%）" }),
+		        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { style: S.grow }),
+		        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(NButton, { onClick: () => call2("dsh-memory/embedding-reindex-cancel", {}), children: tr("取消") })
 		      ] }),
-		      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: { ...S.flexRow, marginTop: 6 }, children: /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "dsh-mem-rb-bar", children: /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "dsh-mem-rb-fill", style: { width: rPct + "%" } }) }) })
+		      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { style: { ...S.flexRow, marginTop: 6 }, children: /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: "dsh-mem-rb-bar", children: /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: "dsh-mem-rb-fill", style: { width: rPct + "%" } }) }) })
 		    ] });
 		  }
 		  const modelCards = st.models.map((m) => {
@@ -54027,24 +53810,24 @@ var __create = Object.create;
 		    const pct = mDl && dl.overallTotal > 0 ? Math.round(dl.overallReceived / dl.overallTotal * 100) : 0;
 		    let action;
 		    if (mDl) {
-		      action = /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { style: { flex: 1, minWidth: 200 }, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { style: S.flexRow, children: [
-		          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "dsh-mem-rb-muted", style: { whiteSpace: "nowrap" }, children: (dl.phase === "verifying" ? tr("校验中") : "") + fmtMB(dl.overallReceived) + " / " + fmtMB(dl.overallTotal) + tr("（文件") + dl.fileIndex + "/" + dl.fileCount + "，" + pct + "%" + (dl.speedBps > 0 && dl.phase === "downloading" ? "，" + fmtMB(dl.speedBps) + "/s" : "") + "）" }),
-		          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: S.grow }),
-		          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(NButton, { onClick: () => call2("dsh-memory/embedding-download-cancel", {}), children: tr("取消") })
+		      action = /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { style: { flex: 1, minWidth: 200 }, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { style: S.flexRow, children: [
+		          /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { className: "dsh-mem-rb-muted", style: { whiteSpace: "nowrap" }, children: (dl.phase === "verifying" ? tr("校验中") : "") + fmtMB(dl.overallReceived) + " / " + fmtMB(dl.overallTotal) + tr("（文件") + dl.fileIndex + "/" + dl.fileCount + "，" + pct + "%" + (dl.speedBps > 0 && dl.phase === "downloading" ? "，" + fmtMB(dl.speedBps) + "/s" : "") + "）" }),
+		          /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { style: S.grow }),
+		          /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(NButton, { onClick: () => call2("dsh-memory/embedding-download-cancel", {}), children: tr("取消") })
 		        ] }),
-		        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: { ...S.flexRow, marginTop: 6 }, children: /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "dsh-mem-rb-bar", children: /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "dsh-mem-rb-fill", style: { width: pct + "%" } }) }) })
+		        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { style: { ...S.flexRow, marginTop: 6 }, children: /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: "dsh-mem-rb-bar", children: /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: "dsh-mem-rb-fill", style: { width: pct + "%" } }) }) })
 		      ] });
 		    } else if (isActive) {
-		      action = /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { style: S.flexRow, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "dsh-mem-tag dsh-mem-tag-work-task", children: tr("使用中") }),
-		        localInfo && localInfo.state === "loading" ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "dsh-mem-rb-muted", children: tr("模型加载中…") }) : null,
-		        localInfo && localInfo.state === "failed" ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { style: { fontSize: 12, color: "var(--dsh-mem-danger)" }, children: tr("加载失败：") + (localInfo.error || "") }) : null,
-		        localInfo && localInfo.state === "ready" ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "dsh-mem-rb-muted", children: tr("已就绪") }) : null
+		      action = /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { style: S.flexRow, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { className: "dsh-mem-tag dsh-mem-tag-work-task", children: tr("使用中") }),
+		        localInfo && localInfo.state === "loading" ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { className: "dsh-mem-rb-muted", children: tr("模型加载中…") }) : null,
+		        localInfo && localInfo.state === "failed" ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { style: { fontSize: 12, color: "var(--dsh-mem-danger)" }, children: tr("加载失败：") + (localInfo.error || "") }) : null,
+		        localInfo && localInfo.state === "ready" ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { className: "dsh-mem-rb-muted", children: tr("已就绪") }) : null
 		      ] });
 		    } else if (m.state === "downloaded") {
-		      action = /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { style: S.flexRow, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
+		      action = /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { style: S.flexRow, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(
 		          NButton,
 		          {
 		            disabled: ap.busy,
@@ -54055,7 +53838,7 @@ var __create = Object.create;
 		            ]
 		          }
 		        ),
-		        /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
+		        /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(
 		          NButton,
 		          {
 		            disabled: dlActive,
@@ -54068,7 +53851,7 @@ var __create = Object.create;
 		        )
 		      ] });
 		    } else {
-		      action = /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+		      action = /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
 		        NButton,
 		        {
 		          disabled: dlActive || !st.ceilings.local,
@@ -54078,16 +53861,16 @@ var __create = Object.create;
 		        }
 		      );
 		    }
-		    return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
+		    return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(
 		      "div",
 		      {
 		        style: { ...S.flexRow, padding: "8px 0", borderBottom: "1px solid var(--dsh-mem-border)", flexWrap: "wrap" },
 		        children: [
-		          /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { style: { minWidth: 150 }, children: [
-		            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: { fontWeight: 600 }, children: m.name }),
-		            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "dsh-mem-rb-muted", children: m.tags.join(" · ") + " · " + m.dims + tr("维 · 上下文") + m.contextTokens })
+		          /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { style: { minWidth: 150 }, children: [
+		            /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { style: { fontWeight: 600 }, children: m.name }),
+		            /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: "dsh-mem-rb-muted", children: m.tags.join(" · ") + " · " + m.dims + tr("维 · 上下文") + m.contextTokens })
 		          ] }),
-		          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: { flex: 1, minWidth: 180, fontSize: 12, color: "var(--dsh-mem-text-2)" }, children: m.description }),
+		          /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { style: { flex: 1, minWidth: 180, fontSize: 12, color: "var(--dsh-mem-text-2)" }, children: m.description }),
 		          action
 		        ]
 		      },
@@ -54108,11 +53891,11 @@ var __create = Object.create;
 		  const reindexRunning = !!(st.reindex && st.reindex.running);
 		  const canRebuild = vecOk && st.source !== "off" && !reindexRunning && !st.apply.busy;
 		  const rebuildHint = vecState !== "ok" ? tr(VECTOR_INDEX_REBUILD_HINT_KEYS[vecState]) : st.source === "off" ? tr("嵌入源已关闭，请先启用") : reindexRunning ? tr("重建已在进行中") : st.apply.busy ? tr("嵌入源切换进行中") : tr("只补缺失向量；已有向量不动。零向量内容会被跳过（重试无意义）");
-		  return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "dsh-mem-rb-card", children: [
-		    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { style: S.flexRow, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: { fontWeight: 600, whiteSpace: "nowrap" }, children: tr("语义检索（嵌入源）") }),
-		      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: S.grow }),
-		      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+		  return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "dsh-mem-rb-card", children: [
+		    /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { style: S.flexRow, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { style: { fontWeight: 600, whiteSpace: "nowrap" }, children: tr("语义检索（嵌入源）") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { style: S.grow }),
+		      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
 		        Segmented,
 		        {
 		          value: st.source,
@@ -54125,19 +53908,19 @@ var __create = Object.create;
 		        }
 		      )
 		    ] }),
-		    remoteGaps.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: { ...RSTY.note, color: "var(--dsh-mem-danger)" }, children: tr("远程档暂不可选，还缺：") + remoteGaps.join("、") + tr("。填齐后重新选择「远程」。") }) : null,
-		    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "dsh-mem-rb-muted", style: { marginTop: 4 }, children: st.source === "off" ? tr("当前：关键词（BM25）检索，不做向量嵌入") : st.source === "remote" ? tr("当前：远程嵌入（") + (remote.model || tr("未配置模型")) + (remote.baseURL ? " · " + remote.baseURL : "") + "）" : tr("当前：本地嵌入") + (st.activeModel ? "（" + st.activeModel + "）" : "") }),
-		    st.activeNote ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: { marginTop: 4, fontSize: 12, color: "var(--dsh-mem-danger)" }, children: st.activeNote }) : null,
-		    err && err !== "__unsupported__" ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: { marginTop: 6, fontSize: 12, color: "var(--dsh-mem-danger)" }, children: err }) : null,
-		    dl && dl.phase === "error" ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: { marginTop: 6, fontSize: 12, color: "var(--dsh-mem-danger)" }, children: tr("下载失败：") + (dl.error || "") }) : null,
+		    remoteGaps.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { style: { ...RSTY.note, color: "var(--dsh-mem-danger)" }, children: tr("远程档暂不可选，还缺：") + remoteGaps.join("、") + tr("。填齐后重新选择「远程」。") }) : null,
+		    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: "dsh-mem-rb-muted", style: { marginTop: 4 }, children: st.source === "off" ? tr("当前：关键词（BM25）检索，不做向量嵌入") : st.source === "remote" ? tr("当前：远程嵌入（") + (remote.model || tr("未配置模型")) + (remote.baseURL ? " · " + remote.baseURL : "") + "）" : tr("当前：本地嵌入") + (st.activeModel ? "（" + st.activeModel + "）" : "") }),
+		    st.activeNote ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { style: { marginTop: 4, fontSize: 12, color: "var(--dsh-mem-danger)" }, children: st.activeNote }) : null,
+		    err && err !== "__unsupported__" ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { style: { marginTop: 6, fontSize: 12, color: "var(--dsh-mem-danger)" }, children: err }) : null,
+		    dl && dl.phase === "error" ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { style: { marginTop: 6, fontSize: 12, color: "var(--dsh-mem-danger)" }, children: tr("下载失败：") + (dl.error || "") }) : null,
 		    runtimeRow,
 		    applyRow,
-		    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { style: RSTY.block, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: RSTY.title, children: tr("远程连接（生效值；运行时覆盖优先于部署 YAML）") }),
-		      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: RSTY.note, children: tr("生效端点") + (remote.baseURL || tr("（未配置）")) + tr("· 模型") + (remote.model || tr("（未配置）")) + " · " + (remote.dimensions > 0 ? remote.dimensions + tr("维") : tr("维度跟随部署")) + (remote.apiKeySet ? tr("· 密钥已设置") : tr("· 密钥未设置")) }),
-		      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { style: RSTY.row, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { style: RSTY.label, children: tr("端点 URL") }),
-		        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+		    /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { style: RSTY.block, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { style: RSTY.title, children: tr("远程连接（生效值；运行时覆盖优先于部署 YAML）") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { style: RSTY.note, children: tr("生效端点") + (remote.baseURL || tr("（未配置）")) + tr("· 模型") + (remote.model || tr("（未配置）")) + " · " + (remote.dimensions > 0 ? remote.dimensions + tr("维") : tr("维度跟随部署")) + (remote.apiKeySet ? tr("· 密钥已设置") : tr("· 密钥未设置")) }),
+		      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { style: RSTY.row, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { style: RSTY.label, children: tr("端点 URL") }),
+		        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
 		          NInput,
 		          {
 		            style: RSTY.input,
@@ -54154,9 +53937,9 @@ var __create = Object.create;
 		          }
 		        )
 		      ] }),
-		      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { style: RSTY.row, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { style: RSTY.label, children: tr("模型名") }),
-		        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+		      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { style: RSTY.row, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { style: RSTY.label, children: tr("模型名") }),
+		        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
 		          NInput,
 		          {
 		            style: RSTY.input,
@@ -54172,8 +53955,8 @@ var __create = Object.create;
 		            }
 		          }
 		        ),
-		        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { style: RSTY.label, children: tr("维度") }),
-		        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+		        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { style: RSTY.label, children: tr("维度") }),
+		        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
 		          NInput,
 		          {
 		            style: { width: 90, minWidth: 0, flex: "0 1 90px" },
@@ -54193,9 +53976,9 @@ var __create = Object.create;
 		          }
 		        )
 		      ] }),
-		      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { style: RSTY.row, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { style: RSTY.label, children: "input_type" }),
-		        /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
+		      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { style: RSTY.row, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { style: RSTY.label, children: "input_type" }),
+		        /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(
 		          "select",
 		          {
 		            style: { ...RSTY.input, background: "var(--dsh-mem-bg-inset)", color: "var(--dsh-mem-text-1)", border: "1px solid var(--dsh-mem-border)", borderRadius: 6, padding: "3px 6px", fontSize: 12 },
@@ -54203,17 +53986,17 @@ var __create = Object.create;
 		            value: rInputType,
 		            onChange: (e) => commitInputType(e.target.value === "query" || e.target.value === "document" ? e.target.value : ""),
 		            children: [
-		              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("option", { value: "", children: tr("跟随（不发送）") }),
-		              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("option", { value: "query", children: "query" }),
-		              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("option", { value: "document", children: "document" })
+		              /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("option", { value: "", children: tr("跟随（不发送）") }),
+		              /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("option", { value: "query", children: "query" }),
+		              /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("option", { value: "document", children: "document" })
 		            ]
 		          }
 		        )
 		      ] }),
-		      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: RSTY.note, children: tr("端点/模型变更后需重新选择「远程」档或重启生效；改 input_type 后建议重建索引。") }),
-		      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { style: RSTY.row, children: [
-		        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { style: RSTY.label, children: "API Key" }),
-		        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+		      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { style: RSTY.note, children: tr("端点/模型变更后需重新选择「远程」档或重启生效；改 input_type 后建议重建索引。") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { style: RSTY.row, children: [
+		        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { style: RSTY.label, children: "API Key" }),
+		        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
 		          NInput,
 		          {
 		            style: RSTY.input,
@@ -54228,8 +54011,8 @@ var __create = Object.create;
 		            onBlur: commitRemoteKey
 		          }
 		        ),
-		        remote.apiKeySet ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { style: RSTY.chipAccent, children: tr("已设置") }) : /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { style: RSTY.chipMuted, children: tr("未设置") }),
-		        /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
+		        remote.apiKeySet ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { style: RSTY.chipAccent, children: tr("已设置") }) : /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { style: RSTY.chipMuted, children: tr("未设置") }),
+		        /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(
 		          NButton,
 		          {
 		            title: tr("写入空串清除运行时密钥（部署 YAML 的密钥不受影响）"),
@@ -54242,12 +54025,12 @@ var __create = Object.create;
 		        )
 		      ] })
 		    ] }),
-		    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: S.panelLabel, children: tr("本地模型目录（下载后离线可用，不随插件分发）") }),
+		    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { style: S.panelLabel, children: tr("本地模型目录（下载后离线可用，不随插件分发）") }),
 		    modelCards,
-		    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { style: RSTY.block, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: RSTY.title, children: tr("向量索引") }),
-		      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: RSTY.note, children: vecNote }),
-		      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: RSTY.row, children: /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
+		    /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { style: RSTY.block, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { style: RSTY.title, children: tr("向量索引") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { style: RSTY.note, children: vecNote }),
+		      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { style: RSTY.row, children: /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(
 		        NButton,
 		        {
 		          disabled: !canRebuild,
@@ -54264,8 +54047,8 @@ var __create = Object.create;
 		}
 		
 		// client/src/tabs/RebuildPanel.tsx
-		var import_react19 = require("react");
-		var import_jsx_runtime18 = require("react/jsx-runtime");
+		var import_react18 = require("react");
+		var import_jsx_runtime17 = require("react/jsx-runtime");
 		var RB_PHASE_LABEL = {
 		  preparing: "准备中（归档旧数据 · 清空检索库）",
 		  distilling: "分块蒸馏中",
@@ -54273,22 +54056,22 @@ var __create = Object.create;
 		};
 		function RebuildPanel(props) {
 		  const rpc = props.rpc;
-		  const [rbRaw, setRb] = (0, import_react19.useState)(null);
-		  const [confirmOpen, setConfirmOpen] = (0, import_react19.useState)(false);
-		  const [busy, setBusy] = (0, import_react19.useState)(false);
-		  const [rbError, setRbError] = (0, import_react19.useState)(null);
-		  const [canForce, setCanForce] = (0, import_react19.useState)(false);
-		  const refresh = (0, import_react19.useCallback)(() => {
+		  const [rbRaw, setRb] = (0, import_react18.useState)(null);
+		  const [confirmOpen, setConfirmOpen] = (0, import_react18.useState)(false);
+		  const [busy, setBusy] = (0, import_react18.useState)(false);
+		  const [rbError, setRbError] = (0, import_react18.useState)(null);
+		  const [canForce, setCanForce] = (0, import_react18.useState)(false);
+		  const refresh = (0, import_react18.useCallback)(() => {
 		    rpc("dsh-memory/rebuild-status", {}).then((r) => {
 		      if (r && r.ok) setRb(r.value);
 		    }).catch(() => {
 		    });
 		  }, [rpc]);
-		  (0, import_react19.useEffect)(() => {
+		  (0, import_react18.useEffect)(() => {
 		    refresh();
 		  }, [refresh]);
 		  const running = !!(rbRaw && rbRaw.running);
-		  (0, import_react19.useEffect)(() => {
+		  (0, import_react18.useEffect)(() => {
 		    if (!running) return;
 		    const timer = setInterval(refresh, 1500);
 		    return () => {
@@ -54338,11 +54121,11 @@ var __create = Object.create;
 		  } else if (!running && rb.phase === "failed") {
 		    lastNote = tr("上次重建：失败：") + (rb.error || tr("未知错误"));
 		  }
-		  return /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "dsh-mem-rb-card", children: [
-		    /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { style: { display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { style: { fontWeight: 600, whiteSpace: "nowrap" }, children: tr("重建记忆") }),
-		      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "dsh-mem-rb-muted", style: { flex: 1, minWidth: 180 }, children: running ? tr(RB_PHASE_LABEL[rb.phase] || rb.phase) + " · " + rb.done + "/" + rb.total + tr("会话（") + pct + "%）" : tr("从 L0 原始对话重新蒸馏 L1/L2/L3；旧数据先归档（不删除）") }),
-		      running ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(NButton, { disabled: busy || rb.cancelRequested, onClick: cancel, children: rb.cancelRequested ? tr("取消中…") : tr("取消重建") }) : /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
+		  return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "dsh-mem-rb-card", children: [
+		    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { style: { display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: { fontWeight: 600, whiteSpace: "nowrap" }, children: tr("重建记忆") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "dsh-mem-rb-muted", style: { flex: 1, minWidth: 180 }, children: running ? tr(RB_PHASE_LABEL[rb.phase] || rb.phase) + " · " + rb.done + "/" + rb.total + tr("会话（") + pct + "%）" : tr("从 L0 原始对话重新蒸馏 L1/L2/L3；旧数据先归档（不删除）") }),
+		      running ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(NButton, { disabled: busy || rb.cancelRequested, onClick: cancel, children: rb.cancelRequested ? tr("取消中…") : tr("取消重建") }) : /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
 		        NButton,
 		        {
 		          disabled: busy || empty,
@@ -54355,19 +54138,19 @@ var __create = Object.create;
 		        }
 		      )
 		    ] }),
-		    running ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { style: { display: "flex", alignItems: "center", gap: 10, marginTop: 10 }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "dsh-mem-rb-bar", children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "dsh-mem-rb-fill", style: { width: pct + "%" } }) }),
-		      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: "dsh-mem-rb-muted", style: { whiteSpace: "nowrap" }, children: tr("产出") + rb.recordsBuilt + tr("条") })
+		    running ? /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { style: { display: "flex", alignItems: "center", gap: 10, marginTop: 10 }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "dsh-mem-rb-bar", children: /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "dsh-mem-rb-fill", style: { width: pct + "%" } }) }),
+		      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "dsh-mem-rb-muted", style: { whiteSpace: "nowrap" }, children: tr("产出") + rb.recordsBuilt + tr("条") })
 		    ] }) : null,
-		    lastNote ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "dsh-mem-rb-muted", style: { marginTop: 8 }, children: lastNote }) : null,
-		    rb.rederivableCount !== null || rb.preserveCount !== null ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "dsh-mem-rb-muted", style: { marginTop: 6 }, children: tr("本次计划：可重造") + (rb.rederivableCount ?? 0) + tr("条 · 原样保留") + (rb.preserveCount ?? 0) + tr("条（无来源或来源不在本次快照）") }) : null,
-		    rbError ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { style: { marginTop: 8, fontSize: 12, color: "var(--dsh-mem-danger)" }, children: [
+		    lastNote ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "dsh-mem-rb-muted", style: { marginTop: 8 }, children: lastNote }) : null,
+		    rb.rederivableCount !== null || rb.preserveCount !== null ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "dsh-mem-rb-muted", style: { marginTop: 6 }, children: tr("本次计划：可重造") + (rb.rederivableCount ?? 0) + tr("条 · 原样保留") + (rb.preserveCount ?? 0) + tr("条（无来源或来源不在本次快照）") }) : null,
+		    rbError ? /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { style: { marginTop: 8, fontSize: 12, color: "var(--dsh-mem-danger)" }, children: [
 		      rbError,
-		      canForce ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { style: { marginTop: 6 }, children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(NButton, { disabled: busy, onClick: () => {
+		      canForce ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { style: { marginTop: 6 }, children: /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(NButton, { disabled: busy, onClick: () => {
 		        start(true);
 		      }, children: busy ? tr("启动中…") : tr("我已了解，仍要继续（不重蒸水位后的记录）") }) }) : null
 		    ] }) : null,
-		    confirmOpen ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(
+		    confirmOpen ? /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
 		      NModal,
 		      {
 		        open: true,
@@ -54376,7 +54159,7 @@ var __create = Object.create;
 		        },
 		        title: tr("确认重建全部记忆？"),
 		        footer: [
-		          /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(
+		          /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
 		            NButton,
 		            {
 		              onClick: () => {
@@ -54389,23 +54172,23 @@ var __create = Object.create;
 		            },
 		            "cancel"
 		          ),
-		          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(NButton, { variant: "primary", disabled: busy, onClick: () => {
+		          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(NButton, { variant: "primary", disabled: busy, onClick: () => {
 		            start();
 		          }, children: busy ? tr("启动中…") : tr("开始重建") }, "confirm")
 		        ],
 		        children: [
-		          /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { children: [
+		          /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { children: [
 		            tr("将以 L0 原始对话为事实源重新蒸馏："),
 		            " ",
-		            /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("b", { children: rb.sessionCount + tr("个会话 ·") + rb.messageCount + tr("条消息") }),
+		            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("b", { children: rb.sessionCount + tr("个会话 ·") + rb.messageCount + tr("条消息") }),
 		            tr("，预计 ≥") + rb.estCalls + tr("次蒸馏调用。")
 		          ] }),
-		          /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { style: { marginTop: 8 }, children: [
+		          /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { style: { marginTop: 8 }, children: [
 		            tr("事实源覆盖到："),
-		            /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("b", { children: rb.factWatermark ? fmtTime(rb.factWatermark) : tr("无（本地 L0 没有任何正文）") }),
+		            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("b", { children: rb.factWatermark ? fmtTime(rb.factWatermark) : tr("无（本地 L0 没有任何正文）") }),
 		            rb.factWatermark ? tr("；晚于此时刻的记忆会被原样保留、不重新蒸馏（不会丢）。") : "。"
 		          ] }),
-		          /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { style: { marginTop: 8 }, children: [
+		          /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { style: { marginTop: 8 }, children: [
 		            tr("现有 L1 记忆 / L2 场景 / L3 画像会整体归档（*.bak.时间戳，可手工找回），随后清空重建；重建期间可正常对话，新对话的蒸馏优先进行；中途可取消，已重建部分保留。"),
 		            " "
 		          ] })
@@ -54416,8 +54199,8 @@ var __create = Object.create;
 		}
 		
 		// client/src/tabs/RuminatePanel.tsx
-		var import_react20 = require("react");
-		var import_jsx_runtime19 = require("react/jsx-runtime");
+		var import_react19 = require("react");
+		var import_jsx_runtime18 = require("react/jsx-runtime");
 		var RM_PHASE_LABEL = {
 		  refreshing: "轻量刷新中",
 		  distilling: "L1 蒸馏中",
@@ -54438,11 +54221,11 @@ var __create = Object.create;
 		var RM_IDLE_INTERVAL = 3e4;
 		function RuminatePanel(props) {
 		  const rpc = props.rpc;
-		  const [rmRaw, setRm] = (0, import_react20.useState)(null);
-		  const [confirmOpen, setConfirmOpen] = (0, import_react20.useState)(false);
-		  const [busy, setBusy] = (0, import_react20.useState)(false);
-		  const [rmError, setRmError] = (0, import_react20.useState)(null);
-		  const refresh = (0, import_react20.useCallback)(() => {
+		  const [rmRaw, setRm] = (0, import_react19.useState)(null);
+		  const [confirmOpen, setConfirmOpen] = (0, import_react19.useState)(false);
+		  const [busy, setBusy] = (0, import_react19.useState)(false);
+		  const [rmError, setRmError] = (0, import_react19.useState)(null);
+		  const refresh = (0, import_react19.useCallback)(() => {
 		    return rpc("dsh-memory/ruminate-status", {}).then((r) => {
 		      if (r && r.ok) {
 		        const st = r.value;
@@ -54457,14 +54240,14 @@ var __create = Object.create;
 		    }).catch(() => {
 		    });
 		  }, [rpc]);
-		  const pollRef = (0, import_react20.useRef)(1500);
-		  const backoffRef = (0, import_react20.useRef)(1);
-		  const lastDetailRef = (0, import_react20.useRef)(null);
-		  (0, import_react20.useEffect)(() => {
+		  const pollRef = (0, import_react19.useRef)(1500);
+		  const backoffRef = (0, import_react19.useRef)(1);
+		  const lastDetailRef = (0, import_react19.useRef)(null);
+		  (0, import_react19.useEffect)(() => {
 		    refresh();
 		  }, [refresh]);
 		  const running = !!(rmRaw && (rmRaw.running || RM_RUNNING_PHASES.indexOf(rmRaw.phase) >= 0));
-		  (0, import_react20.useEffect)(() => {
+		  (0, import_react19.useEffect)(() => {
 		    if (!running) return;
 		    let alive = true;
 		    let timer;
@@ -54483,13 +54266,13 @@ var __create = Object.create;
 		      lastDetailRef.current = null;
 		    };
 		  }, [running, refresh]);
-		  (0, import_react20.useEffect)(() => {
+		  (0, import_react19.useEffect)(() => {
 		    if (running) return;
 		    const timer = setInterval(refresh, RM_IDLE_INTERVAL);
 		    return () => clearInterval(timer);
 		  }, [running, refresh]);
-		  const [, setTick] = (0, import_react20.useState)(0);
-		  (0, import_react20.useEffect)(() => {
+		  const [, setTick] = (0, import_react19.useState)(0);
+		  (0, import_react19.useEffect)(() => {
 		    if (!running) return;
 		    const timer = setInterval(() => setTick((n) => n + 1), 1e3);
 		    return () => clearInterval(timer);
@@ -54540,11 +54323,11 @@ var __create = Object.create;
 		  }
 		  const unit2 = rm.phase === "refreshing" || rm.phase === "relabeling" ? tr("步") : tr("会话");
 		  const progressText = sub ? sub.label + " " + sub.done + "/" + sub.total + "（" + Math.round(sub.done / sub.total * 100) + "%）" : rm.total > 0 ? rm.done + "/" + rm.total + " " + unit2 + "（" + pct + "%）" : tr("进行中…");
-		  return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: "dsh-mem-rb-card", children: [
-		    /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { style: { display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { style: { fontWeight: 600, whiteSpace: "nowrap" }, children: tr("反刍整理") }),
-		      /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { className: "dsh-mem-rb-muted", style: { flex: 1, minWidth: 180 }, children: running ? tr(RM_PHASE_LABEL[rm.phase] || rm.phase) + " · " + progressText + (elapsedText ? tr("· 已用") + elapsedText : "") : tr("冲刷未蒸馏缓冲，跑一轮 L1→L2→L3 消化；不清库不改 L0") }),
-		      running ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(NButton, { disabled: busy || rm.cancelRequested, onClick: cancel, children: rm.cancelRequested ? tr("取消中…") : tr("取消整理") }) : /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
+		  return /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "dsh-mem-rb-card", children: [
+		    /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { style: { display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { style: { fontWeight: 600, whiteSpace: "nowrap" }, children: tr("反刍整理") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "dsh-mem-rb-muted", style: { flex: 1, minWidth: 180 }, children: running ? tr(RM_PHASE_LABEL[rm.phase] || rm.phase) + " · " + progressText + (elapsedText ? tr("· 已用") + elapsedText : "") : tr("冲刷未蒸馏缓冲，跑一轮 L1→L2→L3 消化；不清库不改 L0") }),
+		      running ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(NButton, { disabled: busy || rm.cancelRequested, onClick: cancel, children: rm.cancelRequested ? tr("取消中…") : tr("取消整理") }) : /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
 		        NButton,
 		        {
 		          disabled: busy,
@@ -54557,27 +54340,27 @@ var __create = Object.create;
 		        }
 		      )
 		    ] }),
-		    running ? /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { style: { display: "flex", alignItems: "center", gap: 10, marginTop: 10 }, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { className: "dsh-mem-rb-bar", children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
+		    running ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { style: { display: "flex", alignItems: "center", gap: 10, marginTop: 10 }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "dsh-mem-rb-bar", children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
 		        "div",
 		        {
 		          className: "dsh-mem-rb-fill" + (indet ? " dsh-mem-rb-fill-indet" : ""),
 		          style: { width: indet ? "100%" : barPct + "%" }
 		        }
 		      ) }),
-		      /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: "dsh-mem-rb-muted", style: { whiteSpace: "nowrap" }, children: sub ? sub.label + " " + sub.done + "/" + sub.total : tr("产出") + rm.recordsBuilt + tr("条") })
+		      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: "dsh-mem-rb-muted", style: { whiteSpace: "nowrap" }, children: sub ? sub.label + " " + sub.done + "/" + sub.total : tr("产出") + rm.recordsBuilt + tr("条") })
 		    ] }) : null,
-		    running && rm.detail ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { className: "dsh-mem-rb-muted", style: { marginTop: 6, whiteSpace: "normal" }, children: tr("当前：") + rm.detail }) : null,
-		    lastNote ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { className: "dsh-mem-rb-muted", style: { marginTop: 8 }, children: lastNote }) : null,
-		    rmError ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { style: { marginTop: 8, fontSize: 12, color: "var(--dsh-mem-danger)" }, children: rmError }) : null,
-		    confirmOpen ? /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(
+		    running && rm.detail ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "dsh-mem-rb-muted", style: { marginTop: 6, whiteSpace: "normal" }, children: tr("当前：") + rm.detail }) : null,
+		    lastNote ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "dsh-mem-rb-muted", style: { marginTop: 8 }, children: lastNote }) : null,
+		    rmError ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { style: { marginTop: 8, fontSize: 12, color: "var(--dsh-mem-danger)" }, children: rmError }) : null,
+		    confirmOpen ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(
 		      NModal,
 		      {
 		        open: true,
 		        onClose: () => setConfirmOpen(false),
 		        title: tr("确认反刍整理？"),
 		        footer: [
-		          /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(
+		          /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(
 		            NButton,
 		            {
 		              onClick: () => setConfirmOpen(false),
@@ -54588,14 +54371,14 @@ var __create = Object.create;
 		            },
 		            "cancel"
 		          ),
-		          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(NButton, { variant: "primary", disabled: busy, onClick: start, children: busy ? tr("启动中…") : tr("反刍整理") }, "confirm")
+		          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(NButton, { variant: "primary", disabled: busy, onClick: start, children: busy ? tr("启动中…") : tr("反刍整理") }, "confirm")
 		        ],
 		        children: [
-		          /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { children: [
+		          /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { children: [
 		            tr("将扫描未蒸馏缓冲，按会话逐个跑蒸馏管线，完成后强制 L2 场景整合与 L3 画像更新。"),
 		            " "
 		          ] }),
-		          /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { style: { marginTop: 8 }, children: [
+		          /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { style: { marginTop: 8 }, children: [
 		            tr("与重建不同：不清空 L1 检索库、不归档旧产物、不改 L0；仅消化攒而未蒸馏的切片，无缓冲时做轻量 L2/L3 刷新。"),
 		            " "
 		          ] })
@@ -54606,39 +54389,39 @@ var __create = Object.create;
 		}
 		
 		// client/src/tabs/BackfillSection.tsx
-		var import_react21 = require("react");
-		var import_jsx_runtime20 = require("react/jsx-runtime");
+		var import_react20 = require("react");
+		var import_jsx_runtime19 = require("react/jsx-runtime");
 		function BackfillSection(props) {
 		  const rpc = props.rpc;
-		  const [overview, setOverview] = (0, import_react21.useState)(null);
-		  const [wingBusy, setWingBusy] = (0, import_react21.useState)(false);
-		  const [kwBusy, setKwBusy] = (0, import_react21.useState)(false);
-		  const [kwSummary, setKwSummary] = (0, import_react21.useState)(null);
-		  const [kwProgress, setKwProgress] = (0, import_react21.useState)(null);
-		  const [kwCounts, setKwCounts] = (0, import_react21.useState)(null);
-		  const [rdBusy, setRdBusy] = (0, import_react21.useState)(false);
-		  const [rdSummary, setRdSummary] = (0, import_react21.useState)(null);
-		  const [rdProgress, setRdProgress] = (0, import_react21.useState)(null);
-		  const [rdCounts, setRdCounts] = (0, import_react21.useState)(null);
-		  const [err, setErr] = (0, import_react21.useState)(null);
-		  const [wingAborting, setWingAborting] = (0, import_react21.useState)(false);
-		  const [kwAborting, setKwAborting] = (0, import_react21.useState)(false);
-		  const [rdAborting, setRdAborting] = (0, import_react21.useState)(false);
-		  const wingStopRef = (0, import_react21.useRef)(false);
-		  const timersRef = (0, import_react21.useRef)([]);
-		  (0, import_react21.useEffect)(
+		  const [overview, setOverview] = (0, import_react20.useState)(null);
+		  const [wingBusy, setWingBusy] = (0, import_react20.useState)(false);
+		  const [kwBusy, setKwBusy] = (0, import_react20.useState)(false);
+		  const [kwSummary, setKwSummary] = (0, import_react20.useState)(null);
+		  const [kwProgress, setKwProgress] = (0, import_react20.useState)(null);
+		  const [kwCounts, setKwCounts] = (0, import_react20.useState)(null);
+		  const [rdBusy, setRdBusy] = (0, import_react20.useState)(false);
+		  const [rdSummary, setRdSummary] = (0, import_react20.useState)(null);
+		  const [rdProgress, setRdProgress] = (0, import_react20.useState)(null);
+		  const [rdCounts, setRdCounts] = (0, import_react20.useState)(null);
+		  const [err, setErr] = (0, import_react20.useState)(null);
+		  const [wingAborting, setWingAborting] = (0, import_react20.useState)(false);
+		  const [kwAborting, setKwAborting] = (0, import_react20.useState)(false);
+		  const [rdAborting, setRdAborting] = (0, import_react20.useState)(false);
+		  const wingStopRef = (0, import_react20.useRef)(false);
+		  const timersRef = (0, import_react20.useRef)([]);
+		  (0, import_react20.useEffect)(
 		    () => () => {
 		      for (const t of timersRef.current) window.clearTimeout(t);
 		    },
 		    []
 		  );
-		  const refreshOverview = (0, import_react21.useCallback)(() => {
+		  const refreshOverview = (0, import_react20.useCallback)(() => {
 		    rpc("dsh-memory/wing-overview", {}).then((r) => {
 		      if (r && r.ok) setOverview(r.value);
 		    }).catch(() => {
 		    });
 		  }, [rpc]);
-		  (0, import_react21.useEffect)(() => {
+		  (0, import_react20.useEffect)(() => {
 		    refreshOverview();
 		  }, [refreshOverview]);
 		  ensureThemeStyle();
@@ -54881,7 +54664,7 @@ var __create = Object.create;
 		      setErr(tr("中止请求失败：") + String(e && e.message || e));
 		    });
 		  };
-		  (0, import_react21.useEffect)(() => {
+		  (0, import_react20.useEffect)(() => {
 		    keywordBackfill("resume");
 		    redistillBackfill("resume");
 		    wingBackfill("resume");
@@ -54894,11 +54677,11 @@ var __create = Object.create;
 		    padding: "8px 0"
 		  };
 		  const hintStyle = { flex: 1, minWidth: 180, fontSize: 12, color: "var(--dsh-mem-text-3)" };
-		  return /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { className: "dsh-mem-rb-card", style: { padding: "4px 14px", marginTop: 12 }, children: [
-		    /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("div", { style: { fontWeight: 600, padding: "8px 0 2px" }, children: tr("存量回填与整形") }),
-		    /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { style: rowStyle, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("div", { style: hintStyle, children: wingAborting ? tr("回填：正在中止…") : overview ? tr("对存量未打标记忆批量补打 wing 标签 · 未打标 {p1} 条", { p1: overview.unlabeled }) : tr("未打标计数加载中…") }),
-		      /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(
+		  return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: "dsh-mem-rb-card", style: { padding: "4px 14px", marginTop: 12 }, children: [
+		    /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { style: { fontWeight: 600, padding: "8px 0 2px" }, children: tr("存量回填与整形") }),
+		    /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { style: rowStyle, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { style: hintStyle, children: wingAborting ? tr("回填：正在中止…") : overview ? tr("对存量未打标记忆批量补打 wing 标签 · 未打标 {p1} 条", { p1: overview.unlabeled }) : tr("未打标计数加载中…") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
 		        NButton,
 		        {
 		          disabled: !wingBusy && (!overview || overview.unlabeled === 0),
@@ -54908,15 +54691,108 @@ var __create = Object.create;
 		        }
 		      )
 		    ] }),
-		    /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { style: rowStyle, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("div", { style: hintStyle, children: kwBusy ? fmtProgress(kwProgress, tr("回填"), kwCounts ?? void 0, kwAborting) : kwSummary || tr("为缺 dsh_keywords 的存量记忆补检索关键词，喂 FTS 关键词轴（需先开关键词回填开关）") }),
-		      /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(NButton, { disabled: kwAborting, style: { color: "var(--dsh-mem-accent)" }, onClick: () => kwBusy ? cancelKw() : keywordBackfill(), children: kwBusy ? kwAborting ? tr("中止中…") : tr("中止") : tr("关键词回填") })
+		    /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { style: rowStyle, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { style: hintStyle, children: kwBusy ? fmtProgress(kwProgress, tr("回填"), kwCounts ?? void 0, kwAborting) : kwSummary || tr("为缺 dsh_keywords 的存量记忆补检索关键词，喂 FTS 关键词轴（需先开关键词回填开关）") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(NButton, { disabled: kwAborting, style: { color: "var(--dsh-mem-accent)" }, onClick: () => kwBusy ? cancelKw() : keywordBackfill(), children: kwBusy ? kwAborting ? tr("中止中…") : tr("中止") : tr("关键词回填") })
 		    ] }),
-		    /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { style: rowStyle, children: [
-		      /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("div", { style: hintStyle, children: rdBusy ? fmtProgress(rdProgress, tr("整形"), rdCounts ?? void 0, rdAborting) : rdSummary || tr("把“平”的存量记忆按类型重排成分节骨架，顺带产关键词/情景；只有严格更优才写回（需先开重蒸馏整形开关）") }),
-		      /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(NButton, { disabled: rdAborting, style: { color: "var(--dsh-mem-accent)" }, onClick: () => rdBusy ? cancelRd() : redistillBackfill(), children: rdBusy ? rdAborting ? tr("中止中…") : tr("中止") : tr("重蒸馏整形") })
+		    /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { style: rowStyle, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { style: hintStyle, children: rdBusy ? fmtProgress(rdProgress, tr("整形"), rdCounts ?? void 0, rdAborting) : rdSummary || tr("把“平”的存量记忆按类型重排成分节骨架，顺带产关键词/情景；只有严格更优才写回（需先开重蒸馏整形开关）") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(NButton, { disabled: rdAborting, style: { color: "var(--dsh-mem-accent)" }, onClick: () => rdBusy ? cancelRd() : redistillBackfill(), children: rdBusy ? rdAborting ? tr("中止中…") : tr("中止") : tr("重蒸馏整形") })
 		    ] }),
-		    err ? /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("div", { style: { padding: "6px 0", fontSize: 12, color: "var(--dsh-mem-danger)" }, children: err }) : null
+		    err ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { style: { padding: "6px 0", fontSize: 12, color: "var(--dsh-mem-danger)" }, children: err }) : null
+		  ] });
+		}
+		
+		// client/src/tabs/LegacyL0Section.tsx
+		var import_react21 = require("react");
+		var import_jsx_runtime20 = require("react/jsx-runtime");
+		function LegacyL0Section(props) {
+		  const { rpc } = props;
+		  const [stats, setStats] = (0, import_react21.useState)(null);
+		  const [preview, setPreview] = (0, import_react21.useState)(null);
+		  const [result, setResult] = (0, import_react21.useState)(null);
+		  const [confirmOpen, setConfirmOpen] = (0, import_react21.useState)(false);
+		  const [busy, setBusy] = (0, import_react21.useState)(false);
+		  const [error, setError] = (0, import_react21.useState)(null);
+		  const loadStats = () => {
+		    rpc("dsh-memory/legacy-l0-stats", {}).then((r) => {
+		      if (r && r.ok) setStats(r.value);
+		    }).catch(() => {
+		    });
+		  };
+		  (0, import_react21.useEffect)(() => {
+		    loadStats();
+		  }, []);
+		  const run = async (dryRun) => {
+		    setBusy(true);
+		    setError(null);
+		    try {
+		      const r = await rpc("dsh-memory/legacy-l0-retire", { dryRun });
+		      if (!r || !r.ok) {
+		        setError(r && !r.ok ? r.error?.message ?? tr("端点无响应") : tr("端点无响应"));
+		        return;
+		      }
+		      const v = r.value;
+		      if (dryRun) setPreview(v);
+		      else {
+		        setResult(v);
+		        setPreview(null);
+		        loadStats();
+		      }
+		    } catch (err) {
+		      setError(err instanceof Error ? err.message : String(err));
+		    } finally {
+		      setBusy(false);
+		      setConfirmOpen(false);
+		    }
+		  };
+		  const base = preview ?? result;
+		  const line = base ? base.dryRun ? tr("待清理 {p1} 条消息 · FTS {p2} 行 · 向量 {p3} 行；估算可回收 {p4} 字节（未删除任何东西）", {
+		    p1: base.conversations,
+		    p2: base.fts,
+		    p3: base.vec,
+		    p4: base.estimatedBytes
+		  }) : base.error ? tr("清理失败：{p1}", { p1: base.error }) : tr("已清理旧 L0：回收 {p1} 字节（库 {p2} → {p3} 字节）", {
+		    p1: base.reclaimedBytes,
+		    p2: base.dbBytesBefore,
+		    p3: base.dbBytesAfter
+		  }) : stats ? tr("当前旧 L0：{p1} 条消息 · FTS {p2} 行 · 向量 {p3} 行", {
+		    p1: stats.conversations,
+		    p2: stats.fts,
+		    p3: stats.vec
+		  }) : tr("正在读取…");
+		  return /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { style: { marginTop: 12 }, children: [
+		    /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("div", { style: { fontSize: 13, fontWeight: 600 }, children: tr("旧 L0 清理") }),
+		    /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("div", { style: { fontSize: 12, color: "var(--dsh-mem-text-3)", margin: "4px 0 8px" }, children: tr("清理旧冻结 L0 正文三表（l0_conversations / l0_fts / l0_vec），不触碰 L1/L2/L3、图谱与外部同步表。") }),
+		    /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { style: { display: "flex", gap: 8, alignItems: "center" }, children: [
+		      /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(NButton, { disabled: busy, onClick: () => {
+		        void run(true);
+		      }, children: tr("清理预览（干跑）") }),
+		      /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(
+		        NButton,
+		        {
+		          disabled: busy || preview === null || preview.conversations + preview.fts + preview.vec === 0,
+		          onClick: () => setConfirmOpen(true),
+		          children: tr("清理旧 L0")
+		        }
+		      )
+		    ] }),
+		    /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("div", { style: { fontSize: 12, color: error ? "var(--dsh-mem-danger)" : "var(--dsh-mem-text-3)", marginTop: 6 }, children: error !== null ? tr("失败：{p1}", { p1: error }) : line }),
+		    confirmOpen ? /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(
+		      NModal,
+		      {
+		        open: true,
+		        onClose: () => setConfirmOpen(false),
+		        title: tr("确认清理旧 L0？"),
+		        footer: [
+		          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(NButton, { onClick: () => setConfirmOpen(false), children: tr("取消") }, "cancel"),
+		          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(NButton, { variant: "primary", disabled: busy, onClick: () => {
+		            void run(false);
+		          }, children: tr("确认清理旧 L0") }, "confirm")
+		        ],
+		        children: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("div", { children: tr("将清空旧冻结 L0 的三个正文表并 VACUUM 回收空间，不可恢复；L1/L2/L3 记忆、图谱与外部同步表不受影响。") })
+		      }
+		    ) : null
 		  ] });
 		}
 		
@@ -55415,6 +55291,7 @@ var __create = Object.create;
 		    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(RebuildPanel, { rpc }),
 		    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(RuminatePanel, { rpc }),
 		    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(BackfillSection, { rpc }),
+		    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(LegacyL0Section, { rpc }),
 		    degraded ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { style: { ...S.error, marginBottom: 10 }, children: "⚠ " + stats.message + tr("。上方数据为最后一次成功读取的值，记忆功能当前未工作。") }) : null,
 		    error ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { style: S.error, children: tr("获取状态失败：") + error }) : !stats ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { style: S.intro, children: tr("正在读取记忆状态…") }) : /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { children: [
 		      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { style: S.panelLabel, children: tr("记忆概况") }),
@@ -58768,7 +58645,6 @@ var __create = Object.create;
 		        }
 		      }
 		    ),
-		    /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(DrscHealthBanner, { rpc }),
 		    /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)(
 		      "div",
 		      {
@@ -59241,7 +59117,7 @@ var __create = Object.create;
 		      sinfoCell(rcVal, rcLabel, rcTitle),
 		      sinfoCell(dVal, dLabel, dTitle),
 		      sinfoCell(String(di.producedRecords || 0), tr("本会话记忆"), pTitle),
-		      sinfoCell(String(stats.capturedTurns ?? 0), tr("已捕获轮次"), tr("本会话已捕获的对话轮次（原文由 DRSC 承接）"))
+		      sinfoCell(String(stats.capturedTurns ?? 0), tr("已捕获轮次"), tr("本会话已捕获的对话轮次（原文由官方会话日志承接）"))
 		    ] }),
 		    note ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "dsh-mem-sinfo-note", children: note }) : null,
 		    /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "dsh-mem-sinfo-sum", children: tr("待蒸馏") + (gl.pendingTotal || 0) + tr("· 上次蒸馏") + (ago || tr("尚未蒸馏")) })

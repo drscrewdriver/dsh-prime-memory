@@ -1,4 +1,4 @@
-import { drscRoleOf } from '../clients/drsc.js';
+import { extractSessionRows } from '../official/session.js';
 /** L0 记录 → 事实消息（角色/内容过滤与 `groupL0Sessions` 同口径）。 */
 function factMessageOf(rec) {
     const id = typeof rec.id === 'string' ? rec.id : '';
@@ -99,94 +99,125 @@ export class LocalL0FactSource {
     }
 }
 /**
- * DRSC 事实源（实验性，默认不用）：枚举会话 → 逐会话拉全量。
+ * 官方会话事实源（0.4 默认）：sessionQuery.listSessions() 枚举 → readSession() 逐会话流式读。
  *
- * 顺序说明：collector 的 `op=sessions` 按 `last_time_ms` **降序**返回，这里显式反转成
- * 升序，与本地实现的"会话按首条时间升序"对齐（上下文链的衔接方向一致）。
+ * - 消息 ID 统一为 `session:<sid>:<seq>`；snapshotIds() 只返回同域 id，未知旧域 id
+ *   不会命中 → planPreserve 走「来源不在快照」保守保留分支。
+ * - 会话按 createdAt 升序，上下文链与原始发生顺序一致；单会话内存，不驻留全量正文。
+ * - 每条文本在 extractSessionRows 出口已脱敏。
  */
-export class DrscFactSource {
+export class OfficialFactSource {
     client;
     logger;
-    pageSize;
-    kind = 'drsc';
-    constructor(client, logger, 
-    /** 会话分页大小（collector 侧钳 1..500）。 */
-    pageSize = 200) {
+    kind = 'official';
+    sessionsCache = null;
+    constructor(client, logger) {
         this.client = client;
         this.logger = logger;
-        this.pageSize = pageSize;
     }
     estimate() {
-        // 同步拿不到（要发请求）。known=false 让调用方跳过同步前置门，
-        // 真正的“空事实源”判定落在 prepare 的会话数上。
+        // 同步拿不到（要发请求）。known=false 让调用方跳过同步前置门，真判定落在 prepare。
         return { sessions: 0, messages: 0, chars: 0, known: false };
     }
-    /** 会话枚举缓存（prepare 拉一次，chunks/snapshot 复用，不重复请求）。 */
-    sessionsCache = null;
     async prepare() {
-        this.sessionsCache = await this.listAllSessions();
+        this.sessionsCache = await this.listSummaries();
         return { sessions: this.sessionsCache.length, messages: 0, chars: 0, known: true };
     }
     coverage() {
-        return { untilIso: null, sessions: 0 };
+        return { untilIso: null, sessions: this.sessionsCache?.length ?? 0 };
     }
+    /** 只返回本次官方快照的消息 id；旧域 id 不在集合内，由 planPreserve 保守保留。 */
     async snapshotIds() {
-        this.logger.warn('[memory] DRSC 事实源无法枚举消息 id（drsc:<sid>:<seq> 与 source_message_ids 不同域）——'
-            + '本轮重建会把所有有来源的记忆判为不可重蒸并原样保留（保守侧失败，不丢数据）');
-        return new Set();
-    }
-    async listAllSessions() {
-        const ids = [];
-        let offset = 0;
-        for (;;) {
-            const page = await this.client.listSessions(offset, this.pageSize);
-            for (const row of page.rows) {
-                if (typeof row.session_id === 'string' && row.session_id !== '') {
-                    ids.push({ id: row.session_id, last: row.last_time_ms });
-                }
-            }
-            offset += page.rows.length;
-            if (page.rows.length === 0 || offset >= page.total)
-                break;
+        const ids = new Set();
+        for (const s of await this.sessions()) {
+            for (const row of await this.rowsOf(s.id))
+                ids.add(factId(s.id, row.seq));
         }
-        // 反转 collector 的 last_time_ms 降序 → 升序（见类注释）
-        return ids.sort((a, b) => a.last - b.last).map((r) => r.id);
+        return ids;
     }
     async sessions() {
         if (this.sessionsCache !== null)
             return this.sessionsCache;
-        this.sessionsCache = await this.listAllSessions();
+        this.sessionsCache = await this.listSummaries();
         return this.sessionsCache;
     }
-    async *snapshot() {
-        for (const sessionId of await this.sessions()) {
-            for (const row of await this.client.sessionAll(sessionId)) {
-                const role = drscRoleOf(row.kind);
-                if (role === undefined)
+    async listSummaries() {
+        const client = this.client;
+        let rows = [];
+        if (typeof client.listSessionSummaries === 'function') {
+            rows = await client.listSessionSummaries();
+        }
+        else if (typeof client.listSessions === 'function') {
+            const raw = await client.listSessions();
+            if (!Array.isArray(raw))
+                return [];
+            for (const item of raw) {
+                if (typeof item !== 'object' || item === null)
                     continue;
+                const rec = item;
+                const id = typeof rec.header?.id === 'string' ? rec.header.id : typeof rec.id === 'string' ? rec.id : '';
+                if (id === '')
+                    continue;
+                const created = typeof rec.header?.createdAt === 'number' ? rec.header.createdAt : typeof rec.createdAt === 'number' ? rec.createdAt : 0;
+                rows.push({ id, createdAt: Number.isFinite(created) ? created : 0 });
+            }
+        }
+        else {
+            throw new Error('官方 sessionQuery.listSessions 不可用');
+        }
+        return rows.sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
+    }
+    async rowsOf(sessionId) {
+        const client = this.client;
+        if (typeof client.readSession !== 'function') {
+            throw new Error('官方 sessionQuery.readSession 不可用');
+        }
+        const raw = await client.readSession(sessionId);
+        return Array.isArray(raw) ? raw : extractSessionRows(raw);
+    }
+    async *snapshot() {
+        for (const s of await this.sessions()) {
+            for (const row of await this.rowsOf(s.id)) {
                 if (row.text.trim() === '')
                     continue;
-                yield { id: `drsc:${sessionId}:${row.seq}`, sessionId, role, content: row.text, timestamp: row.time };
+                const role = row.role === 'user' || row.role === 'assistant' ? row.role : undefined;
+                if (role === undefined)
+                    continue;
+                yield { id: factId(s.id, row.seq), sessionId: s.id, role, content: row.text, timestamp: row.time };
             }
         }
     }
     async *chunks() {
         const sessions = await this.sessions();
-        this.logger.info(`[memory] 重建事实源：DRSC，${sessions.length} 个会话（逐会话拉全量，redact=1）`);
-        for (const sessionId of sessions) {
-            const rows = await this.client.sessionAll(sessionId);
+        this.logger.info(`[memory] 重建事实源：官方会话库，${sessions.length} 个会话（逐会话按需读取）`);
+        for (const s of sessions) {
+            const rows = await this.rowsOf(s.id);
             const messages = [];
             for (const row of rows) {
-                const role = drscRoleOf(row.kind);
-                if (role === undefined)
-                    continue;
                 if (row.text.trim() === '')
                     continue;
-                messages.push({ id: `drsc:${sessionId}:${row.seq}`, role, content: row.text, timestamp: row.time });
+                const role = row.role === 'user' || row.role === 'assistant' ? row.role : undefined;
+                if (role === undefined)
+                    continue;
+                const msg = {
+                    id: factId(s.id, row.seq),
+                    role,
+                    content: row.text,
+                    timestamp: row.time,
+                };
+                if (Number.isFinite(row.turn) && row.turn > 0) {
+                    msg.anchor = { sessionId: s.id, turn: row.turn };
+                    if (Number.isFinite(row.step) && row.step > 0)
+                        msg.anchor.step = row.step;
+                }
+                messages.push(msg);
             }
             messages.sort((a, b) => a.timestamp - b.timestamp);
             if (messages.length > 0)
-                yield { sessionId, messages };
+                yield { sessionId: s.id, messages };
         }
     }
+}
+function factId(sessionId, seq) {
+    return `session:${sessionId}:${seq}`;
 }

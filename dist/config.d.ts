@@ -211,11 +211,12 @@ export interface MemoryConfig {
     /**
      * 重建事实源（issue #14-B）。
      *
-     * - `local`（默认）：本地 `l0_conversations` —— 已停写的冻结存量；
-     * - `drsc`（实验性）：`dsh-reference-session-collector` 的投影，枚举会话后逐会话拉全量。
+     * - `official`（默认）：官方 `sessionQuery.listSessions()/readSession()`；
+     * - `local`：本地 `l0_conversations` —— 仅旧冻结 L0 存量；
+     * - `drsc`：旧配置别名，生效时映射为 `official`。
      */
     rebuild: {
-        factSource: 'local' | 'drsc';
+        factSource: 'official' | 'local' | 'drsc';
     };
     /** 轨2 技能结晶(程序性记忆)。**默认关**：allowPromote 也默认关（上线先只计数不晋升，
      *  distinct-session 达阈后才开）；injectionTier 不用 union，消费侧归一。 */

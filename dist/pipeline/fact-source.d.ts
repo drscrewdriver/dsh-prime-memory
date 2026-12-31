@@ -4,13 +4,13 @@
  * ## 为什么需要这一层
  *
  * 重建原先硬编码 `MemoryDb.listL0All()`：写入侧（capture）自 T8.4 起已把 L0 正文停写、
- * 历史面交给 DRSC 投影，读侧却仍只认本地那张**冻结表**。这层把「事实源」抽成可替换的
- * provider，让本地 L0 与 DRSC 两套实现共用同一条重建管线。
+ * 历史面交给官方会话服务，读侧却仍只认本地那张**冻结表**。这层把「事实源」抽成可替换的
+ * provider，让本地 L0（旧冻结存量）与官方会话库（0.4 默认）共用同一条重建管线。
  *
  * ## 两个刻意的设计约束
  *
  * 1. **`estimate()` 必须同步**：`RebuildController.start()` 是同步 RPC，要在返回前就
- *    给出体量与"能不能重建"的判定。DRSC 做不到同步报数，故 `FactEstimate.known=false`
+ *    给出体量与"能不能重建"的判定。官方会话库做不到同步报数，故 `FactEstimate.known=false`
  *    表示"未知"，调用方据此**跳过**同步前置门（改在 prepare 阶段用实际结果判定）。
  * 2. **`chunks()` 而不是"先全量再分组"**：`listL0All()` 在 3 万条量级上峰值约 88MB 且
  *    整个重建期常驻。按会话产出块，峰值降到单会话量级。`groupL0Sessions` 仍保留为
@@ -18,13 +18,10 @@
  *
  * ## 不丢优先
  *
- * `snapshotIds()` 给 `planPreserve` 判 `post-watermark` 用。DRSC 实现**无法**枚举消息 id
- * （id 是采集端合成的 `drsc:<sid>:<seq>`，与事实源里的 `source_message_ids` 不同域），
- * 因此返回空集 —— 效果是**全部判为不可重蒸、全部保留**。这是安全侧失败：多保留只是多
- * 一条待去重，丢掉是不可逆。
+ * `snapshotIds()` 给 `planPreserve` 判 `post-watermark` 用。官方消息 id 统一为
+ * `session:<sid>:<seq>`；旧域 id 不会命中集合，由 planPreserve 保守判为保留。
  */
 import type { ConversationMessage, MemoryLogger } from '../types.js';
-import type { DrscClient } from '../clients/drsc.js';
 import type { MemoryDb } from '../store/sqlite.js';
 /** 重建分块：一个会话的全部消息（按时间升序）。 */
 export interface RebuildChunk {
@@ -39,7 +36,7 @@ export interface FactMessage {
     content: string;
     timestamp: number;
 }
-/** 体量预估。`known=false` = 事实源无法同步报数（DRSC），字段值不可作为判定依据。 */
+/** 体量预估。`known=false` = 事实源无法同步报数（官方会话库），字段值不可作为判定依据。 */
 export interface FactEstimate {
     sessions: number;
     messages: number;
@@ -53,11 +50,11 @@ export interface FactCoverage {
     sessions: number;
 }
 export interface FactSourceProvider {
-    readonly kind: 'l0-local' | 'drsc';
+    readonly kind: 'l0-local' | 'official';
     /** 同步体量预估；`known=false` 时调用方不得据此做拒绝判定。 */
     estimate(): FactEstimate;
     /**
-     * 异步精确预估 + 内部预取（DRSC 在这里一次性枚举会话，`chunks()` 复用缓存）。
+     * 异步精确预估 + 内部预取（这里一次性枚举会话，`chunks()` 复用缓存）。
      *
      * 与 `estimate()` 的分工：后者是同步门（`start()` 返回前就要有结论），
      * 前者是 prepare 阶段的真实体量（能发请求、能报准确会话数）。
@@ -100,28 +97,36 @@ export declare class LocalL0FactSource implements FactSourceProvider {
     chunks(): AsyncIterable<RebuildChunk>;
 }
 /**
- * DRSC 事实源（实验性，默认不用）：枚举会话 → 逐会话拉全量。
+ * 官方会话事实源（0.4 默认）：sessionQuery.listSessions() 枚举 → readSession() 逐会话流式读。
  *
- * 顺序说明：collector 的 `op=sessions` 按 `last_time_ms` **降序**返回，这里显式反转成
- * 升序，与本地实现的"会话按首条时间升序"对齐（上下文链的衔接方向一致）。
+ * - 消息 ID 统一为 `session:<sid>:<seq>`；snapshotIds() 只返回同域 id，未知旧域 id
+ *   不会命中 → planPreserve 走「来源不在快照」保守保留分支。
+ * - 会话按 createdAt 升序，上下文链与原始发生顺序一致；单会话内存，不驻留全量正文。
+ * - 每条文本在 extractSessionRows 出口已脱敏。
  */
-export declare class DrscFactSource implements FactSourceProvider {
+export declare class OfficialFactSource implements FactSourceProvider {
     private readonly client;
     private readonly logger;
-    /** 会话分页大小（collector 侧钳 1..500）。 */
-    private readonly pageSize;
-    readonly kind: "drsc";
-    constructor(client: DrscClient, logger: MemoryLogger, 
-    /** 会话分页大小（collector 侧钳 1..500）。 */
-    pageSize?: number);
-    estimate(): FactEstimate;
-    /** 会话枚举缓存（prepare 拉一次，chunks/snapshot 复用，不重复请求）。 */
+    readonly kind: "official";
     private sessionsCache;
+    constructor(client: OfficialFactClient, logger: MemoryLogger);
+    estimate(): FactEstimate;
     prepare(): Promise<FactEstimate>;
     coverage(): FactCoverage;
+    /** 只返回本次官方快照的消息 id；旧域 id 不在集合内，由 planPreserve 保守保留。 */
     snapshotIds(): Promise<ReadonlySet<string>>;
-    private listAllSessions;
     private sessions;
+    private listSummaries;
+    private rowsOf;
     snapshot(): AsyncIterable<FactMessage>;
     chunks(): AsyncIterable<RebuildChunk>;
+}
+/** 官方会话事实源可接受的读面（网关或裸 sessionQuery 形状）。 */
+export interface OfficialFactClient {
+    listSessions?(): Promise<unknown>;
+    readSession?(sessionId: string): Promise<unknown>;
+    listSessionSummaries?(): Promise<Array<{
+        id: string;
+        createdAt: number;
+    }>>;
 }

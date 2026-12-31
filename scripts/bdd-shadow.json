@@ -13,18 +13,14 @@
     ".cjs"
   ],
   "expect": {
-    "files": 273,
-    "mirrors": 273,
-    "anchors": 1096
+    "files": 271,
+    "mirrors": 271,
+    "anchors": 1088
   },
   "mirrors": [
     {
       "src": "client/src/LlmNotice.tsx",
       "mirror": "bdd/client/src/LlmNotice.feature"
-    },
-    {
-      "src": "client/src/components/DrscHealthBanner.tsx",
-      "mirror": "bdd/client/src/components/DrscHealthBanner.feature"
     },
     {
       "src": "client/src/copy.ts",
@@ -247,6 +243,10 @@
       "mirror": "bdd/client/src/tabs/GraphTab.feature"
     },
     {
+      "src": "client/src/tabs/LegacyL0Section.tsx",
+      "mirror": "bdd/client/src/tabs/LegacyL0Section.feature"
+    },
+    {
       "src": "client/src/tabs/LogTab.tsx",
       "mirror": "bdd/client/src/tabs/LogTab.feature"
     },
@@ -357,18 +357,6 @@
     {
       "src": "src/bench-control.ts",
       "mirror": "bdd/src/bench-control.feature"
-    },
-    {
-      "src": "src/clients/drsc-inproc.ts",
-      "mirror": "bdd/src/clients/drsc-inproc.feature"
-    },
-    {
-      "src": "src/clients/drsc.ts",
-      "mirror": "bdd/src/clients/drsc.feature"
-    },
-    {
-      "src": "src/clients/web-server-origin.ts",
-      "mirror": "bdd/src/clients/web-server-origin.feature"
     },
     {
       "src": "src/cognitive-hall.ts",
@@ -593,6 +581,10 @@
     {
       "src": "src/metadata-validators.ts",
       "mirror": "bdd/src/metadata-validators.feature"
+    },
+    {
+      "src": "src/official/session.ts",
+      "mirror": "bdd/src/official/session.feature"
     },
     {
       "src": "src/persona-audit-wiring.ts",

@@ -19,7 +19,6 @@ import { requestFenceAllows, resolveTrustedAuthorities } from './trusted-hosts.j
 import { typeCatalogEntries } from './memory-types.js';
 import { effectiveCfg } from './pipeline/runner.js';
 import { emptyRecallStats } from './hooks/recall.js';
-import { probeDrscHealth } from './clients/drsc-inproc.js';
 import { buildRouteChain, decideSendableEffort, LAYER_DEFAULT_BUDGETS, layerChainOrNull, resolveModelContextWindow, resolveModelEfforts, resolveModelRoute } from './llm.js';
 import { mergeRoom, renameRoom, mergeRoomCatalog } from './room-review.js';
 import { scanSources } from './memport/scan.js';
@@ -127,7 +126,8 @@ export const MEMORY_ENDPOINTS = [
     'dsh-memory/llm-providers',
     'dsh-memory/llm-models',
     'dsh-memory/embedding-state-get',
-    'dsh-memory/drsc-health',
+    'dsh-memory/legacy-l0-stats',
+    'dsh-memory/legacy-l0-retire',
     'dsh-memory/embedding-source-set',
     'dsh-memory/embedding-download-start',
     'dsh-memory/embedding-download-cancel',
@@ -3147,9 +3147,46 @@ export async function handleEndpoint(endpoint, payload, deps) {
             const v = { supported: true, ...(await embedManager.snapshot()) };
             return v;
         }
-        // DRSC 健康（设置面板 banner）：纯观测，不改读写路径，故不依赖 ctx/embedManager。
-        case 'dsh-memory/drsc-health': {
-            const v = await probeDrscHealth();
+        // 旧冻结 L0 清理：统计只读；执行需显式 dryRun=false + 高权限模式。
+        case 'dsh-memory/legacy-l0-stats': {
+            const s = stores.l0.legacyL0Stats();
+            const v = { supported: true, ...s };
+            return v;
+        }
+        case 'dsh-memory/legacy-l0-retire': {
+            const p = (payload ?? {});
+            const dryRun = p.dryRun !== false;
+            if (dryRun) {
+                const s = stores.l0.legacyL0Stats();
+                const v = {
+                    supported: true,
+                    ...s,
+                    dryRun: true,
+                    retired: false,
+                    reclaimedBytes: 0,
+                    dbBytesBefore: s.dbBytes,
+                    dbBytesAfter: s.dbBytes,
+                };
+                return v;
+            }
+            if (!live?.get().memoryMutate) {
+                throw new Error('记忆写删未开放:请在记忆库面板开启高权限模式');
+            }
+            const res = stores.l0.retireLegacyL0();
+            const v = {
+                supported: true,
+                conversations: res.conversations,
+                fts: res.fts,
+                vec: res.vec,
+                estimatedBytes: res.estimatedBytes,
+                dbBytes: res.dbBytes,
+                dryRun: false,
+                retired: res.retired,
+                reclaimedBytes: res.reclaimedBytes,
+                dbBytesBefore: res.dbBytesBefore,
+                dbBytesAfter: res.dbBytesAfter,
+                ...(res.error === undefined ? {} : { error: res.error }),
+            };
             return v;
         }
         case 'dsh-memory/embedding-source-set': {

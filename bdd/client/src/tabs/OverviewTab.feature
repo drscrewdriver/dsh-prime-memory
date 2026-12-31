@@ -1,6 +1,6 @@
 # @bdd-source: client/src/tabs/OverviewTab.tsx
 # @bdd-anchor: OverviewTab
-# @bdd-hash: d08bee1953d4
+# @bdd-hash: 4c1f87f0b428
 
 Feature: tabs/OverviewTab
   作为本仓维护者

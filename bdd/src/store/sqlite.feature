@@ -3,9 +3,9 @@
 # @bdd-anchor: StoreCapabilities
 # @bdd-anchor: L1SearchHit
 # @bdd-anchor: L0SearchHit
-# @bdd-anchor: MemoryDb
-# @bdd-anchor: L1MetaLite
-# @bdd-hash: 609b0c45ef17
+# @bdd-anchor: LegacyL0Stats
+# @bdd-anchor: LegacyL0RetireResult
+# @bdd-hash: 3804ddf922f6
 
 Feature: store/sqlite
   作为本仓维护者
@@ -14,7 +14,7 @@ Feature: store/sqlite
 
   Scenario: 【现状】store/sqlite 的导出面与锚点一致
     Given 源码文件 "src/store/sqlite.ts" 存在于当前工作树
-    And 其导出面包含 `StoreInitResult`、`StoreCapabilities`、`L1SearchHit`、`L0SearchHit`、`MemoryDb`、`L1MetaLite`
+    And 其导出面包含 `StoreInitResult`、`StoreCapabilities`、`L1SearchHit`、`L0SearchHit`、`LegacyL0Stats`、`LegacyL0RetireResult`
     When 运行本仓门禁测试（含 bdd-anchors 核对）
     Then 镜像 bdd/src/store/sqlite.feature 的锚点与源码导出一一对应
 

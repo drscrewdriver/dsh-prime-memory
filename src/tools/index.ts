@@ -24,14 +24,7 @@ import type { RuminateController } from '../pipeline/ruminate.js';
 import type { GraphStore } from '../store/graph-store.js';
 import type { GraphSweepReport } from '../graph/sweep.js';
 import { graphFeatureOn } from '../graph/gate.js';
-import type { DrscClient } from '../clients/drsc.js';
-import { drscRoleOf } from '../clients/drsc.js';
-
-/**
- * conversation_search 允许的角色段类型。下推给 collector 做类型过滤（先过滤后 LIMIT），
- * 与 drscRoleOf 的映射表同源：这里多一项就等于多一个能映射成 role 的 kind。
- */
-const MESSAGE_KINDS = ['user/message', 'assistant/message'] as const;
+import type { OfficialSessionGateway } from '../official/session.js';
 import type { L1Store } from '../store/l1.js';
 import { RECEIPTS_QUERY_LIMIT_MAX, dimensionOf, toReceiptView, buildReceipts, newRunId } from '../store/receipts.js';
 import type { ReceiptQuery } from '../store/receipts.js';
@@ -164,8 +157,8 @@ export function registerMemoryTools(
   ctx: Context,
   cfg: MemoryConfig,
   stores: {
-    /** DRSC 客户端(T8.4 读切):conversation_search 的历史供给面;缺席=显式报错。 */
-    drsc?: DrscClient;
+    /** 官方会话网关(0.4 线):conversation_search 的历史供给面;缺席=显式报错。 */
+    official?: OfficialSessionGateway;
     l1: L1Store;
     scenes: Record<MemoryFamily, SceneStore>;
     persona: Record<MemoryFamily, PersonaStore>;
@@ -853,28 +846,27 @@ export function registerMemoryTools(
       execute: async (args, exec) => {
         if (familyOfCaller(exec) === null) return { items: [], notice: blockNoticeOf(exec) };
         const limit = Math.min(Math.max(args.limit ?? 5, 1), 20);
-        // T8.4 读切(spec R7):检索命中走 DRSC 原文 fts,返回文本取 redact=1 脱敏列。
-        // 硬依赖无本地回退(l0 本地检索已退役)——collector 缺席/故障显式报错给模型,
-        // 与「空结果」口径分清,不抛穿主流程。
-        const drsc = stores.drsc;
-        if (!drsc) {
-          return { items: [], notice: '历史对话检索不可用:DRSC collector 未装配(本地 L0 检索已退役,无回退)。' };
+        // 官方检索(0.4 线):只走 sessionSearch.search,片段在网关出口已脱敏。
+        // 服务缺席/能力关闭/故障与「空结果」口径分清,不抛穿主流程。
+        const official = stores.official;
+        if (!official) {
+          return { items: [], notice: '历史对话检索不可用:官方 sessionSearch 未装配(本地 L0 检索已退役,无回退)。' };
+        }
+        const caps = official.capabilities();
+        if (!caps.search) {
+          return { items: [], notice: `历史对话检索暂不可用(官方 sessionSearch: ${caps.reason ?? '未启用'})。` };
         }
         try {
-          // 超采样：collector 的平铺臂在 SQL 里就 LIMIT 了，且它按 rank 排的 top-N
-          // 常被 tool/call、tool/result 占满（实测 'git'/'npm' 的 top-100 里消息命中为 0）。
-          // 先多取再过滤，避免「砍齐后一条不剩」。100 是 collector 侧 limit 的硬钳上限。
-          // 阶段二:类型过滤下推给 collector(先过滤后 LIMIT 才修得干净)。
-          // 超采样与双口径 notice 保留作旧 collector 的兜底——旧版会忽略未知参数。
-          const hits = await drsc.search(args.query, Math.min(limit * 5, 100), MESSAGE_KINDS);
+          // 超采样：跨会话检索每会话只给一个代表命中，再按字段过滤出用户/助手消息。
+          const hits = await official.search(args.query, Math.min(limit * 5, 100));
           const kept = hits
-            .map((h) => ({ h, role: drscRoleOf(h.kind) }))
+            .map((h) => ({
+              h,
+              role: h.field === 'prompt' ? ('user' as const) : h.field === 'response' ? ('assistant' as const) : undefined,
+            }))
             .filter((e): e is { h: (typeof hits)[number]; role: 'user' | 'assistant' } => e.role !== undefined)
             .slice(0, limit);
           if (kept.length === 0 && hits.length > 0) {
-            // 与「库里没有」分清：命中全被类型过滤丢弃时，模型必须知道这是
-            // 「有内容但都是工具段」，否则会得出「历史上没聊过」的错误结论。
-            // 措辞写「候选窗口内」而非「全部」：hits 是截断过的 top-N，窗口外可能还有消息段。
             return {
               items: [],
               notice:
@@ -884,15 +876,15 @@ export function registerMemoryTools(
           }
           return {
             items: kept.map(({ h, role }) => ({
-              session_id: h.session_id,
+              session_id: h.sessionId,
               role,
               content: h.snippet,
-              timestamp: h.time,
+              timestamp: h.timeMs,
             })),
           };
         } catch (err) {
           const detail = err instanceof Error ? err.message : String(err);
-          return { items: [], notice: `历史对话检索暂不可用(DRSC collector: ${detail})。` };
+          return { items: [], notice: `历史对话检索暂不可用(官方 sessionSearch: ${detail})。` };
         }
       },
     }),

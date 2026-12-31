@@ -1,6 +1,6 @@
 # @bdd-source: client/src/styles.ts
 # @bdd-anchor: S
-# @bdd-hash: 6fb32b680370
+# @bdd-hash: 0b8b5d824f74
 
 Feature: styles
   作为本仓维护者

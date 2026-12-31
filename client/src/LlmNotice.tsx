@@ -96,19 +96,15 @@ function routeLabel(channel: DirectChannelView | null): { text: string; host: bo
 }
 
 /**
- * 可联动插件清单：只列**代码里真有接口**的三家（不凑数、不拿生态邻接冒充联动）。
+ * 可联动插件清单：只列**代码里真有接口**的生态邻接（不凑数）。
  *
  * 依据（可逐条核到源码）：
- * - `dsh-reference-session-collector`：本仓 package.json 的 dependencies，缺了蒸馏/召回静默为空；
  * - `dsh-brief-sidebar`：`src/projection/{recall,slots}.ts` 注释写明消费方是它；
  * - `dsh-spirit`：`src/audit/persona-terms.ts` 单向只读消费它的人格词表。
+ * 跨会话检索与正文读取走宿主官方会话服务（sessionSearch / sessionQuery）。
  */
 function companions(): Array<{ pkg: string; role: string }> {
   return [
-    {
-      pkg: 'dsh-reference-session-collector',
-      role: tr('必需：本插件的 npm 依赖，跨会话检索的数据源；缺失时蒸馏与召回会静默为空（上方 DRSC 横幅有逐步手工安装指引）。'),
-    },
     {
       pkg: 'dsh-brief-sidebar',
       role: tr('可选：消费本插件的投影（召回列表、记忆槽位），把记忆显示在侧栏。'),

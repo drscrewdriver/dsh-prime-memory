@@ -34,6 +34,22 @@ export interface L1SearchHit {
 export interface L0SearchHit extends L0MessageRecord {
     score: number;
 }
+export interface LegacyL0Stats {
+    conversations: number;
+    fts: number;
+    vec: number;
+    /** 估算可回收字节（L0 三表内容字节之和，非精确页统计）。 */
+    estimatedBytes: number;
+    /** 当前数据库页大小 × 页数。 */
+    dbBytes: number;
+}
+export interface LegacyL0RetireResult extends LegacyL0Stats {
+    retired: boolean;
+    reclaimedBytes: number;
+    dbBytesBefore: number;
+    dbBytesAfter: number;
+    error?: string;
+}
 export declare class MemoryDb {
     private db;
     private degraded;
@@ -827,6 +843,17 @@ export declare class MemoryDb {
         id: string;
         embedding: Float32Array;
     }>, recordedAt: string): number;
+    /**
+     * 旧冻结 L0 存量统计（只读）：各表行数 + 估算可回收字节 + 当前库字节。
+     * 仅统计 l0_conversations / l0_fts / l0_vec，不触碰 L1/图谱/外部同步表。
+     */
+    legacyL0Stats(): LegacyL0Stats;
+    /**
+     * 退役旧冻结 L0 正文：在一个事务内清空 l0_conversations / l0_fts / l0_vec，
+     * 提交后 VACUUM 回收空间。绝不触碰 l1_* / graph_* / ext_* 表。
+     * 删除失败整事务回滚（L1 数据不受影响）；VACUUM 单独执行（SQLite 不允许在事务内 VACUUM）。
+     */
+    retireLegacyL0(): LegacyL0RetireResult;
     close(): void;
 }
 /**

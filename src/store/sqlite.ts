@@ -116,6 +116,24 @@ const IN_CHUNK = 900;
 /** 零向量 skip 集上限(≤ IN_CHUNK:notInClause 不分块,占位符数即集合大小)。 */
 const VEC_SKIP_CAP = 900;
 
+export interface LegacyL0Stats {
+  conversations: number;
+  fts: number;
+  vec: number;
+  /** 估算可回收字节（L0 三表内容字节之和，非精确页统计）。 */
+  estimatedBytes: number;
+  /** 当前数据库页大小 × 页数。 */
+  dbBytes: number;
+}
+
+export interface LegacyL0RetireResult extends LegacyL0Stats {
+  retired: boolean;
+  reclaimedBytes: number;
+  dbBytesBefore: number;
+  dbBytesAfter: number;
+  error?: string;
+}
+
 /** 把 id 列表切成 ≤IN_CHUNK 的块(分块执行后合并语义等价于单次 IN)。 */
 function chunkIds(ids: string[]): string[][] {
   const out: string[][] = [];
@@ -3403,6 +3421,104 @@ export class MemoryDb {
       let ok = 0;
       for (const it of items) if (this.updateL0Vec(it.id, it.embedding, recordedAt)) ok++;
       return ok;
+    }
+  }
+
+  /**
+   * 旧冻结 L0 存量统计（只读）：各表行数 + 估算可回收字节 + 当前库字节。
+   * 仅统计 l0_conversations / l0_fts / l0_vec，不触碰 L1/图谱/外部同步表。
+   */
+  legacyL0Stats(): LegacyL0Stats {
+    if (this.degraded) return { conversations: 0, fts: 0, vec: 0, estimatedBytes: 0, dbBytes: 0 };
+    const count = (table: string): number => {
+      if (!this.tableExists(table)) return 0;
+      try {
+        const row = this.db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n?: number };
+        return Number(row?.n ?? 0);
+      } catch {
+        return 0;
+      }
+    };
+    const blobLen = (sql: string): number => {
+      try {
+        const row = this.db.prepare(sql).get() as { n?: number | bigint };
+        return Number(row?.n ?? 0);
+      } catch {
+        return 0;
+      }
+    };
+    let estimatedBytes = 0;
+    if (this.tableExists('l0_conversations')) {
+      estimatedBytes += blobLen(
+        "SELECT COALESCE(SUM(LENGTH(CAST(record_id AS BLOB)) + LENGTH(CAST(session_id AS BLOB)) + LENGTH(CAST(role AS BLOB)) + LENGTH(CAST(message_text AS BLOB)) + LENGTH(CAST(recorded_at AS BLOB))), 0) AS n FROM l0_conversations",
+      );
+    }
+    if (this.tableExists('l0_fts')) {
+      estimatedBytes += blobLen(
+        "SELECT COALESCE(SUM(LENGTH(CAST(message_text AS BLOB)) + LENGTH(CAST(message_text_original AS BLOB)) + LENGTH(CAST(record_id AS BLOB))), 0) AS n FROM l0_fts",
+      );
+    }
+    if (this.tableExists('l0_vec')) {
+      estimatedBytes += blobLen('SELECT COALESCE(SUM(LENGTH(embedding)), 0) AS n FROM l0_vec');
+    }
+    let dbBytes: number;
+    try {
+      const pageCount = Number((this.db.prepare('PRAGMA page_count').get() as { page_count?: number | bigint })?.page_count ?? 0);
+      const pageSize = Number((this.db.prepare('PRAGMA page_size').get() as { page_size?: number | bigint })?.page_size ?? 0);
+      dbBytes = pageCount * pageSize;
+    } catch {
+      dbBytes = 0;
+    }
+    return {
+      conversations: count('l0_conversations'),
+      fts: count('l0_fts'),
+      vec: count('l0_vec'),
+      estimatedBytes,
+      dbBytes,
+    };
+  }
+
+  /**
+   * 退役旧冻结 L0 正文：在一个事务内清空 l0_conversations / l0_fts / l0_vec，
+   * 提交后 VACUUM 回收空间。绝不触碰 l1_* / graph_* / ext_* 表。
+   * 删除失败整事务回滚（L1 数据不受影响）；VACUUM 单独执行（SQLite 不允许在事务内 VACUUM）。
+   */
+  retireLegacyL0(): LegacyL0RetireResult {
+    const empty = { conversations: 0, fts: 0, vec: 0, estimatedBytes: 0, dbBytes: 0 };
+    if (this.degraded) {
+      return { ...empty, retired: false, reclaimedBytes: 0, dbBytesBefore: 0, dbBytesAfter: 0, error: '存储处于降级状态' };
+    }
+    const before = this.legacyL0Stats();
+    try {
+      this.withTransaction(() => {
+        for (const table of ['l0_conversations', 'l0_fts', 'l0_vec']) {
+          if (this.tableExists(table)) this.db.exec(`DELETE FROM ${table}`);
+        }
+      });
+      try {
+        this.db.exec('VACUUM');
+        this.db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
+      } catch (err) {
+        this.logger?.warn(`${TAG} 旧 L0 清空后 VACUUM 失败: ${err instanceof Error ? err.message : String(err)}`);
+      }
+      const after = this.legacyL0Stats();
+      return {
+        ...after,
+        retired: true,
+        reclaimedBytes: Math.max(0, before.dbBytes - after.dbBytes),
+        dbBytesBefore: before.dbBytes,
+        dbBytesAfter: after.dbBytes,
+      };
+    } catch (err) {
+      const now = this.legacyL0Stats();
+      return {
+        ...now,
+        retired: false,
+        reclaimedBytes: 0,
+        dbBytesBefore: before.dbBytes,
+        dbBytesAfter: now.dbBytes,
+        error: err instanceof Error ? err.message : String(err),
+      };
     }
   }
 

@@ -145,7 +145,7 @@ export function SessionInfoArea(props: { rpc: RpcFn; sessionId: string }) {
         {sinfoCell(rcVal, rcLabel, rcTitle)}
         {sinfoCell(dVal, dLabel, dTitle)}
         {sinfoCell(String(di.producedRecords || 0), tr("本会话记忆"), pTitle)}
-        {sinfoCell(String(stats.capturedTurns ?? 0), tr("已捕获轮次"), tr("本会话已捕获的对话轮次（原文由 DRSC 承接）"))}
+        {sinfoCell(String(stats.capturedTurns ?? 0), tr("已捕获轮次"), tr("本会话已捕获的对话轮次（原文由官方会话日志承接）"))}
       </div>
       {note ? <div className="dsh-mem-sinfo-note">{note}</div> : null}
       <div className="dsh-mem-sinfo-sum">{tr("待蒸馏") + (gl.pendingTotal || 0) + tr("· 上次蒸馏") + (ago || tr("尚未蒸馏"))}</div>

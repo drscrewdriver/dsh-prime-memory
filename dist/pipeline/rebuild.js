@@ -27,8 +27,8 @@ import { runPersona } from './l3.js';
 import { describePlan, gateClear, planPreserve, readFactSource, restorePreserved } from './rebuild-preserve.js';
 import { tombstoneResweep } from '../store/retire-journal.js';
 import { effectiveCfg } from './runner.js';
-import { DrscFactSource, LocalL0FactSource, } from './fact-source.js';
-export { DrscFactSource, groupL0Sessions, LocalL0FactSource } from './fact-source.js';
+import { LocalL0FactSource, OfficialFactSource, } from './fact-source.js';
+export { OfficialFactSource, groupL0Sessions, LocalL0FactSource } from './fact-source.js';
 // `RebuildChunk` 与 `groupL0Sessions` 已迁到 pipeline/fact-source.ts（上面已转出）。
 /** 抽取调用数下界估算(与 l1.ts 的 perChunk 同式;会话数与字符预算取大)。 */
 export function estimateCalls(sessions, messages, chars, maxInputChars) {
@@ -130,7 +130,7 @@ export class RebuildController {
                 };
             }
             catch {
-                // 事实源未就绪（如选了 drsc 但 collector 未装配）：面板不能因此整块挂，
+                // 事实源未就绪（如选了 official 但会话服务未装配）：面板不能因此整块挂，
                 // 只把水位置空；真正的错误留给 start() 显式报。
                 return { ...this.status, factWatermark: null };
             }
@@ -142,21 +142,19 @@ export class RebuildController {
         return this.status.running ? Math.max(0, this.status.total - this.status.done) : 0;
     }
     /**
-     * 按 `cfg.rebuild.factSource` 选事实源（issue #14-B）。
-     *
-     * 选 drsc 但客户端未装配时**显式抛错**，不静默回退本地表 —— “以为用了新源其实还是旧表”
-     * 会让用户拿重建结果去判断 DRSC 数据是否完整，那是最坏的误判。
+     * 按 `cfg.rebuild.factSource` 选事实源：0.4 默认 official，旧 `drsc` 别名映射为 official，
+     * `local` 仅用于旧冻结 L0 存量。official 与否无法区分时按 official。
      */
     provider() {
-        if (this.cfg.rebuild?.factSource === 'drsc') {
-            const drsc = this.stores.drsc;
-            if (!drsc) {
-                throw new Error('重建事实源配置为 drsc，但 collector 客户端未装配 —— 已中止且**未动任何数据**。'
-                    + '请先启用 reference-session-collector，或把 rebuild.factSource 改回 local。');
-            }
-            return new DrscFactSource(drsc, this.logger);
+        if (this.cfg.rebuild?.factSource === 'local') {
+            return new LocalL0FactSource(this.db, this.logger);
         }
-        return new LocalL0FactSource(this.db, this.logger);
+        const official = this.stores.official;
+        if (!official) {
+            throw new Error('重建事实源为 official，但官方会话服务网关未装配 —— 已中止且**未动任何数据**。'
+                + '请确认宿主提供 sessionQuery.listSessions/readSession，或把 rebuild.factSource 改为 local（仅旧冻结 L0）。');
+        }
+        return new OfficialFactSource(official, this.logger);
     }
     /**
      * 启动重建(校验后入队准备任务;真正的清库/归档在管线队列里串行执行,避开并发竞态)。
@@ -168,11 +166,11 @@ export class RebuildController {
     start(force = false) {
         if (this.status.running)
             throw new Error('重建已在进行中');
-        // drsc 但客户端未装配 → provider() 在这里显式抛（未动任何数据）
+        // official 但会话服务未装配 → provider() 在这里显式抛（未动任何数据）
         const provider = this.provider();
         const est = provider.estimate();
         const wm = this.db.rebuildWatermark();
-        // 同步门只对“能同步报数”的事实源成立（本地 L0）。DRSC 要发请求才知道会话数，
+        // 同步门只对“能同步报数”的事实源成立（本地 L0）。官方会话库要发请求才知道会话数，
         // known=false 时必须跳过 —— 否则会把“未知”当成“空”直接拒掉。
         if (est.known && est.messages === 0) {
             if (wm.l1Total > 0) {
@@ -223,7 +221,7 @@ export class RebuildController {
     }
     async prepare() {
         try {
-            // 事实源（issue #14-B）：默认本地 L0；drsc 需显式配置且必须有客户端。
+            // 事实源（issue #14-B）：0.4 默认 official；local 仅旧冻结 L0（drsc 为旧别名）。
             const provider = this.provider();
             // 快照时刻:重建期间新捕获的消息走正常轮次,天然不重不漏
             this.rebuildStartMs = Date.now();

@@ -1,6 +1,6 @@
 # @bdd-source: src/store/l0.ts
 # @bdd-anchor: L0Store
-# @bdd-hash: 418d9f6d2003
+# @bdd-hash: 33455d110b9c
 
 Feature: store/l0
   作为本仓维护者

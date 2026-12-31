@@ -1,7 +1,7 @@
 # @bdd-source: src/store/l0-watermark.ts
 # @bdd-anchor: L0_WATERMARK_DDL
 # @bdd-anchor: L0WatermarkStore
-# @bdd-hash: cc912dfb3276
+# @bdd-hash: 24415b31885e
 
 Feature: store/l0-watermark
   作为本仓维护者

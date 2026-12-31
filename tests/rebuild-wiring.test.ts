@@ -129,10 +129,10 @@ async function harness(opts: {
   autoStart?: boolean;
   /** 事实源里蒸馏记忆的 `source_message_ids` 取值（默认与 L0 的 record_id `m1` 对齐）。 */
   sourceId?: string;
-  /** 覆盖 `cfg.rebuild`（测事实源选择，如 `{ factSource: 'drsc' }`）。 */
-  rebuild?: { factSource: 'local' | 'drsc' };
-  /** 注入 DRSC 客户端（测 drsc 事实源的失败路径）。 */
-  drsc?: unknown;
+  /** 覆盖 `cfg.rebuild`（测事实源选择；缺省 local 以贴合旧冻结 L0 用例）。 */
+  rebuild?: { factSource: 'official' | 'local' | 'drsc' };
+  /** 注入官方会话网关（测 official 事实源的失败路径）。 */
+  official?: unknown;
 } = {}): Promise<Harness> {
   const dataDir = await mkdtemp(join(tmpdir(), 'dsh-rebuild-wire-'));
   const db = new MemoryDb(join(dataDir, 'memory.db'), 0);
@@ -181,12 +181,10 @@ async function harness(opts: {
     persona: { chat: { init: async () => {} }, work: { init: async () => {} } },
     state: { reset: () => {}, save: async () => {} },
   } as unknown as RebuildStores;
-  if (opts.drsc !== undefined) (stores as { drsc?: unknown }).drsc = opts.drsc;
+  if (opts.official !== undefined) (stores as { official?: unknown }).official = opts.official;
 
   const cfgBase = cfg(dataDir);
-  if (opts.rebuild !== undefined) {
-    (cfgBase as { rebuild?: { factSource: 'local' | 'drsc' } }).rebuild = opts.rebuild;
-  }
+  (cfgBase as { rebuild?: { factSource: 'official' | 'local' | 'drsc' } }).rebuild = opts.rebuild ?? { factSource: 'local' };
   const ctl = new RebuildController({} as never, cfgBase, stores, db, runner as never, noopLogger, liveHandle());
   // prepare → scheduleChunk → finalize 是一条入队链,逐层 await 到稳定
   const drain = async (): Promise<void> => {
@@ -356,44 +354,41 @@ describe('issue #14:重建启动的两道门', () => {
     }
   });
 
-  it('选 drsc 但 collector 未装配 → 显式拒绝且不碰数据（不静默回退本地表）', async () => {
-    const h = await harness({ autoStart: false, rebuild: { factSource: 'drsc' }, dbRecords: [l1Rec('d_1', '旧记忆')] });
-    try {
-      expect(() => h.ctl.start()).toThrow(/collector 客户端未装配/);
-      expect(h.db.getAllL1().map((r) => r.id)).toEqual(['d_1']);
-      expect(h.ctl.getStatus().phase).toBe('idle');
-      // 面板不应因此整块炸：getStatus 已把不可用的事实源吞成“水位未知”
-      expect(h.ctl.getStatus().factWatermark).toBeNull();
-    } finally {
-      h.db.close();
-      await rm(h.dataDir, { recursive: true, force: true });
+  it('official/drsc 但官方会话网关未装配 → 显式拒绝且不碰数据（不静默回退本地表）', async () => {
+    for (const factSource of ['official', 'drsc'] as const) {
+      const h = await harness({ autoStart: false, rebuild: { factSource }, dbRecords: [l1Rec('d_1', '旧记忆')] });
+      try {
+        expect(() => h.ctl.start()).toThrow(/官方会话服务网关未装配/);
+        expect(h.db.getAllL1().map((r) => r.id)).toEqual(['d_1']);
+        expect(h.ctl.getStatus().phase).toBe('idle');
+        expect(h.ctl.getStatus().factWatermark).toBeNull();
+      } finally {
+        h.db.close();
+        await rm(h.dataDir, { recursive: true, force: true });
+      }
     }
   });
 
-  it('选 drsc 且 collector 不可达 → 在**清库前**中止，检索库原样', async () => {
-    // 关键次序：provider.prepare() 要枚举会话（发请求），它跑在 clearL1 **之前**；
-    // 所以 collector 不可达时是“零代价中止”，不是“清完库才发现拉不到”。
+  it('选 official 且官方会话服务不可达 → 在**清库前**中止，检索库原样', async () => {
     const boom = {
       listSessions: async () => {
-        throw new Error('collector 不可达(boom)');
+        throw new Error('sessionQuery 不可达(boom)');
       },
-      sessionAll: async () => [],
+      readSession: async () => ({ events: [] }),
     };
     const h = await harness({
       autoStart: false,
-      rebuild: { factSource: 'drsc' },
-      drsc: boom,
+      rebuild: { factSource: 'official' },
+      official: boom,
       dbRecords: [l1Rec('imp_1', '外部导入', '__manual__'), l1Rec('d_1', '旧记忆')],
     });
     try {
-      h.ctl.start(); // known=false 跳过同步门，真判定落在 prepare
+      h.ctl.start();
       await h.drain();
       const st = h.ctl.getStatus();
       expect(st.phase).toBe('failed');
-      expect(st.error).toMatch(/准备阶段失败|collector 不可达/);
-      // 清空没发生
+      expect(st.error).toMatch(/准备阶段失败|不可达/);
       expect(h.db.getAllL1().map((r) => r.id).sort()).toEqual(['d_1', 'imp_1']);
-      // 也没建快照、没归档（中止发生在破坏性动作之前）
       expect((await readdir(h.dataDir)).some((n) => n === 'snapshots')).toBe(false);
     } finally {
       h.db.close();

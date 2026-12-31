@@ -10,7 +10,6 @@ import { GuidePanel, GuideRestartButton, guideSteps, isGuideSkipped } from './gu
 import { PRIME_MEMORY_GUIDE_STEPS } from './guide-steps.js';
 import { LlmCostNotice, resetLlmNotice } from './LlmNotice.js';
 import type { DirectChannelView } from '../../src/contract.js';
-import { DrscHealthBanner } from './components/DrscHealthBanner.js';
 import { ensureThemeStyle } from './theme.js';
 import { ConflictsTab } from './tabs/ConflictsTab.js';
 import { ConnectTab } from './tabs/ConnectTab.js';
@@ -137,7 +136,7 @@ export function MemoryPanel(props: { rpc: RpcFn }) {
           }}
         />
       </div>
-      {/* 首次使用引导：放在标题与 intro 之后、DRSC 横幅之前，一进来先看到，不打断下方表单 */}
+      {/* 首次使用引导：放在标题与 intro 之后，一进来先看到，不打断下方表单 */}
       {guideOpen && (
         <GuidePanel
           ns="prime-memory"
@@ -147,8 +146,6 @@ export function MemoryPanel(props: { rpc: RpcFn }) {
           }}
         />
       )}
-      {/* DRSC 依赖状态：顶部一条横幅，跨 12 个 tab 全局可见；ok 态自作 null 不占版面 */}
-      <DrscHealthBanner rpc={rpc} />
       <div
         style={{
           display: 'flex',

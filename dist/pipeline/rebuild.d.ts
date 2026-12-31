@@ -8,9 +8,9 @@ import type { MemoryDb } from '../store/sqlite.js';
 import type { LiveSettingsHandle } from '../settings.js';
 import type { MemoryFamily, MemoryLogger } from '../types.js';
 import { type MemoryRunner } from './runner.js';
-import type { DrscClient } from '../clients/drsc.js';
+import type { OfficialSessionGateway } from '../official/session.js';
 export type { FactCoverage, FactEstimate, FactMessage, FactSourceProvider, RebuildChunk } from './fact-source.js';
-export { DrscFactSource, groupL0Sessions, LocalL0FactSource } from './fact-source.js';
+export { OfficialFactSource, groupL0Sessions, LocalL0FactSource } from './fact-source.js';
 /** 重建所需的存储子集(l0 不需要——快照直接走 db)。 */
 export interface RebuildStores {
     l1: L1Store;
@@ -18,10 +18,10 @@ export interface RebuildStores {
     persona: Record<MemoryFamily, PersonaStore>;
     state: StateStore;
     /**
-     * DRSC 客户端（issue #14-B）：仅当 `rebuild.factSource === 'drsc'` 时用到。
-     * 缺席时选 drsc 会**显式中止**，不静默回退本地表。
+     * 官方会话网关（0.4 线）：official/drsc 事实源与蒸馏背景窗用。
+     * 缺席时显式中止，不静默回退本地表。
      */
-    drsc?: DrscClient;
+    official?: OfficialSessionGateway;
 }
 import type { RebuildStatus } from '../contract.js';
 export type { RebuildPhase, RebuildStatus } from '../contract.js';
@@ -78,10 +78,8 @@ export declare class RebuildController {
     /** 尚未处理的会话块数（流式下为估算 `total - done`；未运行时为 0，诊断/冒烟用）。 */
     get chunkCount(): number;
     /**
-     * 按 `cfg.rebuild.factSource` 选事实源（issue #14-B）。
-     *
-     * 选 drsc 但客户端未装配时**显式抛错**，不静默回退本地表 —— “以为用了新源其实还是旧表”
-     * 会让用户拿重建结果去判断 DRSC 数据是否完整，那是最坏的误判。
+     * 按 `cfg.rebuild.factSource` 选事实源：0.4 默认 official，旧 `drsc` 别名映射为 official，
+     * `local` 仅用于旧冻结 L0 存量。official 与否无法区分时按 official。
      */
     private provider;
     /**

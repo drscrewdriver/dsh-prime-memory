@@ -2,7 +2,7 @@
 # @bdd-anchor: LLM_NOTICE_FLAG
 # @bdd-anchor: resetLlmNotice
 # @bdd-anchor: LlmCostNotice
-# @bdd-hash: 3342f111c113
+# @bdd-hash: c7627f00f379
 
 Feature: LlmNotice
   作为本仓维护者

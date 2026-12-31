@@ -222,11 +222,12 @@ export interface MemoryConfig {
   /**
    * 重建事实源（issue #14-B）。
    *
-   * - `local`（默认）：本地 `l0_conversations` —— 已停写的冻结存量；
-   * - `drsc`（实验性）：`dsh-reference-session-collector` 的投影，枚举会话后逐会话拉全量。
+   * - `official`（默认）：官方 `sessionQuery.listSessions()/readSession()`；
+   * - `local`：本地 `l0_conversations` —— 仅旧冻结 L0 存量；
+   * - `drsc`：旧配置别名，生效时映射为 `official`。
    */
   rebuild: {
-    factSource: 'local' | 'drsc';
+    factSource: 'official' | 'local' | 'drsc';
   };
   /** 轨2 技能结晶(程序性记忆)。**默认关**：allowPromote 也默认关（上线先只计数不晋升，
    *  distinct-session 达阈后才开）；injectionTier 不用 union，消费侧归一。 */
@@ -946,11 +947,10 @@ export const memorySchema: ConfigSchema = Schema.object({
   // 且 collector 缺席时**报错中止**（不清库）——不静默回退本地，避免“以为用了新源其实还是旧表”。
   rebuild: Schema.object({
     /**
-     * 'local' = 本地 l0_conversations；'drsc' = reference-session-collector 投影。
-     *
-     * drsc 路径恒带 `redact=1`（collector 的 session 缺省是原文臂，而 capture 是写前脱敏）。
+     * 'official' = 官方会话服务（默认）；'local' = 仅旧冻结 l0_conversations；
+     * 'drsc' 保留为旧配置别名，effectiveCfg 映射为 official。
      */
-    factSource: Schema.union(['local', 'drsc']).default('local'),
+    factSource: Schema.union(['official', 'local', 'drsc']).default('official'),
   }),
   // 轨2 技能结晶：默认关 + allowPromote 关（先只计数不晋升）。
   skills: Schema.object({

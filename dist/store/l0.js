@@ -12,4 +12,12 @@ export class L0Store {
     async countBySession(sessionId) {
         return this.db.countL0BySession(sessionId);
     }
+    /** 旧冻结 L0 正文表统计（只读预演）。 */
+    legacyL0Stats() {
+        return this.db.legacyL0Stats();
+    }
+    /** 退役旧冻结 L0 正文表（显式维护动作；L1/图谱/外部表不动）。 */
+    retireLegacyL0() {
+        return this.db.retireLegacyL0();
+    }
 }

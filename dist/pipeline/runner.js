@@ -2,7 +2,6 @@ import { resolveDataDir } from '../config.js';
 import { GRAPH_PRIORITY_NEW } from '../graph/types.js';
 import { NoDistillRouteError } from '../llm.js';
 import { startValidityBackfill } from '../validity-backfill.js';
-import { drscRowToConversationMessage } from '../clients/drsc.js';
 import { graphFeatureOn } from '../graph/gate.js';
 import { trace } from '../store/trace.js';
 import { emptyPending, freshWarmup, groupPendingBySession, loadPending, PENDING_MODES, pendingPathFor, savePending, } from '../store/pending.js';
@@ -185,12 +184,17 @@ export function effectiveCfg(cfg, live) {
     // 不动 maxRecords/timeBudgetMs/callTimeoutMs——那三个仍属部署护栏，要改得改 YAML。
     const bf = s?.backfillConcurrency ?? 0;
     const backfillOverride = bf > 0 ? { backfill: { ...(cfg.backfill ?? {}), concurrency: bf } } : null;
+    // 旧 drsc 配置别名显式映射为 official（0.4 默认事实源）。
+    const rebuildOverride = cfg.rebuild?.factSource === 'drsc'
+        ? { rebuild: { ...cfg.rebuild, factSource: 'official' } }
+        : null;
     // 早退守卫必须用 `tempOv === null` 而不是 `!tempOv`：tempOv 为 0 是合法值
     // （贪心解码），truthiness 判据会把它当成"没配"，正是本特性要防的那类静默丢失。
-    if (!override && !budgets && !maxInput && tempOv === null && !fallbacksTakeover && !chainEffort && !chainFallbacks && !effortInject && !layerChains && !hasChannel && !embedOverride && !cfOverride && !memExportOverride && !backfillOverride && !kwOverride && !rdOverride && !mdsOverride && !mpOverride && !vtOverride && !grOverride)
+    if (!override && !budgets && !maxInput && tempOv === null && !fallbacksTakeover && !chainEffort && !chainFallbacks && !effortInject && !layerChains && !hasChannel && !embedOverride && !cfOverride && !memExportOverride && !backfillOverride && !rebuildOverride && !kwOverride && !rdOverride && !mdsOverride && !mpOverride && !vtOverride && !grOverride)
         return cfg;
     return {
         ...cfg,
+        ...(rebuildOverride ?? {}),
         ...(embedOverride ?? {}),
         ...(cfOverride ?? {}),
         ...(kwOverride ?? {}),
@@ -972,32 +976,49 @@ export class MemoryRunner {
         return newRecords.length;
     }
     /**
-     * 蒸馏背景窗(T8.4 读切,task_19):DRSC 会话尾窗(redact 臂)→ ConversationMessage。
-     * - 形状映射:segment 行 → 消息(drscRowToConversationMessage;非 user/assistant 段跳过);
-     * - 坐标剔除:切片自身轮次整轮剔除(尾窗在 DRS 30s interval 同步后会含刚捕获
-     *   的 turn——旧 l0 读面按消息 id 剔除,跨系统 id 不同构,按坐标等价替身);
-     * - 报错口径:collector 缺席/超时 → warn 后空窗降级,**不抛穿蒸馏管线**
-     *   (工具面 conversation_search 的显式报错口径在 tools 层分清,spec R7)。
+     * 蒸馏背景窗(0.4 线):官方 readSession 对话行 → ConversationMessage。
+     * - 非 user/assistant 行跳过;文本已在网关出口脱敏;
+     * - 切片自身轮次整轮剔除;
+     * - 报错口径:服务缺席/超时 → warn 后空窗降级,**不抛穿蒸馏管线**。
      */
-    async drscBackground(sessionId, n, sliceTurns) {
+    async officialBackground(sessionId, n, sliceTurns) {
         if (n <= 0)
             return [];
+        const official = this.stores.official;
+        if (!official)
+            return [];
         try {
-            const rows = await this.stores.drsc.sessionTail(sessionId, n);
-            return rows
-                .map((r) => drscRowToConversationMessage(r, sessionId))
-                .filter((m) => m !== undefined)
+            const rows = await official.readSession(sessionId);
+            const out = [];
+            for (const r of rows) {
+                const role = r.role === 'user' || r.role === 'assistant' ? r.role : undefined;
+                if (role === undefined || r.text.trim() === '')
+                    continue;
+                const msg = {
+                    id: `session:${sessionId}:${r.seq}`,
+                    role,
+                    content: r.text,
+                    timestamp: r.time,
+                };
+                if (Number.isFinite(r.turn) && r.turn > 0) {
+                    msg.anchor = { sessionId, turn: r.turn };
+                    if (Number.isFinite(r.step) && r.step > 0)
+                        msg.anchor.step = r.step;
+                }
+                out.push(msg);
+            }
+            return out
                 .filter((m) => m.anchor === undefined || !sliceTurns.has(m.anchor.turn))
                 .slice(-n);
         }
         catch (err) {
-            this.logger.warn(`[memory] 蒸馏背景窗拉取失败(DRSC),本轮空窗降级: ${errDetail(err)}`);
+            this.logger.warn(`[memory] 蒸馏背景窗拉取失败(官方会话服务),本轮空窗降级: ${errDetail(err)}`);
             return [];
         }
     }
     /**
      * 抽取并消费一个会话切片:成功才把切片移出桶并推进爬坡阈值;失败保留切片待重试。
-     * 调用方已保证切片达到生效阈值(或 force)。背景参考按会话从 DRSC 尾窗现查并
+     * 调用方已保证切片达到生效阈值(或 force)。背景参考按会话从官方会话读面现查并
      * 剔除切片自身轮次(ADR-0003:会话间互不污染、重启不丢背景)。
      */
     async extractSessionSlice(sessionId, mode, cfg, effectiveThreshold, opts) {
@@ -1007,11 +1028,10 @@ export class MemoryRunner {
             return [];
         const rest = bucket.filter((m) => m.sessionId !== sessionId);
         try {
-            // 背景参考(T8.4 读切):DRSC 会话尾窗(redact 臂)按会话现查(ADR-0003 等价),
-            // 剔除切片自身轮次(切片消息可能已进 DRS 尾窗——30s interval 同步后)。
-            // 多取切片条数补偿被剔除者,与旧 l0 读面同口径。
-            const background = this.stores.drsc
-                ? await this.drscBackground(sessionId, cfg.extract.backgroundMessages + slice.length, new Set(slice.map((m) => m.anchor?.turn).filter((t) => typeof t === 'number')))
+            // 背景参考(0.4 线):官方 readSession 按会话现查,剔除切片自身轮次。
+            // 多取切片条数补偿被剔除者,与旧口径一致。
+            const background = this.stores.official
+                ? await this.officialBackground(sessionId, cfg.extract.backgroundMessages + slice.length, new Set(slice.map((m) => m.anchor?.turn).filter((t) => typeof t === 'number')))
                 : [];
             // 输出语言：显式 → 本轮检测（≥0.6）→ 会话粘住 → 近 50 条记录戳多数 → zh。
             // 检测只在 user 消息上投票；一句 `ok`/`/pause` 弃权，不会翻转粘住值。

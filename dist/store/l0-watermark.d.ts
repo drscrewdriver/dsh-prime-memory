@@ -3,7 +3,7 @@
  *
  * capture 停写 l0_conversations/l0_fts/l0_vec 三表后,§A 崩溃恢复的幂等判据
  * (maxCapturedTurn / hasAnyL0Message)失去数据源——本小表接住:每会话一行,
- * 只存 (max_turn, last_step),几十 KB 量级。正文改由 DRSC 投影供读(历史面),
+ * 只存 (max_turn, last_step),几十 KB 量级。正文改由官方会话服务供读(历史面),
  * 水位只服务「重启不重放旧 turn」的自检,不再承载任何文本。
  *
  * 语义对齐被退役的 SQL 口径:

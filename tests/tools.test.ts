@@ -560,95 +560,93 @@ describe('memory tools', () => {
   });
 
 
-// ── T8.4 读切(task_20):conversation_search → DrscClient search redact 臂 ──
-describe('conversation_search 读切(DRSC redact 臂)', () => {
-  function mockFetchFor(body: unknown, status = 200): { impl: typeof fetch; url: () => string } {
-    let lastUrl = '';
-    const impl = (async (input: string | URL | Request) => {
-      lastUrl = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-      return new Response(JSON.stringify(body), {
-        status,
-        headers: { 'content-type': 'application/json' },
-      });
-    }) as typeof fetch;
-    return { impl, url: () => lastUrl };
-  }
+// ── 0.4 线:conversation_search → 官方 sessionSearch ──
+describe('conversation_search 读切(官方 sessionSearch)', () => {
+  const svc = (items: unknown[], calls?: Array<{ query: string; limit?: number }>) => ({
+    capabilities: () => ({ enabled: true, indexedFields: ['prompt', 'response'], maxLimit: 100 }),
+    search: async (q: { query: string; limit?: number }) => {
+      calls?.push(q);
+      return {
+        items: items.map((it) => ({
+          sessionId: (it as { sessionId: string }).sessionId,
+          match: {
+            field: (it as { field: string }).field,
+            seq: (it as { seq: number }).seq,
+            time: (it as { time: number }).time,
+            snippet: (it as { snippet: string }).snippet,
+          },
+        })),
+      };
+    },
+    searchSession: async () => ({ items: [] }),
+  });
 
-  it('命中映射:kind→role 过滤、snippet 为 content、请求带 redact=1', async () => {
+  it('命中映射:prompt/response→role 过滤、snippet 为 content', async () => {
     const stores = await setupStores();
     const h = harness();
-    const { impl, url } = mockFetchFor({
-      ok: true,
-      query: '咖啡',
-      hits: [
-        { session_id: 's-a', seq: 2, kind: 'user/message', rank: -1, snippet: '用户喜欢手冲咖啡…', time: 1234, on_surface: 1, turn: 3 },
-        { session_id: 's-b', seq: 5, kind: 'tool/result', rank: -2, snippet: '工具噪声', time: 1235, on_surface: 1, turn: 3 },
-        { session_id: 's-c', seq: 9, kind: 'assistant/message', rank: -3, snippet: '咖啡因代谢…', time: 1236, on_surface: 0, turn: 4 },
-      ],
+    const calls: Array<{ query: string; limit?: number }> = [];
+    const official = new (await import('../src/official/session.js')).OfficialSessionGateway({
+      getSearch: () => svc([
+        { sessionId: 's-a', seq: 2, field: 'prompt', time: 1234, snippet: '用户喜欢手冲咖啡…' },
+        { sessionId: 's-b', seq: 5, field: 'tool-result', time: 1235, snippet: '工具噪声' },
+        { sessionId: 's-c', seq: 9, field: 'response', time: 1236, snippet: '咖啡因代谢…' },
+      ], calls) as never,
     });
-    const { DrscClient } = await import('../src/clients/drsc.js');
-    registerMemoryTools(h.ctx, h.cfg, { ...stores, drsc: new DrscClient({ fetchImpl: impl }) } as never, noopLogger, h.modes, h.liveHandle);
+    registerMemoryTools(h.ctx, h.cfg, { ...stores, official } as never, noopLogger, h.modes, h.liveHandle);
     const search = h.registered.find((t) => t.name === 'conversation_search')!;
     const res = (await search.execute({ query: '咖啡', limit: 5 }, {})) as {
       items: Array<{ session_id: string; role: string; content: string; timestamp: number }>;
     };
-    expect(url()).toContain('op=search');
-    expect(url()).toContain('redact=1');
-    expect(res.items).toHaveLength(2); // tool/result 不映射
+    expect(calls[0]).toMatchObject({ query: '咖啡', limit: 25 });
+    expect(res.items).toHaveLength(2);
     expect(res.items[0]).toEqual({ session_id: 's-a', role: 'user', content: '用户喜欢手冲咖啡…', timestamp: 1234 });
     expect(res.items[1]).toEqual({ session_id: 's-c', role: 'assistant', content: '咖啡因代谢…', timestamp: 1236 });
     stores.db.close();
   });
 
-  it('collector 故障 → 显式报错 notice(与空结果口径分清),不抛穿', async () => {
+  it('官方检索故障 → 显式报错 notice(与空结果口径分清),不抛穿', async () => {
     const stores = await setupStores();
     const h = harness();
-    const impl = (async () => {
-      throw new TypeError('fetch failed');
-    }) as typeof fetch;
-    const { DrscClient } = await import('../src/clients/drsc.js');
-    registerMemoryTools(h.ctx, h.cfg, { ...stores, drsc: new DrscClient({ fetchImpl: impl }) } as never, noopLogger, h.modes, h.liveHandle);
+    const official = new (await import('../src/official/session.js')).OfficialSessionGateway({
+      getSearch: () => ({ ...svc([]), search: async () => { throw new Error('index failed'); } }) as never,
+    });
+    registerMemoryTools(h.ctx, h.cfg, { ...stores, official } as never, noopLogger, h.modes, h.liveHandle);
     const search = h.registered.find((t) => t.name === 'conversation_search')!;
     const res = (await search.execute({ query: '咖啡' }, {})) as { items: unknown[]; notice?: string };
     expect(res.items).toEqual([]);
     expect(res.notice).toContain('历史对话检索暂不可用');
-    expect(res.notice).toContain('DRSC collector');
+    expect(res.notice).toContain('官方 sessionSearch');
     stores.db.close();
   });
 
-  it('drsc 未装配 → 显式报错 notice(无本地回退)', async () => {
+  it('官方会话服务未装配 → 显式报错 notice(无本地回退)', async () => {
     const stores = await setupStores();
     const h = harness();
     registerMemoryTools(h.ctx, h.cfg, stores as never, noopLogger, h.modes, h.liveHandle);
     const search = h.registered.find((t) => t.name === 'conversation_search')!;
     const res = (await search.execute({ query: '咖啡' }, {})) as { items: unknown[]; notice?: string };
     expect(res.items).toEqual([]);
-    expect(res.notice).toContain('DRSC collector 未装配');
+    expect(res.notice).toContain('官方 sessionSearch 未装配');
     stores.db.close();
   });
 
-  it('超采样:limit=3 时向 collector 请求 limit=15,过滤后只留 limit 条消息', async () => {
+  it('超采样:limit=3 时向官方检索请求 limit=15,过滤后只留 limit 条消息', async () => {
     const stores = await setupStores();
     const h = harness();
-    // 工具段排在前面（真实库里就是这样：rank 靠前的全是 tool/call、tool/result）
-    const toolHits = Array.from({ length: 10 }, (_, i) => ({
-      session_id: 's-t', seq: i, kind: 'tool/result', rank: -(i + 1), snippet: '工具噪声', time: 1000 + i, on_surface: 1, turn: 1,
-    }));
-    const msgHits = [
-      { session_id: 's-a', seq: 1, kind: 'user/message', rank: -11, snippet: '用户提到 pnpm-lock.yaml…', time: 2001, on_surface: 1, turn: 2 },
-      { session_id: 's-b', seq: 2, kind: 'assistant/message', rank: -12, snippet: '助手分析 pnpm-lock.yaml…', time: 2002, on_surface: 1, turn: 2 },
-    ];
-    const { impl, url } = mockFetchFor({ ok: true, query: 'pnpm-lock.yaml', hits: [...toolHits, ...msgHits] });
-    const { DrscClient } = await import('../src/clients/drsc.js');
-    registerMemoryTools(h.ctx, h.cfg, { ...stores, drsc: new DrscClient({ fetchImpl: impl }) } as never, noopLogger, h.modes, h.liveHandle);
+    const calls: Array<{ query: string; limit?: number }> = [];
+    const official = new (await import('../src/official/session.js')).OfficialSessionGateway({
+      getSearch: () => svc([
+        { sessionId: 's-a', seq: 1, field: 'prompt', time: 2001, snippet: '用户提到 pnpm-lock.yaml…' },
+        { sessionId: 's-b', seq: 2, field: 'response', time: 2002, snippet: '助手分析 pnpm-lock.yaml…' },
+      ], calls) as never,
+    });
+    registerMemoryTools(h.ctx, h.cfg, { ...stores, official } as never, noopLogger, h.modes, h.liveHandle);
     const search = h.registered.find((t) => t.name === 'conversation_search')!;
     const res = (await search.execute({ query: 'pnpm-lock.yaml', limit: 3 }, {})) as {
       items: Array<{ session_id: string; role: string }>;
       notice?: string;
     };
-    expect(url()).toContain('limit=15'); // 3 × 5 超采样
-    // 阶段二：类型过滤下推（先过滤后 LIMIT），旧 collector 忽略该参数即降级到阶段一
-    expect(url()).toContain(`kinds=${encodeURIComponent('user/message,assistant/message')}`);
+    expect(calls[0]?.limit).toBe(15);
     expect(res.notice).toBeUndefined();
     expect(res.items).toHaveLength(2);
     expect(res.items.map((i) => i.role)).toEqual(['user', 'assistant']);
@@ -658,17 +656,14 @@ describe('conversation_search 读切(DRSC redact 臂)', () => {
   it('双口径·命中被过滤光 → 返回 notice 说明候选窗口内全是工具段', async () => {
     const stores = await setupStores();
     const h = harness();
-    const { impl } = mockFetchFor({
-      ok: true,
-      query: 'git',
-      hits: [
-        { session_id: 's-t', seq: 1, kind: 'tool/call', rank: -1, snippet: 'git status', time: 1, on_surface: 1, turn: 1 },
-        { session_id: 's-t', seq: 2, kind: 'tool/result', rank: -2, snippet: 'On branch main', time: 2, on_surface: 1, turn: 1 },
-        { session_id: 's-t', seq: 3, kind: 'tool/result', rank: -3, snippet: 'nothing to commit', time: 3, on_surface: 1, turn: 1 },
-      ],
+    const official = new (await import('../src/official/session.js')).OfficialSessionGateway({
+      getSearch: () => svc([
+        { sessionId: 's-t', seq: 1, field: 'tool-call', time: 1, snippet: 'git status' },
+        { sessionId: 's-t', seq: 2, field: 'tool-result', time: 2, snippet: 'On branch main' },
+        { sessionId: 's-t', seq: 3, field: 'tool-result', time: 3, snippet: 'nothing to commit' },
+      ]) as never,
     });
-    const { DrscClient } = await import('../src/clients/drsc.js');
-    registerMemoryTools(h.ctx, h.cfg, { ...stores, drsc: new DrscClient({ fetchImpl: impl }) } as never, noopLogger, h.modes, h.liveHandle);
+    registerMemoryTools(h.ctx, h.cfg, { ...stores, official } as never, noopLogger, h.modes, h.liveHandle);
     const search = h.registered.find((t) => t.name === 'conversation_search')!;
     const res = (await search.execute({ query: 'git', limit: 5 }, {})) as { items: unknown[]; notice?: string };
     expect(res.items).toEqual([]);
@@ -677,12 +672,13 @@ describe('conversation_search 读切(DRSC redact 臂)', () => {
     stores.db.close();
   });
 
-  it('双口径·真无命中 → 不加 notice,走「没有找到相关对话」', async () => {
+  it('真无命中 → 不加 notice,走「没有找到相关对话」', async () => {
     const stores = await setupStores();
     const h = harness();
-    const { impl } = mockFetchFor({ ok: true, query: '不存在的东西', hits: [] });
-    const { DrscClient } = await import('../src/clients/drsc.js');
-    registerMemoryTools(h.ctx, h.cfg, { ...stores, drsc: new DrscClient({ fetchImpl: impl }) } as never, noopLogger, h.modes, h.liveHandle);
+    const official = new (await import('../src/official/session.js')).OfficialSessionGateway({
+      getSearch: () => svc([]) as never,
+    });
+    registerMemoryTools(h.ctx, h.cfg, { ...stores, official } as never, noopLogger, h.modes, h.liveHandle);
     const search = h.registered.find((t) => t.name === 'conversation_search')!;
     const res = (await search.execute({ query: '不存在的东西' }, {})) as { items: unknown[]; notice?: string };
     expect(res.items).toEqual([]);

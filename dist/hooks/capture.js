@@ -1,7 +1,7 @@
 /**
  * L0 捕获 Hook:订阅 session/event,按轮次缓冲 user/assistant 消息,
  * turn/end 时清洗并交给 Runner 蒸馏 + 登记水位(T8.4 写停:正文不落库,
- * 历史读面由 DRSC 投影承接)。
+ * 历史读面由官方会话服务承接)。
  *
  * 冷启动保护:插件激活时间之前的事件不捕获(防止恢复会话时倾倒全部历史)。
  */
@@ -111,8 +111,8 @@ export function registerCapture(ctx, cfg, runner, watermark, logger, live, modes
     // task_8 一次性提示标记:宿主读日志服务不可得时只提示一次(防每次 resume 刷屏)
     let warnedRecoveryUnavailable = false;
     // T8.4 写停(drsc-redact-memory-wiring R6):l0 正文三表(l0_conversations/l0_fts/
-    // l0_vec)与 JSONL 事实源一并退役——历史读面由 DRSC 投影供给,本地只剩水位表
-    // 做 §A 恢复幂等自检。蒸馏直传不经 DRSC(capture 单点脱敏照旧)。
+    // l0_vec)与 JSONL 事实源一并退役——历史读面由官方会话服务供给,本地只剩水位表
+    // 做 §A 恢复幂等自检。蒸馏直传不经历史读面(capture 单点脱敏照旧)。
     // 水位登记是同步 SQLite 写,事件循环天然串行,无需再排队。
     const settleTurn = (sid, turn, messages) => {
         watermark.record(sid, turn, lastStepOf(messages));
@@ -214,9 +214,9 @@ export function registerCapture(ctx, cfg, runner, watermark, logger, live, modes
                     logger.info(`[memory] L0 捕获 turn=${turn} ${messages.length} 条(${Object.entries(roles)
                         .map(([k, v]) => `${k}=${v}`)
                         .join('/')} ,session=${sid},mode=${mode})`);
-                    // 写停:水位登记即"落盘"(正文由 DRSC 投影承接);蒸馏直传照旧
+                    // 写停:水位登记即"落盘"(正文由官方会话服务承接);蒸馏直传照旧
                     settleTurn(sid, turn, messages);
-                    logger.info(`[memory] L0 写停登记 turn=${turn}(正文不落库,历史面经 DRSC)`);
+                    logger.info(`[memory] L0 写停登记 turn=${turn}(正文不落库,历史面经官方会话服务)`);
                     runner.enqueue(sid, messages, mode);
                 }
             }

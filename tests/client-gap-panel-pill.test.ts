@@ -342,7 +342,7 @@ describe('SessionInfoArea：四格指标与降级注记', () => {
     expect(h.text()).toContain('已捕获轮次')
     expect(h.text()).toContain('5')
     expect(h.text()).not.toContain('会话消息')
-    expect(h.container.querySelector('[title="本会话已捕获的对话轮次（原文由 DRSC 承接）"]')).not.toBeNull()
+    expect(h.container.querySelector('[title="本会话已捕获的对话轮次（原文由官方会话日志承接）"]')).not.toBeNull()
     h.unmount()
 
     // 旧宿主/旧桩没有 capturedTurns → 显示 0，不显示占位符、不崩

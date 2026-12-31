@@ -2418,8 +2418,8 @@ export interface DshMemoryRequestMap {
   'dsh-memory/llm-providers': Record<string, never>;
   'dsh-memory/llm-models': LlmModelsRequest;
   'dsh-memory/embedding-state-get': Record<string, never>;
-  /** DRSC（参考会话库）健康探针：设置面板 banner 用（无入参）。 */
-  'dsh-memory/drsc-health': Record<string, never>;
+  'dsh-memory/legacy-l0-stats': Record<string, never>;
+  'dsh-memory/legacy-l0-retire': LegacyL0RetireRequest;
   'dsh-memory/embedding-source-set': EmbeddingSourceSetRequest;
   'dsh-memory/embedding-download-start': EmbeddingDownloadStartRequest;
   'dsh-memory/embedding-download-cancel': Record<string, never>;
@@ -2461,22 +2461,28 @@ export interface DshMemoryRequestMap {
   'dsh-memory/ext-driver-remove': ExtDriverRemoveRequest;
 }
 
-/** DRSC 健康六态（与 `drsc-inproc.probeDrscHealth` 返回同步；此处只保留形状，不引 node 侧代码）。`empty` 是空库的中性态，不是故障。 */
-export type DrscHealthStateName = 'ok' | 'not-running' | 'stale' | 'missing' | 'empty' | 'unknown';
+/** 旧冻结 L0 清理（显式维护动作）：预演/执行均只统计 L0 三表，不触碰 L1/图谱/外部表。 */
+export interface LegacyL0RetireRequest {
+  /** 默认 true（干跑）；显式 false 才真正清空。 */
+  dryRun?: boolean;
+}
 
-export interface DrscHealthResponse {
-  state: DrscHealthStateName;
-  installed: boolean;
-  mounted: boolean;
-  /** 库内 meta.schema_version（读不到为 null）；与 expectedSchemaVersion 不同 = schema 断裂。 */
-  schemaVersion: string | null;
-  /** collector 模块期望的投影 schema 版本（模块未导出该常量时为 null）。 */
-  expectedSchemaVersion: string | null;
-  lastSyncAt: number | null;
-  lagMs: number | null;
-  staleAfterMs: number;
-  indexPath: string | null;
-  checkedAt: number;
+export interface LegacyL0StatsResponse {
+  supported: boolean;
+  conversations: number;
+  fts: number;
+  vec: number;
+  estimatedBytes: number;
+  dbBytes: number;
+  message?: string;
+}
+
+export interface LegacyL0RetireResponse extends LegacyL0StatsResponse {
+  dryRun: boolean;
+  retired: boolean;
+  reclaimedBytes: number;
+  dbBytesBefore: number;
+  dbBytesAfter: number;
   error?: string;
 }
 
@@ -2521,7 +2527,8 @@ export interface DshMemoryResponseMap {
   'dsh-memory/llm-providers': LlmProvidersResponse;
   'dsh-memory/llm-models': LlmModelsResponse;
   'dsh-memory/embedding-state-get': EmbeddingStateResponse;
-  'dsh-memory/drsc-health': DrscHealthResponse;
+  'dsh-memory/legacy-l0-stats': LegacyL0StatsResponse;
+  'dsh-memory/legacy-l0-retire': LegacyL0RetireResponse;
   'dsh-memory/embedding-source-set': EmbeddingSourceSetResponse;
   'dsh-memory/embedding-download-start': EmbeddingDownloadStartResponse;
   'dsh-memory/embedding-download-cancel': EmbeddingCancelResponse;

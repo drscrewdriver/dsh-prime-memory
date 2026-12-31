@@ -2,10 +2,9 @@
  * L0 存量计数门面(T8.4 l0 写路径退役后)。
  *
  * capture 已停写 l0 正文三表与 JSONL 事实源(见 hooks/capture.ts 与
- * store/l0-watermark.ts),历史读面(recentBySession / search)改经
- * `clients/drsc.ts` 的 DrscClient(硬依赖,无本地回退)——本类只剩状态
- * 面板的两个只读计数(今日捕获 / 按会话累计)。task_22 存量清退后表为
- * 空壳,计数自然归零,读路径无需判空。
+ * store/l0-watermark.ts),历史读面改经官方会话服务(sessionQuery /
+ * sessionSearch,硬依赖无本地回退)——本类只剩状态面板的只读计数与
+ * 旧冻结 L0 清理入口。存量清退后表为空壳,计数自然归零。
  */
 import type { MemoryDb } from './sqlite.js';
 
@@ -21,5 +20,15 @@ export class L0Store {
   /** 该会话累计已捕获消息数(session-stats 数据源;索引 COUNT)。 */
   async countBySession(sessionId: string): Promise<number> {
     return this.db.countL0BySession(sessionId);
+  }
+
+  /** 旧冻结 L0 正文表统计（只读预演）。 */
+  legacyL0Stats(): import('./sqlite.js').LegacyL0Stats {
+    return this.db.legacyL0Stats();
+  }
+
+  /** 退役旧冻结 L0 正文表（显式维护动作；L1/图谱/外部表不动）。 */
+  retireLegacyL0(): import('./sqlite.js').LegacyL0RetireResult {
+    return this.db.retireLegacyL0();
   }
 }

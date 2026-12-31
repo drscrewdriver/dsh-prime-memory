@@ -5,7 +5,7 @@
 # @bdd-anchor: FactCoverage
 # @bdd-anchor: FactSourceProvider
 # @bdd-anchor: groupL0Sessions
-# @bdd-hash: 6a828b209f76
+# @bdd-hash: 66309257719a
 
 Feature: pipeline/fact-source
   作为本仓维护者

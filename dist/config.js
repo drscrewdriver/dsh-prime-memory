@@ -332,11 +332,10 @@ export const memorySchema = Schema.object({
     // 且 collector 缺席时**报错中止**（不清库）——不静默回退本地，避免“以为用了新源其实还是旧表”。
     rebuild: Schema.object({
         /**
-         * 'local' = 本地 l0_conversations；'drsc' = reference-session-collector 投影。
-         *
-         * drsc 路径恒带 `redact=1`（collector 的 session 缺省是原文臂，而 capture 是写前脱敏）。
+         * 'official' = 官方会话服务（默认）；'local' = 仅旧冻结 l0_conversations；
+         * 'drsc' 保留为旧配置别名，effectiveCfg 映射为 official。
          */
-        factSource: Schema.union(['local', 'drsc']).default('local'),
+        factSource: Schema.union(['official', 'local', 'drsc']).default('official'),
     }),
     // 轨2 技能结晶：默认关 + allowPromote 关（先只计数不晋升）。
     skills: Schema.object({
