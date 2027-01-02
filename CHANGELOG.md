@@ -1,3 +1,9 @@
+## 0.41.0 (2027-01-02)
+
+- **`dsh.dataDirs` 协议 v3 声明（吸收 PR #109，Thanks @Raysnows）**：`package.json` 的 `dsh` 字段新增机器可读数据目录声明——`dataDirsVersion: 3`，区域 `dsh-prime-memory-data`：`root: "dshHome"`、`path: "memory"`（默认 `$DSH_HOME/memory`）、`resolve.fromSetting: "dataDir"`（跟随 `dataDir` 设置，`allowOutsideHome: true`）、`role: "config"`、`consistency: "sqlite-wal"`，供备份/迁移/同步工具自动发现记忆库。仅静态元数据，不新增运行时依赖，不改存储逻辑、工具契约或配置面。
+- 排除项按实际布局收敛：保留 `*.lock`、`*.tmp`、`models`；PR 原列的 `logs` 目录不存在，改为 `*.log*` 覆盖真实日志 `memory.log` / `memory.log.1`，并补 `runtime`（首次开启本地嵌入时自动安装的可重建运行时，实测 384MB）。
+- 验证：`npx dsh-data-dirs@latest validate package.json --json` → `ok: true, protocolVersion: 3, areas: 1`，0 error / 0 warning；`npm run typecheck` 通过；`npx vitest run --maxWorkers=2` 310 files passed / 1 skipped（3062 tests passed / 2 skipped）；`npm run build` 通过。
+
 ## 0.40.0 (2027-01-02)
 
 - **新增 `recall.sources`**：自动召回的触发来源改为可配置的 `source.kind` 白名单，缺省 `['user']`，与改前行为一致。追加 `dsh-superagent` 后，dsh-superagent 投递给 orchestrator/worker 的消息（`source.kind='dsh-superagent'`）也会触发召回；此前这些 Session 只写入记忆、从不召回。
