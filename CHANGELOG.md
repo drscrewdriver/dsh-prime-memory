@@ -1,4 +1,4 @@
-## Unreleased — 0.4-only (official sessions; legacy L0 cleanup)
+## 0.39.0 (2027-01-02) — 0.4-only (official sessions; legacy L0 cleanup)
 
 - **Official session fact source**: `OfficialFactSource` streams
   `sessionQuery.listSessions()` / `readSession()`; message IDs are
