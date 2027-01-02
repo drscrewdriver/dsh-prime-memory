@@ -1,4 +1,4 @@
-## Unreleased
+## 0.39.0 (2027-01-02)
 
 - **新增 `recall.sources`**：自动召回的触发来源改为可配置的 `source.kind` 白名单，缺省 `['user']`，与改前行为一致。追加 `dsh-superagent` 后，dsh-superagent 投递给 orchestrator/worker 的消息（`source.kind='dsh-superagent'`）也会触发召回；此前这些 Session 只写入记忆、从不召回。
 - 只改召回，L0 捕获仍只收 `user`，外部投递内容不会被当成用户输入沉淀进画像。
