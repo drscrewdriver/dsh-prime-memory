@@ -455,6 +455,12 @@ export interface MemoryConfig {
         /** 时效衰减半衰期(天,0=关):score × max(0.5, 0.5^(Δ天/半衰期)),
          *  只影响相关度相近候选间的名次(老记忆最多损失一半排序分,不淘汰)。 */
         decayHalfLifeDays: number;
+        /**
+         * 自动召回的触发来源(消息 source.kind 白名单),缺省 ['user'] = 只在真人输入时召回。
+         * 例:追加 'dsh-superagent' 让 superagent 投递的工单/线程消息也触发召回。
+         * 只影响召回;L0 捕获仍只收 'user',外部投递不会沉淀进画像。
+         */
+        sources: string[];
         /** repo 软围栏(ADR-0015,默认关=不减权不围栏,零漂移)。 */
         scopeFence: {
             enabled: boolean;

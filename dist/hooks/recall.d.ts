@@ -89,6 +89,15 @@ export declare function readSessionEvents(session: {
     events?: readonly InjectionEventLike[];
     snapshotEvents?: () => readonly InjectionEventLike[];
 }): readonly InjectionEventLike[] | undefined;
+/** 自动召回的缺省触发来源:只认真人输入。 */
+export declare const DEFAULT_RECALL_SOURCES: readonly string[];
+/**
+ * 规整 recall.sources:去空白、去重;缺省或空数组回落到 ['user']。
+ * 空数组不当"全部关闭"——关召回用 recall.enabled,避免一个空列表无声地停掉注入。
+ */
+export declare function normalizeRecallSources(sources: readonly unknown[] | undefined): ReadonlySet<string>;
+/** 本步新消息里是否有来源命中触发集合的消息(决定本步是否做自动召回)。 */
+export declare function hasRecallTrigger(messages: readonly unknown[], sources: ReadonlySet<string>): boolean;
 export declare function buildRecallQuery(messages: Array<{
     content: unknown;
 }>, tailMessages?: number, maxChars?: number): string;
